@@ -1,0 +1,81 @@
+# Catálogo de espacios: lo leen los módulos 3 (programa) y 4 (variantes).
+# Datos sintéticos para desarrollo. Todos los valores tienen fuente: supuesto hasta calibrarlos (crítica 8).
+meta:
+  esquema: catalogo@1
+  modulo: null
+  generado: 2026-12-06
+  entradas: {}
+
+parametros:
+  ancho_pasillo_m: 0.9          # se suma a lado_min_m cuando paso es propio (crítica 2)
+  umbral_prioridad:             # elegibles de cada nivel = núcleo + espacios con prioridad >= umbral
+    min: null                   # null: solo el núcleo
+    opt: 5
+    max: 1
+  ancho_haz: 5                  # búsqueda en haz para los opcionales (1 = voraz) (crítica 5)
+  peso_afinidad: 0.5            # puntaje = suma de prioridades + peso_afinidad × suma de relaciones
+  valor_relacion: {directa: 3, indirecta: 1, nula: 0, negativa: -2}
+  fuente: supuesto
+
+# Campos de cada espacio:
+#   zona: social | servicio | privado | circulacion
+#   area_m2: [min, opt, max]     área del nivel min, opt y max
+#   lado_min_m: lado mínimo del recinto
+#   paso: propio (necesita pasillo al lado) | atravesable
+#   planta: baja (obligatoria) | alta (preferida) | cualquiera | todas
+#   planta_si: cambia la planta según un campo del brief
+#   nucleo: true = siempre entra; nucleo_desde_pisos: entra al núcleo desde ese número de pisos
+#   cantidad: entero, o {campo, min, max} para tomarla del brief
+#   requiere: tipos que deben estar presentes
+#   prioridad: 1-10; decide la elegibilidad por nivel y el puntaje de la mochila
+#   activa: true, o {campo, min} para activarla según el brief
+espacios:
+  sala:            {zona: social, area_m2: [10.0, 14.0, 20.0], lado_min_m: 2.7, paso: atravesable, planta: baja, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, fuente: supuesto}
+  comedor:         {zona: social, area_m2: [8.0, 10.0, 14.0], lado_min_m: 2.4, paso: atravesable, planta: baja, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, fuente: supuesto}
+  cocina:          {zona: servicio, area_m2: [6.0, 8.0, 12.0], lado_min_m: 2.1, paso: propio, planta: baja, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, fuente: supuesto}
+  ropas:           {zona: servicio, area_m2: [2.5, 3.5, 5.0], lado_min_m: 1.5, paso: propio, planta: cualquiera, nucleo: true, cantidad: 1, requiere: [], prioridad: 9, activa: true, fuente: supuesto}
+  dorm_principal:  {zona: privado, area_m2: [10.0, 12.0, 16.0], lado_min_m: 2.7, paso: propio, planta: alta, planta_si: {campo: movilidad_reducida, valor: 1, planta: baja}, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, fuente: supuesto}
+  dorm:            {zona: privado, area_m2: [7.5, 9.0, 12.0], lado_min_m: 2.4, paso: propio, planta: alta, nucleo: true, cantidad: {campo: hijos, min: 0, max: 4}, requiere: [], prioridad: 9, activa: true, fuente: supuesto}
+  bano:            {zona: privado, area_m2: [3.0, 3.5, 5.0], lado_min_m: 1.4, paso: propio, planta: alta, planta_si: {campo: movilidad_reducida, valor: 1, planta: baja}, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, fuente: supuesto}
+  escalera:        {zona: circulacion, area_m2: [5.5, 5.5, 7.0], lado_min_m: 1.0, paso: atravesable, planta: todas, nucleo_desde_pisos: 2, cantidad: 1, requiere: [], prioridad: 10, activa: true, fuente: supuesto}
+  bano_social:     {zona: servicio, area_m2: [1.8, 2.2, 3.0], lado_min_m: 1.0, paso: propio, planta: baja, nucleo_desde_pisos: 2, cantidad: 1, requiere: [], prioridad: 8, activa: true, fuente: supuesto}
+  bano_privado:    {zona: privado, area_m2: [3.0, 4.0, 5.5], lado_min_m: 1.5, paso: atravesable, planta: alta, cantidad: 1, requiere: [dorm_principal], prioridad: 7, activa: true, fuente: supuesto}
+  parqueadero:     {zona: servicio, area_m2: [12.5, 15.0, 18.0], lado_min_m: 2.5, paso: propio, planta: baja, cantidad: {campo: vehiculos, min: 0, max: 2}, requiere: [], prioridad: 6, activa: {campo: vehiculos, min: 1}, fuente: supuesto}
+  estudio:         {zona: social, area_m2: [6.0, 8.0, 10.0], lado_min_m: 2.1, paso: propio, planta: cualquiera, cantidad: 1, requiere: [], prioridad: 6, activa: {campo: teletrabajo, min: 1}, fuente: supuesto}
+  dorm_huespedes:  {zona: privado, area_m2: [7.5, 9.0, 11.0], lado_min_m: 2.4, paso: propio, planta: cualquiera, cantidad: 1, requiere: [], prioridad: 4, activa: {campo: visitas, min: 1}, fuente: supuesto}
+  dorm_servicio:   {zona: servicio, area_m2: [6.0, 7.5, 9.0], lado_min_m: 2.1, paso: propio, planta: baja, cantidad: 1, requiere: [ropas], prioridad: 5, activa: {campo: servicio_interno, min: 1}, fuente: supuesto}
+  vestier:         {zona: privado, area_m2: [3.0, 4.0, 6.0], lado_min_m: 1.5, paso: atravesable, planta: alta, cantidad: 1, requiere: [dorm_principal], prioridad: 3, activa: true, fuente: supuesto}
+  deposito:        {zona: servicio, area_m2: [2.0, 3.0, 4.0], lado_min_m: 1.2, paso: propio, planta: cualquiera, cantidad: 1, requiere: [], prioridad: 2, activa: true, fuente: supuesto}
+
+# Relaciones entre tipos: [a, b, directa | indirecta | nula | negativa]. Las que no aparecen valen nula.
+relaciones:
+  - [sala, comedor, directa]
+  - [comedor, cocina, directa]
+  - [cocina, ropas, directa]
+  - [cocina, parqueadero, indirecta]
+  - [sala, bano_social, indirecta]
+  - [sala, escalera, indirecta]
+  - [sala, estudio, indirecta]
+  - [dorm_principal, bano_privado, directa]
+  - [dorm_principal, vestier, directa]
+  - [dorm, bano, directa]
+  - [dorm_huespedes, bano_social, indirecta]
+  - [ropas, dorm_servicio, directa]
+  - [cocina, dorm_principal, negativa]
+  - [sala, dorm, negativa]
+  - [estudio, dorm, negativa]
+
+# Sección que usa el módulo 4.
+alternativas:
+  n_max: 4                       # variantes máximas por programa
+  redondeo_area_hash_m2: 0.5     # redondeo del área para la clave de grafo (Weisfeiler-Lehman)
+  fusiones:                      # contraen nodos: suman áreas y unen relaciones
+    - {id: social_abierto, tipos: [sala, comedor, cocina], en: social_abierto, zona: social, lado_min_m: 3.0, paso: atravesable}
+    - {id: sala_comedor, tipos: [sala, comedor], en: sala_comedor, zona: social, lado_min_m: 2.7, paso: atravesable}
+  intercambios:                  # reemplazan un tipo por otro, con los datos de catálogo del nuevo tipo
+    - {de: estudio, a: dorm_huespedes}
+    - {de: dorm_huespedes, a: estudio}
+  implantacion:                  # se combinan con cada variante
+    social_hacia: [via, fondo]
+    escalera: [frontal, central, lateral]   # solo aplica con 2 pisos o más
+  fuente: supuesto

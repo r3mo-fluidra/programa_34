@@ -1,0 +1,30 @@
+# Entrada sintética para desarrollar los módulos 3 y 4 (en el workflow completo la genera el módulo 0).
+# Se puede editar: es la única salida que también es entrada.
+meta:
+  esquema: brief@2
+  modulo: 0
+  modo: catalogo
+  generado: 2026-12-06
+  entradas: {}
+briefs:
+  - id: familia_tipo                # 2 adultos + 2 hijos
+    campos: {adultos: 2, hijos: 2, mayores: 0, vehiculos: 1, teletrabajo: 0, visitas: 0, movilidad_reducida: 0, servicio_interno: 0}
+    origen: {adultos: default, hijos: default, mayores: default, vehiculos: default, teletrabajo: default, visitas: default, movilidad_reducida: default, servicio_interno: default}
+    forzar: []
+    excluir: []
+    presupuesto_construida_m2: null
+    advertencias: []
+  - id: monoparental_2              # 1 adulto + 2 hijos: debe dar el mismo programa que familia_tipo (prueba de duplicados del módulo 4)
+    campos: {adultos: 1, hijos: 2, mayores: 0, vehiculos: 1, teletrabajo: 0, visitas: 0, movilidad_reducida: 0, servicio_interno: 0}
+    origen: {adultos: catalogo, hijos: catalogo, mayores: catalogo, vehiculos: catalogo, teletrabajo: catalogo, visitas: catalogo, movilidad_reducida: catalogo, servicio_interno: catalogo}
+    forzar: []
+    excluir: []
+    presupuesto_construida_m2: null
+    advertencias: []
+  - id: pareja_teletrabajo          # 2 adultos, estudio y huéspedes: sirve para probar los intercambios del módulo 4
+    campos: {adultos: 2, hijos: 0, mayores: 0, vehiculos: 0, teletrabajo: 1, visitas: 1, movilidad_reducida: 0, servicio_interno: 0}
+    origen: {adultos: catalogo, hijos: catalogo, mayores: catalogo, vehiculos: catalogo, teletrabajo: catalogo, visitas: catalogo, movilidad_reducida: catalogo, servicio_interno: catalogo}
+    forzar: []
+    excluir: []
+    presupuesto_construida_m2: 140
+    advertencias: []

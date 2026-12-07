@@ -13,6 +13,7 @@ COMENTARIO = ("Salida del módulo 3. No editar a mano: editar 00_brief.yaml o "
 
 
 def _r1(x):
+    # `+ 0.0` convierte -0.0 en 0.0, para que el YAML nunca muestre "-0.0"
     return None if x is None else round(x + 0.0, 1) + 0.0
 
 

@@ -10,7 +10,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from programa_34.comun.errores import ErrorValidacion
+from programa_34.comun.errores import ErrorValidacion, Falla
 from programa_34.comun.meta import sha256_12
 from programa_34.comun.yaml_io import cargar
 from programa_34.m3_programa.motor import generar_programa
@@ -31,15 +31,18 @@ def ejecutar(proyecto: Path, raiz: Path, generado: str | None = None) -> Path:
     rutas = {"brief": proyecto / "00_brief.yaml", "envolvente": proyecto / "02_envolvente.yaml"}
     crudos = {k: r.read_bytes() for k, r in rutas.items()}
     datos = {k: cargar(v) for k, v in crudos.items()}
-    perfil = (datos["brief"] or {}).get("perfil") if isinstance(datos["brief"], dict) else None
+    perfil = datos["brief"].get("perfil") if isinstance(datos["brief"], dict) else None
     if not isinstance(perfil, str) or not perfil:
-        raise SystemExit(f"{_relativa(rutas['brief'], raiz)}: perfil: se esperaba el nombre del perfil")
+        raise ErrorValidacion([Falla(_relativa(rutas["brief"], raiz), "perfil",
+                                     "el nombre de una carpeta de datos/perfiles/", perfil)])
     carpeta = raiz / "datos" / "perfiles" / perfil
     rutas["catalogo"] = carpeta / "catalogo_espacios.yaml"
     rutas["factores"] = carpeta / "factores.yaml"
+    faltan = [Falla(_relativa(rutas[k], raiz), "(archivo)", f"que exista para el perfil '{perfil}'")
+              for k in ("catalogo", "factores") if not rutas[k].is_file()]
+    if faltan:
+        raise ErrorValidacion(faltan)
     for k in ("catalogo", "factores"):
-        if not rutas[k].is_file():
-            raise SystemExit(f"no existe {_relativa(rutas[k], raiz)} (perfil '{perfil}')")
         crudos[k] = rutas[k].read_bytes()
         datos[k] = cargar(crudos[k])
     entradas = {k: {"archivo": _relativa(rutas[k], raiz), "sha256_12": sha256_12(crudos[k])}

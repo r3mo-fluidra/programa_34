@@ -17,12 +17,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-_EPS = 1e-9
+from programa_34.m3_programa.modelos import EPS, TOL_REDONDEO, por_piso
 
 
 def abajo_01(x: float) -> float:
     """Redondeo hacia abajo a 0,1 (con tolerancia para errores de coma flotante)."""
-    return math.floor(x * 10 + 1e-6) / 10
+    return math.floor(x * 10 + TOL_REDONDEO) / 10
 
 
 @dataclass(frozen=True)
@@ -35,9 +35,7 @@ class Reparto:
 def repartir(piezas: dict, piso_de: dict, pisos: int, capacidad_util_m2: dict,
              topes_util_m2: list) -> Reparto:
     """`capacidad_util_m2[piso]` ya descuenta lo no útil; `topes_util_m2` = topes totales (None se ignora)."""
-    fijo = {i: 0.0 for i in range(1, pisos + 1)}
-    base = {i: 0.0 for i in range(1, pisos + 1)}
-    delta = {i: 0.0 for i in range(1, pisos + 1)}
+    fijo, base, delta = por_piso(pisos), por_piso(pisos), por_piso(pisos)
     for t, p in piezas.items():
         if not p.computa_util:
             continue
@@ -51,10 +49,10 @@ def repartir(piezas: dict, piso_de: dict, pisos: int, capacidad_util_m2: dict,
 
     limites = [1.0]
     for i in range(1, pisos + 1):
-        if delta[i] > _EPS:
+        if delta[i] > EPS:
             limites.append((capacidad_util_m2[i] - fijo[i] - base[i]) / delta[i])
     total_delta = sum(delta.values())
-    if total_delta > _EPS:
+    if total_delta > EPS:
         ocupado = sum(fijo.values()) + sum(base.values())
         for tope in topes_util_m2:
             if tope is not None:
@@ -67,7 +65,7 @@ def repartir(piezas: dict, piso_de: dict, pisos: int, capacidad_util_m2: dict,
     restos = []
     for orden, (t, p) in enumerate(piezas.items()):
         if p.fija:
-            areas[t] = p.area_nivel_m2 if not p.computa_util else p.area_min_m2
+            areas[t] = p.area_nivel_m2          # en lo fijo es su área final
             continue
         exacta = p.area_min_m2 + fraccion * (p.area_nivel_m2 - p.area_min_m2)
         a = max(abajo_01(exacta), p.area_min_m2)
@@ -84,8 +82,8 @@ def repartir(piezas: dict, piso_de: dict, pisos: int, capacidad_util_m2: dict,
         p = piezas[t]
         i = piso_de[t]
         paso = 0.1 * p.cantidad
-        if (util[i] + paso <= objetivo[i] + 1e-6
-                and areas[t] + 0.1 <= p.area_nivel_m2 + 1e-6):
+        if (util[i] + paso <= objetivo[i] + TOL_REDONDEO
+                and areas[t] + 0.1 <= p.area_nivel_m2 + TOL_REDONDEO):
             areas[t] = round(areas[t] + 0.1, 1)
             util[i] += paso
     util = {i: round(u, 6) for i, u in util.items()}

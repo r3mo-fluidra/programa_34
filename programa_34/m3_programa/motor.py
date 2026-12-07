@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Callable
 
 from programa_34.m3_programa import banda, capacidad, espacios, forma, mochila, plantas, reparto, salida
-from programa_34.m3_programa.modelos import (NIVELES, Brief, Catalogo, Envolvente, Factores,
-                                             briefs_desde_dict, catalogo_desde_dict,
+from programa_34.m3_programa.modelos import (EPS, NIVELES, ROL_PARQUEADERO, TOL_REDONDEO, Brief, Catalogo,
+                                             Envolvente, Factores, briefs_desde_dict, catalogo_desde_dict,
                                              envolvente_desde_dict, factores_desde_dict)
 from programa_34.m3_programa.validacion import validar_entradas
 
@@ -36,12 +37,97 @@ class Caso:
     advertencias: list = field(default_factory=list)
 
 
-def _tipos_nivel(catalogo: Catalogo, sel, elegibles: list[str]) -> dict:
+# --- piezas de resolver_caso -------------------------------------------------------------
+
+def _con_elegidos(sel, elegidos) -> dict:
+    """{tipo: cantidad} del núcleo más los opcionales dados."""
     tipos = dict(sel.nucleo)
-    for t in elegibles:
-        tipos[t] = sel.opcionales[t]
+    tipos.update({t: sel.opcionales[t] for t in elegidos})
     return tipos
 
+
+def _elegibles_por_nivel(catalogo: Catalogo, sel, ancho_util_m: float, nivel_caso: str) -> tuple[dict, list]:
+    """Elegibles de cada nivel sin los que no caben de ancho ni tienen sus dependencias.
+
+    Devuelve ({nivel: [tipos]}, advertencias de geometría del nivel del caso).
+    """
+    por_nivel, advertencias = {}, []
+    for n in NIVELES:
+        eleg = espacios.elegibles(catalogo, sel, n)
+        fuera = dict(forma.no_caben(catalogo, eleg, ancho_util_m))
+        if n == nivel_caso:
+            advertencias += [f"geometría: {t} descartado (necesita {fuera[t]:.2f} m de ancho y el lote tiene "
+                             f"{ancho_util_m:.2f} m)" for t in eleg if t in fuera]
+        eleg = [t for t in eleg if t not in fuera]
+        por_nivel[n] = espacios.dependencias_cumplibles(catalogo, set(sel.nucleo), eleg)
+    return por_nivel, advertencias
+
+
+def _banda(catalogo: Catalogo, brief: Brief, sel, elegibles_por_nivel: dict, pisos: int) -> dict:
+    """min = núcleo con áreas mínimas; opt y max = núcleo más los elegibles de cada nivel."""
+    piezas_por_nivel = {"min": espacios.piezas(catalogo, brief, dict(sel.nucleo), "min")}
+    for n in ("opt", "max"):
+        piezas_por_nivel[n] = espacios.piezas(catalogo, brief, _con_elegidos(sel, elegibles_por_nivel[n]), n)
+    return banda.banda(piezas_por_nivel, pisos)
+
+
+def _topes(envolvente: Envolvente, brief: Brief, factor: float, no_util_m2: float) -> tuple:
+    """(tope útil del lote, tope útil del brief o None) para una selección con ese área no útil."""
+    return (capacidad.tope_util_lote_m2(envolvente, factor, no_util_m2),
+            capacidad.tope_util_brief_m2(brief, factor, no_util_m2))
+
+
+def _tope_util(envolvente: Envolvente, brief: Brief, factor: float, no_util_m2: float) -> float:
+    """El menor de los topes útiles."""
+    return min(t for t in _topes(envolvente, brief, factor, no_util_m2) if t is not None)
+
+
+def verificador(catalogo: Catalogo, brief: Brief, pisos: int, nivel: str, huella_m2: dict, factor: float,
+                tope_util: Callable[[float], float]):
+    """Función {tipo: cantidad} -> Asignacion | None para la mochila.
+
+    Factible = el útil mínimo no pasa el tope útil y todo cabe por plantas con áreas mínimas.
+    `tope_util(no_util_m2)` da el tope para el área no útil de la selección.
+    """
+    def factible(tipos: dict):
+        pz = espacios.piezas(catalogo, brief, tipos, nivel)
+        if banda.util_m2(pz, pisos, usar_minimo=True) > tope_util(banda.no_util_m2(pz)) + EPS:
+            return None
+        a = plantas.asignar(catalogo, pz, pisos, huella_m2, factor)
+        return a if a.ok else None
+
+    return factible
+
+
+def _motivo_no_viable(catalogo, brief, envolvente, sel, pisos, nivel, huella_m2, factor) -> str:
+    """Por qué ni el núcleo solo es factible: el tope útil o el reparto por plantas."""
+    pz = espacios.piezas(catalogo, brief, dict(sel.nucleo), nivel)
+    util_min = banda.util_m2(pz, pisos, usar_minimo=True)
+    tope = _tope_util(envolvente, brief, factor, banda.no_util_m2(pz))
+    if util_min > tope + EPS:
+        return f"plantas: el núcleo mínimo ({util_min:.1f} m² útiles) supera el tope útil ({tope:.1f} m²)"
+    return plantas.asignar(catalogo, pz, pisos, huella_m2, factor).motivo
+
+
+def _computable_m2(envolvente: Envolvente, caso: Caso) -> float:
+    """Construida que cuenta para el índice de construcción (FAR), según reglas_computo."""
+    reglas = envolvente.reglas_computo
+    computable = caso.construida_m2
+    if not reglas.get("parqueadero_cuenta_ic", False):
+        computable -= caso.no_util_m2
+    if not reglas.get("escalera_cuenta_ic", True):
+        computable -= sum(caso.area_m2[t] * p.cantidad * caso.pisos
+                          for t, p in caso.piezas.items() if p.en_todas) / caso.factor_util
+    return computable
+
+
+def _advertencia_parqueaderos(catalogo: Catalogo, envolvente: Envolvente, piezas: dict) -> str | None:
+    hay = sum(p.cantidad for t, p in piezas.items() if catalogo.espacios[t].cuenta_como == ROL_PARQUEADERO)
+    minimo = int(envolvente.exigencias.get("parqueaderos_min", 0) or 0)
+    return f"parqueaderos_min sin cumplir: {hay} de {minimo}" if hay < minimo else None
+
+
+# --- casos -------------------------------------------------------------------------------
 
 def resolver_caso(catalogo: Catalogo, brief: Brief, envolvente: Envolvente, factores: Factores,
                   pisos: int, nivel: str) -> Caso:
@@ -50,72 +136,43 @@ def resolver_caso(catalogo: Catalogo, brief: Brief, envolvente: Envolvente, fact
     if not envolvente.edificable:
         caso.motivo = f"envolvente: {envolvente.motivo or 'el lote no es edificable'}"
         return caso
-    f = capacidad.factor_util(factores, pisos)
-    caso.factor_util = f
+    f = caso.factor_util = capacidad.factor_util(factores, pisos)
     sel = espacios.armar(catalogo, brief, pisos)
     caso.advertencias.extend(sel.advertencias)
 
     # Forma (crítica 2): el núcleo que no cabe tumba el caso; un opcional se descarta.
+    elegibles_por_nivel, avisos = _elegibles_por_nivel(catalogo, sel, envolvente.ancho_util_m, nivel)
+    caso.advertencias.extend(avisos)
+    caso.banda_util_m2 = _banda(catalogo, brief, sel, elegibles_por_nivel, pisos)
     fuera_nucleo = forma.no_caben(catalogo, sel.nucleo, envolvente.ancho_util_m)
-    elegibles_por_nivel = {}
-    for n in NIVELES:
-        eleg = espacios.elegibles(catalogo, sel, n)
-        fuera = dict(forma.no_caben(catalogo, eleg, envolvente.ancho_util_m))
-        if n == nivel:
-            for t in eleg:
-                if t in fuera:
-                    caso.advertencias.append(
-                        f"geometría: {t} descartado (necesita {fuera[t]:.2f} m de ancho y el lote tiene "
-                        f"{envolvente.ancho_util_m:.2f} m)")
-        eleg = [t for t in eleg if t not in fuera]
-        elegibles_por_nivel[n] = espacios.dependencias_cumplibles(catalogo, set(sel.nucleo), eleg)
-
-    piezas_banda = {n: espacios.piezas(catalogo, brief, _tipos_nivel(catalogo, sel, elegibles_por_nivel[n]), n)
-                    for n in NIVELES}
-    piezas_banda["min"] = espacios.piezas(catalogo, brief, dict(sel.nucleo), "min")
-    caso.banda_util_m2 = banda.banda(piezas_banda, pisos)
-
     if fuera_nucleo:
         caso.motivo = "geometría: " + "; ".join(
             f"{t} necesita {req:.2f} m de ancho y el lote tiene {envolvente.ancho_util_m:.2f} m"
             for t, req in fuera_nucleo)
         return caso
 
-    bruta = {i: capacidad.huella_piso_m2(envolvente, i) * f for i in range(1, pisos + 1)}
-
-    def tope_util(no_util: float) -> float:
-        tope = capacidad.tope_util_lote_m2(envolvente, f, no_util)
-        tope_brief = capacidad.tope_util_brief_m2(brief, f, no_util)
-        return tope if tope_brief is None else min(tope, tope_brief)
-
-    factible = plantas.verificador(catalogo, brief, pisos, nivel, bruta, f, tope_util)
+    # Selección de opcionales (crítica 5).
+    huella = {i: capacidad.huella_piso_m2(envolvente, i) for i in range(1, pisos + 1)}
+    factible = verificador(catalogo, brief, pisos, nivel, huella, f,
+                           lambda no_util: _tope_util(envolvente, brief, f, no_util))
     candidatos = {t: sel.opcionales[t] for t in elegibles_por_nivel[nivel]}
     r = mochila.seleccionar(catalogo, sel.nucleo, candidatos, factible)
     if r is None:
-        pz = espacios.piezas(catalogo, brief, dict(sel.nucleo), nivel)
-        util_min = banda.util_m2(pz, pisos, usar_minimo=True)
-        tope = tope_util(banda.no_util_m2(pz))
-        if util_min > tope + 1e-9:
-            caso.motivo = (f"plantas: el núcleo mínimo ({util_min:.1f} m² útiles) supera el tope útil "
-                           f"({tope:.1f} m²)")
-        else:
-            caso.motivo = plantas.asignar(catalogo, pz, pisos, bruta, f).motivo
+        caso.motivo = _motivo_no_viable(catalogo, brief, envolvente, sel, pisos, nivel, huella, f)
         return caso
+
+    # Reparto del sobrante (crítica 6).
+    pz = espacios.piezas(catalogo, brief, _con_elegidos(sel, r.elegidos), nivel)
+    asig = r.asignacion
+    cap = {i: capacidad.capacidad_util_m2(envolvente, i, asig.no_util_m2[i], f) for i in huella}
+    no_util = banda.no_util_m2(pz)
+    tope_lote, tope_brief = _topes(envolvente, brief, f, no_util)
+    rep = reparto.repartir(pz, asig.piso_de, pisos, cap, [tope_lote, tope_brief])
 
     caso.viable = True
     caso.metodo_seleccion = r.metodo
     caso.opcionales_elegidos = r.elegidos
     caso.puntaje = r.puntaje
-    tipos = dict(sel.nucleo)
-    tipos.update({t: sel.opcionales[t] for t in r.elegidos})
-    pz = espacios.piezas(catalogo, brief, tipos, nivel)
-    asig = r.asignacion
-    cap = {i: bruta[i] - asig.no_util_m2[i] * f for i in bruta}
-    no_util = banda.no_util_m2(pz)
-    tope_lote = capacidad.tope_util_lote_m2(envolvente, f, no_util)
-    tope_brief = capacidad.tope_util_brief_m2(brief, f, no_util)
-    rep = reparto.repartir(pz, asig.piso_de, pisos, cap, [tope_lote, tope_brief])
-
     caso.piezas = pz
     caso.piso_de = dict(asig.piso_de)
     caso.area_m2 = dict(rep.area_m2)
@@ -126,17 +183,9 @@ def resolver_caso(catalogo: Catalogo, brief: Brief, envolvente: Envolvente, fact
     caso.util_m2 = sum(rep.util_por_piso_m2.values())
     caso.no_util_m2 = no_util
     caso.construida_m2 = caso.util_m2 / f + no_util
-    computable = caso.construida_m2
-    if not envolvente.reglas_computo.get("parqueadero_cuenta_ic", False):
-        computable -= no_util
-    if not envolvente.reglas_computo.get("escalera_cuenta_ic", True):
-        computable -= sum(rep.area_m2[t] * p.cantidad * pisos for t, p in pz.items() if p.en_todas) / f
-    caso.computable_m2 = computable
-
-    parqueaderos = sum(p.cantidad for t, p in pz.items() if catalogo.espacios[t].cuenta_como == "parqueadero")
-    minimo = int(envolvente.exigencias.get("parqueaderos_min", 0) or 0)
-    if parqueaderos < minimo:
-        caso.advertencias.append(f"parqueaderos_min sin cumplir: {parqueaderos} de {minimo}")
+    caso.computable_m2 = _computable_m2(envolvente, caso)
+    if aviso := _advertencia_parqueaderos(catalogo, envolvente, pz):
+        caso.advertencias.append(aviso)
     return caso
 
 
@@ -145,7 +194,7 @@ def _monotonia(casos: list[Caso]) -> None:
     por_nivel = {c.nivel: c for c in casos if c.viable}
     for menor, mayor in (("min", "opt"), ("opt", "max"), ("min", "max")):
         a, b = por_nivel.get(menor), por_nivel.get(mayor)
-        if a and b and a.util_m2 > b.util_m2 + 1e-6:
+        if a and b and a.util_m2 > b.util_m2 + TOL_REDONDEO:
             b.advertencias.append(
                 f"monotonía rota: útil {mayor} ({b.util_m2:.1f} m²) < útil {menor} ({a.util_m2:.1f} m²)")
 

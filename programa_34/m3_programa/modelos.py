@@ -6,6 +6,16 @@ from dataclasses import dataclass, field
 NIVELES = ("min", "opt", "max")
 _INDICE_NIVEL = {"min": 0, "opt": 1, "max": 2}
 
+ROL_PARQUEADERO = "parqueadero"   # valor de `cuenta_como` que se compara con exigencias.parqueaderos_min
+
+EPS = 1e-9            # tolerancia para comparar áreas y anchos calculados con coma flotante
+TOL_REDONDEO = 1e-6   # tolerancia al redondear a 0,1 m² (absorbe errores como 13.299999…)
+
+
+def por_piso(pisos: int, valor: float = 0.0) -> dict:
+    """{1: valor, ..., pisos: valor}."""
+    return {i: valor for i in range(1, pisos + 1)}
+
 
 @dataclass(frozen=True)
 class Espacio:
@@ -20,10 +30,10 @@ class Espacio:
     nucleo: bool
     nucleo_desde_pisos: int | None
     existe_desde_pisos: int | None
-    cantidad: object            # int o {campo, min, max}
+    cantidad: int | dict        # entero, o {campo, min, max} tomado del brief
     requiere: tuple[str, ...]
     prioridad: int
-    activa: object              # True/False o {campo, min}
+    activa: bool | dict         # True/False, o {campo, min} tomado del brief
     habitable: bool
     computa_util: bool
     cuenta_como: str | None

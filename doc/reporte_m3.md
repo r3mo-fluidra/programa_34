@@ -108,6 +108,18 @@ Las tomé yo en esta revisión:
 - **Fuera de alcance, como acordamos.** El handler de Lambda, el almacén S3, SQS y CDK, y la prueba del handler
   con almacén local.
 
+## Limpieza del código (2026-12-07, revisión en local)
+
+Sin cambios de comportamiento: `03_programa.yaml` sale idéntico byte a byte en el ejemplo y en 5 variantes del brief, y pasan 55 pruebas (se agregó `test_cli_perfil_inexistente`).
+
+- `plantas.asignar` se dividió en una clase `_Asignador` con un método por grupo de planta; el código que ubica un espacio junto a su referencia ya no está repetido.
+- La capacidad usa un solo concepto: (huella del piso − área no útil) × factor. `asignar` recibe la huella, no "huella × factor".
+- `resolver_caso` se dividió en funciones con nombre (`_elegibles_por_nivel`, `_banda`, `_topes`, `_computable_m2`, `_advertencia_parqueaderos`, `_motivo_no_viable`); los topes se calculan en un solo lugar.
+- `verificador` pasó de `plantas.py` a `motor.py` (sin importación circular) y siempre recibe una función de tope.
+- El área de lo fijo se decide en un solo lugar (`Pieza.area_asignacion_m2`); `_dependientes` reemplaza el bucle de `excluir`.
+- Constantes comunes en `modelos.py`: `EPS`, `TOL_REDONDEO`, `ROL_PARQUEADERO` y la función `por_piso`.
+- El CLI reporta un perfil inexistente como error de validación (código 2), igual que los demás errores.
+
 ## Cómo correrlo en local
 
 ```bash

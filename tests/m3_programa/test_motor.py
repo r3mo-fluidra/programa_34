@@ -132,6 +132,18 @@ def test_cli_junta_errores(tmp_path, capsys):
     assert not (raiz / "proyectos" / "ejemplo" / "03_programa.yaml").exists()
 
 
+def test_cli_perfil_inexistente(tmp_path, capsys):
+    raiz = _copiar_repo(tmp_path)
+    ruta = raiz / "proyectos" / "ejemplo" / "00_brief.yaml"
+    ruta.write_text(ruta.read_text(encoding="utf-8").replace("perfil: california", "perfil: marte", 1),
+                    encoding="utf-8")
+    codigo = cli.main([str(raiz / "proyectos" / "ejemplo"), "--raiz", str(raiz), "--generado", GENERADO])
+    assert codigo == 2                                   # mismo camino que los demás errores de validación
+    err = capsys.readouterr().err
+    assert "datos/perfiles/marte/catalogo_espacios.yaml: (archivo)" in err
+    assert "datos/perfiles/marte/factores.yaml: (archivo)" in err
+
+
 def test_ancho_lote_angosto_falla_por_geometria(brief, envolvente, catalogo, factores):
     envolvente["ancho_util_m"] = 3.2
     s = _generar(brief, envolvente, catalogo, factores)

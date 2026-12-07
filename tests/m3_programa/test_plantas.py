@@ -13,8 +13,8 @@ def _asignar(brief, envolvente, catalogo, factores, pisos, nivel="min"):
         tipos[t] = sel.opcionales[t]
     pz = espacios.piezas(cat, br, tipos, nivel)
     f = capacidad.factor_util(fac, pisos)
-    bruta = {i: capacidad.huella_piso_m2(env, i) * f for i in range(1, pisos + 1)}
-    return cat, plantas.asignar(cat, pz, pisos, bruta, f)
+    huella = {i: capacidad.huella_piso_m2(env, i) for i in range(1, pisos + 1)}
+    return cat, plantas.asignar(cat, pz, pisos, huella, f)
 
 
 def test_dos_pisos(brief, envolvente, catalogo, factores):

@@ -1,7 +1,7 @@
 """Selección de opcionales (crítica 5)."""
 import pytest
 
-from programa_34.m3_programa import capacidad, espacios, mochila, modelos, plantas
+from programa_34.m3_programa import capacidad, espacios, mochila, modelos, motor
 from tests.m3_programa.conftest import construir
 
 
@@ -10,9 +10,9 @@ def _caso(brief, envolvente, catalogo, factores, pisos, nivel):
     sel = espacios.armar(cat, br, pisos)
     cands = espacios.dependencias_cumplibles(cat, set(sel.nucleo), espacios.elegibles(cat, sel, nivel))
     f = capacidad.factor_util(fac, pisos)
-    bruta = {i: capacidad.huella_piso_m2(env, i) * f for i in range(1, pisos + 1)}
+    huella = {i: capacidad.huella_piso_m2(env, i) for i in range(1, pisos + 1)}
     tope = capacidad.tope_util_lote_m2(env, f, 0.0)
-    fac_fn = plantas.verificador(cat, br, pisos, nivel, bruta, f, tope)
+    fac_fn = motor.verificador(cat, br, pisos, nivel, huella, f, lambda _: tope)
     return cat, sel, {t: sel.opcionales[t] for t in cands}, fac_fn
 
 
@@ -54,7 +54,7 @@ def _catalogo_sintetico(ancho_haz):
 def _sintetico(ancho_haz):
     cat = _catalogo_sintetico(ancho_haz)
     br = modelos.Brief(id="b", campos={}, forzar=(), excluir=(), tope_construida_m2=None)
-    fac_fn = plantas.verificador(cat, br, 1, "max", {1: 18.0}, 1.0, 1000.0)   # caben 8 m² de opcionales
+    fac_fn = motor.verificador(cat, br, 1, "max", {1: 18.0}, 1.0, lambda _: 1000.0)   # caben 8 m² de opcionales
     cands = {"grande": 1, "chico_a": 1, "chico_b": 1}
     return cat, cands, fac_fn
 

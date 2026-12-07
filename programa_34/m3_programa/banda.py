@@ -8,10 +8,8 @@ def util_m2(piezas: dict, pisos: int, usar_minimo: bool) -> float:
     for p in piezas.values():
         if not p.computa_util:
             continue
-        if p.en_todas:
-            total += p.area_min_m2 * pisos * p.cantidad
-        else:
-            total += (p.area_min_m2 if usar_minimo else p.area_nivel_m2) * p.cantidad
+        area = p.area_min_m2 if usar_minimo else p.area_nivel_m2   # en `todas` son iguales
+        total += area * p.cantidad * (pisos if p.en_todas else 1)
     return total
 
 

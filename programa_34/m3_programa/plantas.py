@@ -6,14 +6,14 @@ Al elegir el piso de una pieza se revisa junto con las que van en su misma plant
 (`misma_planta_que`), para no dejar al baño principal sin lugar junto a su dormitorio.
 `cualquiera` va al piso con mayor suma de relaciones con lo ya ubicado; desempata el
 espacio libre (más es mejor) y luego el número de piso menor. Siempre dentro de la capacidad.
+
+Capacidad útil libre de un piso = (huella del piso − área no útil del piso) × factor − útil ya ubicado.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from programa_34.m3_programa.modelos import Catalogo
-
-_EPS = 1e-9
+from programa_34.m3_programa.modelos import EPS, Catalogo, por_piso
 
 
 @dataclass
@@ -28,142 +28,136 @@ class Asignacion:
         return [t for t, p in self.piso_de.items() if p == piso or (isinstance(p, tuple) and piso in p)]
 
 
+class _NoCabe(Exception):
+    """Corta la asignación con el motivo `plantas: ...`."""
+
+
 def _orden(piezas: list) -> list:
     return sorted(piezas, key=lambda p: -p.area_min_m2 * p.cantidad)   # sorted es estable
 
 
-def asignar(catalogo: Catalogo, piezas: dict, pisos: int, capacidad_bruta_m2: dict,
-            factor: float) -> Asignacion:
-    """Asigna cada pieza a un piso usando su área de asignación.
+class _Asignador:
+    """Estado de una asignación: qué hay en cada piso y cuánto queda libre."""
 
-    `capacidad_bruta_m2[piso]` = huella del piso × factor, antes de restar lo no útil;
-    una pieza no útil consume área × factor de esa capacidad.
-    """
-    lista = list(piezas.values())
+    def __init__(self, catalogo: Catalogo, piezas: dict, pisos: int, huella_m2: dict, factor: float):
+        self.catalogo = catalogo
+        self.piezas = piezas
+        self.pisos = pisos
+        self.huella_m2 = huella_m2
+        self.factor = factor
+        self.asig = Asignacion(ok=True, util_m2=por_piso(pisos), no_util_m2=por_piso(pisos))
+        self.seguidores: dict[str, list] = {}
+        for q in self.con_referencia():
+            self.seguidores.setdefault(q.misma_planta_que, []).append(q)
 
-    def lista_misma():
-        return [p for p in lista if not p.en_todas and p.misma_planta_que in piezas]
+    # --- medidas -------------------------------------------------------------------------
+    def con_referencia(self) -> list:
+        """Piezas que van en la planta de otra que está presente."""
+        return [p for p in self.piezas.values() if not p.en_todas and p.misma_planta_que in self.piezas]
 
-    asig = Asignacion(ok=True, util_m2={i: 0.0 for i in range(1, pisos + 1)},
-                      no_util_m2={i: 0.0 for i in range(1, pisos + 1)})
-    usado = {i: 0.0 for i in range(1, pisos + 1)}
+    def libre(self, i: int) -> float:
+        """Capacidad útil que le queda al piso i."""
+        a = self.asig
+        return (self.huella_m2[i] - a.no_util_m2[i]) * self.factor - a.util_m2[i]
 
-    def libre(i: int) -> float:
-        return capacidad_bruta_m2[i] - usado[i]
+    def necesidad(self, p) -> float:
+        """Capacidad útil que consume la pieza: lo no útil quita huella, que vale área × factor."""
+        area = p.area_asignacion_m2 * p.cantidad
+        return area if p.computa_util else area * self.factor
 
-    def necesidad(p) -> float:
-        area = p.area_ocupada_m2() * p.cantidad
-        return area * factor if not p.computa_util else area
-
-    seguidores: dict[str, list] = {}
-    for q in lista_misma():
-        seguidores.setdefault(q.misma_planta_que, []).append(q)
-
-    def necesidad_bloque(p) -> float:
+    def necesidad_bloque(self, p) -> float:
         """La pieza más las que van en su misma planta (transitivo): se revisan juntas."""
-        total = necesidad(p)
-        for q in seguidores.get(p.tipo, []):
-            total += necesidad_bloque(q)
-        return total
+        return self.necesidad(p) + sum(self.necesidad_bloque(q) for q in self.seguidores.get(p.tipo, []))
 
-    def poner(p, i: int) -> None:
-        usado[i] += necesidad(p)
+    def cabe(self, p, i: int, bloque: bool = True) -> bool:
+        return (self.necesidad_bloque(p) if bloque else self.necesidad(p)) <= self.libre(i) + EPS
+
+    # --- cambios -------------------------------------------------------------------------
+    def poner(self, p, i: int) -> None:
+        area = p.area_asignacion_m2 * p.cantidad
         if p.computa_util:
-            asig.util_m2[i] += p.area_ocupada_m2() * p.cantidad
+            self.asig.util_m2[i] += area
         else:
-            asig.no_util_m2[i] += p.area_ocupada_m2() * p.cantidad
-        asig.piso_de[p.tipo] = i
+            self.asig.no_util_m2[i] += area
+        self.asig.piso_de[p.tipo] = i
 
-    def fallar(p, pisos_probados, detalle="") -> Asignacion:
-        libres = ", ".join(f"piso {i}: {libre(i):.1f}" for i in pisos_probados)
-        asig.ok = False
-        asig.motivo = (f"plantas: {p.tipo} ({necesidad(p):.1f} m²) no cabe{detalle}"
-                       f" (libre {libres} m²)")
-        return asig
+    def no_cabe(self, p, pisos_probados, detalle: str) -> _NoCabe:
+        libres = ", ".join(f"piso {i}: {self.libre(i):.1f}" for i in pisos_probados)
+        return _NoCabe(f"plantas: {p.tipo} ({self.necesidad(p):.1f} m²) no cabe{detalle} (libre {libres} m²)")
 
-    todas = _orden([p for p in lista if p.en_todas])
-    misma = lista_misma()
-    resto = [p for p in lista if not p.en_todas and p not in misma]
-    baja = _orden([p for p in resto if p.planta == "baja" or (pisos == 1 and p.planta == "alta")])
-    alta = _orden([p for p in resto if p.planta == "alta" and pisos > 1])
-    cualquiera = _orden([p for p in resto if p not in baja and p not in alta])
-    misma = _orden(misma)
+    # --- grupos --------------------------------------------------------------------------
+    def en_todas(self, p) -> None:
+        for i in range(1, self.pisos + 1):
+            if not self.cabe(p, i, bloque=False):
+                raise self.no_cabe(p, [i], f" en el piso {i}")
+        for i in range(1, self.pisos + 1):
+            self.asig.util_m2[i] += p.area_asignacion_m2 * p.cantidad
+        self.asig.piso_de[p.tipo] = tuple(range(1, self.pisos + 1))
 
-    for p in todas:
-        for i in range(1, pisos + 1):
-            if necesidad(p) > libre(i) + _EPS:
-                return fallar(p, [i], f" en el piso {i}")
-        for i in range(1, pisos + 1):
-            usado[i] += necesidad(p)
-            asig.util_m2[i] += p.area_ocupada_m2() * p.cantidad
-        asig.piso_de[p.tipo] = tuple(range(1, pisos + 1))
+    def en_baja(self, p) -> None:
+        if not self.cabe(p, 1):
+            raise self.no_cabe(p, [1], " en el piso 1")
+        self.poner(p, 1)
 
-    for p in baja:
-        if necesidad_bloque(p) > libre(1) + _EPS:
-            return fallar(p, [1], " en el piso 1")
-        poner(p, 1)
+    def en_alta(self, p) -> None:
+        for i in range(self.pisos, 0, -1):          # intenta el piso superior y baja si no cabe
+            if self.cabe(p, i):
+                self.poner(p, i)
+                return
+        raise self.no_cabe(p, list(range(self.pisos, 0, -1)), " en ningún piso")
 
-    for p in alta:
-        for i in range(pisos, 0, -1):          # intenta el piso superior y baja si no cabe
-            if necesidad_bloque(p) <= libre(i) + _EPS:
-                poner(p, i)
-                break
-        else:
-            return fallar(p, list(range(pisos, 0, -1)), " en ningún piso")
-
-    def colocar_cualquiera(p):
+    def en_cualquiera(self, p) -> None:
         candidatos = []
-        for i in range(1, pisos + 1):
-            if necesidad_bloque(p) <= libre(i) + _EPS:
-                afinidad = sum(catalogo.valor(p.tipo, t) for t in asig.tipos_en(i))
-                candidatos.append((-afinidad, -libre(i), i))
+        for i in range(1, self.pisos + 1):
+            if self.cabe(p, i):
+                afinidad = sum(self.catalogo.valor(p.tipo, t) for t in self.asig.tipos_en(i))
+                candidatos.append((-afinidad, -self.libre(i), i))
         if not candidatos:
-            return fallar(p, list(range(1, pisos + 1)), " en ningún piso")
-        poner(p, min(candidatos)[2])
-        return None
+            raise self.no_cabe(p, list(range(1, self.pisos + 1)), " en ningún piso")
+        self.poner(p, min(candidatos)[2])
 
-    diferidos = []
-    for p in misma:
-        ref = asig.piso_de.get(p.misma_planta_que)
+    def junto_a_referencia(self, p) -> bool:
+        """Pone la pieza en la planta de su referencia. False si la referencia aún no tiene planta."""
+        ref = self.asig.piso_de.get(p.misma_planta_que)
         if ref is None:
-            diferidos.append(p)
-            continue
-        if isinstance(ref, tuple):              # referencia en todas las plantas: cualquiera
-            if (r := colocar_cualquiera(p)) is not None:
-                return r
-            continue
-        if necesidad(p) > libre(ref) + _EPS:
-            return fallar(p, [ref], f" en el piso {ref} de {p.misma_planta_que}")
-        poner(p, ref)
+            return False
+        if isinstance(ref, tuple):                   # referencia en todas las plantas: cualquiera
+            self.en_cualquiera(p)
+            return True
+        if not self.cabe(p, ref, bloque=False):
+            raise self.no_cabe(p, [ref], f" en el piso {ref} de {p.misma_planta_que}")
+        self.poner(p, ref)
+        return True
 
-    for p in cualquiera:
-        if (r := colocar_cualquiera(p)) is not None:
-            return r
+    # --- recorrido -----------------------------------------------------------------------
+    def asignar(self) -> Asignacion:
+        lista = list(self.piezas.values())
+        misma = self.con_referencia()
+        resto = [p for p in lista if not p.en_todas and p not in misma]
+        baja = _orden([p for p in resto if p.planta == "baja" or (self.pisos == 1 and p.planta == "alta")])
+        alta = _orden([p for p in resto if p.planta == "alta" and self.pisos > 1])
+        cualquiera = _orden([p for p in resto if p not in baja and p not in alta])
+        try:
+            for p in _orden([p for p in lista if p.en_todas]):
+                self.en_todas(p)
+            for p in baja:
+                self.en_baja(p)
+            for p in alta:
+                self.en_alta(p)
+            diferidos = [p for p in _orden(misma) if not self.junto_a_referencia(p)]
+            for p in cualquiera:
+                self.en_cualquiera(p)
+            for p in diferidos:                      # su referencia era de `cualquiera`
+                self.junto_a_referencia(p)
+        except _NoCabe as e:
+            self.asig.ok = False
+            self.asig.motivo = str(e)
+        return self.asig
 
-    for p in diferidos:                         # su referencia era de `cualquiera`
-        ref = asig.piso_de.get(p.misma_planta_que)
-        if necesidad(p) > libre(ref) + _EPS:
-            return fallar(p, [ref], f" en el piso {ref} de {p.misma_planta_que}")
-        poner(p, ref)
-    return asig
 
+def asignar(catalogo: Catalogo, piezas: dict, pisos: int, huella_m2: dict, factor: float) -> Asignacion:
+    """Asigna cada pieza a un piso con su área de asignación.
 
-def verificador(catalogo: Catalogo, brief, pisos: int, nivel: str, capacidad_bruta_m2: dict,
-                factor: float, tope_util_m2):
-    """Función {tipo: cantidad} -> Asignacion | None para la mochila.
-
-    Factible = cabe por plantas con áreas mínimas y el útil mínimo no pasa el tope útil.
-    `tope_util_m2` es un número o una función del área no útil de la selección
-    (el tope del lote resta lo no útil cuando el parqueadero cuenta en el índice).
+    `huella_m2[piso]` = huella del piso (antes de restar lo no útil).
     """
-    from programa_34.m3_programa import banda, espacios
-
-    def factible(tipos: dict):
-        pz = espacios.piezas(catalogo, brief, tipos, nivel)
-        tope = tope_util_m2(banda.no_util_m2(pz)) if callable(tope_util_m2) else tope_util_m2
-        if banda.util_m2(pz, pisos, usar_minimo=True) > tope + _EPS:
-            return None
-        a = asignar(catalogo, pz, pisos, capacidad_bruta_m2, factor)
-        return a if a.ok else None
-
-    return factible
+    return _Asignador(catalogo, piezas, pisos, huella_m2, factor).asignar()

@@ -1,9 +1,7 @@
 """Chequeo de forma contra el ancho útil del lote (crítica 2)."""
 from __future__ import annotations
 
-from programa_34.m3_programa.modelos import Catalogo
-
-_EPS = 1e-9
+from programa_34.m3_programa.modelos import EPS, Catalogo
 
 
 def ancho_requerido_m(catalogo: Catalogo, tipo: str) -> float:
@@ -17,6 +15,6 @@ def no_caben(catalogo: Catalogo, tipos, ancho_util_m: float) -> list[tuple[str, 
     fuera = []
     for t in tipos:
         req = ancho_requerido_m(catalogo, t)
-        if req > ancho_util_m + _EPS:
+        if req > ancho_util_m + EPS:
             fuera.append((t, req))
     return fuera

@@ -1,7 +1,7 @@
 """Reparto del área sobrante (crítica 6)."""
 import pytest
 
-from programa_34.m3_programa import banda, capacidad, espacios, mochila, plantas, reparto
+from programa_34.m3_programa import capacidad, espacios, mochila, motor, reparto
 from tests.m3_programa.conftest import construir
 
 
@@ -10,15 +10,15 @@ def _repartir(brief, envolvente, catalogo, factores, pisos, nivel):
     sel = espacios.armar(cat, br, pisos)
     cands = espacios.dependencias_cumplibles(cat, set(sel.nucleo), espacios.elegibles(cat, sel, nivel))
     f = capacidad.factor_util(fac, pisos)
-    bruta = {i: capacidad.huella_piso_m2(env, i) * f for i in range(1, pisos + 1)}
+    huella = {i: capacidad.huella_piso_m2(env, i) for i in range(1, pisos + 1)}
     tope = capacidad.tope_util_lote_m2(env, f, 0.0)
     r = mochila.seleccionar(cat, sel.nucleo, {t: sel.opcionales[t] for t in cands},
-                            plantas.verificador(cat, br, pisos, nivel, bruta, f, tope))
+                            motor.verificador(cat, br, pisos, nivel, huella, f, lambda _: tope))
     tipos = dict(sel.nucleo)
     tipos.update({t: sel.opcionales[t] for t in r.elegidos})
     pz = espacios.piezas(cat, br, tipos, nivel)
     a = r.asignacion
-    cap = {i: bruta[i] - a.no_util_m2[i] * f for i in bruta}
+    cap = {i: capacidad.capacidad_util_m2(env, i, a.no_util_m2[i], f) for i in huella}
     rep = reparto.repartir(pz, a.piso_de, pisos, cap, [tope])
     return pz, cap, rep
 

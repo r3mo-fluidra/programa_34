@@ -51,6 +51,7 @@ class Seleccion:
 
 
 def _clausura(catalogo: Catalogo, tipos: set[str]) -> set[str]:
+    """Los tipos más todo lo que requieren (transitivo)."""
     resultado = set(tipos)
     pila = list(tipos)
     while pila:
@@ -59,6 +60,18 @@ def _clausura(catalogo: Catalogo, tipos: set[str]) -> set[str]:
             if r not in resultado:
                 resultado.add(r)
                 pila.append(r)
+    return resultado
+
+
+def _dependientes(catalogo: Catalogo, tipos: set[str]) -> set[str]:
+    """Los tipos más todo lo que depende de ellos (transitivo): lo inverso de `_clausura`.
+
+    Basta una pasada porque el orden topológico pone cada tipo después de lo que requiere.
+    """
+    resultado = set(tipos)
+    for t in catalogo.orden_topologico:
+        if any(r in resultado for r in catalogo.espacios[t].requiere):
+            resultado.add(t)
     return resultado
 
 
@@ -98,14 +111,7 @@ def armar(catalogo: Catalogo, brief: Brief, pisos: int) -> Seleccion:
             posibles[t] = max(1, posibles[t])
 
     # excluir: quita el tipo y todo lo que dependa de él
-    excluidos = set(brief.excluir)
-    cambio = True
-    while cambio:
-        cambio = False
-        for t in catalogo.orden_topologico:
-            if t not in excluidos and any(r in excluidos for r in catalogo.espacios[t].requiere):
-                excluidos.add(t)
-                cambio = True
+    excluidos = _dependientes(catalogo, set(brief.excluir))
     for t in catalogo.orden_topologico:
         if t in excluidos and t in nucleo:
             motivo = "excluido en el brief" if t in brief.excluir else "requiere un tipo excluido"
@@ -149,7 +155,7 @@ class Pieza:
     tipo: str
     cantidad: int
     area_min_m2: float      # por unidad (en `todas`: por piso)
-    area_nivel_m2: float    # por unidad, objetivo del nivel
+    area_nivel_m2: float    # por unidad: objetivo del nivel; en lo fijo, su área final
     planta: str | None
     misma_planta_que: str | None
     computa_util: bool
@@ -160,11 +166,10 @@ class Pieza:
         """No participa en el reparto: ocupa todas las plantas o no computa útil."""
         return self.en_todas or not self.computa_util
 
-    def area_ocupada_m2(self) -> float:
-        """Área por unidad que ocupa en la asignación: no útil y `todas` con su área fija."""
-        if not self.computa_util:
-            return self.area_nivel_m2
-        return self.area_min_m2
+    @property
+    def area_asignacion_m2(self) -> float:
+        """Área por unidad con la que se asigna a una planta: lo fijo con su área final, el resto con la mínima."""
+        return self.area_nivel_m2 if self.fija else self.area_min_m2
 
 
 def piezas(catalogo: Catalogo, brief: Brief, tipos: dict, nivel: str) -> dict:
@@ -175,12 +180,8 @@ def piezas(catalogo: Catalogo, brief: Brief, tipos: dict, nivel: str) -> dict:
             continue
         e = catalogo.espacios[t]
         amin = e.area("min")
-        if e.en_todas:
-            anivel = amin                 # la escalera se queda en su mínimo por piso
-        elif not e.computa_util:
-            anivel = e.area(nivel)        # el garaje toma el área de su nivel
-        else:
-            anivel = e.area(nivel)
+        # `todas` se queda en su mínimo por piso; lo demás (también lo no útil) va al área del nivel
+        anivel = amin if e.en_todas else e.area(nivel)
         resultado[t] = Pieza(tipo=t, cantidad=tipos[t], area_min_m2=amin, area_nivel_m2=anivel,
                              planta=planta_efectiva(e, brief.campos), misma_planta_que=e.misma_planta_que,
                              computa_util=e.computa_util, en_todas=e.en_todas)

@@ -2,7 +2,7 @@
 
 Rama `m4-variantes`, 2026-12-07 (sesión automática programada, sin supervisión).
 
-**Estado general:** etapas 1 a 6 hechas; falta la "Revisión final" del handoff. Las pruebas pasan
+**Estado general:** listo para revisar. Etapas 1 a 6 y la revisión final hechas. Las pruebas pasan
 (109 de 109: 55 del módulo 3 y 54 del módulo 4). No se tocó `main`, no se hizo merge ni se abrió pull request.
 
 ## Qué se hizo
@@ -14,7 +14,19 @@ Rama `m4-variantes`, 2026-12-07 (sesión automática programada, sin supervisió
 | 3 | Fusiones (D1, D2, D3) y combinación de alternativas | `1ff37b2` |
 | 4 | Intercambios (D6, D6b) | `6b5e0c7` |
 | 5 | Implantación, deduplicación global, selección de máxima diversidad | `4d5fc2a` |
-| 6 | `motor.py`, `salida.py`, CLI, README, `proyectos/ejemplo/04_variantes.yaml` y este reporte | commit de la etapa 6 |
+| 6 | `motor.py`, `salida.py`, CLI, README, `proyectos/ejemplo/04_variantes.yaml` y este reporte | `8d9d411` |
+| Revisión final | Diseño contra código, determinismo del CLI, conteos del ejemplo; sin correcciones | commit de la revisión |
+
+## Verificación de la revisión final
+
+| Regla | Resultado | Cómo |
+|---|---|---|
+| Mismos bytes en dos corridas | Cumple | Dos corridas del CLI con `--generado 2026-12-07T00:00:00Z` comparadas con `cmp`; sin `--generado` solo cambia `meta.generado` |
+| 24 variantes, 4 por programa, sin duplicados | Cumple | Salida del CLI y `test_ejemplo_24_variantes_sin_duplicados` |
+| Cada ópt/máx con sus 4 grafos e implantaciones variadas | Cumple | Tabla de abajo y `test_diversidad_opt_y_max` |
+| Sin ids del catálogo en el código | Cumple | `test_codigo_no_conoce_ids` y grep de todos los ids (tampoco aparecen en comentarios) |
+| Solo el CLI hace I/O | Cumple | `test_nucleo_sin_io` |
+| Nada de AWS; dependencias | Cumple | Solo `pyyaml`, `pytest` y `networkx==3.6.1` |
 
 ## Resultado del ejemplo
 
@@ -98,7 +110,7 @@ implantaciones cada uno.
 
 ## Pendientes
 
-- Revisión final del handoff (siguiente sesión).
+- Revisión del usuario y merge de `m4-variantes` a `main` (no se hizo).
 - Trabajo futuro del handoff (no hecho a propósito): exportar diagramas de burbujas, implantación con criterio
   solar y filtrar implantaciones por el ancho del lote.
 - Con el ejemplo los intercambios nunca aplican; solo están probados con datos sintéticos.

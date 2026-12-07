@@ -1,6 +1,6 @@
 """Modelos inmutables del módulo 4, construidos desde los dicts ya validados.
 
-Ningún modelo conoce ids de espacios: la escalera se reconoce porque su `planta` es una
+Ningún modelo conoce ids de espacios: el espacio de circulación vertical se reconoce porque su `planta` es una
 tupla de pisos, y las fusiones, intercambios e implantación salen del catálogo.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ class Espacio:
     tipo: str
     zona: str
     area_m2: float
-    planta: int | tuple[int, ...]   # tupla = ocupa varios pisos (la escalera)
+    planta: int | tuple[int, ...]   # tupla = ocupa varios pisos (circulación vertical)
     lado_min_m: float
     paso: str
     computa_util: bool

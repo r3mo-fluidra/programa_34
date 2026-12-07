@@ -1,0 +1,201 @@
+# Salida del módulo 4. No editar a mano: editar 03_programa.yaml o datos/perfiles/<perfil>/catalogo_espacios.yaml y volver a correr.
+meta:
+  esquema: variantes@1
+  modulo: 4
+  generado: '2026-12-07T17:10:34Z'
+  entradas:
+    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: b2bd1d482aff}
+    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 79038a9cfc8c}
+perfil: california
+resumen: {programas: 6, candidatos: 80, variantes: 24, duplicados: 0, descartadas: 0}
+variantes:
+- id: familia_tipo-p2-max-v1
+  programa: familia_tipo-p2-max
+  clave_grafo: e8400a63d2c6
+  puntaje_programa: 181.0
+  cambios: []
+  implantacion: {social_hacia: via, escalera: frontal}
+  rasgos: {apertura_social: 0, intercambios: 0, social_hacia: via, escalera: frontal}
+- id: familia_tipo-p2-max-v2
+  programa: familia_tipo-p2-max
+  clave_grafo: 5c37da9d46ac
+  puntaje_programa: 181.0
+  cambios:
+  - {fusionar: [cocina_1, sala_familiar_1], en: great_room_1, area_m2: 42.0, planta: 1}
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 41.0, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: central}
+  rasgos: {apertura_social: 2, intercambios: 0, social_hacia: fondo, escalera: central}
+- id: familia_tipo-p2-max-v3
+  programa: familia_tipo-p2-max
+  clave_grafo: bca31e98d9ee
+  puntaje_programa: 181.0
+  cambios:
+  - {fusionar: [cocina_1, sala_familiar_1], en: great_room_1, area_m2: 42.0, planta: 1}
+  implantacion: {social_hacia: via, escalera: lateral}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: via, escalera: lateral}
+- id: familia_tipo-p2-max-v4
+  programa: familia_tipo-p2-max
+  clave_grafo: 13addd16173a
+  puntaje_programa: 181.0
+  cambios:
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 41.0, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: frontal}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: fondo, escalera: frontal}
+- id: familia_tipo-p1-max-v1
+  programa: familia_tipo-p1-max
+  clave_grafo: 231dc10d132a
+  puntaje_programa: 166.0
+  cambios: []
+  implantacion: {social_hacia: via, escalera: null}
+  rasgos: {apertura_social: 0, intercambios: 0, social_hacia: via, escalera: null}
+- id: familia_tipo-p1-max-v2
+  programa: familia_tipo-p1-max
+  clave_grafo: 7b908b636db7
+  puntaje_programa: 166.0
+  cambios:
+  - {fusionar: [cocina_1, sala_familiar_1], en: great_room_1, area_m2: 30.4, planta: 1}
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 29.9, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: null}
+  rasgos: {apertura_social: 2, intercambios: 0, social_hacia: fondo, escalera: null}
+- id: familia_tipo-p1-max-v3
+  programa: familia_tipo-p1-max
+  clave_grafo: 6450000b13b7
+  puntaje_programa: 166.0
+  cambios:
+  - {fusionar: [cocina_1, sala_familiar_1], en: great_room_1, area_m2: 30.4, planta: 1}
+  implantacion: {social_hacia: via, escalera: null}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: via, escalera: null}
+- id: familia_tipo-p1-max-v4
+  programa: familia_tipo-p1-max
+  clave_grafo: b9ba215e8266
+  puntaje_programa: 166.0
+  cambios:
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 29.9, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: null}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: fondo, escalera: null}
+- id: familia_tipo-p2-opt-v1
+  programa: familia_tipo-p2-opt
+  clave_grafo: 061c1d01bce2
+  puntaje_programa: 164.0
+  cambios: []
+  implantacion: {social_hacia: via, escalera: frontal}
+  rasgos: {apertura_social: 0, intercambios: 0, social_hacia: via, escalera: frontal}
+- id: familia_tipo-p2-opt-v2
+  programa: familia_tipo-p2-opt
+  clave_grafo: f2f12f3fe038
+  puntaje_programa: 164.0
+  cambios:
+  - {fusionar: [cocina_1, sala_familiar_1], en: great_room_1, area_m2: 30.0, planta: 1}
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 29.0, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: central}
+  rasgos: {apertura_social: 2, intercambios: 0, social_hacia: fondo, escalera: central}
+- id: familia_tipo-p2-opt-v3
+  programa: familia_tipo-p2-opt
+  clave_grafo: 8e98821ad41e
+  puntaje_programa: 164.0
+  cambios:
+  - {fusionar: [cocina_1, sala_familiar_1], en: great_room_1, area_m2: 30.0, planta: 1}
+  implantacion: {social_hacia: via, escalera: lateral}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: via, escalera: lateral}
+- id: familia_tipo-p2-opt-v4
+  programa: familia_tipo-p2-opt
+  clave_grafo: f018585b19ad
+  puntaje_programa: 164.0
+  cambios:
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 29.0, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: frontal}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: fondo, escalera: frontal}
+- id: familia_tipo-p1-opt-v1
+  programa: familia_tipo-p1-opt
+  clave_grafo: d0136e806274
+  puntaje_programa: 152.5
+  cambios: []
+  implantacion: {social_hacia: via, escalera: null}
+  rasgos: {apertura_social: 0, intercambios: 0, social_hacia: via, escalera: null}
+- id: familia_tipo-p1-opt-v2
+  programa: familia_tipo-p1-opt
+  clave_grafo: e43f3c1974df
+  puntaje_programa: 152.5
+  cambios:
+  - {fusionar: [cocina_1, sala_familiar_1], en: great_room_1, area_m2: 30.0, planta: 1}
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 29.0, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: null}
+  rasgos: {apertura_social: 2, intercambios: 0, social_hacia: fondo, escalera: null}
+- id: familia_tipo-p1-opt-v3
+  programa: familia_tipo-p1-opt
+  clave_grafo: 04822f260447
+  puntaje_programa: 152.5
+  cambios:
+  - {fusionar: [cocina_1, sala_familiar_1], en: great_room_1, area_m2: 30.0, planta: 1}
+  implantacion: {social_hacia: via, escalera: null}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: via, escalera: null}
+- id: familia_tipo-p1-opt-v4
+  programa: familia_tipo-p1-opt
+  clave_grafo: b054cb0d556c
+  puntaje_programa: 152.5
+  cambios:
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 29.0, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: null}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: fondo, escalera: null}
+- id: familia_tipo-p2-min-v1
+  programa: familia_tipo-p2-min
+  clave_grafo: 668927c2f3f7
+  puntaje_programa: 147.5
+  cambios: []
+  implantacion: {social_hacia: via, escalera: frontal}
+  rasgos: {apertura_social: 0, intercambios: 0, social_hacia: via, escalera: frontal}
+- id: familia_tipo-p2-min-v2
+  programa: familia_tipo-p2-min
+  clave_grafo: 0b34999ddba6
+  puntaje_programa: 147.5
+  cambios:
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 23.0, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: central}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: fondo, escalera: central}
+- id: familia_tipo-p2-min-v3
+  programa: familia_tipo-p2-min
+  clave_grafo: 668927c2f3f7
+  puntaje_programa: 147.5
+  cambios: []
+  implantacion: {social_hacia: fondo, escalera: lateral}
+  rasgos: {apertura_social: 0, intercambios: 0, social_hacia: fondo, escalera: lateral}
+- id: familia_tipo-p2-min-v4
+  programa: familia_tipo-p2-min
+  clave_grafo: 0b34999ddba6
+  puntaje_programa: 147.5
+  cambios:
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 23.0, planta: 1}
+  implantacion: {social_hacia: via, escalera: lateral}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: via, escalera: lateral}
+- id: familia_tipo-p1-min-v1
+  programa: familia_tipo-p1-min
+  clave_grafo: 45ddaee62b55
+  puntaje_programa: 127.5
+  cambios: []
+  implantacion: {social_hacia: via, escalera: null}
+  rasgos: {apertura_social: 0, intercambios: 0, social_hacia: via, escalera: null}
+- id: familia_tipo-p1-min-v2
+  programa: familia_tipo-p1-min
+  clave_grafo: dc0c481764f3
+  puntaje_programa: 127.5
+  cambios:
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 23.0, planta: 1}
+  implantacion: {social_hacia: fondo, escalera: null}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: fondo, escalera: null}
+- id: familia_tipo-p1-min-v3
+  programa: familia_tipo-p1-min
+  clave_grafo: 45ddaee62b55
+  puntaje_programa: 127.5
+  cambios: []
+  implantacion: {social_hacia: fondo, escalera: null}
+  rasgos: {apertura_social: 0, intercambios: 0, social_hacia: fondo, escalera: null}
+- id: familia_tipo-p1-min-v4
+  programa: familia_tipo-p1-min
+  clave_grafo: dc0c481764f3
+  puntaje_programa: 127.5
+  cambios:
+  - {fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 23.0, planta: 1}
+  implantacion: {social_hacia: via, escalera: null}
+  rasgos: {apertura_social: 1, intercambios: 0, social_hacia: via, escalera: null}
+duplicados: []
+descartadas: []

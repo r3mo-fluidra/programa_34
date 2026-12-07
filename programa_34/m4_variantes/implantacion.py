@@ -1,6 +1,6 @@
 """Combinaciones de implantación (`alternativas.implantacion` del catálogo) para un programa.
 
-Un parámetro cuyo nombre es un tipo de espacio del catálogo (la escalera) solo varía si el
+Un parámetro cuyo nombre es un tipo de espacio del catálogo (p. ej. el de circulación vertical) solo varía si el
 programa tiene ese tipo en varios pisos; si no, vale `None` (con 1 piso solo varía el resto).
 Así el código no conoce el nombre del parámetro ni el id del tipo.
 """

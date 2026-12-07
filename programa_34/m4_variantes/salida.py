@@ -1,0 +1,49 @@
+"""Serialización al esquema variantes@1 (dicts ordenados y redondeados)."""
+from __future__ import annotations
+
+from programa_34.comun.meta import construir_meta
+from programa_34.comun.yaml_io import volcar
+from programa_34.m4_variantes.seleccion import id_variante
+
+ESQUEMA = "variantes@1"
+MODULO = 4
+COMENTARIO = ("Salida del módulo 4. No editar a mano: editar 03_programa.yaml o "
+              "datos/perfiles/<perfil>/catalogo_espacios.yaml y volver a correr.")
+
+
+def _r3(x: float) -> float:
+    return round(x, 3) + 0.0
+
+
+def variante(c, n: int) -> dict:
+    """Fila de `variantes` para el candidato `c`, elegido en el lugar `n` de su programa."""
+    gv = c.grafo_variante
+    rasgos = {"apertura_social": gv.fusiones, "intercambios": gv.intercambios}
+    rasgos.update(c.implantacion)
+    return {
+        "id": id_variante(c.programa.id, n),
+        "programa": c.programa.id,
+        "clave_grafo": c.clave,
+        "puntaje_programa": _r3(c.programa.puntaje),
+        "cambios": [dict(x) for x in gv.cambios],
+        "implantacion": dict(c.implantacion),
+        "rasgos": rasgos,
+    }
+
+
+def construir(perfil: str, programas: int, resultado, generado: str, entradas: dict) -> dict:
+    variantes = [variante(c, n) for _, elegidos in resultado.elegidas
+                 for n, c in enumerate(elegidos, start=1)]
+    return {
+        "meta": construir_meta(ESQUEMA, MODULO, generado, entradas),
+        "perfil": perfil,
+        "resumen": {"programas": programas, "candidatos": resultado.candidatos, "variantes": len(variantes),
+                    "duplicados": len(resultado.duplicados), "descartadas": len(resultado.descartadas)},
+        "variantes": variantes,
+        "duplicados": [dict(x) for x in resultado.duplicados],
+        "descartadas": [dict(x) for x in resultado.descartadas],
+    }
+
+
+def a_yaml(variantes_dict: dict) -> str:
+    return volcar(variantes_dict, COMENTARIO)

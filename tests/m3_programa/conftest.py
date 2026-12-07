@@ -51,3 +51,10 @@ def factores():
 @pytest.fixture
 def archivos():
     return dict(ARCHIVOS)
+
+
+def construir(brief_d, envolvente_d, catalogo_d, factores_d):
+    """Modelos inmutables desde los dicts: (catalogo, brief, envolvente, factores)."""
+    from programa_34.m3_programa import modelos
+    return (modelos.catalogo_desde_dict(catalogo_d), modelos.briefs_desde_dict(brief_d)[0],
+            modelos.envolvente_desde_dict(envolvente_d), modelos.factores_desde_dict(factores_d))

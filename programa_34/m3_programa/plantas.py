@@ -149,16 +149,19 @@ def asignar(catalogo: Catalogo, piezas: dict, pisos: int, capacidad_bruta_m2: di
 
 
 def verificador(catalogo: Catalogo, brief, pisos: int, nivel: str, capacidad_bruta_m2: dict,
-                factor: float, tope_util_m2: float):
+                factor: float, tope_util_m2):
     """Función {tipo: cantidad} -> Asignacion | None para la mochila.
 
-    Factible = cabe por plantas con áreas mínimas y el útil mínimo no pasa `tope_util_m2`.
+    Factible = cabe por plantas con áreas mínimas y el útil mínimo no pasa el tope útil.
+    `tope_util_m2` es un número o una función del área no útil de la selección
+    (el tope del lote resta lo no útil cuando el parqueadero cuenta en el índice).
     """
     from programa_34.m3_programa import banda, espacios
 
     def factible(tipos: dict):
         pz = espacios.piezas(catalogo, brief, tipos, nivel)
-        if banda.util_m2(pz, pisos, usar_minimo=True) > tope_util_m2 + _EPS:
+        tope = tope_util_m2(banda.no_util_m2(pz)) if callable(tope_util_m2) else tope_util_m2
+        if banda.util_m2(pz, pisos, usar_minimo=True) > tope + _EPS:
             return None
         a = asignar(catalogo, pz, pisos, capacidad_bruta_m2, factor)
         return a if a.ok else None

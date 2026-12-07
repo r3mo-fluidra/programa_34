@@ -37,7 +37,8 @@ def _representar_dict(dumper, data):
 
 
 def _representar_lista(dumper, data):
-    flujo = (not data) or _es_fila(data)
+    # una lista de filas (listas o mapas) va en bloque, una fila por línea
+    flujo = (not data) or all(_es_escalar(v) for v in data)
     return dumper.represent_sequence("tag:yaml.org,2002:seq", data, flow_style=flujo)
 
 

@@ -1,0 +1,165 @@
+"""Motor completo, salida y CLI."""
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+
+from programa_34.comun.yaml_io import cargar
+from programa_34.m3_programa import __main__ as cli
+from programa_34.m3_programa.motor import generar_programa
+from programa_34.m3_programa.salida import a_yaml
+from tests.m3_programa.conftest import ARCHIVOS, RAIZ
+
+GENERADO = "2026-12-07T00:00:00Z"
+ENTRADAS = {k: {"archivo": v, "sha256_12": "000000000000"} for k, v in ARCHIVOS.items()}
+
+# Caso: (útil, garaje, construida, FAR sin garaje) — tabla del handoff
+ESPERADOS = {
+    (1, "min"): (80.5, 36.0, 134.2, 98.2),
+    (1, "opt"): (125.2, 40.0, 192.7, 152.7),
+    (1, "max"): (132.0, 48.0, 209.0, 161.0),
+    (2, "min"): (93.3, 36.0, 153.4, 117.4),
+    (2, "opt"): (136.2, 40.0, 211.3, 171.3),
+    (2, "max"): (206.9, 48.0, 308.3, 260.3),
+}
+
+
+def _generar(brief, envolvente, catalogo, factores):
+    return generar_programa(brief, envolvente, catalogo, factores, GENERADO, ENTRADAS)
+
+
+def _programa(salida, pisos, nivel):
+    return next(p for p in salida["programas"] if p["pisos"] == pisos and p["nivel"] == nivel)
+
+
+@pytest.mark.parametrize("pisos,nivel", sorted(ESPERADOS))
+def test_valores_esperados_del_ejemplo(brief, envolvente, catalogo, factores, pisos, nivel):
+    p = _programa(_generar(brief, envolvente, catalogo, factores), pisos, nivel)
+    util, garaje, construida, far = ESPERADOS[(pisos, nivel)]
+    assert p["viable"] is True
+    assert p["util_m2"] == pytest.approx(util, abs=0.1)
+    assert p["no_util_m2"] == pytest.approx(garaje, abs=0.1)
+    assert p["construida_m2"] == pytest.approx(construida, abs=0.1)
+    assert p["computable_m2"] == pytest.approx(far, abs=0.1)
+    assert p["computable_m2"] <= 278.7                     # area_construible_m2 del lote
+    assert p["metodo_seleccion"] == "completa"
+    assert p["advertencias"] == []
+    # la suma de los espacios útiles coincide con el útil del programa y de las plantas
+    suma = sum(e["area_m2"] for e in p["espacios"] if e["computa_util"])
+    assert suma == pytest.approx(p["util_m2"], abs=1e-6)
+    assert sum(pl["util_m2"] for pl in p["plantas"].values()) == pytest.approx(p["util_m2"], abs=1e-6)
+    for pl in p["plantas"].values():
+        assert pl["util_m2"] <= pl["capacidad_util_m2"] + 0.05
+
+
+def test_esquema_y_escalera(brief, envolvente, catalogo, factores):
+    s = _generar(brief, envolvente, catalogo, factores)
+    assert s["meta"]["esquema"] == "programa@3" and s["meta"]["modulo"] == 3
+    assert s["perfil"] == "california"
+    assert len(s["factibilidad"]) == 6
+    p1 = _programa(s, 1, "max")
+    assert p1["fraccion_reparto"] == pytest.approx(0.385, abs=0.001)
+    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 18.6
+    assert not any(isinstance(e["planta"], list) for e in p1["espacios"])
+    p2 = _programa(s, 2, "min")
+    esc = [e for e in p2["espacios"] if isinstance(e["planta"], list)]
+    assert len(esc) == 1 and esc[0]["area_por_piso_m2"] == 5.5 and esc[0]["area_m2"] == 11.0
+    assert esc[0]["planta"] == [1, 2]
+    ids = [e["id"] for e in p2["espacios"]]
+    assert len(ids) == len(set(ids))
+    assert all(re.fullmatch(r"[a-z_]+_\d+", i) for i in ids)
+    assert {"dorm_1", "dorm_2", "garaje_1", "garaje_2"} <= set(ids)
+
+
+def test_determinista_y_puro(brief, envolvente, catalogo, factores):
+    a = a_yaml(_generar(brief, envolvente, catalogo, factores))
+    b = a_yaml(_generar(brief, envolvente, catalogo, factores))
+    assert a == b
+    assert a.startswith("# Salida del módulo 3. No editar a mano")
+    assert "&" not in a and "*id" not in a           # sin anclas
+
+
+def _copiar_repo(tmp_path: Path) -> Path:
+    shutil.copytree(RAIZ / "datos", tmp_path / "datos")
+    (tmp_path / "proyectos" / "ejemplo").mkdir(parents=True)
+    for nombre in ("00_brief.yaml", "02_envolvente.yaml"):
+        shutil.copy(RAIZ / "proyectos" / "ejemplo" / nombre, tmp_path / "proyectos" / "ejemplo" / nombre)
+    return tmp_path
+
+
+def test_cli_dos_corridas_bytes_identicos(tmp_path, capsys):
+    raiz = _copiar_repo(tmp_path)
+    args = [str(raiz / "proyectos" / "ejemplo"), "--raiz", str(raiz), "--generado", GENERADO]
+    assert cli.main(args) == 0
+    primera = (raiz / "proyectos" / "ejemplo" / "03_programa.yaml").read_bytes()
+    assert cli.main(args) == 0
+    segunda = (raiz / "proyectos" / "ejemplo" / "03_programa.yaml").read_bytes()
+    assert primera == segunda
+    meta = cargar(primera)["meta"]
+    assert meta["generado"] == GENERADO
+    assert meta["entradas"]["catalogo"]["archivo"] == "datos/perfiles/california/catalogo_espacios.yaml"
+    assert all(re.fullmatch(r"[0-9a-f]{12}", e["sha256_12"]) for e in meta["entradas"].values())
+
+
+def test_cli_junta_errores(tmp_path, capsys):
+    raiz = _copiar_repo(tmp_path)
+    ruta = raiz / "datos" / "perfiles" / "california" / "catalogo_espacios.yaml"
+    texto = ruta.read_text(encoding="utf-8").replace("paso: atravesable, planta: baja, nucleo: true, cantidad: 1, "
+                                                     "requiere: [], prioridad: 10", "paso: volando, planta: baja, "
+                                                     "nucleo: true, cantidad: 1, requiere: [], prioridad: 10", 1)
+    ruta.write_text(texto, encoding="utf-8")
+    codigo = cli.main([str(raiz / "proyectos" / "ejemplo"), "--raiz", str(raiz), "--generado", GENERADO])
+    assert codigo == 2
+    err = capsys.readouterr().err
+    assert "datos/perfiles/california/catalogo_espacios.yaml: espacios.sala.paso" in err
+    assert not (raiz / "proyectos" / "ejemplo" / "03_programa.yaml").exists()
+
+
+def test_ancho_lote_angosto_falla_por_geometria(brief, envolvente, catalogo, factores):
+    envolvente["ancho_util_m"] = 3.2
+    s = _generar(brief, envolvente, catalogo, factores)
+    assert all(not f["viable"] and f["motivo"].startswith("geometría") for f in s["factibilidad"])
+
+
+def test_pisos_huella_chica_rechaza_dos_pisos(brief, envolvente, catalogo, factores):
+    envolvente["huella_max_m2"] = 50.0
+    envolvente["area_construible_m2"] = 500.0
+    envolvente["reglas_computo"]["parqueadero_cuenta_ic"] = False
+    s = _generar(brief, envolvente, catalogo, factores)
+    p2 = _programa(s, 2, "min")
+    assert not p2["viable"] and p2["motivo"].startswith("plantas")
+
+
+def test_tope_del_brief(brief, envolvente, catalogo, factores):
+    brief["briefs"][0]["tope_construida_m2"] = 150.0          # tope útil 150 × 0.795 = 119.25 en 2 pisos
+    s = _generar(brief, envolvente, catalogo, factores)
+    p = _programa(s, 2, "max")
+    assert p["viable"] and p["util_m2"] <= 150.0 * 0.795
+    assert p["presupuesto_util_m2"] == pytest.approx(119.2, abs=0.1)
+
+
+def test_no_edificable(brief, envolvente, catalogo, factores):
+    envolvente["edificable"] = False
+    envolvente["motivo"] = "lote en zona de riesgo"
+    s = _generar(brief, envolvente, catalogo, factores)
+    assert all(f["motivo"] == "envolvente: lote en zona de riesgo" for f in s["factibilidad"])
+
+
+def test_advertencias(brief, envolvente, catalogo, factores):
+    brief["briefs"][0]["campos"]["vehiculos"] = 1
+    brief["briefs"][0]["excluir"] = ["cuarto_maquinas"]
+    s = _generar(brief, envolvente, catalogo, factores)
+    adv = _programa(s, 1, "opt")["advertencias"]
+    assert "parqueaderos_min sin cumplir: 1 de 2" in adv
+    assert any(a.startswith("nucleo excluido: cuarto_maquinas") for a in adv)
+
+
+def test_codigo_no_conoce_ids(catalogo):
+    ids = set(catalogo["espacios"])
+    carpeta = RAIZ / "programa_34" / "m3_programa"
+    for ruta in carpeta.glob("*.py"):
+        texto = ruta.read_text(encoding="utf-8")
+        for i in ids:
+            assert not re.search(rf"['\"]{i}['\"]", texto), f"{ruta.name} menciona el id '{i}'"
+    assert "california" not in "".join(r.read_text(encoding="utf-8") for r in carpeta.glob("*.py"))

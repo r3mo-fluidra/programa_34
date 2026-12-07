@@ -1,20 +1,105 @@
 # Módulo 3 — Programa → `03_programa.yaml`
 
-**Entradas:** `00_brief.yaml` (`brief@3`: `tope_construida_m2` reemplaza a `presupuesto_construida_m2` del PDF; es un tope de área, no dinero), `02_envolvente.yaml`, `datos/perfiles/<perfil>/catalogo_espacios.yaml` y `datos/perfiles/<perfil>/factores.yaml`, donde `<perfil>` sale del campo `perfil` del brief (hoy `california`).
+**Entradas:** `00_brief.yaml` (`brief@3`: `perfil` y `tope_construida_m2`, que reemplaza a
+`presupuesto_construida_m2` del PDF; es un tope de área, no dinero), `02_envolvente.yaml`,
+`datos/perfiles/<perfil>/catalogo_espacios.yaml` (`catalogo@2`) y
+`datos/perfiles/<perfil>/factores.yaml`, donde `<perfil>` sale del campo `perfil` del brief.
 
-**Pasos** (por brief y por número de pisos de 1 a `pisos_max`):
-1. Validar el catálogo: dependencias sin ciclos, `min <= opt <= max`, valores conocidos.
-2. Calcular el factor útil y la capacidad útil por piso (crítica 1).
-3. Armar el núcleo, sumar `forzar` y quitar `excluir`.
-4. Elegir los espacios elegibles por nivel según `umbral_prioridad`.
-5. Hacer el chequeo de forma contra `ancho_util_m` (crítica 2).
-6. Calcular la banda desde el catálogo (crítica 3).
-7. Comprobar la viabilidad y el reparto por plantas.
-8. Seleccionar los opcionales: mochila con búsqueda en haz (crítica 5).
-9. Repartir el área sobrante (crítica 6).
+## Uso
 
-Incluye además `recalibrar` (crítica 4), que el módulo 7 usará.
+```bash
+pip install -r requirements.txt          # pyyaml y pytest (Python 3.12)
+python -m programa_34.m3_programa proyectos/ejemplo
+python -m programa_34.m3_programa proyectos/ejemplo --raiz . --generado 2026-12-07T00:00:00Z
+python -m pytest                         # pruebas en tests/m3_programa/
+```
 
-**Pruebas:** `test_pisos`, `test_ancho`, `test_banda_calculada`, `test_recalibrar`, `test_haz_vence_a_voraz`, `test_reparto_sobrante`.
+- `--raiz`: carpeta donde está `datos/` (por defecto, la actual). Las rutas de `meta.entradas` son relativas a ella.
+- `--generado`: fija `meta.generado` (para comparar corridas byte a byte).
+- Si la validación falla, imprime **todos** los errores (archivo, campo y lo esperado) y sale con código 2 sin escribir nada.
 
-**Uso previsto:** `python -m programa_34.m3_programa proyectos/<id>`
+## Arquitectura
+
+Solo `__main__.py` lee y escribe archivos; calcula `generado` y los `sha256_12` y se los pasa al núcleo.
+El resto recibe dicts y devuelve dicts, de forma determinista.
+
+| Archivo | Qué hace |
+|---|---|
+| `validacion.py` | Valida las 4 entradas y las reglas cruzadas; junta todos los errores |
+| `modelos.py` | Dataclasses inmutables y orden topológico de `requiere` / `misma_planta_que` |
+| `capacidad.py` | Factor útil, capacidad útil por piso y topes (crítica 1) |
+| `espacios.py` | Núcleo, opcionales, elegibles por nivel, `forzar` / `excluir` |
+| `forma.py` | `lado_min_m` (+ pasillo si el paso es propio) contra `ancho_util_m` (crítica 2) |
+| `banda.py` | Banda útil min/opt/max desde el catálogo (crítica 3) |
+| `plantas.py` | Asignación por plantas y factibilidad |
+| `mochila.py` | Opcionales: búsqueda completa o en haz (crítica 5) |
+| `reparto.py` | Reparto del sobrante con fracción común t (crítica 6) |
+| `motor.py` | `resolver_caso(...)` (un caso) y `generar_programa(...)` (todo el archivo) |
+| `salida.py` | Serialización al esquema `programa@3` |
+
+El código no conoce ids de espacios: la escalera se reconoce por `planta: todas`, el garaje por
+`cuenta_como: parqueadero`, lo no útil por `computa_util: false` y lo habitable por `habitable: true`.
+
+## Pasos (por brief, por número de pisos de 1 a `pisos_max` y por nivel min / opt / max)
+
+1. Validar: dependencias sin ciclos, `min <= opt <= max`, valores conocidos, habitables contra `norma_minimos`.
+2. Factor útil = 1 − (muros_pct + circulacion_pct) / 100. Capacidad útil del piso i =
+   (min(huella_max_m2, área del polígono del piso i) − no útil del piso) × factor.
+3. Núcleo: `nucleo`, `nucleo_desde_pisos` <= pisos, `forzar` con sus dependencias (pasa por encima de
+   `activa`), menos `excluir` y lo que dependa de ello. `existe_desde_pisos` quita el espacio.
+4. Elegibles del nivel: núcleo + opcionales activos con prioridad >= `umbral_prioridad[nivel]`.
+5. Forma: si un espacio del núcleo no cabe en el ancho, el caso no es viable (`geometría: ...`);
+   un opcional se descarta con advertencia.
+6. Banda: min = núcleo con áreas mínimas; opt y max = elegibles con las áreas del nivel.
+   La escalera cuenta siempre su área mínima en cada piso; lo no útil queda fuera.
+7. Plantas: `todas` → `baja` → `alta` → `misma_planta_que` → `cualquiera`, de mayor a menor área
+   mínima. `alta` intenta el piso superior y baja si no cabe. `cualquiera` va al piso con mayor suma
+   de relaciones con lo ya ubicado (desempate: más espacio libre, luego piso menor). Una pieza se
+   revisa junto con las que van en su misma planta. Si algo no cabe: `plantas: ...`.
+8. Opcionales: mochila con dependencias y capacidad por piso. Puntaje = Σ prioridad × cantidad +
+   `peso_afinidad` × Σ relaciones por par de tipos presentes. Búsqueda completa con
+   `max_opcionales_completa` candidatos o menos; si hay más, haz de ancho `ancho_haz`.
+9. Reparto: t = min(1, t de cada piso, t de los topes); área = min + t·(nivel − min), redondeada
+   hacia abajo a 0,1 m², devolviendo el residuo en pasos de 0,1 a los de mayor resto sin pasar el
+   área exacta del piso. Lo no útil toma el área de su nivel; la escalera, su mínimo por piso.
+10. Topes: útil del lote = `area_construible_m2` × factor (restando antes lo no útil si
+    `parqueadero_cuenta_ic`); útil del brief = `tope_construida_m2` × factor.
+
+## Salida (`programa@3`)
+
+```yaml
+# Salida del módulo 3. No editar a mano: ...
+meta: {esquema: programa@3, modulo: 3, generado, entradas: {brief, envolvente, catalogo, factores: {archivo, sha256_12}}}
+perfil: california
+factibilidad:                    # resumen, una fila por caso
+- {brief, pisos, nivel, viable, util_m2, construida_m2, motivo}
+programas:
+- id: familia_tipo-p2-opt        # <brief>-p<pisos>-<nivel>
+  brief, pisos, nivel, viable, motivo   # motivo empieza por geometría | plantas | envolvente
+  metodo_seleccion: completa     # completa | haz
+  opcionales_elegidos: [...]
+  puntaje                        # puntaje de la mochila
+  factor_util
+  fraccion_reparto               # t común del reparto (1.0 = todo en el área del nivel)
+  banda_util_m2: {min, opt, max}
+  presupuesto_util_m2            # min(banda del nivel, tope del lote, tope del brief)
+  util_m2                        # suma de los espacios con computa_util: true
+  no_util_m2                     # garaje y demás computa_util: false
+  construida_m2                  # util / factor + no útil
+  computable_m2                  # construida que cuenta en el índice (FAR): sin lo no útil si
+                                 # parqueadero_cuenta_ic es false; sin la escalera si escalera_cuenta_ic es false
+  alcance_banda_pct              # util / banda del nivel × 100
+  plantas: {1: {util_m2, no_util_m2, capacidad_util_m2}, ...}
+  espacios:                      # una fila por unidad, id <tipo>_<n>
+  - {id, tipo, zona, area_m2, planta, lado_min_m, paso, computa_util, cuenta_como}
+  - {id: escalera_1, ..., area_por_piso_m2: 5.5, area_m2: 11.0, planta: [1, 2], ...}
+  relaciones:                    # pares de unidades con relación distinta de nula
+  - [sala_1, comedor_1, directa]
+  advertencias: []               # parqueaderos_min, núcleo excluido, monotonía, geometría, forzar
+```
+
+## Pruebas
+
+`tests/m3_programa/`: validación, etapa 2 (pisos, ancho, banda calculada), plantas, mochila
+(`test_haz_vence_a_voraz`), reparto (`test_reparto_sobrante`) y motor (6 casos del ejemplo,
+determinismo byte a byte, CLI). `recalibrar` (crítica 4) queda para después.

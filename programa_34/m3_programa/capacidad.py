@@ -42,8 +42,11 @@ def tope_util_lote_m2(env: Envolvente, factor: float, no_util_m2: float) -> floa
     return base * factor
 
 
-def tope_util_brief_m2(brief: Brief, factor: float) -> float | None:
-    """tope_construida_m2 × factor (regla del handoff); None si el brief no pone tope."""
+def tope_util_brief_m2(brief: Brief, factor: float, no_util_m2: float) -> float | None:
+    """(tope_construida_m2 − área no útil) × factor; None si el brief no pone tope.
+
+    La construida incluye lo no útil (el garaje), así que se resta antes de aplicar el factor.
+    """
     if brief.tope_construida_m2 is None:
         return None
-    return float(brief.tope_construida_m2) * factor
+    return (float(brief.tope_construida_m2) - no_util_m2) * factor

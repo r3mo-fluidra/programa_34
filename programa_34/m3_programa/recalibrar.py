@@ -14,7 +14,7 @@ from __future__ import annotations
 import copy
 
 CAMPOS = ("muros_pct", "circulacion_pct")
-FUENTE = "recalibrado"
+FUENTE = "calibrado"            # valores permitidos: supuesto | calibrado | norma
 
 
 def _redondear(x: float) -> float:

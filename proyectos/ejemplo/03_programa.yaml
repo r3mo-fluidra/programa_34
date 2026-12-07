@@ -2,7 +2,7 @@
 meta:
   esquema: programa@3
   modulo: 3
-  generado: '2026-12-07T05:56:18Z'
+  generado: '2026-12-07T16:12:10Z'
   entradas:
     brief: {archivo: proyectos/ejemplo/00_brief.yaml, sha256_12: db2896e0a6eb}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: f1a7c01b7647}
@@ -29,7 +29,7 @@ programas:
   factor_util: 0.82
   fraccion_reparto: 1.0
   banda_util_m2: {min: 80.5, opt: 125.2, max: 179.9}
-  presupuesto_util_m2: 80.5
+  tope_util_m2: 80.5
   util_m2: 80.5
   no_util_m2: 36.0
   construida_m2: 134.2
@@ -86,7 +86,7 @@ programas:
   factor_util: 0.82
   fraccion_reparto: 1.0
   banda_util_m2: {min: 80.5, opt: 125.2, max: 179.9}
-  presupuesto_util_m2: 125.2
+  tope_util_m2: 125.2
   util_m2: 125.2
   no_util_m2: 40.0
   construida_m2: 192.7
@@ -150,7 +150,7 @@ programas:
   factor_util: 0.82
   fraccion_reparto: 0.385
   banda_util_m2: {min: 80.5, opt: 125.2, max: 179.9}
-  presupuesto_util_m2: 179.9
+  tope_util_m2: 179.9
   util_m2: 132.0
   no_util_m2: 48.0
   construida_m2: 209.0
@@ -220,7 +220,7 @@ programas:
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 93.3, opt: 136.2, max: 206.9}
-  presupuesto_util_m2: 93.3
+  tope_util_m2: 93.3
   util_m2: 93.3
   no_util_m2: 36.0
   construida_m2: 153.4
@@ -282,7 +282,7 @@ programas:
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 93.3, opt: 136.2, max: 206.9}
-  presupuesto_util_m2: 136.2
+  tope_util_m2: 136.2
   util_m2: 136.2
   no_util_m2: 40.0
   construida_m2: 211.3
@@ -349,7 +349,7 @@ programas:
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 93.3, opt: 136.2, max: 206.9}
-  presupuesto_util_m2: 206.9
+  tope_util_m2: 206.9
   util_m2: 206.9
   no_util_m2: 48.0
   construida_m2: 308.3

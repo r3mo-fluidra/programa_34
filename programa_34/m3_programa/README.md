@@ -83,7 +83,7 @@ programas:
   factor_util
   fraccion_reparto               # t común del reparto (1.0 = todo en el área del nivel)
   banda_util_m2: {min, opt, max}
-  presupuesto_util_m2            # min(banda del nivel, tope del lote, tope del brief)
+  tope_util_m2                   # min(banda del nivel, tope del lote, tope del brief)
   util_m2                        # suma de los espacios con computa_util: true
   no_util_m2                     # garaje y demás computa_util: false
   construida_m2                  # util / factor + no útil
@@ -117,4 +117,4 @@ nuevo = recalibrar(factores, [{"pisos": 2, "muros_pct": 9.5, "circulacion_pct": 
 - Devuelve una copia: no modifica la entrada ni escribe archivos. Escribir `factores.yaml`
   (con control de concurrencia) le toca al adaptador del módulo 7.
 - Cada campo que cambia agrega a `historial` `{fecha, pisos, campo, antes, medido, despues, plantas_usadas}`
-  y el piso queda con `fuente: recalibrado`. Los pisos sin medidas no cambian.
+  y el piso queda con `fuente: calibrado`. Los pisos sin medidas no cambian.

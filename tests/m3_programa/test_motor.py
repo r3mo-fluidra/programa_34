@@ -148,11 +148,12 @@ def test_pisos_huella_chica_rechaza_dos_pisos(brief, envolvente, catalogo, facto
 
 
 def test_tope_del_brief(brief, envolvente, catalogo, factores):
-    brief["briefs"][0]["tope_construida_m2"] = 150.0          # tope útil 150 × 0.795 = 119.25 en 2 pisos
+    brief["briefs"][0]["tope_construida_m2"] = 250.0          # (250 − 48 de garaje) × 0.795 = 160.6 útiles en 2 pisos
     s = _generar(brief, envolvente, catalogo, factores)
     p = _programa(s, 2, "max")
-    assert p["viable"] and p["util_m2"] <= 150.0 * 0.795
-    assert p["presupuesto_util_m2"] == pytest.approx(119.2, abs=0.1)
+    assert p["viable"] and p["tope_util_m2"] == pytest.approx(160.6, abs=0.1)
+    assert p["util_m2"] <= p["tope_util_m2"]
+    assert p["construida_m2"] <= 250.0 + 0.1                # el garaje ya no deja pasar el tope
 
 
 def test_no_edificable(brief, envolvente, catalogo, factores):

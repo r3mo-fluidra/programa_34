@@ -66,7 +66,7 @@ def programa(catalogo, caso) -> dict:
         "factor_util": _r3(caso.factor_util) if caso.factor_util else None,
         "fraccion_reparto": _r3(caso.fraccion_reparto),
         "banda_util_m2": {k: _r1(v) for k, v in caso.banda_util_m2.items()},
-        "presupuesto_util_m2": _r1(caso.presupuesto_util_m2),
+        "tope_util_m2": _r1(caso.tope_util_m2),
         "util_m2": _r1(caso.util_m2),
         "no_util_m2": _r1(caso.no_util_m2),
         "construida_m2": _r1(caso.construida_m2),

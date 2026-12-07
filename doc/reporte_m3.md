@@ -81,7 +81,7 @@ Las tomó la sesión de madrugada (detalle en `programa_34/m3_programa/README.md
 8. Si el garaje del nivel no cabe, el caso sale no viable con motivo `plantas`.
 9. **FAR.** Se reporta en el campo `computable_m2`, que respeta `parqueadero_cuenta_ic` y `escalera_cuenta_ic`.
 10. **Campos extra en `programa@3`.** `brief`, `opcionales_elegidos`, `puntaje`, `factor_util`,
-    `fraccion_reparto` y `presupuesto_util_m2`; por espacio, `paso`, `computa_util` y `cuenta_como`.
+    `fraccion_reparto` y `tope_util_m2` (antes `presupuesto_util_m2`); por espacio, `paso`, `computa_util` y `cuenta_como`.
 11. **`forzar` y `excluir`.** `forzar` no pasa por encima de `existe_desde_pisos` (da una advertencia).
     `excluir` también quita lo que depende del espacio excluido.
 12. Si un piso no tiene polígono, se usa `poligono_edificable_m`, y si tampoco existe, `huella_max_m2`.
@@ -93,16 +93,13 @@ Las tomé yo en esta revisión:
 15. **`recalibrar` en el módulo 3.** Está en `programa_34/m3_programa/recalibrar.py`, como dice el handoff: es una
     función pura y escribir el archivo le toca al módulo 7. Firma: `recalibrar(factores, mediciones, fecha) -> dict`.
     Recibe una fila por planta que pasó, promedia por número de pisos, redondea a 0,001, marca el piso con
-    `fuente: recalibrado` y no agrega historial si un campo no cambia.
+    `fuente: calibrado` y no agrega historial si un campo no cambia.
 16. **`test_nucleo_sin_io`.** Durante `generar_programa`, la prueba hace fallar cualquier intento de `open` o de
     leer o escribir un `Path`.
 
 ## Pendientes y riesgos
 
-- **Tope del brief (decisión del dueño).** Hoy el tope útil es `tope_construida_m2` × factor, como dice el handoff.
-  Pero la construida incluye el garaje, así que con un tope de 300 y un garaje de 48 la construida puede llegar a
-  348. Lo coherente parece ser (`tope_construida_m2` − no útil) × factor. No afecta al ejemplo, porque su tope
-  es `null`.
+- **Tope del brief: resuelto el 2026-12-07.** Ahora es (`tope_construida_m2` − no útil) × factor, y el campo de salida se llama `tope_util_m2`.
 - **El haz no se prueba con el ejemplo.** El ejemplo tiene a lo más 6 opcionales, así que siempre usa la búsqueda
   completa. El haz solo se prueba con el caso sintético.
 - No se valida `meta.esquema` de las entradas (por ejemplo, exigir `brief@3` y `catalogo@2`).

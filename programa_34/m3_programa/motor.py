@@ -20,7 +20,7 @@ class Caso:
     motivo: str | None = None
     factor_util: float = 0.0
     banda_util_m2: dict = field(default_factory=dict)
-    presupuesto_util_m2: float | None = None
+    tope_util_m2: float | None = None
     metodo_seleccion: str | None = None
     opcionales_elegidos: tuple = ()
     puntaje: float | None = None
@@ -82,10 +82,10 @@ def resolver_caso(catalogo: Catalogo, brief: Brief, envolvente: Envolvente, fact
         return caso
 
     bruta = {i: capacidad.huella_piso_m2(envolvente, i) * f for i in range(1, pisos + 1)}
-    tope_brief = capacidad.tope_util_brief_m2(brief, f)
 
     def tope_util(no_util: float) -> float:
         tope = capacidad.tope_util_lote_m2(envolvente, f, no_util)
+        tope_brief = capacidad.tope_util_brief_m2(brief, f, no_util)
         return tope if tope_brief is None else min(tope, tope_brief)
 
     factible = plantas.verificador(catalogo, brief, pisos, nivel, bruta, f, tope_util)
@@ -113,13 +113,14 @@ def resolver_caso(catalogo: Catalogo, brief: Brief, envolvente: Envolvente, fact
     cap = {i: bruta[i] - asig.no_util_m2[i] * f for i in bruta}
     no_util = banda.no_util_m2(pz)
     tope_lote = capacidad.tope_util_lote_m2(envolvente, f, no_util)
+    tope_brief = capacidad.tope_util_brief_m2(brief, f, no_util)
     rep = reparto.repartir(pz, asig.piso_de, pisos, cap, [tope_lote, tope_brief])
 
     caso.piezas = pz
     caso.piso_de = dict(asig.piso_de)
     caso.area_m2 = dict(rep.area_m2)
     caso.fraccion_reparto = rep.fraccion
-    caso.presupuesto_util_m2 = min(x for x in (caso.banda_util_m2[nivel], tope_lote, tope_brief) if x is not None)
+    caso.tope_util_m2 = min(x for x in (caso.banda_util_m2[nivel], tope_lote, tope_brief) if x is not None)
     caso.plantas = {i: {"util_m2": rep.util_por_piso_m2[i], "no_util_m2": asig.no_util_m2[i],
                         "capacidad_util_m2": cap[i]} for i in range(1, pisos + 1)}
     caso.util_m2 = sum(rep.util_por_piso_m2.values())

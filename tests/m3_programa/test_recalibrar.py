@@ -18,7 +18,7 @@ def test_recalibrar(factores):
     # medido = promedio de las plantas: muros 9,5; circulación 13,0
     assert f2["muros_pct"] == pytest.approx((1 - alfa) * 8.5 + alfa * 9.5)
     assert f2["circulacion_pct"] == pytest.approx((1 - alfa) * 12.0 + alfa * 13.0)
-    assert f2["fuente"] == "recalibrado"
+    assert f2["fuente"] == "calibrado"
     assert nuevo["factores"][1] == original["factores"][1]   # sin medidas, sin cambio
     assert nuevo["historial"] == [
         {"fecha": "2026-12-07", "pisos": 2, "campo": "muros_pct", "antes": 8.5, "medido": 9.5,

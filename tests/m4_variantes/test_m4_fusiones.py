@@ -1,0 +1,127 @@
+import pytest
+
+from programa_34.m4_variantes import modelos
+from programa_34.m4_variantes.alternativas import Aplicada, Descarte, aplicar_fusion, estado_inicial, grafos_de_programa
+
+from apoyo_m4 import programa_por_id
+
+
+def _modelos(programa_d, catalogo_d, sufijo):
+    return modelos.programa_desde_dict(programa_por_id(programa_d, sufijo)), modelos.catalogo_desde_dict(catalogo_d)
+
+
+def _fusion(cat, i):
+    return cat.alternativas.fusiones[i]
+
+
+def _rels(estado, nodo):
+    return {(b if a == nodo else a): r for a, b, r in estado.relaciones if nodo in (a, b)}
+
+
+@pytest.mark.parametrize("sufijo, n", [("p1-min", 2), ("p1-opt", 4), ("p1-max", 4),
+                                       ("p2-min", 2), ("p2-opt", 4), ("p2-max", 4)])
+def test_grafos_del_ejemplo(programa, catalogo, sufijo, n):
+    p, cat = _modelos(programa, catalogo, sufijo)
+    grafos, descartadas = grafos_de_programa(p, cat)
+    assert len(grafos) == n and descartadas == []
+    assert grafos[0].alternativas == () and grafos[0].cambios == ()
+    if n == 4:
+        f0, f1 = (f.id for f in cat.alternativas.fusiones)
+        assert [g.alternativas for g in grafos] == [(), (f0,), (f1,), (f0, f1)]
+        assert [g.fusiones for g in grafos] == [0, 1, 1, 2]
+
+
+def test_fusion_conserva_area_y_relaciones_externas(programa, catalogo):
+    p, cat = _modelos(programa, catalogo, "p2-opt")
+    f = _fusion(cat, 0)
+    ini = estado_inicial(p)
+    r = aplicar_fusion(ini, f)
+    assert isinstance(r, Aplicada)
+    est = r.estado
+    partes = [next(e for e in ini.espacios if e.tipo == t) for t in f.tipos]
+    nuevo = next(e for e in est.espacios if e.tipo == f.en)
+    assert nuevo.id == f"{f.en}_1"
+    assert nuevo.area_m2 == pytest.approx(sum(x.area_m2 for x in partes))
+    assert sum(e.area_m2 for e in est.espacios) == pytest.approx(sum(e.area_m2 for e in ini.espacios))
+    assert (nuevo.zona, nuevo.lado_min_m, nuevo.paso) == (f.zona, f.lado_min_m, f.paso)
+    assert nuevo.planta == partes[0].planta and nuevo.computa_util
+    assert est.util_m2 == pytest.approx(ini.util_m2)
+    assert len(est.espacios) == len(ini.espacios) - 1
+    # las externas pasan al fusionado; la interna desaparece
+    esperadas = {}
+    for x in partes:
+        esperadas.update({v: rel for v, rel in _rels(ini, x.id).items() if v not in {y.id for y in partes}})
+    assert _rels(est, nuevo.id) == esperadas
+    ids = {e.id for e in est.espacios}
+    assert all(a in ids and b in ids for a, b, _ in est.relaciones)
+    assert r.cambio == {"fusionar": [x.id for x in partes], "en": nuevo.id, "area_m2": nuevo.area_m2,
+                        "planta": nuevo.planta}
+
+
+def test_dos_fusiones_juntas(programa, catalogo):
+    p, cat = _modelos(programa, catalogo, "p2-max")
+    grafos, _ = grafos_de_programa(p, cat)
+    ambas = grafos[-1]
+    assert len(ambas.cambios) == 2
+    ini = estado_inicial(p)
+    assert sum(e.area_m2 for e in ambas.estado.espacios) == pytest.approx(sum(e.area_m2 for e in ini.espacios))
+    nuevos = [c["en"] for c in ambas.cambios]
+    assert _rels(ambas.estado, nuevos[0]).get(nuevos[1]) == "directa"
+
+
+def test_d1_pisos_distintos(programa, catalogo):
+    d = programa_por_id(programa, "p2-opt")
+    cat = modelos.catalogo_desde_dict(catalogo)
+    f = _fusion(cat, 0)
+    next(e for e in d["espacios"] if e["tipo"] == f.tipos[1])["planta"] = 2
+    p = modelos.programa_desde_dict(d)
+    r = aplicar_fusion(estado_inicial(p), f)
+    assert isinstance(r, Descarte) and "pisos distintos" in r.motivo
+    grafos, descartadas = grafos_de_programa(p, cat)
+    assert len(grafos) == 2
+    assert descartadas == [{"programa": p.id, "alternativa": f.id, "motivo": r.motivo}]
+
+
+def test_d2_varias_unidades(programa, catalogo):
+    d = programa_por_id(programa, "p2-opt")
+    cat = modelos.catalogo_desde_dict(catalogo)
+    f = _fusion(cat, 0)
+    original = next(e for e in d["espacios"] if e["tipo"] == f.tipos[1])
+    d["espacios"].append(dict(original, id=f"{f.tipos[1]}_2"))
+    p = modelos.programa_desde_dict(d)
+    r = aplicar_fusion(estado_inicial(p), f)
+    assert isinstance(r, Descarte) and "exactamente una unidad" in r.motivo
+
+
+def test_falta_un_tipo_no_aplica_ni_se_descarta(programa, catalogo):
+    p, cat = _modelos(programa, catalogo, "p1-min")
+    assert aplicar_fusion(estado_inicial(p), _fusion(cat, 0)) is None
+
+
+def test_d3_directa_contra_negativa(programa, catalogo):
+    d = programa_por_id(programa, "p2-opt")
+    cat = modelos.catalogo_desde_dict(catalogo)
+    f = _fusion(cat, 0)
+    a_id = next(e["id"] for e in d["espacios"] if e["tipo"] == f.tipos[0])
+    b_id = next(e["id"] for e in d["espacios"] if e["tipo"] == f.tipos[1])
+    # un vecino que tiene negativa con una parte; se le da directa con la otra
+    vecino = next((b if a == a_id else a) for a, b, r in d["relaciones"] if a_id in (a, b) and r == "negativa")
+    assert vecino != b_id
+    d["relaciones"].append([b_id, vecino, "directa"])
+    r = aplicar_fusion(estado_inicial(modelos.programa_desde_dict(d)), f)
+    assert isinstance(r, Descarte) and r.motivo.startswith("relaciones en conflicto")
+
+
+def test_d3_precedencias(programa, catalogo):
+    d = programa_por_id(programa, "p2-opt")
+    cat = modelos.catalogo_desde_dict(catalogo)
+    f = _fusion(cat, 0)
+    a_id = next(e["id"] for e in d["espacios"] if e["tipo"] == f.tipos[0])
+    b_id = next(e["id"] for e in d["espacios"] if e["tipo"] == f.tipos[1])
+    indirectas = [(b if a == a_id else a) for a, b, r in d["relaciones"] if a_id in (a, b) and r == "indirecta"]
+    v1, v2 = indirectas[:2]
+    d["relaciones"] += [[b_id, v1, "directa"], [b_id, v2, "negativa"]]
+    r = aplicar_fusion(estado_inicial(modelos.programa_desde_dict(d)), f)
+    assert isinstance(r, Aplicada)
+    rels = _rels(r.estado, f"{f.en}_1")
+    assert rels[v1] == "directa" and rels[v2] == "negativa"

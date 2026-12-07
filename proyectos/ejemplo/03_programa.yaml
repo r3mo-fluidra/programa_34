@@ -1,0 +1,415 @@
+# Salida del módulo 3. No editar a mano: editar 00_brief.yaml o datos/perfiles/<perfil>/*.yaml y volver a correr.
+meta:
+  esquema: programa@3
+  modulo: 3
+  generado: '2026-12-07T16:12:10Z'
+  entradas:
+    brief: {archivo: proyectos/ejemplo/00_brief.yaml, sha256_12: db2896e0a6eb}
+    envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: f1a7c01b7647}
+    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 79038a9cfc8c}
+    factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: f645349eba9f}
+perfil: california
+factibilidad:
+- {brief: familia_tipo, pisos: 1, nivel: min, viable: true, util_m2: 80.5, construida_m2: 134.2, motivo: null}
+- {brief: familia_tipo, pisos: 1, nivel: opt, viable: true, util_m2: 125.2, construida_m2: 192.7, motivo: null}
+- {brief: familia_tipo, pisos: 1, nivel: max, viable: true, util_m2: 132.0, construida_m2: 209.0, motivo: null}
+- {brief: familia_tipo, pisos: 2, nivel: min, viable: true, util_m2: 93.3, construida_m2: 153.4, motivo: null}
+- {brief: familia_tipo, pisos: 2, nivel: opt, viable: true, util_m2: 136.2, construida_m2: 211.3, motivo: null}
+- {brief: familia_tipo, pisos: 2, nivel: max, viable: true, util_m2: 206.9, construida_m2: 308.3, motivo: null}
+programas:
+- id: familia_tipo-p1-min
+  brief: familia_tipo
+  pisos: 1
+  nivel: min
+  viable: true
+  motivo: null
+  metodo_seleccion: completa
+  opcionales_elegidos: []
+  puntaje: 127.5
+  factor_util: 0.82
+  fraccion_reparto: 1.0
+  banda_util_m2: {min: 80.5, opt: 125.2, max: 179.9}
+  tope_util_m2: 80.5
+  util_m2: 80.5
+  no_util_m2: 36.0
+  construida_m2: 134.2
+  computable_m2: 98.2
+  alcance_banda_pct: 100.0
+  plantas:
+    1: {util_m2: 80.5, no_util_m2: 36.0, capacidad_util_m2: 141.9}
+  espacios:
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 2.5, planta: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_1, tipo: sala, zona: social, area_m2: 14.0, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: comedor_1, tipo: comedor, zona: social, area_m2: 9.0, planta: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cocina_1, tipo: cocina, zona: servicio, area_m2: 9.0, planta: 1, lado_min_m: 2.7, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 3.0, planta: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.0, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 13.0, planta: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 5.0, planta: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 10.0, planta: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 10.0, planta: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.0, planta: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 18.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: garaje_2, tipo: garaje, zona: servicio, area_m2: 18.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  relaciones:
+  - [entrada_1, sala_1, directa]
+  - [sala_1, comedor_1, directa]
+  - [comedor_1, cocina_1, directa]
+  - [cocina_1, dorm_principal_1, negativa]
+  - [cocina_1, garaje_1, indirecta]
+  - [cocina_1, garaje_2, indirecta]
+  - [lavanderia_1, dorm_1, indirecta]
+  - [lavanderia_1, dorm_2, indirecta]
+  - [lavanderia_1, garaje_1, indirecta]
+  - [lavanderia_1, garaje_2, indirecta]
+  - [cuarto_maquinas_1, garaje_1, indirecta]
+  - [cuarto_maquinas_1, garaje_2, indirecta]
+  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, garaje_1, negativa]
+  - [dorm_principal_1, garaje_2, negativa]
+  - [dorm_1, bano_1, directa]
+  - [dorm_1, garaje_1, negativa]
+  - [dorm_1, garaje_2, negativa]
+  - [dorm_2, bano_1, directa]
+  - [dorm_2, garaje_1, negativa]
+  - [dorm_2, garaje_2, negativa]
+  advertencias: []
+- id: familia_tipo-p1-opt
+  brief: familia_tipo
+  pisos: 1
+  nivel: opt
+  viable: true
+  motivo: null
+  metodo_seleccion: completa
+  opcionales_elegidos: [medio_bano, vestier, sala_familiar]
+  puntaje: 152.5
+  factor_util: 0.82
+  fraccion_reparto: 1.0
+  banda_util_m2: {min: 80.5, opt: 125.2, max: 179.9}
+  tope_util_m2: 125.2
+  util_m2: 125.2
+  no_util_m2: 40.0
+  construida_m2: 192.7
+  computable_m2: 152.7
+  alcance_banda_pct: 100.0
+  plantas:
+    1: {util_m2: 125.2, no_util_m2: 40.0, capacidad_util_m2: 138.6}
+  espacios:
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_1, tipo: sala, zona: social, area_m2: 18.0, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: comedor_1, tipo: comedor, zona: social, area_m2: 11.0, planta: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cocina_1, tipo: cocina, zona: servicio, area_m2: 12.0, planta: 1, lado_min_m: 2.7, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.5, planta: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 16.0, planta: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 7.0, planta: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.0, planta: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.0, planta: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.5, planta: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: medio_bano_1, tipo: medio_bano, zona: servicio, area_m2: 2.2, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 20.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: garaje_2, tipo: garaje, zona: servicio, area_m2: 20.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.5, planta: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 18.0, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  relaciones:
+  - [entrada_1, sala_1, directa]
+  - [entrada_1, medio_bano_1, indirecta]
+  - [sala_1, comedor_1, directa]
+  - [comedor_1, cocina_1, directa]
+  - [cocina_1, dorm_principal_1, negativa]
+  - [cocina_1, garaje_1, indirecta]
+  - [cocina_1, garaje_2, indirecta]
+  - [cocina_1, sala_familiar_1, directa]
+  - [lavanderia_1, dorm_1, indirecta]
+  - [lavanderia_1, dorm_2, indirecta]
+  - [lavanderia_1, garaje_1, indirecta]
+  - [lavanderia_1, garaje_2, indirecta]
+  - [cuarto_maquinas_1, garaje_1, indirecta]
+  - [cuarto_maquinas_1, garaje_2, indirecta]
+  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, garaje_1, negativa]
+  - [dorm_principal_1, garaje_2, negativa]
+  - [dorm_principal_1, vestier_1, directa]
+  - [dorm_1, bano_1, directa]
+  - [dorm_1, garaje_1, negativa]
+  - [dorm_1, garaje_2, negativa]
+  - [dorm_2, bano_1, directa]
+  - [dorm_2, garaje_1, negativa]
+  - [dorm_2, garaje_2, negativa]
+  - [medio_bano_1, sala_familiar_1, indirecta]
+  advertencias: []
+- id: familia_tipo-p1-max
+  brief: familia_tipo
+  pisos: 1
+  nivel: max
+  viable: true
+  motivo: null
+  metodo_seleccion: completa
+  opcionales_elegidos: [medio_bano, vestier, sala_familiar, despensa, closet_abrigos, closet_blancos]
+  puntaje: 166.0
+  factor_util: 0.82
+  fraccion_reparto: 0.385
+  banda_util_m2: {min: 80.5, opt: 125.2, max: 179.9}
+  tope_util_m2: 179.9
+  util_m2: 132.0
+  no_util_m2: 48.0
+  construida_m2: 209.0
+  computable_m2: 161.0
+  alcance_banda_pct: 73.4
+  plantas:
+    1: {util_m2: 132.0, no_util_m2: 48.0, capacidad_util_m2: 132.0}
+  espacios:
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 3.8, planta: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_1, tipo: sala, zona: social, area_m2: 18.6, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: comedor_1, tipo: comedor, zona: social, area_m2: 11.3, planta: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cocina_1, tipo: cocina, zona: servicio, area_m2: 12.5, planta: 1, lado_min_m: 2.7, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.2, planta: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.6, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 16.5, planta: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 6.9, planta: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.5, planta: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.5, planta: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.8, planta: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: medio_bano_1, tipo: medio_bano, zona: servicio, area_m2: 2.3, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 24.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: garaje_2, tipo: garaje, zona: servicio, area_m2: 24.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.5, planta: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 17.9, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.5, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: closet_abrigos_1, tipo: closet_abrigos, zona: servicio, area_m2: 0.8, planta: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: closet_blancos_1, tipo: closet_blancos, zona: servicio, area_m2: 0.8, planta: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
+  relaciones:
+  - [entrada_1, sala_1, directa]
+  - [entrada_1, medio_bano_1, indirecta]
+  - [entrada_1, closet_abrigos_1, directa]
+  - [sala_1, comedor_1, directa]
+  - [comedor_1, cocina_1, directa]
+  - [cocina_1, dorm_principal_1, negativa]
+  - [cocina_1, garaje_1, indirecta]
+  - [cocina_1, garaje_2, indirecta]
+  - [cocina_1, sala_familiar_1, directa]
+  - [cocina_1, despensa_1, directa]
+  - [lavanderia_1, dorm_1, indirecta]
+  - [lavanderia_1, dorm_2, indirecta]
+  - [lavanderia_1, garaje_1, indirecta]
+  - [lavanderia_1, garaje_2, indirecta]
+  - [cuarto_maquinas_1, garaje_1, indirecta]
+  - [cuarto_maquinas_1, garaje_2, indirecta]
+  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, garaje_1, negativa]
+  - [dorm_principal_1, garaje_2, negativa]
+  - [dorm_principal_1, vestier_1, directa]
+  - [dorm_1, bano_1, directa]
+  - [dorm_1, garaje_1, negativa]
+  - [dorm_1, garaje_2, negativa]
+  - [dorm_2, bano_1, directa]
+  - [dorm_2, garaje_1, negativa]
+  - [dorm_2, garaje_2, negativa]
+  - [bano_1, closet_blancos_1, indirecta]
+  - [medio_bano_1, sala_familiar_1, indirecta]
+  advertencias: []
+- id: familia_tipo-p2-min
+  brief: familia_tipo
+  pisos: 2
+  nivel: min
+  viable: true
+  motivo: null
+  metodo_seleccion: completa
+  opcionales_elegidos: []
+  puntaje: 147.5
+  factor_util: 0.795
+  fraccion_reparto: 1.0
+  banda_util_m2: {min: 93.3, opt: 136.2, max: 206.9}
+  tope_util_m2: 93.3
+  util_m2: 93.3
+  no_util_m2: 36.0
+  construida_m2: 153.4
+  computable_m2: 117.4
+  alcance_banda_pct: 100.0
+  plantas:
+    1: {util_m2: 42.8, no_util_m2: 36.0, capacidad_util_m2: 137.5}
+    2: {util_m2: 50.5, no_util_m2: 0.0, capacidad_util_m2: 166.2}
+  espacios:
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 2.5, planta: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_1, tipo: sala, zona: social, area_m2: 14.0, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: comedor_1, tipo: comedor, zona: social, area_m2: 9.0, planta: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cocina_1, tipo: cocina, zona: servicio, area_m2: 9.0, planta: 1, lado_min_m: 2.7, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 3.0, planta: 2, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.0, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 13.0, planta: 2, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 5.0, planta: 2, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 10.0, planta: 2, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 10.0, planta: 2, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.0, planta: 2, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: escalera_1, tipo: escalera, zona: circulacion, area_por_piso_m2: 5.5, area_m2: 11.0, planta: [1, 2], lado_min_m: 0.91, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: medio_bano_1, tipo: medio_bano, zona: servicio, area_m2: 1.8, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 18.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: garaje_2, tipo: garaje, zona: servicio, area_m2: 18.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  relaciones:
+  - [entrada_1, sala_1, directa]
+  - [entrada_1, escalera_1, directa]
+  - [entrada_1, medio_bano_1, indirecta]
+  - [sala_1, comedor_1, directa]
+  - [comedor_1, cocina_1, directa]
+  - [cocina_1, dorm_principal_1, negativa]
+  - [cocina_1, garaje_1, indirecta]
+  - [cocina_1, garaje_2, indirecta]
+  - [lavanderia_1, dorm_1, indirecta]
+  - [lavanderia_1, dorm_2, indirecta]
+  - [lavanderia_1, garaje_1, indirecta]
+  - [lavanderia_1, garaje_2, indirecta]
+  - [cuarto_maquinas_1, garaje_1, indirecta]
+  - [cuarto_maquinas_1, garaje_2, indirecta]
+  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, garaje_1, negativa]
+  - [dorm_principal_1, garaje_2, negativa]
+  - [dorm_1, bano_1, directa]
+  - [dorm_1, garaje_1, negativa]
+  - [dorm_1, garaje_2, negativa]
+  - [dorm_2, bano_1, directa]
+  - [dorm_2, garaje_1, negativa]
+  - [dorm_2, garaje_2, negativa]
+  advertencias: []
+- id: familia_tipo-p2-opt
+  brief: familia_tipo
+  pisos: 2
+  nivel: opt
+  viable: true
+  motivo: null
+  metodo_seleccion: completa
+  opcionales_elegidos: [vestier, sala_familiar]
+  puntaje: 164.0
+  factor_util: 0.795
+  fraccion_reparto: 1.0
+  banda_util_m2: {min: 93.3, opt: 136.2, max: 206.9}
+  tope_util_m2: 136.2
+  util_m2: 136.2
+  no_util_m2: 40.0
+  construida_m2: 211.3
+  computable_m2: 171.3
+  alcance_banda_pct: 100.0
+  plantas:
+    1: {util_m2: 72.2, no_util_m2: 40.0, capacidad_util_m2: 134.4}
+    2: {util_m2: 64.0, no_util_m2: 0.0, capacidad_util_m2: 166.2}
+  espacios:
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_1, tipo: sala, zona: social, area_m2: 18.0, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: comedor_1, tipo: comedor, zona: social, area_m2: 11.0, planta: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cocina_1, tipo: cocina, zona: servicio, area_m2: 12.0, planta: 1, lado_min_m: 2.7, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.5, planta: 2, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 16.0, planta: 2, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 7.0, planta: 2, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.0, planta: 2, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.0, planta: 2, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.5, planta: 2, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: escalera_1, tipo: escalera, zona: circulacion, area_por_piso_m2: 5.5, area_m2: 11.0, planta: [1, 2], lado_min_m: 0.91, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: medio_bano_1, tipo: medio_bano, zona: servicio, area_m2: 2.2, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 20.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: garaje_2, tipo: garaje, zona: servicio, area_m2: 20.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.5, planta: 2, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 18.0, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  relaciones:
+  - [entrada_1, sala_1, directa]
+  - [entrada_1, escalera_1, directa]
+  - [entrada_1, medio_bano_1, indirecta]
+  - [sala_1, comedor_1, directa]
+  - [comedor_1, cocina_1, directa]
+  - [cocina_1, dorm_principal_1, negativa]
+  - [cocina_1, garaje_1, indirecta]
+  - [cocina_1, garaje_2, indirecta]
+  - [cocina_1, sala_familiar_1, directa]
+  - [lavanderia_1, dorm_1, indirecta]
+  - [lavanderia_1, dorm_2, indirecta]
+  - [lavanderia_1, garaje_1, indirecta]
+  - [lavanderia_1, garaje_2, indirecta]
+  - [cuarto_maquinas_1, garaje_1, indirecta]
+  - [cuarto_maquinas_1, garaje_2, indirecta]
+  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, garaje_1, negativa]
+  - [dorm_principal_1, garaje_2, negativa]
+  - [dorm_principal_1, vestier_1, directa]
+  - [dorm_1, bano_1, directa]
+  - [dorm_1, garaje_1, negativa]
+  - [dorm_1, garaje_2, negativa]
+  - [dorm_2, bano_1, directa]
+  - [dorm_2, garaje_1, negativa]
+  - [dorm_2, garaje_2, negativa]
+  - [medio_bano_1, sala_familiar_1, indirecta]
+  advertencias: []
+- id: familia_tipo-p2-max
+  brief: familia_tipo
+  pisos: 2
+  nivel: max
+  viable: true
+  motivo: null
+  metodo_seleccion: completa
+  opcionales_elegidos: [vestier, sala_familiar, despensa, closet_abrigos, closet_blancos, loft]
+  puntaje: 181.0
+  factor_util: 0.795
+  fraccion_reparto: 1.0
+  banda_util_m2: {min: 93.3, opt: 136.2, max: 206.9}
+  tope_util_m2: 206.9
+  util_m2: 206.9
+  no_util_m2: 48.0
+  construida_m2: 308.3
+  computable_m2: 260.3
+  alcance_banda_pct: 100.0
+  plantas:
+    1: {util_m2: 105.2, no_util_m2: 48.0, capacidad_util_m2: 128.0}
+    2: {util_m2: 101.7, no_util_m2: 0.0, capacidad_util_m2: 166.2}
+  espacios:
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 6.0, planta: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_1, tipo: sala, zona: social, area_m2: 26.0, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: comedor_1, tipo: comedor, zona: social, area_m2: 15.0, planta: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cocina_1, tipo: cocina, zona: servicio, area_m2: 18.0, planta: 1, lado_min_m: 2.7, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 6.0, planta: 2, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 2.5, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 22.0, planta: 2, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 10.0, planta: 2, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 14.0, planta: 2, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 14.0, planta: 2, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 6.0, planta: 2, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: escalera_1, tipo: escalera, zona: circulacion, area_por_piso_m2: 5.5, area_m2: 11.0, planta: [1, 2], lado_min_m: 0.91, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: medio_bano_1, tipo: medio_bano, zona: servicio, area_m2: 3.0, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 24.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: garaje_2, tipo: garaje, zona: servicio, area_m2: 24.0, planta: 1, lado_min_m: 3.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 7.0, planta: 2, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 24.0, planta: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 4.0, planta: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: closet_abrigos_1, tipo: closet_abrigos, zona: servicio, area_m2: 1.2, planta: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: closet_blancos_1, tipo: closet_blancos, zona: servicio, area_m2: 1.2, planta: 2, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: loft_1, tipo: loft, zona: social, area_m2: 16.0, planta: 2, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  relaciones:
+  - [entrada_1, sala_1, directa]
+  - [entrada_1, escalera_1, directa]
+  - [entrada_1, medio_bano_1, indirecta]
+  - [entrada_1, closet_abrigos_1, directa]
+  - [sala_1, comedor_1, directa]
+  - [comedor_1, cocina_1, directa]
+  - [cocina_1, dorm_principal_1, negativa]
+  - [cocina_1, garaje_1, indirecta]
+  - [cocina_1, garaje_2, indirecta]
+  - [cocina_1, sala_familiar_1, directa]
+  - [cocina_1, despensa_1, directa]
+  - [lavanderia_1, dorm_1, indirecta]
+  - [lavanderia_1, dorm_2, indirecta]
+  - [lavanderia_1, garaje_1, indirecta]
+  - [lavanderia_1, garaje_2, indirecta]
+  - [cuarto_maquinas_1, garaje_1, indirecta]
+  - [cuarto_maquinas_1, garaje_2, indirecta]
+  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, garaje_1, negativa]
+  - [dorm_principal_1, garaje_2, negativa]
+  - [dorm_principal_1, vestier_1, directa]
+  - [dorm_1, bano_1, directa]
+  - [dorm_1, garaje_1, negativa]
+  - [dorm_1, garaje_2, negativa]
+  - [dorm_1, loft_1, indirecta]
+  - [dorm_2, bano_1, directa]
+  - [dorm_2, garaje_1, negativa]
+  - [dorm_2, garaje_2, negativa]
+  - [dorm_2, loft_1, indirecta]
+  - [bano_1, closet_blancos_1, indirecta]
+  - [medio_bano_1, sala_familiar_1, indirecta]
+  advertencias: []

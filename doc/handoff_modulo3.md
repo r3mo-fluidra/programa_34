@@ -117,7 +117,7 @@ Revisado contra los YAML sintéticos con cálculo a mano. El módulo 3 es **dete
 - Espacios con `computa_util: false`: toman el área de su nivel (mín, ópt o máx), sin reparto.
 - Tope útil total = `area_construible_m2 × factor`, restando antes el área no útil si `reglas_computo.parqueadero_cuenta_ic` es true.
 - Construida = útil / factor + área no útil.
-- Tope útil del brief = `tope_construida_m2 × factor(pisos)`. El campo se llamaba `presupuesto_construida_m2` en el PDF; se renombró porque es un área, no dinero (`brief@3`).
+- Tope útil del brief = `(tope_construida_m2 − área no útil) × factor(pisos)`, porque la construida incluye el garaje (corregido el 2026-12-07). El campo se llamaba `presupuesto_construida_m2` en el PDF; se renombró porque es un área, no dinero (`brief@3`).
 - Escalera: área por piso (5,5 m² en cada piso), fuera del reparto.
 - `nucleo_desde_pisos` por debajo de su número de pisos: el espacio sigue como opcional (el medio baño en 1 piso), salvo si tiene `existe_desde_pisos`.
 - Validación del catálogo contra `norma_minimos` del perfil: los espacios con `habitable: true` cumplen el área y el lado mínimos.

@@ -36,6 +36,7 @@ El resto recibe dicts y devuelve dicts, de forma determinista.
 | `reparto.py` | Reparto del sobrante con fracción común t (crítica 6) |
 | `motor.py` | `resolver_caso(...)` (un caso) y `generar_programa(...)` (todo el archivo) |
 | `salida.py` | Serialización al esquema `programa@3` |
+| `recalibrar.py` | `recalibrar(factores, mediciones, fecha) -> dict` (crítica 4), pura; la usa el módulo 7 |
 
 El código no conoce ids de espacios: la escalera se reconoce por `planta: todas`, el garaje por
 `cuenta_como: parqueadero`, lo no útil por `computa_util: false` y lo habitable por `habitable: true`.
@@ -102,4 +103,18 @@ programas:
 
 `tests/m3_programa/`: validación, etapa 2 (pisos, ancho, banda calculada), plantas, mochila
 (`test_haz_vence_a_voraz`), reparto (`test_reparto_sobrante`) y motor (6 casos del ejemplo,
-determinismo byte a byte, CLI). `recalibrar` (crítica 4) queda para después.
+determinismo byte a byte, núcleo sin I/O, CLI) y `test_recalibrar` (crítica 4).
+
+## Recalibración de factores (crítica 4)
+
+```python
+from programa_34.m3_programa.recalibrar import recalibrar
+nuevo = recalibrar(factores, [{"pisos": 2, "muros_pct": 9.5, "circulacion_pct": 13.0}], "2026-12-07")
+```
+
+- Promedia lo medido por número de pisos y aplica `nuevo = (1 − alfa) × actual + alfa × medido`
+  (`recalibracion.alfa`, 0,2 en california), redondeado a 0,001.
+- Devuelve una copia: no modifica la entrada ni escribe archivos. Escribir `factores.yaml`
+  (con control de concurrencia) le toca al adaptador del módulo 7.
+- Cada campo que cambia agrega a `historial` `{fecha, pisos, campo, antes, medido, despues, plantas_usadas}`
+  y el piso queda con `fuente: recalibrado`. Los pisos sin medidas no cambian.

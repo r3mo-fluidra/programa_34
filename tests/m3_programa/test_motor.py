@@ -80,6 +80,22 @@ def test_determinista_y_puro(brief, envolvente, catalogo, factores):
     assert "&" not in a and "*id" not in a           # sin anclas
 
 
+def test_nucleo_sin_io(brief, envolvente, catalogo, factores, monkeypatch):
+    """El núcleo no abre archivos ni lee el reloj: todo eso lo hace __main__.py."""
+    import builtins
+    import io
+    import os
+
+    def prohibido(*a, **k):
+        raise AssertionError("el núcleo intentó hacer I/O")
+
+    for modulo, nombre in ((builtins, "open"), (io, "open"), (os, "open"),
+                           (Path, "write_bytes"), (Path, "write_text"),
+                           (Path, "read_bytes"), (Path, "read_text")):
+        monkeypatch.setattr(modulo, nombre, prohibido)
+    a_yaml(_generar(brief, envolvente, catalogo, factores))
+
+
 def _copiar_repo(tmp_path: Path) -> Path:
     shutil.copytree(RAIZ / "datos", tmp_path / "datos")
     (tmp_path / "proyectos" / "ejemplo").mkdir(parents=True)

@@ -1,0 +1,128 @@
+import copy
+from dataclasses import replace
+
+import pytest
+
+from programa_34.m4_variantes import modelos
+from programa_34.m4_variantes.alternativas import aplicar_fusion, estado_inicial
+from programa_34.m4_variantes.implantacion import combinaciones
+from programa_34.m4_variantes.seleccion import distancia, generar
+
+from apoyo_m4 import programa_por_id
+
+
+def _cat(catalogo_d, **alt):
+    d = copy.deepcopy(catalogo_d)
+    d["alternativas"].update(alt)
+    return modelos.catalogo_desde_dict(d)
+
+
+def test_implantacion_segun_pisos(programa, catalogo):
+    cat = modelos.catalogo_desde_dict(catalogo)
+    imp = catalogo["alternativas"]["implantacion"]
+    (n1, v1), (n2, v2) = imp.items()
+    p1 = modelos.programa_desde_dict(programa_por_id(programa, "p1-opt"))
+    p2 = modelos.programa_desde_dict(programa_por_id(programa, "p2-opt"))
+    # con 1 piso la escalera no combina
+    assert combinaciones(p1, cat) == [{n1: v, n2: None} for v in v1]
+    # con 2 pisos: producto en el orden del catálogo, el primer parámetro varía más lento
+    assert combinaciones(p2, cat) == [{n1: a, n2: b} for a in v1 for b in v2]
+
+
+def test_ejemplo_cuentas_y_diversidad(programa, catalogo):
+    cat = modelos.catalogo_desde_dict(catalogo)
+    res = generar(modelos.programas_viables(programa), cat)
+    assert res.candidatos == 80 and res.duplicados == [] and res.descartadas == []
+    assert [p.puntaje for p, _ in res.elegidas] == sorted((p.puntaje for p, _ in res.elegidas), reverse=True)
+    assert sum(len(e) for _, e in res.elegidas) == 24
+    for p, elegidos in res.elegidas:
+        assert len(elegidos) == cat.alternativas.n_max
+        assert elegidos[0].alternativas == () and elegidos[0].orden == 0          # empieza por el base
+        firmas = [(c.alternativas, c.firma_implantacion()) for c in elegidos]
+        assert len(set(firmas)) == len(firmas)
+        assert len({c.firma_implantacion() for c in elegidos}) >= 2
+        if p.nivel in ("opt", "max"):
+            assert len({c.alternativas for c in elegidos}) == 4                  # sus 4 grafos
+
+
+def test_n_max_nunca_se_pasa(programa, catalogo):
+    progs = modelos.programas_viables(programa)
+    for n in (1, 2, 3, 10, 30):
+        res = generar(progs, _cat(catalogo, n_max=n))
+        for p, elegidos in res.elegidas:
+            total = 4 * (6 if p.pisos == 2 else 2) if p.nivel != "min" else 2 * (6 if p.pisos == 2 else 2)
+            assert len(elegidos) == min(n, total)
+    res = generar(progs, _cat(catalogo, n_max=10))
+    p2opt = next(e for p, e in res.elegidas if p.id.endswith("p2-opt"))
+    assert len({c.alternativas for c in p2opt}) == 4
+
+
+def test_distancia():
+    class C:
+        def __init__(self, alt, imp):
+            self.alternativas, self.implantacion = alt, imp
+    a = C((), {"x": "u", "y": "s"})
+    b = C(("f", "g"), {"x": "v", "y": "s"})
+    assert distancia(a, b) == 3 and distancia(b, a) == 3 and distancia(a, a) == 0
+
+
+def _variante_igual_en_fusion(programa_d, catalogo_d):
+    """Otro programa cuyo base difiere, pero que coincide con el original tras la 2.ª fusión."""
+    fusion = catalogo_d["alternativas"]["fusiones"][1]
+    a_t, b_t = fusion["tipos"]
+    d = copy.deepcopy(programa_por_id(programa_d, "p2-opt"))
+    otro = copy.deepcopy(d)
+    otro["id"] = "otro-p2-opt"
+    otro["puntaje"] = d["puntaje"] - 10
+    ea = next(e for e in otro["espacios"] if e["tipo"] == a_t)
+    eb = next(e for e in otro["espacios"] if e["tipo"] == b_t)
+    ea["area_m2"] -= 3.0
+    eb["area_m2"] += 3.0                       # misma suma: la fusión da el mismo espacio
+    return d, otro
+
+
+def test_dedup_global_no_quita_cupos(programa, catalogo):
+    d, otro = _variante_igual_en_fusion(programa, catalogo)
+    cat = modelos.catalogo_desde_dict(catalogo)
+    res = generar([modelos.programa_desde_dict(x) for x in (otro, d)], cat)
+    assert res.candidatos == 48
+    # chocan los candidatos con la 2.ª fusión (sola o con la 1.ª): 2 grafos × 6 implantaciones
+    assert len(res.duplicados) == 12
+    assert all(x["variante_candidata"].startswith("otro-") for x in res.duplicados)
+    assert all(x["igual_a"].startswith(d["id"]) for x in res.duplicados)
+    for p, elegidos in res.elegidas:
+        assert len(elegidos) == cat.alternativas.n_max                      # nadie pierde cupos
+    perdedor = next(e for p, e in res.elegidas if p.id == "otro-p2-opt")
+    f1 = cat.alternativas.fusiones[1].id
+    assert all(f1 not in c.alternativas for c in perdedor)
+    # cuando el ganador está elegido, `igual_a` usa su id de variante
+    assert any(x["igual_a"].startswith(f"{d['id']}-v") for x in res.duplicados)
+
+
+def test_gana_el_de_menos_cambios(programa, catalogo):
+    """Un programa ya fusionado (0 cambios) le gana al candidato fusionado de otro de más puntaje."""
+    cat = modelos.catalogo_desde_dict(catalogo)
+    a = modelos.programa_desde_dict(programa_por_id(programa, "p1-min"))
+    est = aplicar_fusion(estado_inicial(a), cat.alternativas.fusiones[1]).estado
+    b = replace(a, id="ya-fusionado", puntaje=a.puntaje - 50, espacios=est.espacios, relaciones=est.relaciones)
+    res = generar([a, b], cat)
+    assert len(res.duplicados) == 2                       # 1 grafo × 2 implantaciones
+    assert all(x["variante_candidata"].startswith(a.id) for x in res.duplicados)
+    assert all(x["igual_a"].startswith("ya-fusionado") for x in res.duplicados)
+    sel_a = next(e for p, e in res.elegidas if p is a)
+    assert len(sel_a) == 2 and all(c.alternativas == () for c in sel_a)
+
+
+def test_colision_de_hash_en_candidatos(programa, catalogo):
+    cat = modelos.catalogo_desde_dict(catalogo)
+    res = generar(modelos.programas_viables(programa), cat, clave=lambda g: "ffffffffffff")
+    assert res.candidatos == 80 and res.duplicados == []
+    assert sum(len(e) for _, e in res.elegidas) == 24
+
+
+def test_determinista(programa, catalogo):
+    cat = modelos.catalogo_desde_dict(catalogo)
+    progs = modelos.programas_viables(programa)
+    a = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in generar(progs, cat).elegidas]
+    b = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in generar(list(reversed(progs)), cat).elegidas]
+    assert a == b

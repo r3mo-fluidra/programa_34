@@ -185,7 +185,7 @@ Al cerrar cada etapa: todas las pruebas en verde (también las del módulo 3), c
 ## Avance
 
 - [x] Etapa 1 — `modelos.py` (Programa, Espacio, Planta, TipoCatalogo, Fusion, Intercambio, Alternativas, Catalogo) y `validacion.py` (junta errores de 03_programa.yaml y de la sección `alternativas`; también exige el mismo `perfil` en los dos archivos y que cada `tipo` exista en el catálogo). networkx==3.6.1 en requirements y pyproject. Decisión menor: los archivos de prueba del módulo 4 se llaman `test_m4_*.py` para no chocar con los nombres del módulo 3 (las carpetas de pruebas no son paquetes).
-- [ ] Etapa 2
+- [x] Etapa 2 — `grafo.py` (etiqueta `tipo|área|planta`, `clave_grafo` WL recortado a 12, `isomorfos`) y `seleccion.deduplicar_programas` (mayor puntaje, empate id menor; la función de clave se puede inyectar para simular colisiones). Decisión menor: el área se redondea al múltiplo de 0,5 más cercano con la mitad hacia arriba (sin el redondeo bancario de `round`).
 - [ ] Etapa 3
 - [ ] Etapa 4
 - [ ] Etapa 5

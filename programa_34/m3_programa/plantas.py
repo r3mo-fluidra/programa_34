@@ -146,3 +146,21 @@ def asignar(catalogo: Catalogo, piezas: dict, pisos: int, capacidad_bruta_m2: di
             return fallar(p, [ref], f" en el piso {ref} de {p.misma_planta_que}")
         poner(p, ref)
     return asig
+
+
+def verificador(catalogo: Catalogo, brief, pisos: int, nivel: str, capacidad_bruta_m2: dict,
+                factor: float, tope_util_m2: float):
+    """Función {tipo: cantidad} -> Asignacion | None para la mochila.
+
+    Factible = cabe por plantas con áreas mínimas y el útil mínimo no pasa `tope_util_m2`.
+    """
+    from programa_34.m3_programa import banda, espacios
+
+    def factible(tipos: dict):
+        pz = espacios.piezas(catalogo, brief, tipos, nivel)
+        if banda.util_m2(pz, pisos, usar_minimo=True) > tope_util_m2 + _EPS:
+            return None
+        a = asignar(catalogo, pz, pisos, capacidad_bruta_m2, factor)
+        return a if a.ok else None
+
+    return factible

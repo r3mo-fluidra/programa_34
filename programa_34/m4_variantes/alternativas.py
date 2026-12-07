@@ -174,8 +174,75 @@ def _alternativas(programa, catalogo) -> list[_Alternativa]:
     return lista
 
 
-def aplicar_intercambio(estado, intercambio, programa, catalogo):   # se completa en la etapa 4
+def _motivo_planta(nuevo_tipo, piso: int, estado: Estado, programa) -> str | None:
+    """Revisa la restricción `planta` (o `misma_planta_que`) del tipo nuevo en el piso del viejo.
+
+    `alta` es preferida en el módulo 3: con un solo piso todo va en el 1, así que solo se
+    exige un piso superior cuando el programa tiene 2 pisos o más.
+    """
+    restriccion = nuevo_tipo.planta
+    if nuevo_tipo.misma_planta_que is not None:
+        ref = estado.unidades(nuevo_tipo.misma_planta_que)
+        if not ref:
+            return f"{nuevo_tipo.id} va en la planta de {nuevo_tipo.misma_planta_que}, que no está en el programa"
+        if any(e.planta != piso for e in ref):
+            return f"{nuevo_tipo.id} debe ir en la misma planta que {nuevo_tipo.misma_planta_que}"
+        return None
+    if restriccion == "todas":
+        return f"{nuevo_tipo.id} ocupa todas las plantas y no puede reemplazar a un espacio de un piso"
+    if restriccion == "baja" and piso != 1:
+        return f"{nuevo_tipo.id} debe ir en planta baja (el reemplazado está en el piso {piso})"
+    if restriccion == "alta" and programa.pisos >= 2 and piso == 1:
+        return f"{nuevo_tipo.id} debe ir en planta alta (el reemplazado está en el piso 1)"
     return None
+
+
+def aplicar_intercambio(estado: Estado, intercambio, programa, catalogo) -> Aplicada | Descarte | None:
+    """Reemplaza el espacio del tipo `de` por uno del tipo `a`, en su misma planta (D6, D6b)."""
+    viejos = estado.unidades(intercambio.de)
+    if not viejos:
+        return None
+    if len(viejos) > 1:
+        return Descarte(f"cada tipo debe tener exactamente una unidad ({intercambio.de} tiene {len(viejos)})")
+    viejo = viejos[0]
+    if estado.unidades(intercambio.a):
+        return Descarte(f"el tipo destino {intercambio.a} ya existe en el programa")
+    if viejo.varios_pisos:
+        return Descarte(f"{viejo.id} ocupa varios pisos")
+    tipo_nuevo = catalogo.tipos[intercambio.a]
+    tipo_viejo = catalogo.tipos[intercambio.de]
+    motivo = _motivo_planta(tipo_nuevo, viejo.planta, estado, programa)
+    if motivo:
+        return Descarte(motivo)
+    presentes = {e.tipo for e in estado.espacios if e.id != viejo.id}
+    faltan = [t for t in tipo_nuevo.requiere if t not in presentes]
+    if faltan:
+        return Descarte(f"{intercambio.a} requiere {', '.join(faltan)}, que no está en el programa")
+
+    factor = viejo.area_m2 / tipo_viejo.area(programa.nivel)
+    area = r1(tipo_nuevo.area(programa.nivel) * factor)
+    nuevo = Espacio(id=f"{intercambio.a}_1", tipo=intercambio.a, zona=tipo_nuevo.zona, area_m2=area,
+                    planta=viejo.planta, lado_min_m=tipo_nuevo.lado_min_m, paso=tipo_nuevo.paso,
+                    computa_util=tipo_nuevo.computa_util)
+    por_piso, total = _mover_util(estado, [viejo], [nuevo])
+    espacios = tuple(nuevo if e.id == viejo.id else e for e in estado.espacios)
+    nuevo_estado = replace(estado, espacios=espacios, util_por_piso=por_piso, util_m2=total)
+    motivo = comprobar_util(nuevo_estado, programa)
+    if motivo:
+        return Descarte(motivo)
+
+    # Relaciones: fuera las del viejo; las del nuevo salen del catálogo, con todas las unidades del vecino.
+    relaciones = [(a, b, r) for a, b, r in estado.relaciones if viejo.id not in (a, b)]
+    for a, b, rel in catalogo.relaciones_orden:
+        if intercambio.a not in (a, b):
+            continue
+        otro = b if a == intercambio.a else a
+        for e in espacios:
+            if e.tipo == otro:
+                relaciones.append((nuevo.id, e.id, rel))
+    nuevo_estado = replace(nuevo_estado, relaciones=tuple(relaciones))
+    cambio = {"intercambiar": viejo.id, "por": nuevo.id, "area_m2": area, "planta": nuevo.planta}
+    return Aplicada(nuevo_estado, cambio)
 
 
 def grafos_de_programa(programa, catalogo) -> tuple[list[GrafoVariante], list[dict]]:

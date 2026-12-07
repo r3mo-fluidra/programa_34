@@ -1,97 +1,123 @@
 # Reporte del módulo 3 (Programa)
 
-Rama `m3-programa`, 2026-12-07. Trabajo hecho sin supervisión, siguiendo `doc/handoff_modulo3.md`.
-Sin AWS (ni Lambda, ni S3, ni CDK), sin `recalibrar` y sin módulo 4.
+Rama `m3-programa`, revisión del 2026-12-07 (sesión automática de la mañana, sin supervisión).
 
-## Etapas
+**Estado general:** listo para revisar. Las 6 etapas están hechas, las pruebas pasan (54 de 54) y los 6 casos
+coinciden con la tabla del handoff. En esta revisión agregué `recalibrar` con `test_recalibrar` (faltaba) y una
+prueba de que el núcleo no hace I/O.
 
-| # | Etapa | Estado |
+## Qué hizo cada sesión
+
+| Sesión | Trabajo | Commits |
 |---|---|---|
-| 1 | `comun/` (yaml_io, meta, errores), `modelos.py`, `validacion.py` | Terminada |
-| 2 | `capacidad.py`, `espacios.py`, `banda.py`, `forma.py` | Terminada |
-| 3 | `plantas.py` | Terminada |
-| 4 | `mochila.py` | Terminada |
-| 5 | `reparto.py` | Terminada |
-| 6 | `motor.py`, `salida.py`, `__main__.py` y `proyectos/ejemplo/03_programa.yaml` | Terminada |
+| Madrugada | Etapas 1 a 6 y el primer reporte | `9b4bf43`, `da9cc60`, `3eee799`, `5bf7860`, `1c02ce2`, `352d6f7`, `dfe9da6` |
+| Revisión (esta) | Verificación completa, `recalibrar.py` y su prueba, `test_nucleo_sin_io`, README y este reporte | `3a5b886` y el commit de este reporte |
 
-Cada etapa tiene su commit en la rama y se subió con `git push origin m3-programa`.
+No se tocó `main`, no se hizo merge y no se abrió ningún pull request.
 
 ## Resultado de pytest
 
-Python 3.12 (`.venv`, ignorado por git), `pyyaml` 6.0 y `pytest` 9.2:
+Python 3.12.3, `pyyaml` y `pytest` desde `requirements.txt`:
 
 ```
 $ python -m pytest -q
-51 passed in 0.66s
+54 passed in 0.60s
 ```
 
-Archivos: `test_validacion.py`, `test_etapa2.py` (`test_banda_calculada`, `test_ancho`, pisos y escalera),
-`test_plantas.py`, `test_mochila.py` (`test_haz_vence_a_voraz`), `test_reparto.py` (`test_reparto_sobrante_*`),
-`test_motor.py` (6 casos, determinismo, CLI, geometría, plantas, tope del brief, advertencias,
-el código no menciona ids) y `test_comun.py`.
+**54 pasan, 0 fallan.** Antes de esta revisión eran 51; las 3 nuevas son `test_recalibrar`,
+`test_recalibrar_sin_cambios_no_agrega_historial` y `test_nucleo_sin_io`.
+
+`python -m programa_34.m3_programa proyectos/ejemplo` corre sin errores y regenera
+`proyectos/ejemplo/03_programa.yaml`. Comparado con el archivo del repo, solo cambia `meta.generado`.
 
 ## Los 6 casos: obtenidos contra esperados
 
-Perfil california, brief `familia_tipo`, lote de 50 × 100 ft. Áreas en m². Ningún valor tuvo que cambiar:
-las pruebas usan la tabla del handoff tal cual (tolerancia 0,1 m²).
+Perfil california, brief `familia_tipo`, lote de 50 × 100 ft. Áreas en m², tolerancia 0,1 m².
+Formato de cada celda: esperado / obtenido.
 
-| Caso | Útil (esp. / obt.) | Garaje (esp. / obt.) | Construida (esp. / obt.) | FAR sin garaje (esp. / obt.) | t | Opcionales elegidos |
+| Caso | Útil | Garaje | Construida | FAR (sin garaje) | Opcionales elegidos | ¿Coincide? |
 |---|---|---|---|---|---|---|
-| p1 min | 80,5 / 80,5 | 36 / 36,0 | 134,2 / 134,2 | 98,2 / 98,2 | 1,0 | — |
-| p1 opt | 125,2 / 125,2 | 40 / 40,0 | 192,7 / 192,7 | 152,7 / 152,7 | 1,0 | medio_bano, vestier, sala_familiar |
-| p1 max | 132,0 / 132,0 | 48 / 48,0 | 209,0 / 209,0 | 161,0 / 161,0 | 0,385 | + despensa, closet_abrigos, closet_blancos |
-| p2 min | 93,3 / 93,3 | 36 / 36,0 | 153,4 / 153,4 | 117,4 / 117,4 | 1,0 | — |
-| p2 opt | 136,2 / 136,2 | 40 / 40,0 | 211,3 / 211,3 | 171,3 / 171,3 | 1,0 | vestier, sala_familiar |
-| p2 max | 206,9 / 206,9 | 48 / 48,0 | 308,3 / 308,3 | 260,3 / 260,3 | 1,0 | + loft, despensa, closet_abrigos, closet_blancos |
+| p1 min | 80,5 / 80,5 | 36 / 36,0 | 134,2 / 134,2 | 98,2 / 98,2 | — | Sí |
+| p1 opt | 125,2 / 125,2 | 40 / 40,0 | 192,7 / 192,7 | 152,7 / 152,7 | medio_bano, vestier, sala_familiar | Sí |
+| p1 max | 132,0 / 132,0 | 48 / 48,0 | 209,0 / 209,0 | 161,0 / 161,0 | + despensa, closet_abrigos, closet_blancos | Sí (t = 0,385; sala 18,6) |
+| p2 min | 93,3 / 93,3 | 36 / 36,0 | 153,4 / 153,4 | 117,4 / 117,4 | — | Sí |
+| p2 opt | 136,2 / 136,2 | 40 / 40,0 | 211,3 / 211,3 | 171,3 / 171,3 | vestier, sala_familiar | Sí |
+| p2 max | 206,9 / 206,9 | 48 / 48,0 | 308,3 / 308,3 | 260,3 / 260,3 | + loft, despensa, closet_abrigos, closet_blancos | Sí (FAR ≤ 278,7) |
 
-También se cumple: en 1 piso máx la sala queda en 18,6 m²; en 2 pisos la lavandería va al piso 2 y el
-cuarto de máquinas al 1; el baño principal y el vestier van con el dormitorio principal; la búsqueda
-completa y el haz eligen lo mismo en los 4 casos opt/max; FAR ≤ 278,7 en todos.
+Como no hubo diferencias, no tuve que decidir entre el código y la tabla. También se cumple lo que dice la tabla
+en las notas: en 2 pisos la lavandería va al piso 2 y el cuarto de máquinas al 1.
 
-## Decisiones que tomé por mi cuenta
+## Reglas verificadas
 
-1. **Redondeo del reparto.** Redondear hacia abajo cada espacio a 0,1 m² da 131,2 m² en p1 máx (se pierden
-   hasta 0,1 m² por unidad), no los 132,0 de la tabla. Se redondea hacia abajo cada espacio y luego el residuo
-   vuelve en pasos de 0,1 m² a los de mayor resto (desempate por orden del catálogo), sin pasar el área exacta
-   del piso ni el área del nivel. Así la suma de cada piso queda redondeada hacia abajo, ningún piso pasa su
-   capacidad y la sala sigue en 18,6. Los espacios siguen siendo múltiplos de 0,1 y suman exactamente `util_m2`.
-2. **Bloques `misma_planta_que`.** Al elegir piso para un espacio (`baja`, `alta`, `cualquiera`) se revisa
-   junto con los que van en su misma planta. Sin esto, el dormitorio principal podía subir a un piso 2 chico
-   y dejar al baño principal sin lugar (motivo `plantas` falso).
-3. **Unidades del mismo tipo en el mismo piso** (los 2 dormitorios, los 2 garajes).
-4. **Factibilidad de la mochila con áreas mínimas** (primero el programa, después el tamaño), más el tope útil
-   total con áreas mínimas.
-5. **Puntaje:** Σ prioridad × cantidad de todo lo presente + `peso_afinidad` × Σ relaciones por par de tipos.
-   La parte del núcleo es constante y no cambia la elección. A igual puntaje gana la lista de ids ordenada menor.
-6. **Haz:** guarda los `ancho_haz` mejores estados por paso (sin repetidos) y devuelve el mejor visto; con
-   `ancho_haz: 1` es el voraz.
-7. **Banda:** opt y max usan los elegibles que pasan la forma y cuyas dependencias se pueden cumplir. La
-   escalera cuenta su mínimo por piso en los tres niveles. Lo no útil no entra en la banda.
-8. **Lo no útil del núcleo** (garaje) toma el área de su nivel aunque eso deje al caso sin lugar: si el garaje
-   máximo no cabe, el caso máx sale no viable con motivo `plantas`.
-9. **FAR:** campo `computable_m2` = construida, menos lo no útil si `parqueadero_cuenta_ic` es false, y menos
-   el área de la escalera / factor si `escalera_cuenta_ic` es false.
-10. **Otros campos de salida** que agregué a `programa@3`: `brief`, `opcionales_elegidos`, `puntaje`,
-    `factor_util`, `fraccion_reparto`, `presupuesto_util_m2`; por espacio `paso`, `computa_util`, `cuenta_como`;
-    y `util_m2` en `factibilidad`. `perfil` va en el nivel superior (junto a `meta`), igual que en el brief
-    y el catálogo.
-11. **forzar / excluir:** `forzar` no pasa por encima de `existe_desde_pisos` (da advertencia) y con cantidad 0
-    usa 1. `excluir` también quita lo que depende del tipo excluido, con advertencia `nucleo excluido`.
-12. **Polígonos:** si falta el polígono de un piso se usa `poligono_edificable_m`; si tampoco existe, `huella_max_m2`.
-13. **Validación:** `presupuesto_construida_m2` en el brief es error (renombrado en `brief@3`); los campos del
-    brief que lee el catálogo (`cantidad`, `activa`, `planta_si`) deben existir; la escalera (`planta: todas`)
-    se valida contra `norma_minimos.ancho_escalera_m`.
-14. `pyproject.toml` desactiva la caché de pytest (`-p no:cacheprovider`) para no dejar `.pytest_cache`.
+| Regla | Resultado | Cómo lo verifiqué |
+|---|---|---|
+| Los 6 casos coinciden con la tabla (±0,1 m²) | Cumple | Corrida del CLI y `test_valores_esperados_del_ejemplo` |
+| Sin ids de espacios en `programa_34/` | Cumple | Con grep solo aparecen `ancho_escalera_m` y `escalera_cuenta_ic`, que son nombres de campos del esquema y no ids, y 3 comentarios de ejemplo. `test_codigo_no_conoce_ids` busca todos los ids del catálogo |
+| Sin valores fijos de California | Cumple | El perfil sale de `brief.perfil` y los datos de `datos/perfiles/<perfil>/`. Con grep no aparecen `california`, el factor 0,82, las medidas del lote ni 278,7 |
+| Solo `__main__.py` lee y escribe archivos | Cumple | Grep de `open`, `read_bytes`, `write_bytes` y `datetime`, más la nueva prueba `test_nucleo_sin_io` |
+| Dos corridas con el mismo `generado` dan bytes idénticos | Cumple | Dos corridas con `--generado 2026-12-07T00:00:00Z` comparadas con `cmp`, más `test_cli_dos_corridas_bytes_identicos` |
+| Nada de AWS; solo `pyyaml` y `pytest` | Cumple | `requirements.txt` y `pyproject.toml` solo los listan; no hay `boto3`, Lambda ni CDK |
+| Convenciones de salida | Cumple | `meta` con `sha256_12` por entrada, comentario "No editar a mano", unidades en los nombres (`_m2`, `_m`, `_pct`), ids `<tipo>_<n>` y YAML sin anclas (el volcador ignora alias). Los campos sin sufijo de unidad (`puntaje`, `factor_util`, `fraccion_reparto`) no tienen unidad |
+| Pruebas por etapa | Cumple | `test_validacion`, `test_etapa2`, `test_plantas`, `test_mochila`, `test_reparto`, `test_motor` y `test_comun` |
+| Pruebas por crítica | Cumple (después de corregir) | `test_pisos_*`, `test_ancho`, `test_banda_calculada`, `test_haz_vence_a_voraz`, `test_reparto_sobrante_*` y **`test_recalibrar`, que faltaba y agregué** |
+| El haz vence al voraz | Cumple | `test_haz_vence_a_voraz`, con un catálogo sintético |
+| Un lote de 3,2 m falla por geometría | Cumple | `test_ancho` y `test_ancho_lote_angosto_falla_por_geometria` |
 
-## Pendientes
+## Decisiones tomadas sin consultar
 
-- **Tope del brief.** Seguí el handoff literalmente: tope útil = `tope_construida_m2` × factor. Pero la
-  construida incluye el garaje (útil / factor + no útil), así que con tope 300 m² y garaje de 48 m² la
-  construida final puede llegar a 348 m². Lo coherente sería (`tope_construida_m2` − no útil) × factor.
-  No afecta al ejemplo (`tope_construida_m2: null`); falta que el usuario decida.
-- `recalibrar` (crítica 4) y `test_recalibrar`: fuera de alcance en esta tarea.
-- Handler de Lambda, almacén S3 y CDK: fuera de alcance.
+Las tomó la sesión de madrugada (detalle en `programa_34/m3_programa/README.md`):
+
+1. **Redondeo del reparto.** Cada espacio se redondea hacia abajo a 0,1 m² y el residuo se devuelve en pasos de
+   0,1 a los de mayor resto. Si solo se redondeara hacia abajo, p1 max daría 131,2 en vez de 132,0. Ningún piso
+   pasa su capacidad.
+2. **Bloques `misma_planta_que`.** El dormitorio principal, su baño y el vestier se ubican juntos. Si no, el
+   dormitorio podía quedar en un piso donde el baño no cabe.
+3. Las unidades del mismo tipo van en el mismo piso (por ejemplo, los 2 dormitorios y los 2 garajes).
+4. La factibilidad de la mochila se calcula con las áreas mínimas.
+5. **Puntaje y desempate.** Puntaje = Σ prioridad × cantidad + `peso_afinidad` × Σ relaciones. Si hay empate,
+   gana la lista de ids menor.
+6. El haz devuelve el mejor estado que vio. Con `ancho_haz: 1` se comporta como el voraz.
+7. **Banda.** La escalera cuenta su mínimo por piso y lo no útil no entra.
+8. Si el garaje del nivel no cabe, el caso sale no viable con motivo `plantas`.
+9. **FAR.** Se reporta en el campo `computable_m2`, que respeta `parqueadero_cuenta_ic` y `escalera_cuenta_ic`.
+10. **Campos extra en `programa@3`.** `brief`, `opcionales_elegidos`, `puntaje`, `factor_util`,
+    `fraccion_reparto` y `presupuesto_util_m2`; por espacio, `paso`, `computa_util` y `cuenta_como`.
+11. **`forzar` y `excluir`.** `forzar` no pasa por encima de `existe_desde_pisos` (da una advertencia).
+    `excluir` también quita lo que depende del espacio excluido.
+12. Si un piso no tiene polígono, se usa `poligono_edificable_m`, y si tampoco existe, `huella_max_m2`.
+13. `presupuesto_construida_m2` en el brief es error: el campo se renombró a `tope_construida_m2` en `brief@3`.
+14. pytest corre sin caché (`-p no:cacheprovider`).
+
+Las tomé yo en esta revisión:
+
+15. **`recalibrar` en el módulo 3.** Está en `programa_34/m3_programa/recalibrar.py`, como dice el handoff: es una
+    función pura y escribir el archivo le toca al módulo 7. Firma: `recalibrar(factores, mediciones, fecha) -> dict`.
+    Recibe una fila por planta que pasó, promedia por número de pisos, redondea a 0,001, marca el piso con
+    `fuente: recalibrado` y no agrega historial si un campo no cambia.
+16. **`test_nucleo_sin_io`.** Durante `generar_programa`, la prueba hace fallar cualquier intento de `open` o de
+    leer o escribir un `Path`.
+
+## Pendientes y riesgos
+
+- **Tope del brief (decisión del dueño).** Hoy el tope útil es `tope_construida_m2` × factor, como dice el handoff.
+  Pero la construida incluye el garaje, así que con un tope de 300 y un garaje de 48 la construida puede llegar a
+  348. Lo coherente parece ser (`tope_construida_m2` − no útil) × factor. No afecta al ejemplo, porque su tope
+  es `null`.
+- **El haz no se prueba con el ejemplo.** El ejemplo tiene a lo más 6 opcionales, así que siempre usa la búsqueda
+  completa. El haz solo se prueba con el caso sintético.
 - No se valida `meta.esquema` de las entradas (por ejemplo, exigir `brief@3` y `catalogo@2`).
-- La búsqueda en haz solo se ejercita con el caso sintético: el ejemplo tiene a lo más 6 opcionales,
-  así que siempre usa búsqueda completa.
-- El chequeo de forma solo mira el ancho; el fondo y los polígonos irregulares quedan para el módulo 5.
+- El chequeo de forma solo mira el ancho. El fondo del lote y los polígonos irregulares quedan para el módulo 5.
+- El adaptador del módulo 7 que use `recalibrar` y escriba `factores.yaml` todavía no existe.
+- **Fuera de alcance, como acordamos.** El handler de Lambda, el almacén S3, SQS y CDK, y la prueba del handler
+  con almacén local.
+
+## Cómo correrlo en local
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pytest
+python -m programa_34.m3_programa proyectos/ejemplo
+# para comparar corridas byte a byte:
+python -m programa_34.m3_programa proyectos/ejemplo --generado 2026-12-07T00:00:00Z
+```

@@ -150,4 +150,4 @@ En 2 pisos, la lavandería sube al piso 2: empata en afinidad (dormitorios contr
 
 ## Siguiente paso
 
-Todas las preguntas abiertas están resueltas. Lo siguiente es crear `programa_34/comun/` y `programa_34/m3_programa/` (núcleo puro y CLI) con sus pruebas, en 6 etapas: (1) comun, modelos y validación; (2) capacidad, espacios, banda y forma; (3) plantas; (4) mochila; (5) reparto; (6) motor, salida y CLI. Lambda, S3 y CDK van después. Antes de mostrar código, confirmar con el usuario.
+**Terminado.** El módulo 3 se programó y se unió a `main` el 2026-12-07 (commit `23a7b13`); ver `doc/reporte_m3.md`. Lo que sigue está en `doc/handoff_modulo4.md`.

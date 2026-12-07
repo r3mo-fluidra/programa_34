@@ -12,7 +12,7 @@ Están hechos para usarse solos y para copiarse después al workflow completo (m
 | Carpeta | Qué contiene | ¿Se edita? |
 |---|---|---|
 | `doc/` | Especificación del workflow (PDF) | — |
-| `datos/` | Conocimiento en YAML: catálogo, factores, normativa, referencias | Sí |
+| `datos/` | Conocimiento en YAML: perfiles (catálogo y factores por referencia, hoy `california`), normativa, referencias | Sí |
 | `programa_34/comun/` | Utilidades compartidas: carga y escritura de YAML, encabezado `meta`, hashes SHA-256, validación | Código |
 | `programa_34/m3_programa/` | Módulo 3: motor de grafo → `03_programa.yaml` | Código |
 | `programa_34/m4_variantes/` | Módulo 4: variantes y deduplicación → `04_variantes.yaml` | Código |

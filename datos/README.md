@@ -2,8 +2,9 @@
 
 Archivos que usan los módulos 3 y 4:
 
-- `catalogo_espacios.yaml`: espacios (zona, `area_m2: [min, opt, max]`, `lado_min_m`, `paso`, `planta`, `planta_si`, `nucleo`, `cantidad`, `requiere`, `prioridad`, `activa`), relaciones, `umbral_prioridad`, `ancho_haz`, `peso_afinidad` y la sección `alternativas` (fusiones, intercambios, implantación) que usa el módulo 4.
-- `factores.yaml`: `muros_pct` y `circulacion_pct` por número de pisos, con su `historial` de recalibraciones.
+- `perfiles/<perfil>/`: una carpeta por referencia de vivienda. Hoy solo existe `california`; después se pueden agregar otras (Colombia, casa de playa) sin cambiar el código. El perfil se elige con el campo `perfil` de `00_brief.yaml`.
+  - `catalogo_espacios.yaml`: espacios (zona, `area_m2: [min, opt, max]`, `lado_min_m`, `paso`, `planta`, `planta_si`, `misma_planta_que`, `nucleo`, `nucleo_desde_pisos`, `existe_desde_pisos`, `cantidad`, `requiere`, `prioridad`, `activa`, `habitable`, `computa_util`, `cuenta_como`), relaciones, parámetros del motor, `norma_minimos` y la sección `alternativas` (fusiones, intercambios, implantación) que usa el módulo 4.
+  - `factores.yaml`: `muros_pct` y `circulacion_pct` por número de pisos, con su `historial` de recalibraciones.
 - `normativa/<municipio>.yaml`: de referencia (la usa el módulo 2).
 - `referencias/*.yaml`: proyectos reales para la calibración (crítica 8).
 

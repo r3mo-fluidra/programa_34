@@ -1,6 +1,6 @@
 # Módulo 4 — Variantes → `04_variantes.yaml`
 
-**Entradas:** `03_programa.yaml` (solo los programas con `viable: true`), la sección `alternativas` de `datos/catalogo_espacios.yaml` y `n_max`.
+**Entradas:** `03_programa.yaml` (solo los programas con `viable: true`), la sección `alternativas` de `datos/perfiles/<perfil>/catalogo_espacios.yaml` y `n_max`.
 
 **Pasos:**
 1. Eliminar los programas idénticos con `networkx.weisfeiler_lehman_graph_hash` (atributos: tipo, área redondeada a 0,5 m² y planta).

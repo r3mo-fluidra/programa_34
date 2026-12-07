@@ -1,6 +1,6 @@
 # Módulo 3 — Programa → `03_programa.yaml`
 
-**Entradas:** `00_brief.yaml`, `02_envolvente.yaml`, `datos/catalogo_espacios.yaml`, `datos/factores.yaml`.
+**Entradas:** `00_brief.yaml` (`brief@3`: `tope_construida_m2` reemplaza a `presupuesto_construida_m2` del PDF; es un tope de área, no dinero), `02_envolvente.yaml`, `datos/perfiles/<perfil>/catalogo_espacios.yaml` y `datos/perfiles/<perfil>/factores.yaml`, donde `<perfil>` sale del campo `perfil` del brief (hoy `california`).
 
 **Pasos** (por brief y por número de pisos de 1 a `pisos_max`):
 1. Validar el catálogo: dependencias sin ciclos, `min <= opt <= max`, valores conocidos.

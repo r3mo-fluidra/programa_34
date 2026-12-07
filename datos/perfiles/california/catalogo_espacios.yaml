@@ -1,0 +1,112 @@
+# Catálogo de espacios del perfil california: lo leen los módulos 3 (programa) y 4 (variantes).
+# Casa unifamiliar típica de California. Datos sintéticos: fuente: supuesto hasta calibrarlos (crítica 8).
+# Todo en metros y m²; entre paréntesis, la referencia en pies (1 ft = 0.3048 m, 1 ft² = 0.0929 m²).
+meta:
+  esquema: catalogo@2
+  modulo: null
+  generado: 2026-12-07
+  entradas: {}
+
+perfil: california
+
+parametros:
+  ancho_pasillo_m: 0.91         # pasillo de 36 in; se suma a lado_min_m cuando paso es propio (crítica 2)
+  umbral_prioridad:             # elegibles de cada nivel = núcleo + espacios con prioridad >= umbral
+    min: null                   # null: solo el núcleo
+    opt: 5
+    max: 1
+  ancho_haz: 5                  # búsqueda en haz para los opcionales (1 = voraz) (crítica 5)
+  max_opcionales_completa: 12   # con esta cantidad de opcionales o menos se usa búsqueda completa
+  peso_afinidad: 0.5            # puntaje = suma de prioridades + peso_afinidad × suma de relaciones
+  valor_relacion: {directa: 3, indirecta: 1, nula: 0, negativa: -2}
+  fuente: supuesto
+
+# Mínimos de la norma (California Residential Code, basado en el IRC R304). Se validan contra el catálogo.
+norma_minimos:
+  area_habitable_m2: 6.5        # 70 ft²; aplica a los espacios con habitable: true
+  lado_habitable_m: 2.13        # 7 ft
+  ancho_pasillo_m: 0.91         # 36 in
+  ancho_escalera_m: 0.91        # 36 in
+  fuente: norma
+
+# Campos de cada espacio:
+#   zona: social | servicio | privado | circulacion
+#   area_m2: [min, opt, max]     área del nivel min, opt y max (en la escalera: por piso)
+#   lado_min_m: lado mínimo del recinto
+#   paso: propio (necesita pasillo al lado) | atravesable
+#   planta: baja (obligatoria) | alta (preferida) | cualquiera | todas
+#   planta_si: cambia la planta según un campo del brief
+#   misma_planta_que: va en la planta del tipo indicado
+#   nucleo: true = siempre entra; nucleo_desde_pisos: entra al núcleo desde ese número de pisos (antes es opcional)
+#   existe_desde_pisos: con menos pisos, el espacio no existe
+#   cantidad: entero, o {campo, min, max} para tomarla del brief
+#   requiere: tipos que deben estar presentes
+#   prioridad: 1-10; decide la elegibilidad por nivel y el puntaje de la mochila
+#   activa: true, o {campo, min} para activarla según el brief
+#   habitable: true = se valida contra norma_minimos
+#   computa_util: false = no entra en el área útil, pero ocupa huella (por ejemplo, el garaje)
+#   cuenta_como: rol que usan otras reglas (parqueadero se compara con exigencias.parqueaderos_min)
+espacios:
+  entrada:          {zona: social, area_m2: [2.5, 4.0, 6.0], lado_min_m: 1.5, paso: atravesable, planta: baja, nucleo: true, cantidad: 1, requiere: [], prioridad: 8, activa: true, habitable: false, computa_util: true, fuente: supuesto}
+  sala:             {zona: social, area_m2: [14.0, 18.0, 26.0], lado_min_m: 3.4, paso: atravesable, planta: baja, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, habitable: true, computa_util: true, fuente: supuesto}            # living room (12 × 15 ft ópt.)
+  comedor:          {zona: social, area_m2: [9.0, 11.0, 15.0], lado_min_m: 2.7, paso: atravesable, planta: baja, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, habitable: true, computa_util: true, fuente: supuesto}
+  cocina:           {zona: servicio, area_m2: [9.0, 12.0, 18.0], lado_min_m: 2.7, paso: propio, planta: baja, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, habitable: false, computa_util: true, fuente: supuesto}         # la norma exime a la cocina del mínimo habitable
+  lavanderia:       {zona: servicio, area_m2: [3.0, 4.5, 6.0], lado_min_m: 1.6, paso: propio, planta: cualquiera, nucleo: true, cantidad: 1, requiere: [], prioridad: 9, activa: true, habitable: false, computa_util: true, fuente: supuesto}
+  cuarto_maquinas:  {zona: servicio, area_m2: [1.0, 1.5, 2.5], lado_min_m: 0.9, paso: propio, planta: cualquiera, nucleo: true, cantidad: 1, requiere: [], prioridad: 9, activa: true, habitable: false, computa_util: true, fuente: supuesto}   # calentador de agua y HVAC
+  dorm_principal:   {zona: privado, area_m2: [13.0, 16.0, 22.0], lado_min_m: 3.4, paso: propio, planta: alta, planta_si: {campo: movilidad_reducida, valor: 1, planta: baja}, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, habitable: true, computa_util: true, fuente: supuesto}   # primary bedroom
+  bano_principal:   {zona: privado, area_m2: [5.0, 7.0, 10.0], lado_min_m: 1.8, paso: atravesable, misma_planta_que: dorm_principal, nucleo: true, cantidad: 1, requiere: [dorm_principal], prioridad: 9, activa: true, habitable: false, computa_util: true, fuente: supuesto}   # baño en suite
+  dorm:             {zona: privado, area_m2: [10.0, 11.0, 14.0], lado_min_m: 3.0, paso: propio, planta: alta, nucleo: true, cantidad: {campo: hijos, min: 0, max: 4}, requiere: [], prioridad: 9, activa: true, habitable: true, computa_util: true, fuente: supuesto}   # incluye closet empotrado
+  bano:             {zona: privado, area_m2: [4.0, 4.5, 6.0], lado_min_m: 1.5, paso: propio, planta: alta, planta_si: {campo: movilidad_reducida, valor: 1, planta: baja}, nucleo: true, cantidad: 1, requiere: [], prioridad: 10, activa: true, habitable: false, computa_util: true, fuente: supuesto}   # hall bath
+  escalera:         {zona: circulacion, area_m2: [5.5, 6.0, 7.5], lado_min_m: 0.91, paso: atravesable, planta: todas, nucleo: true, existe_desde_pisos: 2, cantidad: 1, requiere: [], prioridad: 10, activa: true, habitable: false, computa_util: true, fuente: supuesto}
+  medio_bano:       {zona: servicio, area_m2: [1.8, 2.2, 3.0], lado_min_m: 0.9, paso: propio, planta: baja, nucleo_desde_pisos: 2, cantidad: 1, requiere: [], prioridad: 8, activa: true, habitable: false, computa_util: true, fuente: supuesto}   # powder room
+  garaje:           {zona: servicio, area_m2: [18.0, 20.0, 24.0], lado_min_m: 3.0, paso: atravesable, planta: baja, nucleo: true, cantidad: {campo: vehiculos, min: 0, max: 3}, requiere: [], prioridad: 9, activa: {campo: vehiculos, min: 1}, habitable: false, computa_util: false, cuenta_como: parqueadero, fuente: supuesto}   # por auto; 2 autos ≈ 20 × 20 ft
+  vestier:          {zona: privado, area_m2: [3.0, 4.5, 7.0], lado_min_m: 1.5, paso: atravesable, misma_planta_que: dorm_principal, cantidad: 1, requiere: [dorm_principal], prioridad: 7, activa: true, habitable: false, computa_util: true, fuente: supuesto}   # walk-in closet
+  sala_familiar:    {zona: social, area_m2: [14.0, 18.0, 24.0], lado_min_m: 3.4, paso: atravesable, planta: baja, cantidad: 1, requiere: [], prioridad: 6, activa: {campo: hijos, min: 1}, habitable: true, computa_util: true, fuente: supuesto}   # family room
+  estudio:          {zona: social, area_m2: [8.0, 10.0, 12.0], lado_min_m: 2.4, paso: propio, planta: cualquiera, cantidad: 1, requiere: [], prioridad: 6, activa: {campo: teletrabajo, min: 1}, habitable: true, computa_util: true, fuente: supuesto}   # home office
+  despensa:         {zona: servicio, area_m2: [1.5, 2.5, 4.0], lado_min_m: 0.9, paso: propio, planta: baja, cantidad: 1, requiere: [cocina], prioridad: 4, activa: true, habitable: false, computa_util: true, fuente: supuesto}   # pantry
+  dorm_huespedes:   {zona: privado, area_m2: [10.0, 11.0, 13.0], lado_min_m: 3.0, paso: propio, planta: cualquiera, cantidad: 1, requiere: [], prioridad: 4, activa: {campo: visitas, min: 1}, habitable: true, computa_util: true, fuente: supuesto}
+  closet_abrigos:   {zona: servicio, area_m2: [0.6, 0.9, 1.2], lado_min_m: 0.6, paso: propio, planta: baja, cantidad: 1, requiere: [], prioridad: 3, activa: true, habitable: false, computa_util: true, fuente: supuesto}   # coat closet
+  closet_blancos:   {zona: servicio, area_m2: [0.6, 0.9, 1.2], lado_min_m: 0.6, paso: propio, planta: alta, cantidad: 1, requiere: [], prioridad: 3, activa: true, habitable: false, computa_util: true, fuente: supuesto}   # linen closet
+  loft:             {zona: social, area_m2: [9.0, 12.0, 16.0], lado_min_m: 2.7, paso: atravesable, planta: alta, existe_desde_pisos: 2, cantidad: 1, requiere: [], prioridad: 3, activa: true, habitable: true, computa_util: true, fuente: supuesto}   # bonus room
+
+# Relaciones entre tipos: [a, b, directa | indirecta | nula | negativa]. Las que no aparecen valen nula.
+relaciones:
+  - [entrada, sala, directa]
+  - [entrada, escalera, directa]
+  - [entrada, closet_abrigos, directa]
+  - [sala, comedor, directa]
+  - [comedor, cocina, directa]
+  - [cocina, sala_familiar, directa]       # great room
+  - [cocina, despensa, directa]
+  - [dorm_principal, bano_principal, directa]
+  - [dorm_principal, vestier, directa]
+  - [dorm, bano, directa]
+  - [entrada, medio_bano, indirecta]
+  - [sala_familiar, medio_bano, indirecta]
+  - [cocina, garaje, indirecta]
+  - [lavanderia, garaje, indirecta]        # mudroom
+  - [lavanderia, dorm, indirecta]          # lavandería cerca de los dormitorios
+  - [cuarto_maquinas, garaje, indirecta]
+  - [entrada, estudio, indirecta]
+  - [dorm_huespedes, bano, indirecta]
+  - [bano, closet_blancos, indirecta]
+  - [loft, dorm, indirecta]
+  - [garaje, dorm, negativa]
+  - [garaje, dorm_principal, negativa]
+  - [cocina, dorm_principal, negativa]
+  - [estudio, sala_familiar, negativa]
+
+# Sección que usa el módulo 4.
+alternativas:
+  n_max: 4                       # variantes máximas por programa
+  redondeo_area_hash_m2: 0.5     # redondeo del área para la clave de grafo (Weisfeiler-Lehman)
+  fusiones:                      # contraen nodos: suman áreas y unen relaciones
+    - {id: great_room, tipos: [cocina, sala_familiar], en: great_room, zona: social, lado_min_m: 3.4, paso: atravesable}
+    - {id: sala_comedor, tipos: [sala, comedor], en: sala_comedor, zona: social, lado_min_m: 3.4, paso: atravesable}
+  intercambios:                  # reemplazan un tipo por otro, con los datos de catálogo del nuevo tipo
+    - {de: estudio, a: dorm_huespedes}
+    - {de: dorm_huespedes, a: estudio}
+  implantacion:                  # se combinan con cada variante
+    social_hacia: [via, fondo]
+    escalera: [frontal, central, lateral]   # solo aplica con 2 pisos o más
+  fuente: supuesto

@@ -1,21 +1,23 @@
 # Entrada sintética para desarrollar los módulos 3 y 4 (en el workflow completo la genera el módulo 2).
-# Lote de 8 × 20 m, retiros de 3 m adelante y 5 m atrás, sin retiros laterales, IO 0.6, IC 1.2.
+# Lote típico de California de 50 × 100 ft (15.24 × 30.48 m). Origen en la esquina del lote, y crece hacia el fondo.
+# Retiros: 20 ft adelante (6.10 m), 15 ft atrás (4.57 m) y 5 ft a cada lado (1.52 m).
+# Ocupación (lot coverage) 45 %, FAR 0.6, 2 pisos. Los valores cambian por ciudad: son supuestos.
 meta:
   esquema: envolvente@1
   modulo: 2
-  generado: 2026-12-06
+  generado: 2026-12-07
   entradas: {}            # sintético: sin sitio ni normativa de origen
 edificable: true
 motivo: null
-area_lote_m2: 160
-poligono_edificable_m: [[0, 3], [8, 3], [8, 15], [0, 15]]
+area_lote_m2: 464.5
+poligono_edificable_m: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]   # 12.2 × 19.81 m = 241.7 m²
 poligonos_por_piso_m:
-  1: [[0, 3], [8, 3], [8, 15], [0, 15]]
-  2: [[0, 3], [8, 3], [8, 15], [0, 15]]
-huella_max_m2: 96
-area_construible_m2: 192
+  1: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]
+  2: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]
+huella_max_m2: 209.0      # min(0.45 × 464.5, 241.7)
+area_construible_m2: 278.7  # min(0.6 × 464.5, 209.0 × 2)
 pisos_max: 2
-ancho_util_m: 8.0
-zonas_costo_extra: [{id: Z2, sobrecosto_pct: 12, area_m2: 24}]
-reglas_computo: {parqueadero_cuenta_ic: true, escalera_cuenta_ic: true}
-exigencias: {parqueaderos_min: 1, patio_min_m2: 9}
+ancho_util_m: 12.2
+zonas_costo_extra: []
+reglas_computo: {parqueadero_cuenta_ic: false, escalera_cuenta_ic: true}   # el garaje no cuenta en el FAR
+exigencias: {parqueaderos_min: 2, patio_min_m2: 0}                         # 2 estacionamientos cubiertos

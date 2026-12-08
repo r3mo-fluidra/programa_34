@@ -5,7 +5,7 @@ Fecha: 2026-12-08. **Leer esto primero.** Los detalles están en los documentos 
 ## Estado en una línea
 
 Los módulos 3 y 4 están completos. El módulo 4 v2.1 (networkx para generar, validar y elegir) está en el commit
-**`8f22b08`** de la rama **`meta-v1`**, sin push y sin unir a `main`. Notas de los críticos: arquitectura 8,0 y
+**`8f22b08`** de la rama **`meta-v1`**, con push a GitHub (sin PR) y sin unir a `main`. Notas de los críticos: arquitectura 8,0 y
 código 8,3, con la meta en 8,5.
 
 ## Decisión vigente: solo la familia acordada

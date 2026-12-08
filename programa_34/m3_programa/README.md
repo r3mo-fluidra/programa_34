@@ -20,13 +20,22 @@ python -m pytest                         # pruebas en tests/m3_programa/
 
 ## Arquitectura
 
-Solo `__main__.py` lee y escribe archivos; calcula `generado` y los `sha256_12` y se los pasa al núcleo.
-El resto recibe dicts y devuelve dicts, de forma determinista.
+Tres capas, de afuera hacia adentro:
+
+1. **Adaptador** (`__main__.py`): arma un `AlmacenLocal` sobre `--raiz` y pone la hora en `generado`.
+   Un handler de Lambda haría lo mismo con un almacén de S3 (solo `leer`, `existe` y `escribir`; ver
+   `programa_34/comun/almacen.py`).
+2. **Caso de uso** (`aplicacion.py`): `ejecutar(almacen, proyecto, generado)` lee las 4 entradas por el
+   almacén, resuelve el perfil, calcula los `sha256_12`, llama al núcleo y escribe `03_programa.yaml`.
+   No toca el disco ni el reloj por sí mismo.
+3. **Núcleo** (el resto): recibe dicts y devuelve dicts, de forma determinista y sin I/O.
 
 | Archivo | Qué hace |
 |---|---|
-| `validacion.py` | Valida las 4 entradas y las reglas cruzadas; junta todos los errores |
-| `modelos.py` | Dataclasses inmutables y orden topológico de `requiere` / `misma_planta_que` |
+| `__main__.py` | CLI: almacén local y hora actual (adaptador) |
+| `aplicacion.py` | `ejecutar(almacen, proyecto, generado)`: lectura, hashes, núcleo y escritura por el puerto `Almacen` |
+| `validacion.py` | Valida las 4 entradas y las reglas cruzadas; junta todos los errores (una función por sección del catálogo) |
+| `modelos.py` | Dataclasses inmutables, `desde_dicts(...)`, orden topológico y las reglas del catálogo que comparten modelos y validación (`es_en_todas`, `dependencias_de`, `POR_DEFECTO_ESPACIO`) |
 | `capacidad.py` | Factor útil, capacidad útil por piso y topes (crítica 1) |
 | `espacios.py` | Núcleo, opcionales, elegibles por nivel, `forzar` / `excluir` |
 | `forma.py` | `lado_min_m` (+ pasillo si el paso es propio) contra `ancho_util_m` (crítica 2) |
@@ -34,7 +43,7 @@ El resto recibe dicts y devuelve dicts, de forma determinista.
 | `plantas.py` | Asignación por plantas y factibilidad |
 | `mochila.py` | Opcionales: búsqueda completa o en haz (crítica 5) |
 | `reparto.py` | Reparto del sobrante con fracción común t (crítica 6) |
-| `motor.py` | `resolver_caso(...)` (un caso) y `generar_programa(...)` (todo el archivo) |
+| `motor.py` | `preparar_grupo` (lo común a los 3 niveles de un brief × pisos), `resolver_nivel`, `resolver_grupo` (unidad paralelizable), `calcular` y `generar_programa` (todo el archivo) |
 | `salida.py` | Serialización al esquema `programa@3` |
 | `recalibrar.py` | `recalibrar(factores, mediciones, fecha) -> dict` (crítica 4), pura; la usa el módulo 7 |
 
@@ -59,12 +68,14 @@ El código no conoce ids de espacios: la escalera se reconoce por `planta: todas
    revisa junto con las que van en su misma planta. Si algo no cabe: `plantas: ...`.
 8. Opcionales: mochila con dependencias y capacidad por piso. Puntaje = Σ prioridad × cantidad +
    `peso_afinidad` × Σ relaciones por par de tipos presentes. Búsqueda completa con
-   `max_opcionales_completa` candidatos o menos; si hay más, haz de ancho `ancho_haz`.
+   `max_opcionales_completa` candidatos o menos; si hay más, haz de ancho `ancho_haz`. La búsqueda
+   completa ordena los subconjuntos por clave (−puntaje, ids) y verifica plantas solo hasta el primero
+   factible; la clave de cada subconjunto se calcula una vez.
 9. Reparto: t = min(1, t de cada piso, t de los topes); área = min + t·(nivel − min), redondeada
    hacia abajo a 0,1 m², devolviendo el residuo en pasos de 0,1 a los de mayor resto sin pasar el
    área exacta del piso. Lo no útil toma el área de su nivel; la escalera, su mínimo por piso.
 10. Topes: útil del lote = `area_construible_m2` × factor (restando antes lo no útil si
-    `parqueadero_cuenta_ic`); útil del brief = `tope_construida_m2` × factor.
+    `parqueadero_cuenta_ic`); útil del brief = (`tope_construida_m2` − no útil) × factor.
 
 ## Salida (`programa@3`)
 
@@ -103,7 +114,9 @@ programas:
 
 `tests/m3_programa/`: validación, etapa 2 (pisos, ancho, banda calculada), plantas, mochila
 (`test_haz_vence_a_voraz`), reparto (`test_reparto_sobrante`) y motor (6 casos del ejemplo,
-determinismo byte a byte, núcleo sin I/O, CLI) y `test_recalibrar` (crítica 4).
+determinismo byte a byte, núcleo sin I/O, CLI), `test_recalibrar` (crítica 4), caso de uso con un
+almacén en memoria (`test_aplicacion`) y la búsqueda completa contra la versión ingenua con 25
+catálogos al azar (`test_completa_igual_a_la_ingenua`).
 
 ## Recalibración de factores (crítica 4)
 

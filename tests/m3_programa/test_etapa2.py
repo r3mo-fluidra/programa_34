@@ -27,7 +27,7 @@ def test_capacidad_por_piso(brief, envolvente, catalogo, factores):
     assert capacidad.area_poligono(env.poligonos_por_piso_m[1]) == pytest.approx(241.68, abs=0.01)
     assert capacidad.huella_piso_m2(env, 1) == pytest.approx(209.0)
     # 1 piso, nivel max: garaje de 48 m² en el piso 1
-    assert capacidad.capacidad_util_m2(env, 1, 48.0, 0.82) == pytest.approx(132.02)
+    assert capacidad.capacidad_util_m2(capacidad.huella_piso_m2(env, 1), 48.0, 0.82) == pytest.approx(132.02)
     assert capacidad.tope_util_lote_m2(env, 0.795, 48.0) == pytest.approx(278.7 * 0.795)
 
 

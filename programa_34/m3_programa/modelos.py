@@ -12,9 +12,23 @@ EPS = 1e-9            # tolerancia para comparar áreas y anchos calculados con 
 TOL_REDONDEO = 1e-6   # tolerancia al redondear a 0,1 m² (absorbe errores como 13.299999…)
 
 
+# Valores por defecto de los campos opcionales de un espacio del catálogo (los usan modelos y validación).
+POR_DEFECTO_ESPACIO = {"cantidad": 1, "activa": True, "nucleo": False, "habitable": False, "computa_util": True}
+
+
 def por_piso(pisos: int, valor: float = 0.0) -> dict:
     """{1: valor, ..., pisos: valor}."""
     return {i: valor for i in range(1, pisos + 1)}
+
+
+def es_en_todas(planta, misma_planta_que) -> bool:
+    """Ocupa todos los pisos (la escalera): `planta: todas` sin `misma_planta_que`."""
+    return planta == "todas" and misma_planta_que is None
+
+
+def dependencias_de(requiere, misma_planta_que) -> list:
+    """Lo que debe ubicarse antes que el espacio: lo que requiere y su referencia de planta."""
+    return list(requiere) + ([misma_planta_que] if misma_planta_que else [])
 
 
 @dataclass(frozen=True)
@@ -44,7 +58,7 @@ class Espacio:
     @property
     def en_todas(self) -> bool:
         """Ocupa todos los pisos (la escalera): se reconoce por `planta: todas`."""
-        return self.planta == "todas" and self.misma_planta_que is None
+        return es_en_todas(self.planta, self.misma_planta_que)
 
 
 @dataclass(frozen=True)
@@ -60,12 +74,14 @@ class Catalogo:
     peso_afinidad: float
     valor_relacion: dict      # nombre -> valor
     norma_minimos: dict
+    valor_par: dict = field(default_factory=dict)   # (a, b) -> valor de su relación (precalculado)
 
     def relacion(self, a: str, b: str) -> str:
         return self.relaciones.get((a, b), "nula")
 
     def valor(self, a: str, b: str) -> float:
-        return self.valor_relacion.get(self.relacion(a, b), 0)
+        par = self.valor_par.get((a, b))
+        return par if par is not None else self.valor_relacion.get(self.relacion(a, b), 0)
 
 
 @dataclass(frozen=True)
@@ -107,15 +123,15 @@ def _espacio(id_: str, d: dict) -> Espacio:
         planta=d.get("planta"),
         planta_si=d.get("planta_si"),
         misma_planta_que=d.get("misma_planta_que"),
-        nucleo=bool(d.get("nucleo", False)),
+        nucleo=bool(d.get("nucleo", POR_DEFECTO_ESPACIO["nucleo"])),
         nucleo_desde_pisos=d.get("nucleo_desde_pisos"),
         existe_desde_pisos=d.get("existe_desde_pisos"),
-        cantidad=d.get("cantidad", 1),
+        cantidad=d.get("cantidad", POR_DEFECTO_ESPACIO["cantidad"]),
         requiere=tuple(d.get("requiere") or ()),
         prioridad=int(d["prioridad"]),
-        activa=d.get("activa", True),
-        habitable=bool(d.get("habitable", False)),
-        computa_util=bool(d.get("computa_util", True)),
+        activa=d.get("activa", POR_DEFECTO_ESPACIO["activa"]),
+        habitable=bool(d.get("habitable", POR_DEFECTO_ESPACIO["habitable"])),
+        computa_util=bool(d.get("computa_util", POR_DEFECTO_ESPACIO["computa_util"])),
         cuenta_como=d.get("cuenta_como"),
     )
 
@@ -138,14 +154,14 @@ def orden_topologico(dependencias: dict) -> tuple[list[str], list[str]]:
 
 def catalogo_desde_dict(d: dict) -> Catalogo:
     espacios = {k: _espacio(k, v) for k, v in d["espacios"].items()}
-    deps = {k: list(e.requiere) + ([e.misma_planta_que] if e.misma_planta_que else [])
-            for k, e in espacios.items()}
+    deps = {k: dependencias_de(e.requiere, e.misma_planta_que) for k, e in espacios.items()}
     orden, _ = orden_topologico(deps)
     relaciones = {}
     for a, b, tipo in d.get("relaciones") or []:
         relaciones[(a, b)] = tipo
         relaciones[(b, a)] = tipo
     p = d["parametros"]
+    valor_relacion = dict(p["valor_relacion"])
     return Catalogo(
         perfil=d["perfil"],
         espacios=espacios,
@@ -156,8 +172,9 @@ def catalogo_desde_dict(d: dict) -> Catalogo:
         ancho_haz=int(p["ancho_haz"]),
         max_opcionales_completa=int(p["max_opcionales_completa"]),
         peso_afinidad=float(p["peso_afinidad"]),
-        valor_relacion=dict(p["valor_relacion"]),
+        valor_relacion=valor_relacion,
         norma_minimos=dict(d.get("norma_minimos") or {}),
+        valor_par={par: valor_relacion.get(tipo, 0) for par, tipo in relaciones.items()},
     )
 
 
@@ -187,3 +204,18 @@ def factores_desde_dict(d: dict) -> Factores:
     return Factores(perfil=d.get("perfil"),
                     por_pisos={int(k): (float(v["muros_pct"]), float(v["circulacion_pct"]))
                                for k, v in d["factores"].items()})
+
+
+@dataclass(frozen=True)
+class Modelos:
+    """Las cuatro entradas ya validadas, como modelos inmutables."""
+    catalogo: Catalogo
+    briefs: tuple
+    envolvente: Envolvente
+    factores: Factores
+
+
+def desde_dicts(brief: dict, envolvente: dict, catalogo: dict, factores: dict) -> Modelos:
+    """Construye los modelos desde los dicts validados (no valida: eso es `validacion.validar_entradas`)."""
+    return Modelos(catalogo=catalogo_desde_dict(catalogo), briefs=tuple(briefs_desde_dict(brief)),
+                   envolvente=envolvente_desde_dict(envolvente), factores=factores_desde_dict(factores))

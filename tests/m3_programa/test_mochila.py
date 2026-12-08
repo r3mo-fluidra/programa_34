@@ -10,7 +10,7 @@ def _caso(brief, envolvente, catalogo, factores, pisos, nivel):
     sel = espacios.armar(cat, br, pisos)
     cands = espacios.dependencias_cumplibles(cat, set(sel.nucleo), espacios.elegibles(cat, sel, nivel))
     f = capacidad.factor_util(fac, pisos)
-    huella = {i: capacidad.huella_piso_m2(env, i) for i in range(1, pisos + 1)}
+    huella = capacidad.huellas_m2(env, pisos)
     tope = capacidad.tope_util_lote_m2(env, f, 0.0)
     fac_fn = motor.verificador(cat, br, pisos, nivel, huella, f, lambda _: tope)
     return cat, sel, {t: sel.opcionales[t] for t in cands}, fac_fn
@@ -78,3 +78,55 @@ def test_dependencias_respetadas(brief, envolvente, catalogo, factores):
     assert "despensa" not in cands
     r = mochila.seleccionar(cat, sel.nucleo, cands, fac_fn)
     assert "despensa" not in r.elegidos
+
+
+def _completa_ingenua(cat, nucleo, cands, factible):
+    """Referencia: recorre todas las máscaras y se queda con la mejor factible (la versión anterior)."""
+    orden = list(cands)
+
+    def tipos(est):
+        return {**nucleo, **{t: cands[t] for t in orden if t in est}}
+
+    def clave(est):
+        return (-round(mochila.puntaje(cat, tipos(est)), 9), tuple(sorted(est)))
+
+    mejor = frozenset()
+    for m in range(1, 1 << len(orden)):
+        est = frozenset(orden[i] for i in range(len(orden)) if m >> i & 1)
+        presentes = set(nucleo) | est
+        deps = all(r in presentes for t in est for r in cat.espacios[t].requiere)
+        if deps and clave(est) < clave(mejor) and factible(tipos(est)) is not None:
+            mejor = est
+    return tuple(t for t in orden if t in mejor)
+
+
+@pytest.mark.parametrize("semilla", range(25))
+def test_completa_igual_a_la_ingenua(semilla):
+    """La búsqueda completa ordenada por clave elige lo mismo que recorrer todas las máscaras."""
+    import random
+    rnd = random.Random(semilla)
+    base = {"zona": "social", "lado_min_m": 1.0, "paso": "atravesable", "cantidad": 1, "activa": True,
+            "habitable": False, "computa_util": True}
+    ids = [f"op{i}" for i in range(8)]
+    esp = {"base": {**base, "planta": "baja", "area_m2": [10.0, 10.0, 10.0], "nucleo": True, "prioridad": 5,
+                    "requiere": []}}
+    for i, t in enumerate(ids):
+        req = [ids[rnd.randrange(i)]] if i and rnd.random() < 0.3 else []
+        a = float(rnd.randint(2, 9))
+        esp[t] = {**base, "planta": rnd.choice(["baja", "cualquiera"]), "area_m2": [a, a, a],
+                  "prioridad": rnd.randint(1, 6), "requiere": req}
+    tipos_rel = ["directa", "indirecta", "nula", "negativa"]
+    pares = [[a, b, rnd.choice(tipos_rel)] for j, a in enumerate(["base"] + ids) for b in ids[j:] if a != b
+             and rnd.random() < 0.4]
+    cat = modelos.catalogo_desde_dict({
+        "perfil": "sintetico",
+        "parametros": {"ancho_pasillo_m": 0.9, "umbral_prioridad": {"min": None, "opt": 1, "max": 1},
+                       "ancho_haz": 3, "max_opcionales_completa": 12, "peso_afinidad": rnd.choice([0.5, 1.0, 2.0]),
+                       "valor_relacion": {"directa": 3, "indirecta": 1, "nula": 0, "negativa": -2}},
+        "espacios": esp, "relaciones": pares})
+    br = modelos.Brief(id="b", campos={}, forzar=(), excluir=(), tope_construida_m2=None)
+    huella = {1: 10.0 + rnd.randint(5, 30), 2: float(rnd.randint(5, 30))}
+    factible = motor.verificador(cat, br, 2, "max", huella, 1.0, lambda _: 1000.0)
+    cands = {t: 1 for t in ids}
+    r = mochila.seleccionar(cat, {"base": 1}, cands, factible, metodo="completa")
+    assert r.elegidos == _completa_ingenua(cat, {"base": 1}, cands, factible)

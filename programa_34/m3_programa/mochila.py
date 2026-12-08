@@ -61,8 +61,13 @@ def seleccionar(catalogo: Catalogo, nucleo: dict, candidatos: dict,
         presentes = set(nucleo) | estado
         return all(r in presentes for t in estado for r in catalogo.espacios[t].requiere)
 
-    def clave(estado: frozenset):
-        return (-round(puntaje(catalogo, tipos_de(estado)), 9), tuple(sorted(estado)))
+    claves: dict[frozenset, tuple] = {}
+
+    def clave(estado: frozenset) -> tuple:
+        """(−puntaje, ids ordenados): orden total, menor es mejor. Se calcula una vez por estado."""
+        if estado not in claves:
+            claves[estado] = (-round(puntaje(catalogo, tipos_de(estado)), 9), tuple(sorted(estado)))
+        return claves[estado]
 
     vacio = frozenset()
     if evaluar(vacio) is None:
@@ -70,11 +75,15 @@ def seleccionar(catalogo: Catalogo, nucleo: dict, candidatos: dict,
     mejor = vacio
 
     if metodo == "completa":
+        # El mejor es el de menor clave entre los factibles. Se recorren de mejor a peor y se
+        # evalúa (lo caro) hasta el primero factible; el vacío es factible, así que corta ahí.
         n = len(orden)
-        for mascara in range(1, 1 << n):
-            estado = frozenset(orden[i] for i in range(n) if mascara >> i & 1)
-            if dependencias_ok(estado) and clave(estado) < clave(mejor) and evaluar(estado) is not None:
+        estados = (frozenset(orden[i] for i in range(n) if mascara >> i & 1) for mascara in range(1, 1 << n))
+        tope = clave(vacio)
+        for estado in sorted((e for e in estados if dependencias_ok(e) and clave(e) < tope), key=clave):
+            if evaluar(estado) is not None:
                 mejor = estado
+                break
     elif metodo == "haz":
         frontera = [vacio]
         vistos = {vacio}
@@ -92,7 +101,7 @@ def seleccionar(catalogo: Catalogo, nucleo: dict, candidatos: dict,
                         nuevos.append(sig)
             nuevos.sort(key=clave)
             frontera = nuevos[:ancho]
-            if frontera and clave(frontera[0]) < clave(mejor):
+            if frontera and clave(frontera[0]) < clave(mejor):   # clave memorizada: no se recalcula
                 mejor = frontera[0]
     else:
         raise ValueError(f"metodo desconocido: {metodo}")

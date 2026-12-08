@@ -4,25 +4,80 @@ Fecha: 2026-12-08. **Leer esto primero.** Los detalles están en los documentos 
 
 ## Estado en una línea
 
-Los módulos 3 (Programa) y 4 (Variantes) están completos y cumplen la **meta v1** (`doc/meta_v1.md`,
-verificada por `tests/meta/`). El trabajo de la meta v1 está en la rama **`meta-v1`**, sin commit hasta que el
-usuario lo revise; `contrato-robusto` (`45b56bc`) ya tiene push, sin PR.
+Los módulos 3 y 4 están completos. El módulo 4 v2.1 (networkx para generar, validar y elegir) está en el commit
+**`8f22b08`** de la rama **`meta-v1`**, sin push y sin unir a `main`. Notas de los críticos: arquitectura 8,0 y
+código 8,3, con la meta en 8,5.
 
-## Ramas
+## Decisión vigente: solo la familia acordada
 
-Solo queda `main` (local y en GitHub). Las ramas de trabajo (`m3-programa`, `m3-refactor`, `m4-variantes` y
-`m4-refactor`) ya estaban unidas y se borraron el 2026-12-07; su historia sigue en `main`.
+Se trabaja **solo con el brief `familia_tipo`** (2 adultos + 2 hijos), como se decidió el 2026-12-06. La
+complejidad (otros arquetipos de hogar) se agrega después, cuando el catálogo esté modularizado.
+
+En la meta v1 (`8e9cebd`) se coló, **sin aprobación del usuario**, un segundo brief (`pareja_teletrabajo`) en
+`proyectos/ejemplo/00_brief.yaml`, y `familia_tipo` pasó de `visitas: 0` a `visitas: 1` (por eso tiene cuarto de
+huéspedes en el núcleo). Hoy el ejemplo da 12 programas y 66 variantes; la mitad son de la pareja.
+
+**Primera tarea del próximo chat (antes de lo nuevo):**
+1. Dejar en `00_brief.yaml` solo `familia_tipo`.
+2. Preguntar al usuario si `visitas` vuelve a 0 (recomendado: era el valor acordado; las visitas entran luego
+   como complejidad) o queda en 1. **Sin respuesta todavía.**
+3. Regenerar 03 y 04 (`--generado 2026-12-08T00:00:00Z`), ajustar las pruebas y documentos que cuentan
+   12 programas / 66 variantes / 635 candidatos (`tests/m4_variantes/test_m4_motor.py` ya usa solo la familia;
+   revisar `tests/meta/test_meta_v1.py`: M4-13/M4-14/M4-15 y los que recorren `ejemplo()`), repetir el dry run
+   y hacer commit con aprobación.
+4. Las pruebas que barren 192 briefs sintéticos (`barrido()`, `barrido4()`) son de robustez y no son el
+   ejemplo: pueden quedarse.
+
+## Próximo tema: modularizar el catálogo (y los perfiles)
+
+**Objetivo del usuario:** que agregar un nuevo arquetipo de familia, o un nuevo perfil, reutilice espacios ya
+definidos en otros perfiles en vez de copiar el catálogo.
+
+**Cómo está hoy** (`datos/perfiles/california/`, todo en un archivo por perfil):
+- `catalogo_espacios.yaml` (`catalogo@4`, 128 líneas) mezcla tres cosas distintas en cada espacio:
+  1. **qué es el espacio** (casi universal): `zona`, `paso`, `habitable`, `computa_util`, `grupo`,
+     `misma_planta_que`, `requiere`, `cuenta_como`, `agrupar`;
+  2. **cómo es en ese mercado** (perfil): `area_m2 [min, opt, max]`, `lado_min_m`, `planta`, `prioridad`,
+     `norma_minimos`, `parametros`;
+  3. **qué necesita ese hogar** (arquetipo): `nucleo` / `nucleo: {campo, min, max}`, `cantidad: {campo}`,
+     `activa`, `planta_si` — hoy son reglas sobre campos del brief dentro del espacio.
+- Las `relaciones` (46) también mezclan lo universal (dorm-baño directa) con lo del mercado (great room,
+  mudroom entre garaje y cocina).
+- `alternativas.yaml` (solo m4) y `factores.yaml` (muros y circulación) nombran tipos del catálogo o son del
+  perfil.
+- El código no conoce ids de espacios (todo sale del catálogo); `comun/perfil.py` resuelve
+  `datos/perfiles/<perfil>/<archivo>`; `comun/catalogo.py` valida; m3 y m4 hashean el catálogo para la
+  vigencia (`meta.entradas.catalogo.sha256_12`).
+
+**Preguntas a decidir con el usuario (formato D-n con recomendación, como D1–D11):**
+- Capas y herencia: ¿biblioteca común de espacios (`datos/espacios/`) + perfil que la extiende y sobrescribe
+  campos? ¿herencia entre perfiles (p. ej. `casa_playa` extiende `california`)? ¿cómo se quita un espacio?
+- Arquetipos: ¿archivo propio (`datos/arquetipos/familia_tipo.yaml`) con núcleo, cantidades y opcionales, o
+  siguen como reglas `{campo}` en el catálogo? ¿el brief elige arquetipo además de perfil?
+- Relaciones: ¿universales en la biblioteca + ajustes por perfil (agregar, quitar, cambiar tipo)?
+- Resolución: ¿un "catálogo resuelto" que arma `comun` antes de m3/m4 (los módulos no cambian), y qué se
+  hashea para la vigencia (el resuelto o cada archivo de origen)? ¿se escribe el resuelto para auditar?
+- Contratos: `catalogo@5` (y quizá `arquetipo@1`, `brief@4`); compatibilidad con los 03/04 existentes.
+- Restricciones que se mantienen: módulos independientes (leen YAML y escriben un YAML), Lambda stateless con
+  almacén local o S3, el código no conoce ids, salida determinista byte a byte, `fuente:` en cada valor.
+
+**Cómo arrancar:** leer el catálogo y `comun/catalogo.py` / `comun/perfil.py`, proponer las decisiones (sin
+código) y esperar aprobación; luego implementar por etapas con el dry run idéntico como regresión (el catálogo
+resuelto de `california` debe dar exactamente el mismo 03 y 04).
 
 ## Verificar en 1 minuto
 
 ```bash
-git switch main && git pull
-source .venv/bin/activate                 # el venv es 3.11; el proyecto pide 3.12
-pip install -r requirements.txt           # pyyaml, pytest, networkx==3.6.1
-python -m pytest -q                       # ver el conteo en la sección Meta v1.1
-python -m programa_34.m3_programa proyectos/ejemplo   # 12 programas viables (2 briefs)
-python -m programa_34.m4_variantes proyectos/ejemplo  # 1612 candidatos, 66 variantes
+git switch meta-v1
+source .venv/bin/activate                 # el venv es 3.11; el proyecto pide 3.12 (sin numpy)
+python -m pytest -q                       # 365 pruebas, ~19 s; -m "not lento" ~9 s
+python -m programa_34.m3_programa proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # 12 programas (2 briefs)
+python -m programa_34.m4_variantes proyectos/ejemplo --generado 2026-12-08T00:00:00Z # 635 candidatos, 66 variantes
 ```
+
+Visor de las variantes como grafos (página privada del usuario, posiciones con `nx.kamada_kawai_layout`):
+https://claude.ai/artifact/ND7Q1wvusjsNioKZBSRvcg. El script que arma sus datos quedó fuera del repo
+(scratchpad); si se quiere conservar, pasarlo a `herramientas/` (necesita numpy y scipy).
 
 ## Módulo 4 v2.1 (2026-12-08, rama `meta-v1`)
 

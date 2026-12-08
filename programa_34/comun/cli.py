@@ -1,16 +1,26 @@
-"""Ayudas de los CLI de los módulos (adaptadores locales): rutas relativas a la raíz y hora actual."""
+"""Ayudas de los CLI de los módulos (adaptadores locales): carpeta del proyecto respecto a la raíz y hora actual."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
 
+from programa_34.comun.errores import ErrorValidacion, Falla
 
-def relativa(ruta: Path, raiz: Path) -> str:
-    """Ruta relativa a la raíz con `/`; absoluta si está fuera de ella."""
+
+def ruta_proyecto(proyecto: Path, raiz: Path) -> str:
+    """Carpeta del proyecto como ruta del almacén (relativa a `raiz`, con `/`).
+
+    Una ruta relativa se interpreta respecto a `raiz`, no al directorio actual. Una absoluta
+    debe estar dentro de `raiz`; si no, ErrorValidacion (no se lee ni escribe fuera de la raíz).
+    """
+    proyecto, raiz = Path(proyecto), Path(raiz)
+    if not proyecto.is_absolute():
+        return proyecto.as_posix()
     try:
-        return ruta.resolve().relative_to(raiz.resolve()).as_posix()
+        return proyecto.resolve().relative_to(raiz.resolve()).as_posix()
     except ValueError:
-        return ruta.resolve().as_posix()
+        raise ErrorValidacion([Falla(proyecto.as_posix(), "(ruta)",
+                                     f"una carpeta dentro de --raiz ({raiz.resolve().as_posix()})")]) from None
 
 
 def ahora() -> str:

@@ -3,12 +3,23 @@ from __future__ import annotations
 
 import yaml
 
+from programa_34.comun.errores import ErrorValidacion, Falla
 
-def cargar(texto: bytes | str):
-    """Parsea YAML con el cargador seguro."""
-    if isinstance(texto, bytes):
-        texto = texto.decode("utf-8")
-    return yaml.safe_load(texto)
+
+def cargar(texto: bytes | str, archivo: str = "(yaml)"):
+    """Parsea YAML con el cargador seguro.
+
+    Un archivo que no es UTF-8 o no es YAML válido lanza ErrorValidacion (con `archivo` en el
+    mensaje), igual que cualquier otra entrada mal formada: el CLI sale con código 2.
+    """
+    try:
+        if isinstance(texto, bytes):
+            texto = texto.decode("utf-8")
+        return yaml.safe_load(texto)
+    except UnicodeDecodeError as e:
+        raise ErrorValidacion([Falla(archivo, "(codificación)", "texto UTF-8", str(e))]) from None
+    except yaml.YAMLError as e:
+        raise ErrorValidacion([Falla(archivo, "(yaml)", "YAML válido", " ".join(str(e).split()))]) from None
 
 
 def _es_escalar(valor) -> bool:

@@ -3,8 +3,10 @@
 Archivos que usan los módulos 3 y 4:
 
 - `perfiles/<perfil>/`: una carpeta por referencia de vivienda. Hoy solo existe `california`; después se pueden agregar otras (Colombia, casa de playa) sin cambiar el código. El perfil se elige con el campo `perfil` de `00_brief.yaml`.
-  - `catalogo_espacios.yaml`: espacios (zona, `area_m2: [min, opt, max]`, `lado_min_m`, `paso`, `planta`, `planta_si`, `misma_planta_que`, `nucleo`, `nucleo_desde_pisos`, `existe_desde_pisos`, `cantidad`, `requiere`, `prioridad`, `activa`, `habitable`, `computa_util`, `cuenta_como`), relaciones, parámetros del motor, `norma_minimos` y la sección `alternativas` (fusiones, intercambios, implantación) que usa el módulo 4.
-  - `factores.yaml`: `muros_pct` y `circulacion_pct` por número de pisos, con su `historial` de recalibraciones.
+  - `catalogo_espacios.yaml`: espacios (zona, `area_m2: [min, opt, max]`, `lado_min_m`, `paso`, `planta`, `planta_si`, `misma_planta_que`, `nucleo`, `nucleo_desde_pisos`, `existe_desde_pisos`, `cantidad`, `requiere`, `prioridad`, `activa`, `habitable`, `computa_util`, `cuenta_como`), relaciones, parámetros del motor, `norma_minimos` (`catalogo@3`).
+  - `alternativas.yaml`: lo que usa solo el módulo 4 (`n_max`, `redondeo_area_hash_m2`, fusiones, intercambios, implantación; `alternativas@1`). Está aparte del catálogo para que editarla no deje viejo el `03_programa.yaml`.
+  - `factores.yaml`: `muros_pct` y `circulacion_pct` por número de pisos, con su `historial` de recalibraciones (`factores@1`).
+  - Los tres archivos llevan `meta.esquema` y el mismo `perfil` que la carpeta; las versiones aceptadas están en `programa_34/comun/esquemas.py`.
 - `normativa/<municipio>.yaml`: de referencia (la usa el módulo 2).
 - `referencias/*.yaml`: proyectos reales para la calibración (crítica 8).
 

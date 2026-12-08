@@ -58,3 +58,27 @@ def test_junta_todos_los_errores(brief, envolvente, catalogo, factores, archivos
     assert (archivos["brief"], "briefs[0].excluir") in campos
     assert (archivos["factores"], "factores.2") in campos
     assert "error(es) de validación" in str(exc.value)
+
+
+@pytest.mark.parametrize("cual", ["brief", "envolvente", "catalogo", "factores"])
+@pytest.mark.parametrize("meta", ["viejo@1", "sin_meta"])
+def test_esquema_de_cada_entrada(brief, envolvente, catalogo, factores, archivos, cual, meta):
+    """H3: un archivo de otra versión de esquema (o sin `meta`) se rechaza con su campo."""
+    d = {"brief": brief, "envolvente": envolvente, "catalogo": catalogo, "factores": factores}[cual]
+    if meta == "sin_meta":
+        del d["meta"]
+    else:
+        d["meta"]["esquema"] = meta
+    with pytest.raises(ErrorValidacion) as e:
+        validar_entradas(brief, envolvente, catalogo, factores, archivos)
+    assert [(f.archivo, f.campo.split(".")[0]) for f in e.value.fallas] == [(archivos[cual], "meta")]
+
+
+@pytest.mark.parametrize("cual", ["catalogo", "factores"])
+def test_perfil_ausente_o_distinto(brief, envolvente, catalogo, factores, archivos, cual):
+    """NUEVO-6: catálogo y factores deben declarar el mismo perfil que el brief (igual que en el módulo 4)."""
+    d = {"catalogo": catalogo, "factores": factores}[cual]
+    del d["perfil"]
+    with pytest.raises(ErrorValidacion) as e:
+        validar_entradas(brief, envolvente, catalogo, factores, archivos)
+    assert any(f.archivo == archivos[cual] and f.campo == "perfil" for f in e.value.fallas)

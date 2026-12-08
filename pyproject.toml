@@ -1,12 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "programa_34"
-version = "0.1.0"
+version = "0.2.0"
 description = "Módulos 3 (Programa) y 4 (Variantes) del workflow de diseño de planta"
 requires-python = ">=3.12"
 dependencies = ["pyyaml>=6.0", "networkx==3.6.1"]
 
 [project.optional-dependencies]
 pruebas = ["pytest>=8.0"]
+
+[project.scripts]
+programa34-m3 = "programa_34.m3_programa.__main__:main"
+programa34-m4 = "programa_34.m4_variantes.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["programa_34*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

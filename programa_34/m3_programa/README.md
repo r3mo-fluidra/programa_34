@@ -2,21 +2,28 @@
 
 **Entradas:** `00_brief.yaml` (`brief@3`: `perfil` y `tope_construida_m2`, que reemplaza a
 `presupuesto_construida_m2` del PDF; es un tope de área, no dinero), `02_envolvente.yaml`,
-`datos/perfiles/<perfil>/catalogo_espacios.yaml` (`catalogo@2`) y
-`datos/perfiles/<perfil>/factores.yaml`, donde `<perfil>` sale del campo `perfil` del brief.
+`02_envolvente.yaml` (`envolvente@1`), `datos/perfiles/<perfil>/catalogo_espacios.yaml` (`catalogo@3`) y
+`datos/perfiles/<perfil>/factores.yaml` (`factores@1`), donde `<perfil>` sale del campo `perfil` del brief.
+Cada entrada debe declarar en `meta.esquema` exactamente esa versión (`programa_34/comun/esquemas.py`), y el
+catálogo y los factores deben declarar el mismo `perfil` que el brief.
 
 ## Uso
 
 ```bash
 pip install -r requirements.txt          # pyyaml y pytest (Python 3.12)
-python -m programa_34.m3_programa proyectos/ejemplo
+python -m programa_34.m3_programa proyectos/ejemplo   # o, con el paquete instalado: programa34-m3 proyectos/ejemplo
 python -m programa_34.m3_programa proyectos/ejemplo --raiz . --generado 2026-12-07T00:00:00Z
 python -m pytest                         # pruebas en tests/m3_programa/
 ```
 
-- `--raiz`: carpeta donde está `datos/` (por defecto, la actual). Las rutas de `meta.entradas` son relativas a ella.
+- `--raiz`: carpeta donde está `datos/` (por defecto, la actual). La carpeta del proyecto es **relativa a
+  `--raiz`** (no a la carpeta actual); una ruta absoluta debe quedar dentro de `--raiz`. Ninguna ruta puede
+  salir de la raíz (`..`, rutas absolutas o `\\`), y las rutas de `meta.entradas` son siempre relativas a ella.
 - `--generado`: fija `meta.generado` (para comparar corridas byte a byte).
-- Si la validación falla, imprime **todos** los errores (archivo, campo y lo esperado) y sale con código 2 sin escribir nada.
+- Si la validación falla, imprime **todos** los errores (archivo, campo y lo esperado) y sale con código 2 sin
+  escribir nada. Eso incluye un archivo faltante, un YAML mal formado o no UTF-8, un `meta.esquema` de otra
+  versión, un `perfil` que no es un nombre simple (`[a-z0-9_-]+`) y valores de tipo inesperado.
+- La salida se escribe de forma atómica (temporal + `os.replace`): un corte no deja un archivo a medias.
 
 ## Arquitectura
 

@@ -1,10 +1,11 @@
 # Catálogo de espacios del perfil california: lo leen los módulos 3 (programa) y 4 (variantes).
+# Las alternativas del módulo 4 (fusiones, intercambios, implantación) están en alternativas.yaml.
 # Casa unifamiliar típica de California. Datos sintéticos: fuente: supuesto hasta calibrarlos (crítica 8).
 # Todo en metros y m²; entre paréntesis, la referencia en pies (1 ft = 0.3048 m, 1 ft² = 0.0929 m²).
 meta:
-  esquema: catalogo@2
+  esquema: catalogo@3
   modulo: null
-  generado: 2026-12-07
+  generado: 2026-12-08
   entradas: {}
 
 perfil: california
@@ -96,17 +97,3 @@ relaciones:
   - [cocina, dorm_principal, negativa]
   - [estudio, sala_familiar, negativa]
 
-# Sección que usa el módulo 4.
-alternativas:
-  n_max: 4                       # variantes máximas por programa
-  redondeo_area_hash_m2: 0.5     # redondeo del área para la clave de grafo (Weisfeiler-Lehman)
-  fusiones:                      # contraen nodos: suman áreas y unen relaciones
-    - {id: great_room, tipos: [cocina, sala_familiar], en: great_room, zona: social, lado_min_m: 3.4, paso: atravesable}
-    - {id: sala_comedor, tipos: [sala, comedor], en: sala_comedor, zona: social, lado_min_m: 3.4, paso: atravesable}
-  intercambios:                  # reemplazan un tipo por otro, con los datos de catálogo del nuevo tipo
-    - {de: estudio, a: dorm_huespedes}
-    - {de: dorm_huespedes, a: estudio}
-  implantacion:                  # se combinan con cada variante
-    social_hacia: [via, fondo]
-    escalera: [frontal, central, lateral]   # solo aplica con 2 pisos o más
-  fuente: supuesto

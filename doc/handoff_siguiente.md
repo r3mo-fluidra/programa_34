@@ -1,6 +1,6 @@
 # Handoff para el próximo chat (programa_34)
 
-Fecha: 2026-12-07. **Leer esto primero.** Los detalles están en los documentos de la tabla final.
+Fecha: 2026-12-08. **Leer esto primero.** Los detalles están en los documentos de la tabla final.
 
 ## Estado en una línea
 
@@ -18,12 +18,33 @@ Solo queda `main` (local y en GitHub). Las ramas de trabajo (`m3-programa`, `m3-
 git switch main && git pull
 source .venv/bin/activate                 # el venv es 3.11; el proyecto pide 3.12
 pip install -r requirements.txt           # pyyaml, pytest, networkx==3.6.1
-python -m pytest -q                       # 154 passed
+python -m pytest -q                       # 246 passed
 python -m programa_34.m3_programa proyectos/ejemplo   # 6 programas viables
 python -m programa_34.m4_variantes proyectos/ejemplo  # 80 candidatos, 24 variantes
 ```
 
-## Lo que cambió hoy (2026-12-07)
+## Lo que cambió el 2026-12-08 (rama `contrato-robusto`, sin commit hasta que el usuario lo revise)
+
+Dry run de los módulos 3 y 4 y revisión de un crítico; se aplicaron sus 8 mejoras:
+
+1. **Rutas confinadas a la raíz:** la carpeta del proyecto es relativa a `--raiz`; `almacen.normalizar` rechaza
+   rutas absolutas, `..` y `\`; `meta.entradas` nunca lleva rutas absolutas. Escritura atómica.
+2. **`perfil` saneado** (`[a-z0-9_-]+`): no puede salir de `datos/perfiles/`.
+3. **Archivos faltantes y YAML roto o no UTF-8** son `ErrorValidacion` (código 2), también en el módulo 3.
+4. **Vigencia:** el módulo 4 exige que el catálogo sea el mismo con el que corrió el 3 (hash de `meta.entradas`);
+   `--aceptar-desactualizado` lo convierte en advertencia.
+5. **`meta.esquema`** validado en las 6 entradas (`programa_34/comun/esquemas.py`); el 03 además con `meta.modulo: 3`.
+6. **Validadores robustos** ante tipos inesperados (fuzz de ~28 000 mutaciones sin caídas; muestreo en las pruebas).
+   Catálogo y factores deben declarar el mismo `perfil` que el brief (igual que en el módulo 4).
+7. **03 sin viables:** el 04 se escribe con una advertencia que resume los motivos (stderr y `advertencias`).
+8. **`alternativas` separada** en `datos/perfiles/<perfil>/alternativas.yaml` (`alternativas@1`); el catálogo
+   pasa a `catalogo@3` y el 04 a `variantes@2` (`meta.entradas.alternativas` y `advertencias`).
+
+Además: `pyproject.toml` instalable (`pip install .`, comandos `programa34-m3` y `programa34-m4`), probado en un
+venv limpio con Python 3.14 y con salida byte a byte igual a la de 3.11. Regresión: el módulo 3 no cambió; en el 4
+solo cambian `meta` y el campo `advertencias`.
+
+## Lo que cambió el 2026-12-07
 
 1. **Refactor del módulo 3.** Comparé la salida byte a byte con 26 variantes y no cambió. Las propuestas
    salieron de un crítico (subagente revisor de solo lectura). Detalle en `doc/handoff_m3_refactor.md`.

@@ -14,8 +14,8 @@ from programa_34.m4_variantes.alternativas import (Aplicada, Descarte, aplicar_i
 from apoyo_m4 import programa_por_id
 
 
-def _sintetico(programa_d, catalogo_d, area=12.0, piso=1, holgura=10.0):
-    inter = catalogo_d["alternativas"]["intercambios"][0]
+def _sintetico(programa_d, catalogo_d, alternativas_d, area=12.0, piso=1, holgura=10.0):
+    inter = alternativas_d["intercambios"][0]
     de = inter["de"]
     cat_de = catalogo_d["espacios"][de]
     d = copy.deepcopy(programa_por_id(programa_d, "p2-opt"))
@@ -36,15 +36,15 @@ def _sintetico(programa_d, catalogo_d, area=12.0, piso=1, holgura=10.0):
     return d, inter
 
 
-def _aplicar(d, catalogo_d, i=0):
+def _aplicar(d, catalogo_d, alternativas_d, i=0):
     p = modelos.programa_desde_dict(d)
-    cat = modelos.catalogo_desde_dict(catalogo_d)
+    cat = modelos.catalogo_desde_dict(catalogo_d, alternativas_d)
     return p, cat, aplicar_intercambio(estado_inicial(p), cat.alternativas.intercambios[i], p, cat)
 
 
-def test_intercambio_aplica_con_factor_de_escala(programa, catalogo):
-    d, inter = _sintetico(programa, catalogo, area=12.0)
-    p, cat, r = _aplicar(d, catalogo)
+def test_intercambio_aplica_con_factor_de_escala(programa, catalogo, alternativas):
+    d, inter = _sintetico(programa, catalogo, alternativas, area=12.0)
+    p, cat, r = _aplicar(d, catalogo, alternativas)
     assert isinstance(r, Aplicada)
     viejo, nuevo = cat.tipos[inter["de"]], cat.tipos[inter["a"]]
     factor = 12.0 / viejo.area("opt")
@@ -66,10 +66,10 @@ def test_intercambio_aplica_con_factor_de_escala(programa, catalogo):
     assert obtenidas == esperadas and esperadas
 
 
-def test_grafos_con_fusiones_e_intercambio(programa, catalogo):
-    d, inter = _sintetico(programa, catalogo)
+def test_grafos_con_fusiones_e_intercambio(programa, catalogo, alternativas):
+    d, inter = _sintetico(programa, catalogo, alternativas)
     p = modelos.programa_desde_dict(d)
-    cat = modelos.catalogo_desde_dict(catalogo)
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     grafos, descartadas = grafos_de_programa(p, cat)
     f0, f1 = (f.id for f in cat.alternativas.fusiones)
     i0 = cat.alternativas.intercambios[0].id
@@ -81,57 +81,57 @@ def test_grafos_con_fusiones_e_intercambio(programa, catalogo):
     assert "intercambiar" in ultimo.cambios[0]          # primero los intercambios, luego las fusiones
 
 
-def test_excede_capacidad_del_piso(programa, catalogo):
-    d, _ = _sintetico(programa, catalogo, holgura=50.0)
+def test_excede_capacidad_del_piso(programa, catalogo, alternativas):
+    d, _ = _sintetico(programa, catalogo, alternativas, holgura=50.0)
     d["plantas"][1]["capacidad_util_m2"] = d["plantas"][1]["util_m2"]
-    _, _, r = _aplicar(d, catalogo)
+    _, _, r = _aplicar(d, catalogo, alternativas)
     assert isinstance(r, Descarte) and "capacidad útil del piso 1" in r.motivo
 
 
-def test_excede_tope_util(programa, catalogo):
-    d, _ = _sintetico(programa, catalogo, holgura=0.0)
-    _, _, r = _aplicar(d, catalogo)
+def test_excede_tope_util(programa, catalogo, alternativas):
+    d, _ = _sintetico(programa, catalogo, alternativas, holgura=0.0)
+    _, _, r = _aplicar(d, catalogo, alternativas)
     assert isinstance(r, Descarte) and "tope_util_m2" in r.motivo
     p = modelos.programa_desde_dict(d)
-    grafos, descartadas = grafos_de_programa(p, modelos.catalogo_desde_dict(catalogo))
+    grafos, descartadas = grafos_de_programa(p, modelos.catalogo_desde_dict(catalogo, alternativas))
     assert len(grafos) == 4
-    assert [x["alternativa"] for x in descartadas] == [modelos.catalogo_desde_dict(catalogo).alternativas
+    assert [x["alternativa"] for x in descartadas] == [modelos.catalogo_desde_dict(catalogo, alternativas).alternativas
                                                       .intercambios[0].id]
 
 
-def test_viola_la_planta_del_tipo(programa, catalogo):
-    d, inter = _sintetico(programa, catalogo, piso=2)
+def test_viola_la_planta_del_tipo(programa, catalogo, alternativas):
+    d, inter = _sintetico(programa, catalogo, alternativas, piso=2)
     catalogo["espacios"][inter["a"]]["planta"] = "baja"
-    _, _, r = _aplicar(d, catalogo)
+    _, _, r = _aplicar(d, catalogo, alternativas)
     assert isinstance(r, Descarte) and "planta baja" in r.motivo
-    d, inter = _sintetico(programa, catalogo, piso=1)
+    d, inter = _sintetico(programa, catalogo, alternativas, piso=1)
     catalogo["espacios"][inter["a"]]["planta"] = "alta"
-    _, _, r = _aplicar(d, catalogo)
+    _, _, r = _aplicar(d, catalogo, alternativas)
     assert isinstance(r, Descarte) and "planta alta" in r.motivo
 
 
-def test_falta_un_requerido(programa, catalogo):
-    d, inter = _sintetico(programa, catalogo)
+def test_falta_un_requerido(programa, catalogo, alternativas):
+    d, inter = _sintetico(programa, catalogo, alternativas)
     ausente = next(t for t in catalogo["espacios"] if t not in {e["tipo"] for e in d["espacios"]}
                    and t != inter["a"])
     catalogo["espacios"][inter["a"]]["requiere"] = [ausente]
-    _, _, r = _aplicar(d, catalogo)
+    _, _, r = _aplicar(d, catalogo, alternativas)
     assert isinstance(r, Descarte) and "requiere" in r.motivo
 
 
-def test_destino_ya_existe(programa, catalogo):
-    d, inter = _sintetico(programa, catalogo)
+def test_destino_ya_existe(programa, catalogo, alternativas):
+    d, inter = _sintetico(programa, catalogo, alternativas)
     cat_a = catalogo["espacios"][inter["a"]]
     d["espacios"].append({"id": f"{inter['a']}_1", "tipo": inter["a"], "zona": cat_a["zona"], "area_m2": 11.0,
                           "planta": 2, "lado_min_m": cat_a["lado_min_m"], "paso": cat_a["paso"],
                           "computa_util": True, "cuenta_como": None})
-    _, _, r = _aplicar(d, catalogo)
+    _, _, r = _aplicar(d, catalogo, alternativas)
     assert isinstance(r, Descarte) and "ya existe" in r.motivo
     p = modelos.programa_desde_dict(d)
-    _, descartadas = grafos_de_programa(p, modelos.catalogo_desde_dict(catalogo))
+    _, descartadas = grafos_de_programa(p, modelos.catalogo_desde_dict(catalogo, alternativas))
     assert len(descartadas) == 2 and all("ya existe" in x["motivo"] for x in descartadas)
 
 
-def test_sin_el_tipo_de_origen_no_aplica(programa, catalogo):
-    _, _, r = _aplicar(programa_por_id(programa, "p2-opt"), catalogo)
+def test_sin_el_tipo_de_origen_no_aplica(programa, catalogo, alternativas):
+    _, _, r = _aplicar(programa_por_id(programa, "p2-opt"), catalogo, alternativas)
     assert r is None

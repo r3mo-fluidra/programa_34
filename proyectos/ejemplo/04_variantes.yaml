@@ -1,13 +1,15 @@
-# Salida del módulo 4. No editar a mano: editar 03_programa.yaml o datos/perfiles/<perfil>/catalogo_espacios.yaml y volver a correr.
+# Salida del módulo 4. No editar a mano: editar 03_programa.yaml o datos/perfiles/<perfil>/alternativas.yaml y volver a correr.
 meta:
-  esquema: variantes@1
+  esquema: variantes@2
   modulo: 4
-  generado: '2026-12-07T17:10:34Z'
+  generado: '2026-12-08T00:00:00Z'
   entradas:
-    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: b2bd1d482aff}
-    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 79038a9cfc8c}
+    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: 227e026f8386}
+    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: ba4a7fe359c7}
+    alternativas: {archivo: datos/perfiles/california/alternativas.yaml, sha256_12: 2cfbdfe67b12}
 perfil: california
 resumen: {programas: 6, candidatos: 80, variantes: 24, duplicados: 0, descartadas: 0}
+advertencias: []
 variantes:
 - id: familia_tipo-p2-max-v1
   programa: familia_tipo-p2-max

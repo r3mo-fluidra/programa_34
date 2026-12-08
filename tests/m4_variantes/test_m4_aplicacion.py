@@ -11,6 +11,7 @@ from programa_34.m4_variantes import aplicacion
 RAIZ = Path(__file__).resolve().parents[2]
 PROGRAMA = "proyectos/ejemplo/03_programa.yaml"
 CATALOGO = "datos/perfiles/california/catalogo_espacios.yaml"
+ALTERNATIVAS = "datos/perfiles/california/alternativas.yaml"
 GENERADO = "2026-12-07T00:00:00Z"
 
 
@@ -29,7 +30,7 @@ class AlmacenMemoria:
 
 
 def _almacen() -> AlmacenMemoria:
-    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (PROGRAMA, CATALOGO)})
+    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (PROGRAMA, CATALOGO, ALTERNATIVAS)})
 
 
 def test_memoria_igual_que_cli(tmp_path):

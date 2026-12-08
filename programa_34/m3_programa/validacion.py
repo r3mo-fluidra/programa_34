@@ -5,8 +5,9 @@ todos los archivos y lanza `ErrorValidacion` una sola vez con todas.
 """
 from __future__ import annotations
 
+from programa_34.comun import esquemas
 from programa_34.comun.errores import Colector, ErrorValidacion, Falla
-from programa_34.comun.validacion import PASOS, PLANTAS, RELACIONES, ZONAS
+from programa_34.comun.validacion import PASOS, PLANTAS, RELACIONES, ZONAS, agregar, en, textos, validar_esquema
 from programa_34.comun.validacion import es_entero as _ent
 from programa_34.comun.validacion import es_numero as _num
 from programa_34.m3_programa.modelos import (NIVELES, POR_DEFECTO_ESPACIO, dependencias_de, es_en_todas,
@@ -15,7 +16,8 @@ from programa_34.m3_programa.modelos import (NIVELES, POR_DEFECTO_ESPACIO, depen
 def campos_de_brief_usados(catalogo: dict) -> list[tuple[str, str]]:
     """(campo del brief, ruta en el catálogo) que el catálogo lee del brief."""
     usados = []
-    for eid, e in (catalogo.get("espacios") or {}).items():
+    espacios = catalogo.get("espacios") if isinstance(catalogo, dict) else None
+    for eid, e in (espacios if isinstance(espacios, dict) else {}).items():
         if not isinstance(e, dict):
             continue
         for clave in ("cantidad", "activa", "planta_si"):
@@ -64,7 +66,7 @@ def _norma(c: Colector, norma) -> dict:
 def _espacio(c: Colector, eid: str, e: dict, ids: set, norma: dict) -> list[str]:
     """Valida un espacio y devuelve sus dependencias válidas (para buscar ciclos)."""
     r = f"espacios.{eid}"
-    if e.get("zona") not in ZONAS:
+    if not en(e.get("zona"), ZONAS):
         c.falla(f"{r}.zona", f"uno de {sorted(ZONAS)}", e.get("zona"))
     a = e.get("area_m2")
     if not (isinstance(a, list) and len(a) == 3 and all(_num(x) for x in a)):
@@ -74,18 +76,18 @@ def _espacio(c: Colector, eid: str, e: dict, ids: set, norma: dict) -> list[str]
         c.falla(f"{r}.area_m2", "0 < min <= opt <= max", a)
     if not (_num(e.get("lado_min_m")) and e.get("lado_min_m") > 0):
         c.falla(f"{r}.lado_min_m", "número > 0", e.get("lado_min_m"))
-    if e.get("paso") not in PASOS:
+    if not en(e.get("paso"), PASOS):
         c.falla(f"{r}.paso", f"uno de {sorted(PASOS)}", e.get("paso"))
     mpq = e.get("misma_planta_que")
-    if mpq is not None and mpq not in ids:
+    if mpq is not None and not en(mpq, ids):
         c.falla(f"{r}.misma_planta_que", "id de un espacio del catálogo", mpq)
-    if mpq is None and e.get("planta") not in PLANTAS:
+    if mpq is None and not en(e.get("planta"), PLANTAS):
         c.falla(f"{r}.planta", f"uno de {sorted(PLANTAS)} (o misma_planta_que)", e.get("planta"))
-    elif mpq is not None and e.get("planta") is not None and e.get("planta") not in PLANTAS:
+    elif mpq is not None and e.get("planta") is not None and not en(e.get("planta"), PLANTAS):
         c.falla(f"{r}.planta", f"uno de {sorted(PLANTAS)}", e.get("planta"))
     ps = e.get("planta_si")
     if ps is not None and not (isinstance(ps, dict) and isinstance(ps.get("campo"), str)
-                               and "valor" in ps and ps.get("planta") in PLANTAS - {"todas"}):
+                               and "valor" in ps and en(ps.get("planta"), PLANTAS - {"todas"})):
         c.falla(f"{r}.planta_si", "{campo, valor, planta} con planta baja | alta | cualquiera", ps)
     for campo in ("nucleo", "habitable", "computa_util"):
         if campo in e and not isinstance(e[campo], bool):
@@ -105,7 +107,7 @@ def _espacio(c: Colector, eid: str, e: dict, ids: set, norma: dict) -> list[str]
         c.falla(f"{r}.requiere", "lista de ids", req)
         req = []
     for x in req:
-        if x not in ids:
+        if not en(x, ids):
             c.falla(f"{r}.requiere", "ids de espacios del catálogo", x)
         if x == eid:
             c.falla(f"{r}.requiere", "no requerirse a sí mismo", x)
@@ -118,7 +120,7 @@ def _espacio(c: Colector, eid: str, e: dict, ids: set, norma: dict) -> list[str]
     if e.get("cuenta_como") is not None and not isinstance(e.get("cuenta_como"), str):
         c.falla(f"{r}.cuenta_como", "texto", e.get("cuenta_como"))
     _norma_del_espacio(c, r, e, a, mpq, norma)
-    return dependencias_de([x for x in req if x in ids], mpq if mpq in ids else None)
+    return dependencias_de([x for x in req if en(x, ids)], mpq if en(mpq, ids) else None)
 
 
 def _norma_del_espacio(c: Colector, r: str, e: dict, a, mpq, norma: dict) -> None:
@@ -147,12 +149,14 @@ def _relaciones(c: Colector, rels, ids: set) -> None:
             c.falla(f"relaciones[{i}]", "[a, b, tipo]", rel)
             continue
         a_, b_, t_ = rel
-        if a_ not in ids or b_ not in ids:
+        if not en(a_, ids) or not en(b_, ids):
             c.falla(f"relaciones[{i}]", "ids de espacios del catálogo", rel)
         if a_ == b_:
             c.falla(f"relaciones[{i}]", "dos tipos distintos", rel)
-        if t_ not in RELACIONES:
+        if not en(t_, RELACIONES):
             c.falla(f"relaciones[{i}][2]", f"uno de {sorted(RELACIONES)}", t_)
+        if not (isinstance(a_, str) and isinstance(b_, str)):
+            continue
         par = frozenset((a_, b_))
         if par in vistos:
             c.falla(f"relaciones[{i}]", "un solo valor por par de tipos", rel)
@@ -164,7 +168,8 @@ def validar_catalogo(d, archivo: str) -> list[Falla]:
     if not isinstance(d, dict):
         c.falla("(raíz)", "un mapa YAML", type(d).__name__)
         return c.fallas
-    if not isinstance(d.get("perfil"), str):
+    validar_esquema(c, d, esquemas.CATALOGO)
+    if not isinstance(d.get("perfil"), str) or not d.get("perfil"):
         c.falla("perfil", "texto con el nombre del perfil", d.get("perfil"))
     _parametros(c, d.get("parametros"))
     norma = _norma(c, d.get("norma_minimos"))
@@ -189,6 +194,7 @@ def validar_catalogo(d, archivo: str) -> list[Falla]:
 
 def validar_factores(d, archivo: str) -> list[Falla]:
     c = Colector(archivo)
+    validar_esquema(c, d, esquemas.FACTORES)
     if not isinstance(d, dict) or not isinstance(d.get("factores"), dict) or not d["factores"]:
         c.falla("factores", "mapa {pisos: {muros_pct, circulacion_pct}}")
         return c.fallas
@@ -209,6 +215,7 @@ def validar_brief(d, archivo: str) -> list[Falla]:
     if not isinstance(d, dict):
         c.falla("(raíz)", "un mapa YAML")
         return c.fallas
+    validar_esquema(c, d, esquemas.BRIEF)
     if not isinstance(d.get("perfil"), str) or not d.get("perfil"):
         c.falla("perfil", "texto con el perfil (carpeta datos/perfiles/<perfil>/)", d.get("perfil"))
     briefs = d.get("briefs")
@@ -225,7 +232,7 @@ def validar_brief(d, archivo: str) -> list[Falla]:
             c.falla(f"{r}.id", "texto", b.get("id"))
         elif b["id"] in ids:
             c.falla(f"{r}.id", "id único", b["id"])
-        ids.add(b.get("id"))
+        agregar(ids, b.get("id"))
         campos = b.get("campos")
         if not isinstance(campos, dict):
             c.falla(f"{r}.campos", "mapa de campos numéricos", campos)
@@ -236,7 +243,7 @@ def validar_brief(d, archivo: str) -> list[Falla]:
         for lista in ("forzar", "excluir"):
             if not isinstance(b.get(lista, []) or [], list):
                 c.falla(f"{r}.{lista}", "lista de ids", b.get(lista))
-        comunes = set(b.get("forzar") or []) & set(b.get("excluir") or [])
+        comunes = textos(b.get("forzar")) & textos(b.get("excluir"))
         if comunes:
             c.falla(f"{r}.forzar / excluir", "un tipo no puede estar en forzar y excluir a la vez", sorted(comunes))
         if "presupuesto_construida_m2" in b:
@@ -252,6 +259,7 @@ def validar_envolvente(d, archivo: str) -> list[Falla]:
     if not isinstance(d, dict):
         c.falla("(raíz)", "un mapa YAML")
         return c.fallas
+    validar_esquema(c, d, esquemas.ENVOLVENTE)
     if not isinstance(d.get("edificable"), bool):
         c.falla("edificable", "true o false", d.get("edificable"))
     for campo in ("huella_max_m2", "area_construible_m2", "ancho_util_m"):
@@ -270,10 +278,16 @@ def validar_envolvente(d, archivo: str) -> list[Falla]:
     if pe is not None and not _poligono_ok(pe):
         c.falla("poligono_edificable_m", "lista de al menos 3 puntos [x, y]", pe)
     rc = d.get("reglas_computo") or {}
+    if not isinstance(rc, dict):
+        c.falla("reglas_computo", "un mapa", rc)
+        rc = {}
     for campo in ("parqueadero_cuenta_ic", "escalera_cuenta_ic"):
         if campo in rc and not isinstance(rc[campo], bool):
             c.falla(f"reglas_computo.{campo}", "true o false", rc[campo])
     ex = d.get("exigencias") or {}
+    if not isinstance(ex, dict):
+        c.falla("exigencias", "un mapa", ex)
+        ex = {}
     if "parqueaderos_min" in ex and not (_ent(ex["parqueaderos_min"]) and ex["parqueaderos_min"] >= 0):
         c.falla("exigencias.parqueaderos_min", "entero >= 0", ex["parqueaderos_min"])
     return c.fallas
@@ -288,18 +302,21 @@ def validar_cruzado(brief: dict, envolvente: dict, catalogo: dict, factores: dic
                     archivos: dict) -> list[Falla]:
     """Reglas que cruzan archivos: perfil, ids de forzar/excluir, campos del brief, factores por piso."""
     fallas: list[Falla] = []
+    brief = brief if isinstance(brief, dict) else {}
     perfil = brief.get("perfil")
     for nombre, d in (("catalogo", catalogo), ("factores", factores)):
-        if isinstance(d, dict) and d.get("perfil") is not None and d.get("perfil") != perfil:
+        if isinstance(d, dict) and d.get("perfil") != perfil:
             fallas.append(Falla(archivos[nombre], "perfil", f"'{perfil}' (el perfil del brief)", d.get("perfil")))
-    ids = set((catalogo.get("espacios") or {}) if isinstance(catalogo, dict) else ())
-    usados = campos_de_brief_usados(catalogo) if isinstance(catalogo, dict) else []
-    for i, b in enumerate(brief.get("briefs") or []):
+    espacios = catalogo.get("espacios") if isinstance(catalogo, dict) else None
+    ids = set(espacios) if isinstance(espacios, dict) else set()
+    usados = campos_de_brief_usados(catalogo)
+    briefs = brief.get("briefs")
+    for i, b in enumerate(briefs if isinstance(briefs, list) else []):
         if not isinstance(b, dict):
             continue
         for lista in ("forzar", "excluir"):
-            for x in b.get(lista) or []:
-                if x not in ids:
+            for x in b.get(lista) if isinstance(b.get(lista), list) else []:
+                if not en(x, ids):
                     fallas.append(Falla(archivos["brief"], f"briefs[{i}].{lista}", "id de un espacio del catálogo", x))
         campos = b.get("campos") if isinstance(b.get("campos"), dict) else {}
         for campo, ruta in usados:

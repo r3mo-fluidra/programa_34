@@ -12,7 +12,7 @@ Están hechos para usarse solos y para copiarse después al workflow completo (m
 | Carpeta | Qué contiene | ¿Se edita? |
 |---|---|---|
 | `doc/` | Especificación del workflow (PDF) | — |
-| `datos/` | Conocimiento en YAML: perfiles (catálogo y factores por referencia, hoy `california`), normativa, referencias | Sí |
+| `datos/` | Conocimiento en YAML: perfiles (catálogo, factores y alternativas por referencia, hoy `california`), normativa, referencias | Sí |
 | `programa_34/comun/` | Utilidades compartidas: carga y escritura de YAML, encabezado `meta`, hashes SHA-256, errores y vocabulario de validación, perfil (`perfil_de`, `ruta_perfil`), ayudas de los CLI y el puerto de almacenamiento (`Almacen`, `AlmacenLocal`) | Código |
 | `programa_34/m3_programa/` | Módulo 3: motor de grafo → `03_programa.yaml` | Código |
 | `programa_34/m4_variantes/` | Módulo 4: variantes y deduplicación → `04_variantes.yaml` | Código |
@@ -26,8 +26,40 @@ Están hechos para usarse solos y para copiarse después al workflow completo (m
 - Las unidades van en el nombre del campo (`_m`, `_m2`, `_pct`, `_grados`).
 - Los nombres van en español y en `snake_case`, con ids estables (`dorm_2`).
 - El YAML es simple: sin anclas ni tabulaciones.
+- Cada módulo exige la versión exacta de `meta.esquema` de cada entrada (`programa_34/comun/esquemas.py`):
+  `brief@3`, `envolvente@1`, `catalogo@3`, `factores@1`, `alternativas@1` y `programa@3`; escribe `programa@3` y `variantes@2`.
+- El módulo 4 exige que el catálogo sea el mismo con el que corrió el módulo 3 (por su hash en `meta.entradas`).
+- Cualquier entrada inválida (falta, YAML roto, otro esquema, tipos inesperados, rutas fuera de la raíz) termina
+  con código 2 y la lista completa de errores, sin escribir nada.
 
-## Integración con el workflow completo
+## Instalar y exportar a otro proyecto
 
-Para integrar, se copian `programa_34/comun`, `programa_34/m3_programa` y `programa_34/m4_variantes`, junto con sus archivos en `datos/`.
+El código es un paquete Python instalable (`pyproject.toml`, Python 3.12 o más; probado también con 3.14):
+
+```bash
+pip install /ruta/a/programa_34            # o: pip install "programa_34 @ git+https://github.com/<org>/programa_34"
+programa34-m3 proyectos/<id> --raiz /ruta/al/proyecto
+programa34-m4 proyectos/<id> --raiz /ruta/al/proyecto
+```
+
+El paquete no trae datos. El proyecto que lo use necesita, bajo `--raiz`:
+
+```
+datos/perfiles/<perfil>/catalogo_espacios.yaml   # catalogo@3
+datos/perfiles/<perfil>/factores.yaml            # factores@1
+datos/perfiles/<perfil>/alternativas.yaml        # alternativas@1
+proyectos/<id>/00_brief.yaml                     # brief@3 (en el workflow completo, módulo 0)
+proyectos/<id>/02_envolvente.yaml                # envolvente@1 (en el workflow completo, módulo 2)
+```
+
+Desde código (por ejemplo, un handler de Lambda con un almacén de S3 que implemente `leer`, `existe` y `escribir`):
+
+```python
+from programa_34.m3_programa import aplicacion as m3
+from programa_34.m4_variantes import aplicacion as m4
+m3.ejecutar(almacen, "proyectos/<id>", generado)   # escribe proyectos/<id>/03_programa.yaml
+r = m4.ejecutar(almacen, "proyectos/<id>", generado)   # escribe proyectos/<id>/04_variantes.yaml
+r.advertencias                                     # avisos para el log
+```
+
 Las entradas `00_brief.yaml` y `02_envolvente.yaml` de `proyectos/ejemplo/` se escriben a mano. En el workflow completo las generan los módulos 0 y 2.

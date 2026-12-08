@@ -1,0 +1,22 @@
+# Alternativas del módulo 4 (variantes) para el perfil california.
+# Separadas de catalogo_espacios.yaml para que editarlas no deje viejo el 03_programa.yaml: el módulo 4
+# exige que el catálogo sea el mismo con el que corrió el módulo 3, pero estas reglas solo las usa el 4.
+# fusiones[].tipos e intercambios[].de/a son ids de espacios de catalogo_espacios.yaml del mismo perfil.
+meta:
+  esquema: alternativas@1
+  modulo: null            # dato editable, no lo genera un módulo
+  generado: 2026-12-08
+  entradas: {}
+perfil: california
+n_max: 4                       # variantes máximas por programa
+redondeo_area_hash_m2: 0.5     # redondeo del área para la clave de grafo (Weisfeiler-Lehman)
+fusiones:                      # contraen nodos: suman áreas y unen relaciones
+  - {id: great_room, tipos: [cocina, sala_familiar], en: great_room, zona: social, lado_min_m: 3.4, paso: atravesable}
+  - {id: sala_comedor, tipos: [sala, comedor], en: sala_comedor, zona: social, lado_min_m: 3.4, paso: atravesable}
+intercambios:                  # reemplazan un tipo por otro, con los datos de catálogo del nuevo tipo
+  - {de: estudio, a: dorm_huespedes}
+  - {de: dorm_huespedes, a: estudio}
+implantacion:                  # se combinan con cada variante
+  social_hacia: [via, fondo]
+  escalera: [frontal, central, lateral]   # solo aplica con 2 pisos o más
+fuente: supuesto

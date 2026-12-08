@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from programa_34.comun.almacen import Almacen, unir
+from programa_34.comun.almacen import Almacen, normalizar, unir
 from programa_34.comun.meta import entradas_desde
 from programa_34.comun.perfil import exigir_archivos, perfil_de, ruta_perfil
 from programa_34.comun.yaml_io import cargar
@@ -33,15 +33,17 @@ def rutas_perfil(perfil: str) -> dict:
 
 def ejecutar(almacen: Almacen, proyecto: str, generado: str) -> Resultado:
     """Genera `<proyecto>/03_programa.yaml`. Lanza ErrorValidacion con todas las fallas."""
+    proyecto = normalizar(proyecto)
     rutas = {k: unir(proyecto, nombre) for k, nombre in ENTRADAS_PROYECTO.items()}
+    exigir_archivos(almacen, list(rutas.values()), "que exista (lo generan los módulos 0 y 2)")
     crudos = {k: almacen.leer(r) for k, r in rutas.items()}
-    datos = {k: cargar(v) for k, v in crudos.items()}
+    datos = {k: cargar(v, rutas[k]) for k, v in crudos.items()}
     perfil = perfil_de(datos["brief"], rutas["brief"])
     rutas.update(rutas_perfil(perfil))
     exigir_archivos(almacen, [rutas[k] for k in ENTRADAS_PERFIL], f"que exista para el perfil '{perfil}'")
     for k in ENTRADAS_PERFIL:
         crudos[k] = almacen.leer(rutas[k])
-        datos[k] = cargar(crudos[k])
+        datos[k] = cargar(crudos[k], rutas[k])
     entradas = entradas_desde({k: rutas[k] for k in ORDEN_ENTRADAS}, crudos)
     programa = generar_programa(datos["brief"], datos["envolvente"], datos["catalogo"], datos["factores"],
                                 generado, entradas)

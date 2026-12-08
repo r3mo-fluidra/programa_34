@@ -12,15 +12,15 @@ from programa_34.m4_variantes.seleccion import distancia
 from apoyo_m4 import programa_por_id
 
 
-def _cat(catalogo_d, **alt):
-    d = copy.deepcopy(catalogo_d)
-    d["alternativas"].update(alt)
-    return modelos.catalogo_desde_dict(d)
+def _cat(catalogo_d, alternativas_d, **alt):
+    a = copy.deepcopy(alternativas_d)
+    a.update(alt)
+    return modelos.catalogo_desde_dict(catalogo_d, a)
 
 
-def test_implantacion_segun_pisos(programa, catalogo):
-    cat = modelos.catalogo_desde_dict(catalogo)
-    imp = catalogo["alternativas"]["implantacion"]
+def test_implantacion_segun_pisos(programa, catalogo, alternativas):
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
+    imp = alternativas["implantacion"]
     (n1, v1), (n2, v2) = imp.items()
     p1 = modelos.programa_desde_dict(programa_por_id(programa, "p1-opt"))
     p2 = modelos.programa_desde_dict(programa_por_id(programa, "p2-opt"))
@@ -30,8 +30,8 @@ def test_implantacion_segun_pisos(programa, catalogo):
     assert combinaciones(p2, cat) == [{n1: a, n2: b} for a in v1 for b in v2]
 
 
-def test_ejemplo_cuentas_y_diversidad(programa, catalogo):
-    cat = modelos.catalogo_desde_dict(catalogo)
+def test_ejemplo_cuentas_y_diversidad(programa, catalogo, alternativas):
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     res = generar(modelos.programas_viables(programa), cat)
     assert res.candidatos == 80 and res.duplicados == [] and res.descartadas == []
     assert [p.puntaje for p, _ in res.elegidas] == sorted((p.puntaje for p, _ in res.elegidas), reverse=True)
@@ -46,14 +46,14 @@ def test_ejemplo_cuentas_y_diversidad(programa, catalogo):
             assert len({c.alternativas for c in elegidos}) == 4                  # sus 4 grafos
 
 
-def test_n_max_nunca_se_pasa(programa, catalogo):
+def test_n_max_nunca_se_pasa(programa, catalogo, alternativas):
     progs = modelos.programas_viables(programa)
     for n in (1, 2, 3, 10, 30):
-        res = generar(progs, _cat(catalogo, n_max=n))
+        res = generar(progs, _cat(catalogo, alternativas, n_max=n))
         for p, elegidos in res.elegidas:
             total = 4 * (6 if p.pisos == 2 else 2) if p.nivel != "min" else 2 * (6 if p.pisos == 2 else 2)
             assert len(elegidos) == min(n, total)
-    res = generar(progs, _cat(catalogo, n_max=10))
+    res = generar(progs, _cat(catalogo, alternativas, n_max=10))
     p2opt = next(e for p, e in res.elegidas if p.id.endswith("p2-opt"))
     assert len({c.alternativas for c in p2opt}) == 4
 
@@ -67,9 +67,9 @@ def test_distancia():
     assert distancia(a, b) == 3 and distancia(b, a) == 3 and distancia(a, a) == 0
 
 
-def _variante_igual_en_fusion(programa_d, catalogo_d):
+def _variante_igual_en_fusion(programa_d, catalogo_d, alternativas_d):
     """Otro programa cuyo base difiere, pero que coincide con el original tras la 2.ª fusión."""
-    fusion = catalogo_d["alternativas"]["fusiones"][1]
+    fusion = alternativas_d["fusiones"][1]
     a_t, b_t = fusion["tipos"]
     d = copy.deepcopy(programa_por_id(programa_d, "p2-opt"))
     otro = copy.deepcopy(d)
@@ -82,9 +82,9 @@ def _variante_igual_en_fusion(programa_d, catalogo_d):
     return d, otro
 
 
-def test_dedup_global_no_quita_cupos(programa, catalogo):
-    d, otro = _variante_igual_en_fusion(programa, catalogo)
-    cat = modelos.catalogo_desde_dict(catalogo)
+def test_dedup_global_no_quita_cupos(programa, catalogo, alternativas):
+    d, otro = _variante_igual_en_fusion(programa, catalogo, alternativas)
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     res = generar([modelos.programa_desde_dict(x) for x in (otro, d)], cat)
     assert res.candidatos == 48
     # chocan los candidatos con la 2.ª fusión (sola o con la 1.ª): 2 grafos × 6 implantaciones
@@ -103,9 +103,9 @@ def test_dedup_global_no_quita_cupos(programa, catalogo):
     assert all(x["igual_a_variante"] is None or x["igual_a_variante"] in elegidas for x in res.duplicados)
 
 
-def test_gana_el_de_menos_cambios(programa, catalogo):
+def test_gana_el_de_menos_cambios(programa, catalogo, alternativas):
     """Un programa ya fusionado (0 cambios) le gana al candidato fusionado de otro de más puntaje."""
-    cat = modelos.catalogo_desde_dict(catalogo)
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     a = modelos.programa_desde_dict(programa_por_id(programa, "p1-min"))
     est = aplicar_fusion(estado_inicial(a), cat.alternativas.fusiones[1]).estado
     b = replace(a, id="ya-fusionado", puntaje=a.puntaje - 50, espacios=est.espacios, relaciones=est.relaciones)
@@ -117,15 +117,15 @@ def test_gana_el_de_menos_cambios(programa, catalogo):
     assert len(sel_a) == 2 and all(c.alternativas == () for c in sel_a)
 
 
-def test_colision_de_hash_en_candidatos(programa, catalogo):
-    cat = modelos.catalogo_desde_dict(catalogo)
+def test_colision_de_hash_en_candidatos(programa, catalogo, alternativas):
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     res = generar(modelos.programas_viables(programa), cat, clave=lambda g: "ffffffffffff")
     assert res.candidatos == 80 and res.duplicados == []
     assert sum(len(e) for _, e in res.elegidas) == 24
 
 
-def test_determinista(programa, catalogo):
-    cat = modelos.catalogo_desde_dict(catalogo)
+def test_determinista(programa, catalogo, alternativas):
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     progs = modelos.programas_viables(programa)
     a = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in generar(progs, cat).elegidas]
     b = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in generar(list(reversed(progs)), cat).elegidas]

@@ -2,11 +2,11 @@
 meta:
   esquema: programa@3
   modulo: 3
-  generado: '2026-12-07T16:12:10Z'
+  generado: '2026-12-08T00:00:00Z'
   entradas:
     brief: {archivo: proyectos/ejemplo/00_brief.yaml, sha256_12: db2896e0a6eb}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: f1a7c01b7647}
-    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 79038a9cfc8c}
+    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: ba4a7fe359c7}
     factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: f645349eba9f}
 perfil: california
 factibilidad:

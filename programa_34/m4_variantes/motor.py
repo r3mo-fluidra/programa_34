@@ -50,15 +50,29 @@ def generar(programas: list, catalogo, clave: FuncionClave = clave_grafo) -> Res
     return res
 
 
-def generar_variantes(programa_yaml: dict, catalogo: dict, generado: str, entradas: dict,
-                      clave: FuncionClave = clave_grafo) -> dict:
-    """Variantes de los programas viables de 03_programa.yaml (esquema variantes@1).
+def generar_variantes(programa_yaml: dict, catalogo: dict, alternativas: dict, generado: str, entradas: dict,
+                      clave: FuncionClave = clave_grafo, aceptar_desactualizado: bool = False) -> dict:
+    """Variantes de los programas viables de 03_programa.yaml (esquema `esquemas.VARIANTES`).
 
-    `entradas` = {"programa": {archivo, sha256_12}, "catalogo": {archivo, sha256_12}}; los
-    calcula el adaptador, igual que `generado`. `clave` solo se cambia en pruebas (hash simulado).
+    `entradas` = {"programa" | "catalogo" | "alternativas": {archivo, sha256_12}}; los calcula el
+    adaptador, igual que `generado`. `clave` solo se cambia en pruebas (hash simulado).
+    Si el 03 se generó con otro catálogo, ErrorValidacion; con `aceptar_desactualizado`, una advertencia.
     """
-    validar_entradas(programa_yaml, catalogo, {k: e["archivo"] for k, e in entradas.items()})
-    cat = catalogo_desde_dict(catalogo)
+    advertencias = validar_entradas(programa_yaml, catalogo, alternativas,
+                                    {k: e["archivo"] for k, e in entradas.items()}, entradas, aceptar_desactualizado)
+    cat = catalogo_desde_dict(catalogo, alternativas)
     programas = programas_viables(programa_yaml)
+    if not programas:
+        advertencias.append(sin_viables(programa_yaml))
     resultado = generar(programas, cat, clave)
-    return salida.construir(programa_yaml["perfil"], len(programas), resultado, generado, entradas)
+    return salida.construir(programa_yaml["perfil"], len(programas), resultado, generado, entradas, advertencias)
+
+
+def sin_viables(programa_yaml: dict, max_motivos: int = 5) -> str:
+    """Advertencia de un 03 sin programas viables, con los motivos que da su `factibilidad`."""
+    filas = programa_yaml.get("factibilidad") if isinstance(programa_yaml.get("factibilidad"), list) else []
+    motivos = list(dict.fromkeys(f["motivo"] for f in filas if isinstance(f, dict) and isinstance(f.get("motivo"), str)))
+    if not motivos:
+        return "03 sin programas viables: no hay variantes que generar"
+    resto = f" (y {len(motivos) - max_motivos} más)" if len(motivos) > max_motivos else ""
+    return f"03 sin programas viables: {'; '.join(motivos[:max_motivos])}{resto}"

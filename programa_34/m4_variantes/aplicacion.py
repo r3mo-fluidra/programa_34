@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from programa_34.comun.almacen import Almacen, unir
+from programa_34.comun.almacen import Almacen, normalizar, unir
 from programa_34.comun.meta import entradas_desde
 from programa_34.comun.perfil import exigir_archivos, perfil_de, ruta_perfil
 from programa_34.comun.yaml_io import cargar
@@ -16,7 +16,7 @@ from programa_34.m4_variantes.salida import a_yaml
 
 ENTRADA = "03_programa.yaml"
 SALIDA = "04_variantes.yaml"
-CATALOGO = "catalogo_espacios.yaml"
+ENTRADAS_PERFIL = {"catalogo": "catalogo_espacios.yaml", "alternativas": "alternativas.yaml"}
 
 
 @dataclass(frozen=True)
@@ -24,19 +24,30 @@ class Resultado:
     destino: str        # ruta escrita en el almacén
     variantes: dict     # contenido de 04_variantes.yaml
 
+    @property
+    def advertencias(self) -> list:
+        """Avisos de la corrida (también quedan en el 04): para el log del CLI o del handler."""
+        return self.variantes["advertencias"]
 
-def ejecutar(almacen: Almacen, proyecto: str, generado: str) -> Resultado:
-    """Genera `<proyecto>/04_variantes.yaml`. Lanza ErrorValidacion con todas las fallas."""
+
+def ejecutar(almacen: Almacen, proyecto: str, generado: str, aceptar_desactualizado: bool = False) -> Resultado:
+    """Genera `<proyecto>/04_variantes.yaml`. Lanza ErrorValidacion con todas las fallas.
+
+    `aceptar_desactualizado`: generar aunque el 03 se haya hecho con otro catálogo (queda como advertencia).
+    """
+    proyecto = normalizar(proyecto)
     rutas = {"programa": unir(proyecto, ENTRADA)}
     exigir_archivos(almacen, [rutas["programa"]], "que exista (correr antes el módulo 3)")
     crudos = {"programa": almacen.leer(rutas["programa"])}
-    datos = {"programa": cargar(crudos["programa"])}
+    datos = {"programa": cargar(crudos["programa"], rutas["programa"])}
     perfil = perfil_de(datos["programa"], rutas["programa"])
-    rutas["catalogo"] = ruta_perfil(perfil, CATALOGO)
-    exigir_archivos(almacen, [rutas["catalogo"]], f"que exista para el perfil '{perfil}'")
-    crudos["catalogo"] = almacen.leer(rutas["catalogo"])
-    datos["catalogo"] = cargar(crudos["catalogo"])
-    variantes = generar_variantes(datos["programa"], datos["catalogo"], generado, entradas_desde(rutas, crudos))
+    rutas.update({k: ruta_perfil(perfil, nombre) for k, nombre in ENTRADAS_PERFIL.items()})
+    exigir_archivos(almacen, [rutas[k] for k in ENTRADAS_PERFIL], f"que exista para el perfil '{perfil}'")
+    for k in ENTRADAS_PERFIL:
+        crudos[k] = almacen.leer(rutas[k])
+        datos[k] = cargar(crudos[k], rutas[k])
+    variantes = generar_variantes(datos["programa"], datos["catalogo"], datos["alternativas"], generado,
+                                  entradas_desde(rutas, crudos), aceptar_desactualizado=aceptar_desactualizado)
     destino = unir(proyecto, SALIDA)
     almacen.escribir(destino, a_yaml(variantes).encode("utf-8"))
     return Resultado(destino=destino, variantes=variantes)

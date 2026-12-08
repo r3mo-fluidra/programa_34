@@ -6,8 +6,8 @@ from programa_34.m4_variantes.alternativas import Aplicada, Descarte, aplicar_fu
 from apoyo_m4 import programa_por_id
 
 
-def _modelos(programa_d, catalogo_d, sufijo):
-    return modelos.programa_desde_dict(programa_por_id(programa_d, sufijo)), modelos.catalogo_desde_dict(catalogo_d)
+def _modelos(programa_d, catalogo_d, alternativas_d, sufijo):
+    return modelos.programa_desde_dict(programa_por_id(programa_d, sufijo)), modelos.catalogo_desde_dict(catalogo_d, alternativas_d)
 
 
 def _fusion(cat, i):
@@ -20,8 +20,8 @@ def _rels(estado, nodo):
 
 @pytest.mark.parametrize("sufijo, n", [("p1-min", 2), ("p1-opt", 4), ("p1-max", 4),
                                        ("p2-min", 2), ("p2-opt", 4), ("p2-max", 4)])
-def test_grafos_del_ejemplo(programa, catalogo, sufijo, n):
-    p, cat = _modelos(programa, catalogo, sufijo)
+def test_grafos_del_ejemplo(programa, catalogo, alternativas, sufijo, n):
+    p, cat = _modelos(programa, catalogo, alternativas, sufijo)
     grafos, descartadas = grafos_de_programa(p, cat)
     assert len(grafos) == n and descartadas == []
     assert grafos[0].alternativas == () and grafos[0].cambios == ()
@@ -31,8 +31,8 @@ def test_grafos_del_ejemplo(programa, catalogo, sufijo, n):
         assert [g.fusiones for g in grafos] == [0, 1, 1, 2]
 
 
-def test_fusion_conserva_area_y_relaciones_externas(programa, catalogo):
-    p, cat = _modelos(programa, catalogo, "p2-opt")
+def test_fusion_conserva_area_y_relaciones_externas(programa, catalogo, alternativas):
+    p, cat = _modelos(programa, catalogo, alternativas, "p2-opt")
     f = _fusion(cat, 0)
     ini = estado_inicial(p)
     r = aplicar_fusion(ini, f)
@@ -59,8 +59,8 @@ def test_fusion_conserva_area_y_relaciones_externas(programa, catalogo):
     assert nuevo.cubre == tuple(f.tipos)
 
 
-def test_dos_fusiones_juntas(programa, catalogo):
-    p, cat = _modelos(programa, catalogo, "p2-max")
+def test_dos_fusiones_juntas(programa, catalogo, alternativas):
+    p, cat = _modelos(programa, catalogo, alternativas, "p2-max")
     grafos, _ = grafos_de_programa(p, cat)
     ambas = grafos[-1]
     assert len(ambas.cambios) == 2
@@ -70,9 +70,9 @@ def test_dos_fusiones_juntas(programa, catalogo):
     assert _rels(ambas.estado, nuevos[0]).get(nuevos[1]) == "directa"
 
 
-def test_d1_pisos_distintos(programa, catalogo):
+def test_d1_pisos_distintos(programa, catalogo, alternativas):
     d = programa_por_id(programa, "p2-opt")
-    cat = modelos.catalogo_desde_dict(catalogo)
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     f = _fusion(cat, 0)
     next(e for e in d["espacios"] if e["tipo"] == f.tipos[1])["planta"] = 2
     p = modelos.programa_desde_dict(d)
@@ -83,9 +83,9 @@ def test_d1_pisos_distintos(programa, catalogo):
     assert descartadas == [{"programa": p.id, "alternativa": f.id, "motivo": r.motivo}]
 
 
-def test_d2_varias_unidades(programa, catalogo):
+def test_d2_varias_unidades(programa, catalogo, alternativas):
     d = programa_por_id(programa, "p2-opt")
-    cat = modelos.catalogo_desde_dict(catalogo)
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     f = _fusion(cat, 0)
     original = next(e for e in d["espacios"] if e["tipo"] == f.tipos[1])
     d["espacios"].append(dict(original, id=f"{f.tipos[1]}_2"))
@@ -94,14 +94,14 @@ def test_d2_varias_unidades(programa, catalogo):
     assert isinstance(r, Descarte) and "exactamente una unidad" in r.motivo
 
 
-def test_falta_un_tipo_no_aplica_ni_se_descarta(programa, catalogo):
-    p, cat = _modelos(programa, catalogo, "p1-min")
+def test_falta_un_tipo_no_aplica_ni_se_descarta(programa, catalogo, alternativas):
+    p, cat = _modelos(programa, catalogo, alternativas, "p1-min")
     assert aplicar_fusion(estado_inicial(p), _fusion(cat, 0)) is None
 
 
-def test_d3_directa_contra_negativa(programa, catalogo):
+def test_d3_directa_contra_negativa(programa, catalogo, alternativas):
     d = programa_por_id(programa, "p2-opt")
-    cat = modelos.catalogo_desde_dict(catalogo)
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     f = _fusion(cat, 0)
     a_id = next(e["id"] for e in d["espacios"] if e["tipo"] == f.tipos[0])
     b_id = next(e["id"] for e in d["espacios"] if e["tipo"] == f.tipos[1])
@@ -113,9 +113,9 @@ def test_d3_directa_contra_negativa(programa, catalogo):
     assert isinstance(r, Descarte) and r.motivo.startswith("relaciones en conflicto")
 
 
-def test_d3_precedencias(programa, catalogo):
+def test_d3_precedencias(programa, catalogo, alternativas):
     d = programa_por_id(programa, "p2-opt")
-    cat = modelos.catalogo_desde_dict(catalogo)
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     f = _fusion(cat, 0)
     a_id = next(e["id"] for e in d["espacios"] if e["tipo"] == f.tipos[0])
     b_id = next(e["id"] for e in d["espacios"] if e["tipo"] == f.tipos[1])

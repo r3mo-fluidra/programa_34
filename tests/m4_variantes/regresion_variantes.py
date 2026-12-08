@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 from programa_34.comun.errores import ErrorValidacion
+from programa_34.comun.yaml_io import cargar
 from programa_34.m3_programa.motor import generar_programa
 from programa_34.m4_variantes.motor import generar_variantes
 from programa_34.m4_variantes.salida import a_yaml
@@ -27,8 +28,10 @@ _spec = importlib.util.spec_from_file_location("reg_m3", RAIZ / "tests" / "m3_pr
 R3 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R3)
 
+ALT = cargar((RAIZ / "datos/perfiles/california/alternativas.yaml").read_bytes())
 ENT = {"programa": {"archivo": "programa", "sha256_12": "0" * 12},
-       "catalogo": {"archivo": "catalogo", "sha256_12": "0" * 12}}
+       "catalogo": {"archivo": "catalogo", "sha256_12": "0" * 12},
+       "alternativas": {"archivo": "alternativas", "sha256_12": "0" * 12}}
 
 
 def _alt(**kw):
@@ -92,13 +95,15 @@ def main(destino):
     n = 0
     for cnombre, mod in CATALOGOS.items():
         cat = copy.deepcopy(R3.C)
+        cfg = {"alternativas": copy.deepcopy(ALT)}      # los modificadores cambian cfg["alternativas"]
         if mod:
-            mod(cat)
+            mod(cfg)
         for pnombre, prog in programas.items():
             if cnombre != "cat_base" and pnombre not in SUBCONJUNTO:
                 continue
             try:
-                texto = a_yaml(generar_variantes(copy.deepcopy(prog), copy.deepcopy(cat), "2026-01-01T00:00:00Z", ENT))
+                texto = a_yaml(generar_variantes(copy.deepcopy(prog), copy.deepcopy(cat), copy.deepcopy(cfg["alternativas"]),
+                                                   "2026-01-01T00:00:00Z", ENT))
             except ErrorValidacion as ex:
                 texto = f"ERROR\n{ex}\n"
             (d / f"{cnombre}__{pnombre}.yaml").write_text(texto, encoding="utf-8")

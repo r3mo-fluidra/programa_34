@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from programa_34.comun.almacen import AlmacenLocal
-from programa_34.comun.cli import ahora, relativa
+from programa_34.comun.cli import ahora, ruta_proyecto
 from programa_34.comun.errores import ErrorValidacion
 from programa_34.m4_variantes import aplicacion
 
@@ -30,22 +30,27 @@ def _imprimir_resumen(resultado: dict) -> None:
           f"descartadas {r['descartadas']}")
 
 
-def ejecutar(proyecto: Path, raiz: Path, generado: str | None = None) -> Path:
-    """Genera las variantes del proyecto, imprime el resumen y devuelve la ruta escrita."""
-    r = aplicacion.ejecutar(AlmacenLocal(raiz), relativa(proyecto, raiz), generado or ahora())
+def ejecutar(proyecto: Path, raiz: Path, generado: str | None = None, aceptar_desactualizado: bool = False) -> Path:
+    """Genera las variantes del proyecto, imprime el resumen (y los avisos en stderr) y devuelve la ruta escrita."""
+    r = aplicacion.ejecutar(AlmacenLocal(raiz), ruta_proyecto(proyecto, raiz), generado or ahora(),
+                            aceptar_desactualizado)
     _imprimir_resumen(r.variantes)
-    return proyecto / SALIDA
+    for aviso in r.advertencias:
+        print(f"aviso: {aviso}", file=sys.stderr)
+    return Path(raiz) / r.destino
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m programa_34.m4_variantes",
                                      description="Módulo 4: genera proyectos/<id>/04_variantes.yaml")
-    parser.add_argument("proyecto", help="carpeta del proyecto, por ejemplo proyectos/ejemplo")
+    parser.add_argument("proyecto", help="carpeta del proyecto relativa a --raiz, por ejemplo proyectos/ejemplo")
     parser.add_argument("--raiz", default=".", help="raíz del repo, donde está datos/ (por defecto: .)")
     parser.add_argument("--generado", default=None, help="timestamp fijo para meta.generado (pruebas)")
+    parser.add_argument("--aceptar-desactualizado", action="store_true",
+                        help="generar aunque 03_programa.yaml se haya hecho con otro catálogo (queda como aviso)")
     args = parser.parse_args(argv)
     try:
-        destino = ejecutar(Path(args.proyecto), Path(args.raiz), args.generado)
+        destino = ejecutar(Path(args.proyecto), Path(args.raiz), args.generado, args.aceptar_desactualizado)
     except ErrorValidacion as e:
         print(e, file=sys.stderr)
         return 2

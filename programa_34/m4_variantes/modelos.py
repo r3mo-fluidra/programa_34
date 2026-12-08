@@ -162,7 +162,8 @@ def programas_viables(d: dict) -> list[Programa]:
     return [programa_desde_dict(p) for p in d.get("programas") or [] if p.get("viable") is True]
 
 
-def catalogo_desde_dict(d: dict) -> Catalogo:
+def catalogo_desde_dict(d: dict, alt: dict) -> Catalogo:
+    """Catálogo del perfil (`d`, catalogo_espacios.yaml) con sus alternativas (`alt`, alternativas.yaml)."""
     tipos = {}
     for tid, e in d["espacios"].items():
         tipos[tid] = TipoCatalogo(id=tid, zona=e["zona"], area_m2=tuple(float(x) for x in e["area_m2"]),
@@ -171,7 +172,6 @@ def catalogo_desde_dict(d: dict) -> Catalogo:
                                   requiere=tuple(e.get("requiere") or []),
                                   computa_util=bool(e.get("computa_util", True)))
     orden = tuple((a, b, rel) for a, b, rel in d.get("relaciones") or [] if rel != "nula")
-    alt = d["alternativas"]
     alternativas = Alternativas(
         n_max=int(alt["n_max"]),
         redondeo_area_hash_m2=float(alt["redondeo_area_hash_m2"]),

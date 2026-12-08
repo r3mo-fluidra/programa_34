@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from itertools import combinations
 
+from programa_34.comun import esquemas
 from programa_34.comun.meta import construir_meta
 from programa_34.comun.yaml_io import volcar
 
-ESQUEMA = "programa@3"
+ESQUEMA = esquemas.PROGRAMA
 MODULO = 3
 COMENTARIO = ("Salida del módulo 3. No editar a mano: editar 00_brief.yaml o "
               "datos/perfiles/<perfil>/*.yaml y volver a correr.")

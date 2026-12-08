@@ -29,9 +29,14 @@ def huella_piso_m2(env: Envolvente, piso: int) -> float:
     return min(env.huella_max_m2, area_poligono(poligono))
 
 
-def capacidad_util_m2(env: Envolvente, piso: int, no_util_piso_m2: float, factor: float) -> float:
-    """(huella del piso − área no útil del piso) × factor."""
-    return (huella_piso_m2(env, piso) - no_util_piso_m2) * factor
+def huellas_m2(env: Envolvente, pisos: int) -> dict:
+    """{piso: huella del piso} para 1..pisos."""
+    return {i: huella_piso_m2(env, i) for i in range(1, pisos + 1)}
+
+
+def capacidad_util_m2(huella_piso_m2: float, no_util_piso_m2: float, factor: float) -> float:
+    """(huella del piso − área no útil del piso) × factor. Única definición de la capacidad útil."""
+    return (huella_piso_m2 - no_util_piso_m2) * factor
 
 
 def tope_util_lote_m2(env: Envolvente, factor: float, no_util_m2: float) -> float:

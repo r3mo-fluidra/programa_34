@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from programa_34.m3_programa.capacidad import capacidad_util_m2
 from programa_34.m3_programa.modelos import EPS, Catalogo, por_piso
 
 
@@ -58,7 +59,7 @@ class _Asignador:
     def libre(self, i: int) -> float:
         """Capacidad útil que le queda al piso i."""
         a = self.asig
-        return (self.huella_m2[i] - a.no_util_m2[i]) * self.factor - a.util_m2[i]
+        return capacidad_util_m2(self.huella_m2[i], a.no_util_m2[i], self.factor) - a.util_m2[i]
 
     def necesidad(self, p) -> float:
         """Capacidad útil que consume la pieza: lo no útil quita huella, que vale área × factor."""

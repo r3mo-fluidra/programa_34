@@ -32,3 +32,8 @@ def entradas_desactualizadas(meta: dict, actuales: dict) -> list[str]:
         if previo != hash_actual:
             cambiadas.append(nombre)
     return cambiadas
+
+
+def entradas_desde(archivos: dict, crudos: dict) -> dict:
+    """{nombre: {archivo, sha256_12}} desde las rutas y los bytes leídos de cada entrada."""
+    return {k: {"archivo": archivos[k], "sha256_12": sha256_12(crudos[k])} for k in archivos}

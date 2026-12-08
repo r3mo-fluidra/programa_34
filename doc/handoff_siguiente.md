@@ -5,23 +5,23 @@ Fecha: 2026-12-07. **Leer esto primero.** Los detalles están en los documentos 
 ## Estado en una línea
 
 Los módulos 3 (Programa) y 4 (Variantes) están completos, optimizados, modularizados y con los bugs B1–B4
-corregidos, todo en la rama local **`m4-refactor`**. Tiene commit y **no tiene push**. `main` todavía tiene solo el módulo 3 original.
+corregidos. Todo está unido a **`main`** (`4753846`, con push a GitHub el 2026-12-07).
 
 ## Ramas
 
 | Rama | Qué tiene | Remoto |
 |---|---|---|
-| `main` | Módulo 3 original | `origin/main` |
+| `main` | Módulos 3 y 4 completos (fast-forward desde `m4-refactor`) | `origin/main` (`4753846`) |
 | `m4-variantes` | Módulo 4 como lo dejaron las tareas en la nube | igual a `origin/m4-variantes` (`684f2b6`) |
 | `m3-refactor` | Refactor del módulo 3 (`0e6791c`) | sin push |
-| `m4-refactor` | `m4-variantes` + `m3-refactor` + refactor del módulo 4 + B1–B4 + campo `alternativa` | sin push |
+| `m4-refactor` | `m4-variantes` + `m3-refactor` + refactor del módulo 4 + B1–B4 + campo `alternativa` | `origin/m4-refactor` (ya unida a `main`) |
 
-`m4-refactor` contiene a las otras dos, así que basta con unir esa rama a `main`.
+Las ramas `m3-refactor`, `m4-variantes` y `m4-refactor` ya están en `main`; se pueden borrar si se quiere.
 
 ## Verificar en 1 minuto
 
 ```bash
-git switch m4-refactor
+git switch main && git pull
 source .venv/bin/activate                 # el venv es 3.11; el proyecto pide 3.12
 pip install -r requirements.txt           # pyyaml, pytest, networkx==3.6.1
 python -m pytest -q                       # 154 passed
@@ -53,14 +53,13 @@ python -m programa_34.m4_variantes proyectos/ejemplo  # 80 candidatos, 24 varian
 
 ## Siguientes pasos (a decidir por el usuario)
 
-1. Hacer push de `m4-refactor` y unirla a `main` (con un merge local o un PR; `gh` no está instalado, se usa `git push` por HTTPS).
-2. Recrear `.venv` con Python 3.12.
-3. Pendientes ya conocidos:
+1. Recrear `.venv` con Python 3.12.
+2. Pendientes ya conocidos:
    - Adaptador de Lambda (`AlmacenS3` y handlers): fuera de alcance hasta que se pida.
    - Validar `meta.esquema` de las entradas.
    - El chequeo de forma del módulo 3 solo mira el ancho.
    - Adaptador del módulo 7 para `recalibrar`.
-4. El siguiente módulo del workflow (5, Distribución) consume `04_variantes.yaml`. Reconstruye cada variante
+3. El siguiente módulo del workflow (5, Distribución) consume `04_variantes.yaml`. Reconstruye cada variante
    aplicando `cambios` en orden sobre el programa de `03_programa.yaml`; `alternativa` y `cubre` le dan el tipo nuevo y sus papeles.
 
 ## Herramientas para no romper nada

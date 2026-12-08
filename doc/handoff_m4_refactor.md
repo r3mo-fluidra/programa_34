@@ -10,7 +10,7 @@ El detalle del refactor del módulo 3 está en `doc/handoff_m3_refactor.md`.
 | `main` | Módulo 3 original | Sin cambios |
 | `m4-variantes` | Módulo 4 completo (hecho por las tareas en la nube; reporte en `doc/reporte_m4.md`) | Igual que `origin/m4-variantes` (`684f2b6`) |
 | `m3-refactor` | Refactor del módulo 3 (`0e6791c`) | Commit local, **sin push** |
-| `m4-refactor` | `m4-variantes` + merge de `m3-refactor` (`7d4eb5a`) + refactor del módulo 4 + B1–B4 + `alternativa` | Commit local, **sin push** |
+| `m4-refactor` | `m4-variantes` + merge de `m3-refactor` (`7d4eb5a`) + refactor del módulo 4 + B1–B4 + `alternativa` | Con push; unida a `main` (`4753846`) |
 
 `m4-refactor` tiene todo junto. Lo natural es unir solo esta rama a `main`, porque ya incluye `m3-refactor` y `m4-variantes`.
 
@@ -87,5 +87,5 @@ diff -r /tmp/antes /tmp/despues
 
 ## Siguientes pasos
 
-1. Subir las ramas y unir a `main`, ya sea solo `m4-refactor` o, si se prefiere historia por partes, primero `m3-refactor` y luego `m4-refactor`.
+1. Hecho: `m4-refactor` se unió a `main` con fast-forward (`4753846`).
 2. Pendiente desde antes: el adaptador de Lambda (`AlmacenS3` y los handlers de los módulos 3 y 4). Queda fuera de alcance hasta que se pida.

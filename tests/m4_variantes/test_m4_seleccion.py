@@ -30,17 +30,18 @@ def test_implantacion_segun_pisos(programa, catalogo, alternativas_simples):
     assert combinaciones(p2, cat) == [{n1: a, n2: b} for a in v1 for b in v2]
 
 
-# grafos por programa con las alternativas simples: min 2, opt 4, max 8 (con el cuarto de huéspedes)
-GRAFOS = {"min": 2, "opt": 4, "max": 8}
+# grafos por programa con las alternativas simples y el cuarto de huéspedes opcional: min 4 (great_room ×
+# intercambio; sin sala), opt y max 8 (dos fusiones × intercambio)
+GRAFOS = {"min": 4, "opt": 8, "max": 8}
 
 
-def test_ejemplo_cuentas_y_diversidad(programa, catalogo, alternativas_simples):
+def test_ejemplo_cuentas_y_diversidad(programa_huespedes_opcional, catalogo, alternativas_simples):
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
-    res = generar(modelos.programas_viables(programa), cat)
-    # grafos × implantaciones: (2 + 4 + 8) × 2 con 1 piso + (2 + 4 + 8) × 6 con 2 pisos
-    assert res.candidatos == 112 and res.duplicados == [] and res.descartadas == []
+    res = generar(modelos.programas_viables(programa_huespedes_opcional), cat)
+    # grafos × implantaciones: (4 + 8 + 8) × 2 con 1 piso + (4 + 8 + 8) × 6 con 2 pisos
+    assert res.candidatos == 160 and res.duplicados == [] and res.descartadas == []
     assert [p.puntaje for p, _ in res.elegidas] == sorted((p.puntaje for p, _ in res.elegidas), reverse=True)
-    assert sum(len(e) for _, e in res.elegidas) == 20                           # 2 + 4 + 4 por número de pisos
+    assert sum(len(e) for _, e in res.elegidas) == 24                           # 4 + 4 + 4 por número de pisos
     for p, elegidos in res.elegidas:
         assert len(elegidos) == min(cat.alternativas.n_max, GRAFOS[p.nivel])     # n_max cuenta grafos distintos
         assert elegidos[0].alternativas == () and elegidos[0].orden == 0          # empieza por el base
@@ -48,15 +49,15 @@ def test_ejemplo_cuentas_y_diversidad(programa, catalogo, alternativas_simples):
         assert len({c.firma_implantacion() for c in elegidos}) >= 2
 
 
-def test_n_max_nunca_se_pasa(programa, catalogo, alternativas_simples):
-    progs = modelos.programas_viables(programa)
+def test_n_max_nunca_se_pasa(programa_huespedes_opcional, catalogo, alternativas_simples):
+    progs = modelos.programas_viables(programa_huespedes_opcional)
     for n in (1, 2, 3, 10, 30):
         res = generar(progs, _cat(catalogo, alternativas_simples, n_max=n))
         for p, elegidos in res.elegidas:
             assert len(elegidos) == min(n, GRAFOS[p.nivel])
     res = generar(progs, _cat(catalogo, alternativas_simples, n_max=10))
     p2opt = next(e for p, e in res.elegidas if p.id.endswith("p2-opt"))
-    assert len({c.alternativas for c in p2opt}) == 4
+    assert len({c.alternativas for c in p2opt}) == 8
 
 
 def test_distancia():
@@ -118,11 +119,11 @@ def test_gana_el_de_menos_cambios(programa, catalogo, alternativas_simples):
     assert len(sel_a) == 1 and sel_a[0].alternativas == ()       # su único grafo propio: el base
 
 
-def test_colision_de_hash_en_candidatos(programa, catalogo, alternativas_simples):
+def test_colision_de_hash_en_candidatos(programa_huespedes_opcional, catalogo, alternativas_simples):
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
-    res = generar(modelos.programas_viables(programa), cat, clave=lambda g: "ffffffffffff")
-    assert res.candidatos == 112 and res.duplicados == []
-    assert sum(len(e) for _, e in res.elegidas) == 20
+    res = generar(modelos.programas_viables(programa_huespedes_opcional), cat, clave=lambda g: "ffffffffffff")
+    assert res.candidatos == 160 and res.duplicados == []
+    assert sum(len(e) for _, e in res.elegidas) == 24
 
 
 def test_determinista(programa, catalogo, alternativas_simples):

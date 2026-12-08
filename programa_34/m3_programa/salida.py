@@ -23,11 +23,19 @@ COMENTARIO = ("Salida del módulo 3. No editar a mano: editar 00_brief.yaml o "
               "datos/perfiles/<perfil>/*.yaml y volver a correr.")
 
 
+def _lado_min(e, area: float, unidades: int) -> float:
+    """Lado mínimo de la fila. Agrupado: rectángulo de las unidades lado a lado (ancho = lado × unidades,
+    fondo = área / ancho); su lado mínimo es el menor de los dos."""
+    if unidades == 1:
+        return e.lado_min_m
+    ancho = e.lado_min_m * unidades
+    return _r1(min(ancho, area / ancho))
+
 
 def _fila(e, iid: str, tipo: str, area: float, piso: int, vertical: str | None, unidades: int) -> dict:
     return {"id": iid, "tipo": tipo, "zona": e.zona, "area_m2": _r1(area), "planta": piso, "vertical": vertical,
-            "unidades": unidades, "lado_min_m": e.lado_min_m, "paso": e.paso, "computa_util": e.computa_util,
-            "cuenta_como": e.cuenta_como}
+            "unidades": unidades, "lado_min_m": _lado_min(e, area, unidades), "paso": e.paso,
+            "computa_util": e.computa_util, "cuenta_como": e.cuenta_como}
 
 
 def _filas_de(e, t: str, cantidad: int, area: float, piso) -> list[dict]:

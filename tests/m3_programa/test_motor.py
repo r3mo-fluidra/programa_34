@@ -16,12 +16,13 @@ ENTRADAS = {k: {"archivo": v, "sha256_12": "000000000000"} for k, v in ARCHIVOS.
 
 # Caso de familia_tipo: (útil, garaje, construida, FAR sin garaje) — catálogo de la meta v1 (doc/meta_v1.md).
 # Con 1 piso, opt y max los limita la huella: el garaje baja a su mínimo (36 m²) y queda una advertencia de alcance.
+# Núcleo con visitas: dorm_huespedes y vestier suman 13 m² útiles en min y 11 m² (dorm_huespedes) en opt.
 ESPERADOS = {
-    (1, "min"): (90.7, 36.0, 146.6, 110.6),
+    (1, "min"): (103.7, 36.0, 162.5, 126.5),
     (1, "opt"): (141.8, 36.0, 208.9, 172.9),
     (1, "max"): (141.8, 36.0, 208.9, 172.9),
-    (2, "min"): (103.5, 36.0, 166.2, 130.2),
-    (2, "opt"): (155.0, 40.0, 235.0, 195.0),
+    (2, "min"): (116.5, 36.0, 182.5, 146.5),
+    (2, "opt"): (166.0, 40.0, 248.8, 208.8),
     (2, "max"): (214.9, 48.0, 318.3, 270.3),
 }
 LIMITADOS = {(1, "opt"), (1, "max")}
@@ -63,8 +64,8 @@ def test_esquema_y_escalera(brief, envolvente, catalogo, factores):
     assert s["perfil"] == "california"
     assert len(s["factibilidad"]) == 12                    # 2 briefs × 2 pisos × 3 niveles
     p1 = _programa(s, 1, "max")
-    assert p1["fraccion_reparto"] == pytest.approx(0.265, abs=0.001)
-    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 17.2
+    assert p1["fraccion_reparto"] == pytest.approx(0.29, abs=0.001)
+    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 17.5
     assert all(e["vertical"] is None for e in p1["espacios"])
     p2 = _programa(s, 2, "min")
     esc = [e for e in p2["espacios"] if e["vertical"] is not None]

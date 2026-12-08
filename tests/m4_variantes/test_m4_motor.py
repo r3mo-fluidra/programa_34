@@ -25,18 +25,24 @@ def _generar(programa, catalogo, alternativas, **kw):
     return generar_variantes(programa, catalogo, alternativas, GENERADO, ENTRADAS, **kw)
 
 
-def test_ejemplo_22_variantes_una_por_grafo(programa, catalogo, alternativas):
+def test_ejemplo_24_variantes_una_por_grafo(programa, catalogo, alternativas):
     s = _generar(programa, catalogo, alternativas)
     assert s["meta"]["esquema"] == "variantes@3" and s["meta"]["modulo"] == 4
-    assert s["resumen"] == {"programas": 6, "candidatos": 192, "variantes": 22, "duplicados": 0, "descartadas": 0}
-    assert s["duplicados"] == [] and s["descartadas"] == [] and s["advertencias"] == []
+    # grafos: p1 min 12 (great_room | cocina_comedor × lavanderia_mudroom × suite), opt/max 32 (5 sociales + 3 con
+    # sala->estudio, × lavanderia_mudroom × suite); con 2 pisos lavanderia_mudroom se descarta (pisos distintos):
+    # min 6, opt/max 16. Candidatos: (12 + 32 + 32) × 2 + (6 + 16 + 16) × 6 = 380
+    assert s["resumen"] == {"programas": 6, "candidatos": 380, "variantes": 24, "duplicados": 0, "descartadas": 3}
+    assert s["duplicados"] == [] and s["advertencias"] == []
+    assert s["descartadas"] == [
+        {"programa": f"familia_tipo-p2-{n}", "alternativa": "lavanderia_mudroom",
+         "motivo": "espacios en pisos distintos (lavanderia_1 en 2, mudroom_1 en 1)"} for n in ("max", "opt", "min")]
     vs = s["variantes"]
     por_programa = {}
     for v in vs:
         por_programa.setdefault(v["programa"], []).append(v)
-    # min: base + great_room + cocina_comedor; opt y max llenan n_max = 4
+    # todos llenan n_max = 4 (con las fusiones lavanderia_mudroom y suite, también min)
     assert {pid: len(x) for pid, x in por_programa.items()} == {
-        f"familia_tipo-p{p}-{n}": (3 if n == "min" else 4) for p in (1, 2) for n in ("min", "opt", "max")}
+        f"familia_tipo-p{p}-{n}": 4 for p in (1, 2) for n in ("min", "opt", "max")}
     # programas por puntaje descendente; ids -v1.. en orden de selección
     puntajes = [x[0]["puntaje_programa"] for x in por_programa.values()]
     assert puntajes == sorted(puntajes, reverse=True)
@@ -83,8 +89,8 @@ def test_programas_iguales_una_sola_serie(programa, catalogo, alternativas):
     s = _generar(programa, catalogo, alternativas)
     assert {"programa": "familia_tipo-copia", "igual_a": d["id"]} in s["duplicados"]
     assert not any(v["programa"] == "familia_tipo-copia" for v in s["variantes"])
-    assert s["resumen"]["programas"] == 7 and s["resumen"]["variantes"] == 22
-    assert s["resumen"]["candidatos"] == 192 and s["resumen"]["duplicados"] == 1
+    assert s["resumen"]["programas"] == 7 and s["resumen"]["variantes"] == 24
+    assert s["resumen"]["candidatos"] == 380 and s["resumen"]["duplicados"] == 1
 
 
 def test_valida_antes_de_generar(programa, catalogo, alternativas):
@@ -140,7 +146,7 @@ def test_cli_dos_corridas_bytes_identicos(tmp_path, capsys):
     assert meta["entradas"]["catalogo"]["archivo"] == "datos/perfiles/california/catalogo_espacios.yaml"
     assert meta["entradas"]["alternativas"]["archivo"] == "datos/perfiles/california/alternativas.yaml"
     assert all(re.fullmatch(r"[0-9a-f]{12}", e["sha256_12"]) for e in meta["entradas"].values())
-    assert "variantes 46" in capsys.readouterr().out          # el 03 del repo: 2 briefs, 12 programas
+    assert "variantes 48" in capsys.readouterr().out          # el 03 del repo: 2 briefs, 12 programas × n_max 4
 
 
 def test_cli_junta_errores(tmp_path, capsys):

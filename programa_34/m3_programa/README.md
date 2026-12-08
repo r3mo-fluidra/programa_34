@@ -85,7 +85,7 @@ El código no conoce ids de espacios: la escalera se reconoce por `planta: todas
    hacia abajo a 0,1 m², devolviendo el residuo en pasos de 0,1 a los de mayor resto sin pasar el
    área exacta del piso. Lo no útil toma el área de su nivel; la escalera, su mínimo por piso.
    Si el caso no llega a su banda (lo limita el lote o el brief), se resuelve otra vez con lo no útil en
-   su área mínima: el garaje cede área antes que lo habitable. Si aun así no llega, se agrega la advertencia
+   su área mínima, y se acepta solo si gana área útil: el garaje cede área antes que lo habitable. Si aun así no llega, se agrega la advertencia
    `alcance N % de la banda <nivel>: limitado por <huella | FAR | tope del brief>; quedan fuera X m² útiles`.
 10. Topes: útil del lote = `area_construible_m2` × factor (restando antes lo no útil si
     `parqueadero_cuenta_ic`); útil del brief = (`tope_construida_m2` − no útil) × factor.
@@ -117,7 +117,8 @@ programas:
   plantas: {1: {util_m2, no_util_m2, capacidad_util_m2}, ...}
   espacios:                      # todas las filas con la misma forma; planta es siempre un piso
   - {id, tipo, zona, area_m2, planta, vertical: null, unidades: 1, lado_min_m, paso, computa_util, cuenta_como}
-  - {id: garaje_1, ..., area_m2: 40.0, unidades: 2, ...}          # agrupar: true -> una fila (área × unidades)
+  - {id: garaje_1, ..., area_m2: 40.0, unidades: 2, lado_min_m: 6.0, ...}   # agrupar: una fila (área × unidades);
+                                 # lado_min_m = el del rectángulo de plazas lado a lado
   - {id: escalera_1_p1, ..., area_m2: 5.5, planta: 1, vertical: escalera_1, ...}   # una fila por piso
   - {id: escalera_1_p2, ..., area_m2: 5.5, planta: 2, vertical: escalera_1, ...}
   relaciones:                    # mismo piso (o el mismo vertical, directa), relación distinta de nula

@@ -8,7 +8,7 @@ from programa_34.m4_variantes.alternativas import comprobar_dependencias, estado
 from programa_34.m4_variantes.motor import generar
 from programa_34.m4_variantes.validacion import validar_alternativas
 
-from apoyo_m4 import programa_por_id
+from apoyo_m4 import marcar_opcionales, programa_por_id
 from test_m4_intercambios import _sintetico
 from test_m4_seleccion import _variante_igual_en_fusion
 
@@ -80,7 +80,7 @@ def test_b2_intercambio_con_id_ocupado_se_descarta(programa, catalogo, alternati
 
 def test_b3_fusion_cubre_lo_que_absorbe(programa, catalogo, alternativas_simples):
     """p1-max tiene despensa (requiere cocina) y la fusión absorbe la cocina: no se descarta."""
-    d = programa_por_id(programa, "p1-max")
+    d = marcar_opcionales(programa_por_id(programa, "p1-max"), "dorm_huespedes")   # el intercambio también aplica
     f0 = alternativas_simples["fusiones"][0]
     requerido = next(t for t in f0["tipos"] if any(t in (e.get("requiere") or [])
                                                     for e in catalogo["espacios"].values()))
@@ -102,7 +102,7 @@ def test_b3_intercambio_que_quita_un_requerido_se_descarta(programa, catalogo, a
                    and e.get("planta") in ("cualquiera", "baja") and e.get("computa_util", True))
     alternativas_simples["fusiones"] = []
     alternativas_simples["intercambios"] = [{"de": requerido, "a": destino}]
-    d = copy.deepcopy(d)
+    d = marcar_opcionales(copy.deepcopy(d), requerido)
     d["tope_util_m2"] = 10_000.0
     for v in d["plantas"].values():
         v["capacidad_util_m2"] = 10_000.0
@@ -120,6 +120,7 @@ def test_b3_intercambio_que_quita_la_referencia_de_planta_se_descarta(programa, 
                    and not e.get("requiere") and e.get("planta") == "cualquiera")
     alternativas_simples["fusiones"] = []
     alternativas_simples["intercambios"] = [{"de": ref, "a": destino}]
+    marcar_opcionales(d, ref)
     d["tope_util_m2"] = 10_000.0
     for v in d["plantas"].values():
         v["capacidad_util_m2"] = 10_000.0

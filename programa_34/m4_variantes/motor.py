@@ -19,6 +19,7 @@ class Resultado:
     candidatos: int = 0
     duplicados: list = field(default_factory=list)     # filas de `duplicados`
     descartadas: list = field(default_factory=list)    # filas de `descartadas`
+    grafos: dict = field(default_factory=dict)         # id de programa -> grafos distintos entre sus candidatos
 
 
 def generar(programas: list, catalogo, clave: FuncionClave = clave_grafo) -> Resultado:
@@ -40,7 +41,9 @@ def generar(programas: list, catalogo, clave: FuncionClave = clave_grafo) -> Res
         por_programa.setdefault(id(c.programa), []).append(c)
     nombres: dict[int, str] = {}
     for p, _, _ in conservados:
-        elegidos = seleccionar_diversos(por_programa.get(id(p), []), alt.n_max)
+        cands = por_programa.get(id(p), [])
+        res.grafos[p.id] = len({c.alternativas for c in cands})
+        elegidos = seleccionar_diversos(cands, alt.n_max)
         for n, c in enumerate(elegidos, start=1):
             nombres[id(c)] = id_variante(p.id, n)
         res.elegidas.append((p, elegidos))
@@ -70,9 +73,10 @@ def generar_variantes(programa_yaml: dict, catalogo: dict, alternativas: dict, g
 
 
 def sin_variedad(resultado: Resultado) -> list[str]:
-    """Una advertencia por programa que solo recibe su grafo base (ninguna alternativa le aplica)."""
+    """Una advertencia por programa sin otro grafo que el base entre sus candidatos (ninguna alternativa le
+    aplica). Se cuenta antes de recortar a `n_max`: con n_max 1 un programa puede tener variedad sin mostrarla."""
     return [f"{p.id} sin variedad: solo el grafo base (ninguna alternativa de alternativas.yaml le aplica)"
-            for p, elegidos in resultado.elegidas if len({c.alternativas for c in elegidos}) < 2]
+            for p, _ in resultado.elegidas if resultado.grafos.get(p.id, 0) < 2]
 
 
 def sin_viables(programa_yaml: dict, max_motivos: int = 5) -> str:

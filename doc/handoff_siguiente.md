@@ -19,12 +19,32 @@ Solo queda `main` (local y en GitHub). Las ramas de trabajo (`m3-programa`, `m3-
 git switch main && git pull
 source .venv/bin/activate                 # el venv es 3.11; el proyecto pide 3.12
 pip install -r requirements.txt           # pyyaml, pytest, networkx==3.6.1
-python -m pytest -q                       # 267 passed
+python -m pytest -q                       # ver el conteo en la sección Meta v1.1
 python -m programa_34.m3_programa proyectos/ejemplo   # 12 programas viables (2 briefs)
-python -m programa_34.m4_variantes proyectos/ejemplo  # 368 candidatos, 46 variantes
+python -m programa_34.m4_variantes proyectos/ejemplo  # 620 candidatos, 48 variantes
 ```
 
-## Meta v1 (2026-12-08, rama `meta-v1`, sin commit)
+## Meta v1.1 (2026-12-08, rama `meta-v1`, sin commit sobre `8e9cebd`)
+
+Segunda crítica: m3 8,5, m4 7 y código 8. Cambios:
+- **Datos:**
+  - estudio y cuarto de huéspedes son núcleo cuando el brief los pide;
+  - vestier en el núcleo;
+  - medio baño solo con 2 pisos;
+  - cocina atravesable;
+  - estudio con lado 3,0;
+  - fusiones nuevas `lavanderia_mudroom` y `suite`;
+  - se quitaron los intercambios estudio↔huéspedes.
+- **m3:**
+  - el lado mínimo del garaje agrupado es el del rectángulo de plazas lado a lado;
+  - el reintento con lo no útil al mínimo se acepta solo si gana área útil.
+- **m4:**
+  - un intercambio solo quita un opcional;
+  - ninguna variante se queda sin estar (`comprobar_grupos`);
+  - `sin_variedad` se cuenta antes de `n_max`;
+  - `siempre_presente` pasa a `comun/catalogo.py`.
+
+## Meta v1 (2026-12-08, commit `8e9cebd`)
 
 Un crítico de arquitectura puntuó las salidas (m3 6,5; m4 5). Se fijó una meta verificable (m3 ≥ 9, m4 ≥ 8,5;
 criterios M3-1…M3-8 y M4-1…M4-6 en `doc/meta_v1.md`) y se implementó por etapas:

@@ -15,7 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from itertools import combinations
 
-from programa_34.m4_variantes.modelos import EPS, Espacio, planta_yaml, r1, texto_planta
+from programa_34.comun.numeros import r1
+from programa_34.m4_variantes.modelos import EPS, Espacio, planta_yaml, texto_planta
 
 # Precedencia cuando las partes de una fusión tienen relaciones distintas con un mismo vecino (D3).
 _GANA = ("directa", "negativa", "indirecta")
@@ -177,7 +178,8 @@ def _aplicar(a: _Alternativa, estado: Estado, programa, catalogo) -> Aplicada | 
             return Descarte(motivo)
     else:
         r = aplicar_intercambio(estado, a.regla, programa, catalogo)
-    if isinstance(r, Aplicada) and (motivo := comprobar_dependencias(r.estado, catalogo)):
+    if isinstance(r, Aplicada) and (motivo := comprobar_dependencias(r.estado, catalogo)
+                                    or comprobar_grupos(r.estado, programa, catalogo)):
         return Descarte(motivo)
     return r
 
@@ -227,6 +229,8 @@ def _reemplazable(estado: Estado, intercambio, programa, catalogo) -> Espacio | 
     viejos = estado.unidades(intercambio.de)
     if not viejos:
         return None
+    if intercambio.de not in programa.opcionales:
+        return Descarte(f"{intercambio.de} lo pide el brief (está en el núcleo del programa)")
     if len(viejos) > 1:
         return Descarte(f"cada tipo debe tener exactamente una unidad ({intercambio.de} tiene {len(viejos)})")
     viejo = viejos[0]
@@ -347,6 +351,18 @@ def comprobar_dependencias(estado: Estado, catalogo) -> str | None:
             return f"{e.id} va en la planta de {ref}, que ya no está en el programa"
         if any(e.planta not in x.pisos for x in refs):
             return f"{e.id} debe ir en la misma planta que {ref}"
+    return None
+
+
+def comprobar_grupos(estado: Estado, programa, catalogo) -> str | None:
+    """Motivo si el estado se queda sin ningún tipo de un grupo que el programa tenía (p. ej. sin estar).
+
+    Cuenta los tipos que cumple un espacio fusionado: un great room sigue siendo un estar."""
+    def grupos(tipos) -> set:
+        return {catalogo.tipos[t].grupo for t in tipos if t in catalogo.tipos and catalogo.tipos[t].grupo}
+    faltan = grupos(e.tipo for e in programa.espacios) - grupos(estado.tipos_cubiertos())
+    if faltan:
+        return f"el programa se queda sin {', '.join(sorted(faltan))}"
     return None
 
 

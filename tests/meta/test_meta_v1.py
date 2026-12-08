@@ -116,8 +116,11 @@ def test_m3_1_garaje_unico_por_grupo_de_plazas():
 
 
 def test_m3_1_lo_no_util_baja_a_su_minimo_si_el_lote_limita():
+    """Cuando limita la huella, el garaje (ocupa huella) cede área antes que lo útil. Con el FAR o el tope del
+    brief el garaje no compite con lo útil, y achicarlo no ganaría nada (v1.1: el reintento exige ganancia)."""
     minimo = DATOS["catalogo"]["espacios"]["garaje"]["area_m2"][0]
-    limitados = [p for p in _todos_los_programas() if p["alcance_banda_pct"] < 100]
+    limitados = [p for p in _todos_los_programas()
+                 if p["alcance_banda_pct"] < 100 and any("limitado por la huella" in a for a in p["advertencias"])]
     assert limitados, "el ejemplo debe tener al menos un programa limitado por el lote"
     for p in limitados:
         for g in (e for e in p["espacios"] if e.get("cuenta_como") == "parqueadero"):
@@ -287,3 +290,68 @@ def test_m4_6_toda_programa_viable_recibe_al_menos_dos_distribuciones():
             if len({v["clave_grafo"] for v in por.get(p["id"], [])}) < 2:
                 sin_variedad.append(p["id"])
     assert not sin_variedad, sin_variedad[:10]
+
+
+# --- meta v1.1 (segunda crítica del 2026-12-08) --------------------------------------------
+
+def _cubiertos(v: dict) -> set:
+    """Tipos que cumple una variante: los suyos y los que absorbió cada fusión."""
+    tipos = {e["tipo"] for e in v["espacios"]}
+    return tipos | {t for c in v["cambios"] if "cubre" in c for t in c["cubre"]}
+
+
+def test_m3_9_lo_que_pide_el_brief_esta_en_todos_los_niveles():
+    for campos, p3, _ in barrido():
+        for p in viables(p3):
+            tipos = {e["tipo"] for e in p["espacios"]}
+            if campos["teletrabajo"] >= 1:
+                assert "estudio" in tipos, p["id"]
+            if campos["visitas"] >= 1:
+                assert "dorm_huespedes" in tipos, p["id"]
+
+
+def test_m3_10_banos_cocina_y_garaje_coherentes():
+    cat = DATOS["catalogo"]["espacios"]
+    assert cat["cocina"]["paso"] == "atravesable"
+    assert cat["estudio"]["lado_min_m"] >= cat["dorm_huespedes"]["lado_min_m"]   # el cuarto flex es convertible
+    for p in _todos_los_programas():
+        tipos = [e["tipo"] for e in p["espacios"]]
+        if p["pisos"] == 1:
+            assert "medio_bano" not in tipos, p["id"]
+        for g in (e for e in p["espacios"] if e.get("cuenta_como") == "parqueadero"):
+            ancho = cat["garaje"]["lado_min_m"] * g["unidades"]               # plazas lado a lado
+            assert g["lado_min_m"] == pytest.approx(min(ancho, g["area_m2"] / ancho), abs=0.051), p["id"]
+
+
+def test_m4_7_cada_variante_conserva_un_estar_y_lo_que_pide_el_brief():
+    for _, p3, p4 in [(None, *ejemplo()), *barrido()]:
+        programas = {p["id"]: p for p in viables(p3)}
+        for v in p4["variantes"]:
+            p = programas[v["programa"]]
+            cubiertos = _cubiertos(v)
+            assert cubiertos & ESTARES, (v["id"], "sin estar")
+            nucleo = {e["tipo"] for e in p["espacios"]} - set(p["opcionales_elegidos"])
+            assert nucleo <= cubiertos, (v["id"], nucleo - cubiertos)
+
+
+def test_m4_8_hay_variedad_fuera_de_la_zona_social():
+    p3, p4 = ejemplo()
+    zonas = {}
+    for v in p4["variantes"]:
+        por_id = {e["id"]: e["zona"] for e in v["espacios"]}
+        for c in v["cambios"]:
+            nuevo = c.get("en") or c.get("por")
+            if por_id[nuevo] != "social":
+                zonas.setdefault(v["programa"], set()).add(por_id[nuevo])
+    sin = [p["id"] for p in viables(p3) if p["id"] not in zonas]
+    assert not sin, sin
+
+
+def test_m4_6_sin_variedad_no_depende_de_n_max():
+    alt = copy.deepcopy(DATOS["alternativas"])
+    alt["n_max"] = 1
+    p3, _ = ejemplo()
+    ent4 = {"programa": {"archivo": "03_programa.yaml", "sha256_12": "0" * 12},
+            **entradas_desde({k: RUTAS[k] for k in ("catalogo", "alternativas")}, CRUDOS)}
+    p4 = generar_variantes(p3, DATOS["catalogo"], alt, "meta", ent4)
+    assert not [a for a in p4["advertencias"] if "sin variedad" in a]

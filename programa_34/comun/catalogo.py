@@ -232,3 +232,12 @@ def validar_catalogo(d, archivo: str) -> list[Falla]:
         c.falla("espacios.*.requiere / misma_planta_que", "dependencias sin ciclos", sorted(ciclo))
     _relaciones(c, d.get("relaciones") or [], ids)
     return c.fallas
+
+
+def siempre_presente(e) -> bool:
+    """El tipo entra en todo programa: núcleo incondicional, activo, una unidad y en cualquier número de pisos.
+
+    Es la misma semántica que aplica el módulo 3 al elegir el núcleo (`m3_programa.espacios.es_nucleo`)."""
+    return (isinstance(e, dict) and e.get("nucleo") is True and e.get("activa", True) is True
+            and e.get("cantidad", 1) == 1 and e.get("existe_desde_pisos") is None
+            and e.get("nucleo_desde_pisos") is None)

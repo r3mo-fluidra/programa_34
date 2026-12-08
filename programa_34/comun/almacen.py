@@ -7,7 +7,7 @@ Ninguna ruta puede salir de la raíz: `normalizar` rechaza rutas absolutas, `..`
 from __future__ import annotations
 
 import os
-import tempfile
+import secrets
 from pathlib import Path
 from typing import Protocol
 
@@ -69,14 +69,27 @@ class AlmacenLocal:
     def escribir(self, ruta: str, datos: bytes) -> None:
         """Escritura atómica: un temporal en la misma carpeta y `os.replace` (un corte no deja medio archivo)."""
         destino = self._ruta(ruta)
-        fd, tmp = tempfile.mkstemp(prefix=f".{destino.name}.", suffix=".tmp", dir=destino.parent)
+        tmp = destino.parent / f".{destino.name}.{secrets.token_hex(6)}.tmp"
+        previos = _permisos_previos(destino)
+        # 0o666 con O_EXCL: el sistema aplica la umask (sin cambiarla, a diferencia de os.umask) y no pisa nada
+        fd = os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o666)
         try:
             with os.fdopen(fd, "wb") as f:
                 f.write(datos)
+            if previos is not None:
+                os.chmod(tmp, previos)            # al reemplazar, se conservan los permisos del archivo anterior
             os.replace(tmp, destino)
         except BaseException:
             Path(tmp).unlink(missing_ok=True)
             raise
+
+
+def _permisos_previos(destino: Path) -> int | None:
+    """Permisos del archivo que se reemplaza, o None si no existe (entonces mandan 0666 y la umask)."""
+    try:
+        return destino.stat().st_mode & 0o777
+    except FileNotFoundError:
+        return None
 
 
 class AlmacenMemoria:

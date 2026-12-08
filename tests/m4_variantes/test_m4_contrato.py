@@ -1,5 +1,6 @@
 """Contrato 03 -> 04: esquemas, vigencia del catálogo, 03 sin viables y robustez ante tipos inesperados."""
 import copy
+import os
 import random
 import shutil
 from pathlib import Path
@@ -19,6 +20,9 @@ RAIZ = Path(__file__).resolve().parents[2]
 PROGRAMA = "proyectos/ejemplo/03_programa.yaml"
 CATALOGO = "datos/perfiles/california/catalogo_espacios.yaml"
 ALTERNATIVAS = "datos/perfiles/california/alternativas.yaml"
+
+
+FUZZ_MUESTRAS = int(os.environ.get("FUZZ_MUESTRAS", "400"))
 
 
 def _entradas():
@@ -79,7 +83,7 @@ def test_aceptar_desactualizado_deja_advertencia(programa, catalogo, alternativa
     entradas = _entradas()
     entradas["catalogo"]["sha256_12"] = "f" * 12
     s = _generar(programa, catalogo, alternativas, entradas, aceptar_desactualizado=True)
-    assert s["resumen"]["variantes"] == 22
+    assert s["resumen"]["variantes"] == 24                    # 6 programas × n_max 4
     assert len(s["advertencias"]) == 1 and s["advertencias"][0].startswith("03 desactualizado aceptado")
 
 
@@ -164,13 +168,32 @@ def test_raiz_de_tipo_inesperado(programa, catalogo, alternativas, nombre, valor
     _correr(dd)
 
 
+@pytest.mark.parametrize("valor", [[[1]], True, 1.5, -1, "sala", None, ["no_existe"], ["sala", "sala"]])
+def test_opcionales_elegidos_de_tipo_inesperado(programa, catalogo, alternativas, valor):
+    """`opcionales_elegidos` debe ser una lista de tipos distintos del catálogo: si no, ErrorValidacion."""
+    programa["programas"][1]["opcionales_elegidos"] = valor
+    with pytest.raises(ErrorValidacion):
+        _generar(programa, catalogo, alternativas, aceptar_desactualizado=True)
+
+
 def test_hojas_de_tipo_inesperado(programa, catalogo, alternativas):
     base = {"programa": programa, "catalogo": catalogo, "alternativas": alternativas}
     todos = [(n, r, v) for n, d in base.items() for r in sorted(set(hojas(d)), key=str) for v in RAROS]
-    for nombre, ruta, valor in random.Random(0).sample(todos, 1500):
-        dd = copy.deepcopy(base)
+    # FUZZ_MUESTRAS=1500 (o más) para una pasada profunda; por defecto 400 para que la suite siga rápida.
+    for nombre, ruta, valor in random.Random(0).sample(todos, min(len(todos), FUZZ_MUESTRAS)):
+        dd = dict(base)
+        dd[nombre] = copy.deepcopy(base[nombre])      # solo se copia el documento que se muta
         poner(dd[nombre], ruta, valor)
         try:
             _correr(dd)
         except Exception as e:  # noqa: BLE001
             raise AssertionError(f"{nombre}{list(ruta)} = {valor!r}: {type(e).__name__}: {e}") from e
+
+
+@pytest.mark.parametrize("tipo", ["cocina", "loft"])
+def test_opcionales_elegidos_coherentes_con_catalogo_y_programa(programa, catalogo, alternativas, tipo):
+    """Un tipo siempre presente en el núcleo (cocina) o que no está en el programa (loft en 1 piso) no es opcional."""
+    p = next(x for x in programa["programas"] if x["pisos"] == 1)
+    p["opcionales_elegidos"] = [*p["opcionales_elegidos"], tipo]
+    with pytest.raises(ErrorValidacion, match=tipo):
+        _generar(programa, catalogo, alternativas, aceptar_desactualizado=True)

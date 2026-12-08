@@ -11,7 +11,7 @@ hijos, mayores, vehículos, pisos, presupuesto).
 
 | Id | Criterio |
 |---|---|
-| M3-1 | Hay un solo garaje por programa, con `unidades` = plazas. Si el lote limita, lo no útil baja a su área mínima antes que lo habitable. |
+| M3-1 | Hay un solo garaje por programa, con `unidades` = plazas. Si limita la huella, lo no útil baja a su área mínima antes que lo habitable. Con el FAR o el tope del brief no se reduce, porque reducirlo no ganaría área útil (v1.1). |
 | M3-2 | Todas las filas tienen la misma forma. La escalera ocupa una fila por piso, unidas por `vertical`. |
 | M3-3 | Si el alcance es menor que 100 %, la advertencia dice la causa (huella, FAR o tope del brief) y los m² útiles que quedan fuera. |
 | M3-4 | El área óptima del catálogo está dentro de la banda de mercado. Toda área de salida está dentro del rango aceptable (ver tabla). |
@@ -19,6 +19,8 @@ hijos, mayores, vehículos, pisos, presupuesto).
 | M3-6 | La cocina está en la zona social. |
 | M3-7 | Con hijos hay sala familiar; sin hijos, sala. Siempre hay al menos un estar. Con menos de 200 m² útiles hay como mucho 2 estares. |
 | M3-8 | La despensa, los closets y el mudroom son núcleo. |
+| M3-9 | Lo que pide el brief está en los tres niveles: estudio con teletrabajo y cuarto de huéspedes con visitas (v1.1). |
+| M3-10 | Medio baño solo con 2 pisos o más. Cocina atravesable. Estudio con lado convertible en dormitorio. El garaje agrupado declara el lado mínimo del rectángulo de plazas lado a lado (v1.1). |
 
 ## Módulo 4 (`variantes@3`)
 
@@ -28,8 +30,10 @@ hijos, mayores, vehículos, pisos, presupuesto).
 | M4-2 | El ejemplo usa todas las alternativas declaradas. |
 | M4-3 | Cada variante es autocontenida: trae sus `espacios` y `relaciones` con la forma de `programa@4`. |
 | M4-4 | No hay campos redundantes: `rasgos` no repite `implantacion`. |
-| M4-5 | Las fusiones son tipologías reales: great room, cocina abierta y estudio-huéspedes. |
-| M4-6 | Todo programa viable recibe al menos 2 grafos distintos. Si no, aparece la advertencia `sin_variedad`. |
+| M4-5 | Las fusiones son tipologías reales: great room, cocina-comedor, sala-comedor, planta abierta, lavandería + mudroom y suite. |
+| M4-6 | Todo programa viable recibe al menos 2 grafos distintos. Si no, aparece la advertencia `sin_variedad`, que se cuenta antes de recortar a `n_max`. |
+| M4-7 | Cada variante conserva un estar y todo lo que pide el núcleo del programa. Un intercambio solo quita un opcional (v1.1). |
+| M4-8 | Cada programa del ejemplo tiene variedad fuera de la zona social: la fusión lavandería + mudroom o la suite (v1.1). |
 
 ## Banda de mercado (California, m²)
 
@@ -61,5 +65,7 @@ La tabla no depende del catálogo. El garaje se mide por plaza y la escalera por
 
 ## Estado
 
-El 2026-12-08 se cumplen todos los criterios: `tests/meta/` tiene 16 pruebas y todas pasan. El ejemplo da
-12 programas viables y 46 variantes (3 o 4 por programa).
+- **v1 (2026-12-08):** 16 pruebas. El crítico dio m3 8,5 y m4 7.
+- **v1.1 (2026-12-08):** se agregaron M3-9, M3-10, M4-7 y M4-8, y se refinaron M3-1 y M4-6, tras la segunda
+  crítica. `tests/meta/` tiene 21 pruebas y todas pasan. El ejemplo da 12 programas viables y 48 variantes,
+  4 por programa.

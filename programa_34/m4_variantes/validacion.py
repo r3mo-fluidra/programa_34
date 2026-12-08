@@ -6,14 +6,14 @@ los dos archivos y lanza `ErrorValidacion` una sola vez con todas.
 from __future__ import annotations
 
 from programa_34.comun import esquemas
-from programa_34.comun.catalogo import relacion_valida, validar_catalogo
+from programa_34.comun.catalogo import relacion_valida, siempre_presente, validar_catalogo
 from programa_34.comun.errores import Colector, ErrorValidacion, Falla
 from programa_34.comun.meta import fallas_de_vigencia
 from programa_34.comun.validacion import PASOS, RELACIONES, ZONAS, agregar, en, validar_esquema
 from programa_34.comun.validacion import es_entero as _ent
 from programa_34.comun.validacion import es_numero as _num
 from programa_34.comun.validacion import es_texto as _texto
-from programa_34.m4_variantes.modelos import NIVELES
+from programa_34.comun.numeros import NIVELES
 
 
 def validar_alternativas(d, archivo: str, espacios: dict) -> list[Falla]:
@@ -100,15 +100,9 @@ def _validar_alternativas(c: Colector, alt, espacios: dict) -> None:
             c.falla(f"implantacion.{k}", "lista no vacía de textos distintos", v)
 
 
-def _siempre_en_el_nucleo(e) -> bool:
-    """El tipo entra en todo programa: núcleo incondicional, activo, una unidad y en cualquier número de pisos."""
-    return (isinstance(e, dict) and e.get("nucleo") is True and e.get("activa", True) is True
-            and e.get("cantidad", 1) == 1 and e.get("existe_desde_pisos") is None)
-
-
 def _universal(f, espacios: dict) -> bool:
     tipos = f.get("tipos") if isinstance(f, dict) else None
-    return isinstance(tipos, list) and bool(tipos) and all(en(t, espacios) and _siempre_en_el_nucleo(espacios[t])
+    return isinstance(tipos, list) and bool(tipos) and all(en(t, espacios) and siempre_presente(espacios[t])
                                                           for t in tipos)
 
 
@@ -174,6 +168,23 @@ def _validar_relaciones(c: Colector, rp: str, rels, ids: set) -> None:
                     f"[a, b, tipo] con ids de espacios del programa y tipo en {sorted(RELACIONES)}", rel)
 
 
+def _validar_opcionales(c: Colector, rp: str, p: dict, tipos) -> None:
+    """`opcionales_elegidos`: tipos distintos del catálogo, presentes en el programa y que no estén siempre en
+    el núcleo (de ellos depende qué puede quitar un intercambio)."""
+    opc = p.get("opcionales_elegidos")
+    if not (isinstance(opc, list) and all(_texto(t) and t in tipos for t in opc) and len(set(opc)) == len(opc)):
+        c.falla(f"{rp}.opcionales_elegidos", "lista de tipos distintos del catálogo (los que no están en el núcleo)",
+                opc)
+        return
+    espacios = p.get("espacios") if isinstance(p.get("espacios"), list) else []
+    presentes = {e["tipo"] for e in espacios if isinstance(e, dict) and _texto(e.get("tipo"))}
+    for t in opc:
+        if isinstance(tipos, dict) and siempre_presente(tipos[t]):
+            c.falla(f"{rp}.opcionales_elegidos", f"{t} está siempre en el núcleo del catálogo: no puede ser opcional", opc)
+        elif t not in presentes:
+            c.falla(f"{rp}.opcionales_elegidos", f"{t} figura en los espacios del programa", opc)
+
+
 def _validar_un_programa(c: Colector, rp: str, p: dict, tipos: set, vistos: set) -> None:
     """Un programa viable: id, pisos, nivel, números, plantas, espacios y relaciones."""
     if not _texto(p.get("id")):
@@ -188,13 +199,14 @@ def _validar_un_programa(c: Colector, rp: str, p: dict, tipos: set, vistos: set)
     for campo in ("puntaje", "tope_util_m2", "util_m2"):
         if not _num(p.get(campo)):
             c.falla(f"{rp}.{campo}", "número", p.get(campo))
+    _validar_opcionales(c, rp, p, tipos)
     _validar_plantas(c, rp, p)
     ids = _validar_espacios(c, rp, p, tipos)
     _validar_relaciones(c, rp, p.get("relaciones"), ids)
 
 
-def validar_programa(d, archivo: str, tipos: set) -> list[Falla]:
-    """Revisa 03_programa.yaml. `tipos` = ids de espacios del catálogo del perfil."""
+def validar_programa(d, archivo: str, tipos) -> list[Falla]:
+    """Revisa 03_programa.yaml. `tipos` = espacios del catálogo del perfil ({id: dict}; basta con sus ids)."""
     c = Colector(archivo)
     if not isinstance(d, dict):
         c.falla("(raíz)", "un mapa YAML", type(d).__name__)
@@ -235,7 +247,7 @@ def validar_entradas(programa: dict, catalogo: dict, alternativas: dict, archivo
     espacios = catalogo.get("espacios") if isinstance(catalogo, dict) else None
     espacios = espacios if isinstance(espacios, dict) else {}
     fallas += validar_alternativas(alternativas, archivos["alternativas"], espacios)
-    fallas += validar_programa(programa, archivos["programa"], set(espacios))
+    fallas += validar_programa(programa, archivos["programa"], espacios)
     if isinstance(programa, dict):
         for nombre, d in (("catalogo", catalogo), ("alternativas", alternativas)):
             if isinstance(d, dict) and programa.get("perfil") != d.get("perfil"):

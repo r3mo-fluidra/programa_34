@@ -77,12 +77,15 @@ def test_perfil_distinto(programa, catalogo, alternativas, archivos, cual):
 
 
 def test_alternativas_sin_fusion_universal_es_error(catalogo, alternativas):
-    """Sin una fusión de tipos que siempre están en el núcleo, algún programa podría quedar sin variedad (M4-6)."""
-    alternativas["fusiones"] = [f for f in alternativas["fusiones"] if f["id"] != "cocina_comedor"]
-    for f in alternativas["fusiones"]:
-        f["tipos"] = [t for t in f["tipos"] if t != "comedor"] if "sala" in f["tipos"] or "sala_familiar" in f["tipos"] else f["tipos"]
+    """Sin una fusión de tipos que siempre están en el núcleo, algún programa podría quedar sin variedad (M4-6).
+
+    Las universales del perfil son cocina_comedor, lavanderia_mudroom y suite; se dejan solo las fusiones con sala
+    (opcional con hijos) o sala_familiar (solo con hijos), que no entran en todo programa."""
+    assert validar_alternativas(alternativas, "alt", catalogo["espacios"]) == []
+    alternativas["fusiones"] = [f for f in alternativas["fusiones"] if {"sala", "sala_familiar"} & set(f["tipos"])]
+    assert alternativas["fusiones"]
     campos = [x.campo for x in validar_alternativas(alternativas, "alt", catalogo["espacios"])]
-    assert "fusiones" in campos
+    assert campos == ["fusiones"]
 
 
 def test_programa_4_rechaza_planta_en_lista(programa, catalogo, alternativas, archivos):

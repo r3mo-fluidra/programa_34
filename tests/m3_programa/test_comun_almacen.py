@@ -32,3 +32,20 @@ def test_leer_lo_que_no_existe_lanza_no_existe(tmp_path):
     (tmp_path / "carpeta").mkdir()
     with pytest.raises(NoExiste):
         AlmacenLocal(tmp_path).leer("carpeta")
+
+
+def test_escribir_respeta_la_umask_y_los_permisos_previos(tmp_path):
+    import os
+    import stat
+
+    from programa_34.comun.almacen import AlmacenLocal
+    a = AlmacenLocal(tmp_path)
+    mascara = os.umask(0o022)
+    try:
+        a.escribir("nuevo.yaml", b"x")
+        assert stat.S_IMODE((tmp_path / "nuevo.yaml").stat().st_mode) == 0o644
+        (tmp_path / "nuevo.yaml").chmod(0o640)
+        a.escribir("nuevo.yaml", b"y")
+        assert stat.S_IMODE((tmp_path / "nuevo.yaml").stat().st_mode) == 0o640
+    finally:
+        os.umask(mascara)

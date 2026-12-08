@@ -188,7 +188,7 @@ def resolver_nivel(g: Grupo, nivel: str) -> Caso:
     caso = _resolver_nivel(g, nivel, no_util_minimo=False)
     if _limitado(caso) and nivel != "min":
         reintento = _resolver_nivel(g, nivel, no_util_minimo=True)
-        if reintento.viable:
+        if reintento.viable and reintento.util_m2 > caso.util_m2 + EPS:   # solo si gana área útil
             caso = reintento
     if _limitado(caso):
         caso.advertencias.append(_advertencia_alcance(g, caso))

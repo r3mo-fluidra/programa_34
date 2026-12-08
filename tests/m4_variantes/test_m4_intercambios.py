@@ -1,7 +1,8 @@
 """Intercambios con datos sintéticos: el ejemplo (familia_tipo) no tiene los tipos de origen.
 
-Se arma un programa de 2 pisos como el p2-opt del ejemplo con `teletrabajo: 1`: se le agrega
-el tipo de origen del primer intercambio del catálogo, con su útil y un tope con holgura.
+Se arma un programa de 2 pisos como el p2-opt del ejemplo con `teletrabajo: 1` y sin visitas: se le quita
+el tipo destino del primer intercambio (si lo tiene) y se le agrega el de origen, marcado como opcional
+(un intercambio solo quita opcionales), con su útil y un tope con holgura.
 """
 import copy
 
@@ -11,7 +12,7 @@ from programa_34.m4_variantes import modelos
 from programa_34.m4_variantes.alternativas import (Aplicada, Descarte, aplicar_intercambio, estado_inicial,
                                                    grafos_de_programa)
 
-from apoyo_m4 import programa_por_id
+from apoyo_m4 import marcar_opcionales, programa_por_id
 
 
 def _sintetico(programa_d, catalogo_d, alternativas_d, area=12.0, piso=1, holgura=10.0):
@@ -20,6 +21,12 @@ def _sintetico(programa_d, catalogo_d, alternativas_d, area=12.0, piso=1, holgur
     cat_de = catalogo_d["espacios"][de]
     d = copy.deepcopy(programa_por_id(programa_d, "p2-opt"))
     d["id"] = "sintetico-p2-opt"
+    for e in [x for x in d["espacios"] if x["tipo"] == inter["a"]]:      # sin visitas: sin el tipo destino
+        d["espacios"].remove(e)
+        d["relaciones"] = [r for r in d["relaciones"] if e["id"] not in r[:2]]
+        d["util_m2"] = round(d["util_m2"] - e["area_m2"], 1)
+        d["plantas"][e["planta"]]["util_m2"] = round(d["plantas"][e["planta"]]["util_m2"] - e["area_m2"], 1)
+    marcar_opcionales(d, de)
     d["espacios"].append({"id": f"{de}_1", "tipo": de, "zona": cat_de["zona"], "area_m2": area, "planta": piso,
                           "lado_min_m": cat_de["lado_min_m"], "paso": cat_de["paso"], "computa_util": True,
                           "cuenta_como": None})
@@ -132,6 +139,7 @@ def test_destino_ya_existe(programa, catalogo, alternativas_simples):
     d["espacios"].append({"id": f"{inter['a']}_1", "tipo": inter["a"], "zona": cat_a["zona"], "area_m2": 11.0,
                           "planta": 2, "lado_min_m": cat_a["lado_min_m"], "paso": cat_a["paso"],
                           "computa_util": True, "cuenta_como": None})
+    marcar_opcionales(d, inter["a"])          # el inverso también llega a la regla del destino
     _, _, r = _aplicar(d, catalogo, alternativas_simples)
     assert isinstance(r, Descarte) and "ya existe" in r.motivo
     p = modelos.programa_desde_dict(d)
@@ -142,3 +150,46 @@ def test_destino_ya_existe(programa, catalogo, alternativas_simples):
 def test_sin_el_tipo_de_origen_no_aplica(programa, catalogo, alternativas_simples):
     _, _, r = _aplicar(programa_por_id(programa, "p2-opt"), catalogo, alternativas_simples)
     assert r is None
+
+
+# --- Regla del núcleo y grupos ------------------------------------------------------------
+
+def test_intercambio_del_nucleo_se_descarta(programa, catalogo, alternativas_simples):
+    """Un intercambio solo quita opcionales: lo que no está en opcionales_elegidos lo pide el brief."""
+    d = programa_por_id(programa, "p2-opt")                 # dorm_huespedes es núcleo (visitas)
+    inter = alternativas_simples["intercambios"][1]
+    assert inter["de"] in {e["tipo"] for e in d["espacios"]} and inter["de"] not in d["opcionales_elegidos"]
+    _, cat, r = _aplicar(d, catalogo, alternativas_simples, i=1)
+    assert r == Descarte(f"{inter['de']} lo pide el brief (está en el núcleo del programa)")
+    p = modelos.programa_desde_dict(d)
+    _, descartadas = grafos_de_programa(p, cat)
+    assert descartadas == [{"programa": p.id, "alternativa": cat.alternativas.intercambios[1].id,
+                            "motivo": r.motivo}]
+    # el mismo tipo, marcado como opcional, sí se intercambia
+    _, _, r = _aplicar(marcar_opcionales(d, inter["de"]), catalogo, alternativas_simples, i=1)
+    assert isinstance(r, Aplicada)
+
+
+def _sin_unico_estar(programa, catalogo, alternativas_simples, sufijo):
+    d = marcar_opcionales(programa_por_id(programa, sufijo), "sala_familiar")
+    alternativas_simples["fusiones"] = []
+    alternativas_simples["intercambios"] = [{"de": "sala_familiar", "a": "estudio"}]
+    p = modelos.programa_desde_dict(d)
+    return p, grafos_de_programa(p, modelos.catalogo_desde_dict(catalogo, alternativas_simples))
+
+
+def test_intercambio_que_deja_el_programa_sin_estar_se_descarta(programa, catalogo, alternativas_simples):
+    """p2-min no tiene sala: su único estar es la sala familiar; cambiarla por estudio lo deja sin estar."""
+    assert catalogo["espacios"]["sala_familiar"]["grupo"] == "estar"
+    assert not any(catalogo["espacios"][e["tipo"]].get("grupo") == "estar" and e["tipo"] != "sala_familiar"
+                   for e in programa_por_id(programa, "p2-min")["espacios"])
+    p, (grafos, descartadas) = _sin_unico_estar(programa, catalogo, alternativas_simples, "p2-min")
+    assert [g.alternativas for g in grafos] == [()]
+    assert descartadas == [{"programa": p.id, "alternativa": "sala_familiar->estudio",
+                            "motivo": "el programa se queda sin estar"}]
+
+
+def test_intercambio_que_conserva_otro_estar_aplica(programa, catalogo, alternativas_simples):
+    """p2-opt tiene además la sala: sin la sala familiar sigue teniendo estar."""
+    _, (grafos, descartadas) = _sin_unico_estar(programa, catalogo, alternativas_simples, "p2-opt")
+    assert descartadas == [] and [g.alternativas for g in grafos] == [(), ("sala_familiar->estudio",)]

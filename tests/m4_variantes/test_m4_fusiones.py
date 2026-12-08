@@ -3,7 +3,7 @@ import pytest
 from programa_34.m4_variantes import modelos
 from programa_34.m4_variantes.alternativas import Aplicada, Descarte, aplicar_fusion, estado_inicial, grafos_de_programa
 
-from apoyo_m4 import programa_por_id
+from apoyo_m4 import marcar_opcionales, programa_por_id
 
 
 def _modelos(programa_d, catalogo_d, alternativas_d, sufijo):
@@ -18,21 +18,39 @@ def _rels(estado, nodo):
     return {(b if a == nodo else a): r for a, b, r in estado.relaciones if nodo in (a, b)}
 
 
-@pytest.mark.parametrize("sufijo, n", [("p1-min", 2), ("p1-opt", 4), ("p1-max", 8),
-                                       ("p2-min", 2), ("p2-opt", 4), ("p2-max", 8)])
+@pytest.mark.parametrize("sufijo, n", [("p1-min", 2), ("p1-opt", 4), ("p1-max", 4),
+                                       ("p2-min", 2), ("p2-opt", 4), ("p2-max", 4)])
 def test_grafos_del_ejemplo(programa, catalogo, alternativas_simples, sufijo, n):
-    """min: sin sala (con hijos es opcional) solo aplica great_room; max: además el cuarto de huéspedes."""
+    """min: sin sala (con hijos es opcional) solo aplica great_room; opt y max: también sala_comedor.
+
+    El cuarto de huéspedes lo pide el brief (visitas): su intercambio se descarta por núcleo."""
+    p, cat = _modelos(programa, catalogo, alternativas_simples, sufijo)
+    grafos, descartadas = grafos_de_programa(p, cat)
+    i1 = cat.alternativas.intercambios[1]
+    assert len(grafos) == n
+    assert descartadas == [{"programa": p.id, "alternativa": i1.id,
+                            "motivo": f"{i1.de} lo pide el brief (está en el núcleo del programa)"}]
+    assert grafos[0].alternativas == () and grafos[0].cambios == ()
+    f0, f1 = (f.id for f in cat.alternativas.fusiones)
+    if n == 4:
+        assert [g.alternativas for g in grafos] == [(), (f0,), (f1,), (f0, f1)]
+
+
+@pytest.mark.parametrize("sufijo, n", [("p1-min", 4), ("p1-opt", 8), ("p1-max", 8),
+                                       ("p2-min", 4), ("p2-opt", 8), ("p2-max", 8)])
+def test_grafos_del_ejemplo_con_huespedes_opcional(programa, catalogo, alternativas_simples, sufijo, n):
+    """Con el cuarto de huéspedes opcional, su intercambio se combina con las fusiones."""
+    marcar_opcionales(programa, "dorm_huespedes")
     p, cat = _modelos(programa, catalogo, alternativas_simples, sufijo)
     grafos, descartadas = grafos_de_programa(p, cat)
     assert len(grafos) == n and descartadas == []
-    assert grafos[0].alternativas == () and grafos[0].cambios == ()
     f0, f1 = (f.id for f in cat.alternativas.fusiones)
-    if n >= 4:
-        assert [g.alternativas for g in grafos][:3] == [(), (f0,), (f1,)]
-        assert (f0, f1) in [g.alternativas for g in grafos]
-    if n == 8:
-        i1 = cat.alternativas.intercambios[1].id
-        assert [g.alternativas for g in grafos][3:] == [(i1,), (f0, f1), (f0, i1), (f1, i1), (f0, f1, i1)]
+    i1 = cat.alternativas.intercambios[1].id
+    if n == 4:
+        assert [g.alternativas for g in grafos] == [(), (f0,), (i1,), (f0, i1)]
+    else:
+        assert [g.alternativas for g in grafos] == [(), (f0,), (f1,), (i1,), (f0, f1), (f0, i1), (f1, i1),
+                                                    (f0, f1, i1)]
 
 
 def test_fusion_conserva_area_y_relaciones_externas(programa, catalogo, alternativas_simples):
@@ -79,7 +97,7 @@ def test_dos_fusiones_juntas(programa, catalogo, alternativas_simples):
 
 
 def test_d1_pisos_distintos(programa, catalogo, alternativas_simples):
-    d = programa_por_id(programa, "p2-opt")
+    d = marcar_opcionales(programa_por_id(programa, "p2-opt"), "dorm_huespedes")   # solo se descarta la fusión
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
     f = _fusion(cat, 0)
     next(e for e in d["espacios"] if e["tipo"] == f.tipos[1])["planta"] = 2
@@ -87,7 +105,8 @@ def test_d1_pisos_distintos(programa, catalogo, alternativas_simples):
     r = aplicar_fusion(estado_inicial(p), f)
     assert isinstance(r, Descarte) and "pisos distintos" in r.motivo
     grafos, descartadas = grafos_de_programa(p, cat)
-    assert len(grafos) == 2
+    assert len(grafos) == 4                    # base, sala_comedor, intercambio y ambos; nada con great_room
+    assert all(f.id not in g.alternativas for g in grafos)
     assert descartadas == [{"programa": p.id, "alternativa": f.id, "motivo": r.motivo}]
 
 

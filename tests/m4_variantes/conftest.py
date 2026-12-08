@@ -4,6 +4,9 @@
 - `alternativas`: alternativas.yaml del perfil, tal cual (las que usa el motor de verdad).
 - `alternativas_simples`: alternativas fijas para probar mecanismos (dos fusiones disjuntas que se pueden
   combinar y un par de intercambios); no cambian cuando se recalibra el perfil.
+- `programa_huespedes_opcional`: `programa` con dorm_huespedes en `opcionales_elegidos` de cada programa. En el
+  ejemplo el cuarto de huéspedes es núcleo (visitas) y un intercambio no quita el núcleo; así el intercambio
+  dorm_huespedes->estudio de `alternativas_simples` aplica y se combina con las fusiones.
 """
 import copy
 from pathlib import Path
@@ -11,6 +14,8 @@ from pathlib import Path
 import pytest
 
 from programa_34.comun.yaml_io import cargar
+
+from apoyo_m4 import marcar_opcionales
 
 RAIZ = Path(__file__).resolve().parents[2]
 PROYECTO = RAIZ / "proyectos" / "ejemplo"
@@ -36,6 +41,11 @@ ARCHIVOS = {
 @pytest.fixture
 def programa():
     return copy.deepcopy(_PROGRAMA)
+
+
+@pytest.fixture
+def programa_huespedes_opcional():
+    return marcar_opcionales(copy.deepcopy(_PROGRAMA), "dorm_huespedes")
 
 
 @pytest.fixture

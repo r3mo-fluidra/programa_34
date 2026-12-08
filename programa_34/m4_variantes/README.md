@@ -42,6 +42,9 @@ python -m pytest tests/m4_variantes
    - Una fusión solo puede declararse si todos sus tipos son núcleo siempre o ninguno lo es, y sus
      relaciones con terceros no pueden chocar (directa + negativa); si coinciden, gana directa > negativa >
      indirecta (D3). Los intercambios usan solo relaciones de mismo piso.
+   - Un intercambio solo quita un espacio **opcional** del programa (`opcionales_elegidos` del 03). Lo que
+     pide el brief es núcleo y no se cambia. Ninguna alternativa deja la variante sin un `grupo` que el
+     programa tenía (p. ej. sin estar); un espacio fusionado cuenta por los tipos que cubre.
    - Una fusión solo une partes con el mismo `computa_util` (el catálogo lo valida y, si un programa no
      coincide, la fusión se descarta con "mezcla espacios útiles y no útiles").
    - El espacio fusionado **cubre** los tipos que absorbe (campo `cubre` del cambio): cumple el `requiere` y
@@ -57,7 +60,7 @@ python -m pytest tests/m4_variantes
    por programa, **una variante por grafo distinto** (la implantación no crea variantes nuevas): grafo aún no
    elegido → mayor distancia mínima → mayor suma de distancias → orden canónico. Distancia = alternativas en
    la diferencia simétrica + parámetros de implantación distintos. Un programa viable con un solo grafo
-   queda en `advertencias` como `sin_variedad`.
+   queda en `advertencias` como `sin_variedad`. Los grafos se cuentan entre los candidatos, antes de `n_max`.
 
 Cada variante es **autocontenida**: trae sus `espacios` y `relaciones` ya aplicados (el módulo 5 no necesita el
 03), y además los `cambios` respecto al programa de origen, en el orden en que se aplicaron (primero

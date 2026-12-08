@@ -35,14 +35,18 @@ def test_banda_calculada(brief, envolvente, catalogo, factores):
     cat, br, _, _ = construir(brief, envolvente, catalogo, factores)
     _, b1, _ = _banda(cat, br, 1)
     _, b2, _ = _banda(cat, br, 2)
-    assert b1["min"] == pytest.approx(90.7)
-    assert b2["min"] == pytest.approx(103.5)
-    assert b1["opt"] == pytest.approx(144.0)
-    assert b2["opt"] == pytest.approx(155.0)
+    # núcleo con visitas: dorm_huespedes (10 / 11 m²) y vestier (3 m² en min); medio_bano solo con 2 pisos
+    assert b1["min"] == pytest.approx(103.7)
+    assert b2["min"] == pytest.approx(116.5)
+    assert b1["opt"] == pytest.approx(152.8)
+    assert b2["opt"] == pytest.approx(166.0)
     assert b2["max"] == pytest.approx(214.9)
 
 
 def test_pisos_escalera_y_garaje(brief, envolvente, catalogo, factores):
+    # el perfil ya no usa nucleo_desde_pisos: se prueba con un tipo sintético (copia del comedor)
+    catalogo["espacios"]["comedor_formal"] = {**catalogo["espacios"]["comedor"], "nucleo_desde_pisos": 2}
+    del catalogo["espacios"]["comedor_formal"]["nucleo"]
     cat, br, _, _ = construir(brief, envolvente, catalogo, factores)
     sel1, _, niveles1 = _banda(cat, br, 1)
     sel2, _, _ = _banda(cat, br, 2)
@@ -51,7 +55,12 @@ def test_pisos_escalera_y_garaje(brief, envolvente, catalogo, factores):
     assert all(t in sel2.nucleo for t in todas)
     # nucleo_desde_pisos por debajo de los pisos: queda como opcional
     desde2 = [t for t, e in cat.espacios.items() if e.nucleo_desde_pisos == 2 and e.existe_desde_pisos is None]
-    assert desde2 and all(t in sel1.opcionales and t in sel2.nucleo for t in desde2)
+    assert desde2 == ["comedor_formal"] and all(t in sel1.opcionales and t in sel2.nucleo for t in desde2)
+    # existe_desde_pisos: con 1 piso no existe; medio_bano (núcleo) entra con 2 pisos
+    existe2 = [t for t, e in cat.espacios.items() if e.existe_desde_pisos == 2 and not e.en_todas]
+    assert "medio_bano" in existe2
+    assert all(t not in sel1.nucleo and t not in sel1.opcionales for t in existe2)
+    assert all(t in sel2.nucleo or t in sel2.opcionales for t in existe2) and "medio_bano" in sel2.nucleo
     # el no útil (garaje) toma el área de su nivel con cantidad = vehiculos
     assert banda.no_util_m2(niveles1["min"]) == pytest.approx(36.0)
     assert banda.no_util_m2(niveles1["opt"]) == pytest.approx(40.0)
@@ -75,7 +84,8 @@ def test_ancho(brief, envolvente, catalogo, factores):
     sel = espacios.armar(cat, br, 1)
     fuera = dict(forma.no_caben(cat, sel.nucleo, env.ancho_util_m))
     assert "sala_familiar" in fuera              # 3.4 m atravesable (con hijos es el estar del núcleo)
-    assert fuera["cocina"] == pytest.approx(2.7 + 0.91)
+    assert fuera["dorm_principal"] == pytest.approx(3.4 + 0.91)     # propio: lado + pasillo
+    assert "cocina" not in fuera                 # atravesable: 2.7 m cabe sin pasillo
     assert "bano" not in fuera                   # 1.5 + 0.91 = 2.41 cabe
     env_ok = construir(brief, {**envolvente, "ancho_util_m": 12.2}, catalogo, factores)[2]
     assert forma.no_caben(cat, sel.nucleo, env_ok.ancho_util_m) == []

@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from programa_34.comun.numeros import INDICE_NIVEL as _INDICE_NIVEL
-from programa_34.comun.numeros import NIVELES, r1  # noqa: F401  (se reexportan)
+from programa_34.comun.numeros import r1
 
 EPS = 1e-6   # tolerancia para comparar áreas calculadas con coma flotante
 
@@ -79,6 +79,7 @@ class Programa:
     plantas: dict                 # piso -> Planta
     espacios: tuple               # Espacio, en el orden del archivo
     relaciones: tuple             # (id_a, id_b, relacion), sin las nulas
+    opcionales: frozenset         # tipos de `opcionales_elegidos`; el resto lo pide el núcleo (brief)
 
 
 @dataclass(frozen=True)
@@ -95,6 +96,7 @@ class TipoCatalogo:
     requiere: tuple[str, ...]
     computa_util: bool
     cuenta_como: str | None = None
+    grupo: str | None = None       # p. ej. estar: toda variante conserva al menos uno si el programa lo tenía
 
     def area(self, nivel: str) -> float:
         return self.area_m2[_INDICE_NIVEL[nivel]]
@@ -158,7 +160,8 @@ def programa_desde_dict(d: dict) -> Programa:
     relaciones = tuple((a, b, rel) for a, b, rel in d.get("relaciones") or [] if rel != "nula")
     return Programa(id=d["id"], pisos=int(d["pisos"]), nivel=d["nivel"], puntaje=float(d["puntaje"]),
                     tope_util_m2=float(d["tope_util_m2"]), util_m2=float(d["util_m2"]), plantas=plantas,
-                    espacios=tuple(espacio_desde_dict(e) for e in d["espacios"]), relaciones=relaciones)
+                    espacios=tuple(espacio_desde_dict(e) for e in d["espacios"]), relaciones=relaciones,
+                    opcionales=frozenset(d["opcionales_elegidos"]))
 
 
 def programas_viables(d: dict) -> list[Programa]:
@@ -175,7 +178,7 @@ def catalogo_desde_dict(d: dict, alt: dict) -> Catalogo:
                                   misma_planta_que=e.get("misma_planta_que"),
                                   requiere=tuple(e.get("requiere") or []),
                                   computa_util=bool(e.get("computa_util", True)),
-                                  cuenta_como=e.get("cuenta_como"))
+                                  cuenta_como=e.get("cuenta_como"), grupo=e.get("grupo"))
     orden = tuple((a, b, rel) for a, b, rel in d.get("relaciones") or [] if rel != "nula")
     alternativas = Alternativas(
         n_max=int(alt["n_max"]),

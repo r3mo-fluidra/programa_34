@@ -17,10 +17,13 @@ fusiones:                      # contraen nodos: suman áreas y unen relaciones
   - {id: cocina_comedor, tipos: [cocina, comedor], en: cocina_comedor, zona: social, lado_min_m: 3.0, paso: atravesable}         # eat-in kitchen
   - {id: sala_comedor, tipos: [sala, comedor], en: sala_comedor, zona: social, lado_min_m: 3.4, paso: atravesable}               # living-dining
   - {id: planta_abierta, tipos: [cocina, comedor, sala], en: planta_abierta, zona: social, lado_min_m: 3.4, paso: atravesable}   # open plan sin family room
+  - {id: lavanderia_mudroom, tipos: [lavanderia, mudroom], en: lavanderia_mudroom, zona: servicio, lado_min_m: 1.6, paso: atravesable}   # laundry / mud room junto al garaje
+  - {id: suite, tipos: [bano_principal, vestier], en: bano_vestier, zona: privado, lado_min_m: 1.8, paso: atravesable}   # baño principal con walk-in closet integrado
+# Un intercambio solo quita un espacio opcional del programa (opcionales_elegidos): lo que pide el brief
+# (estudio con teletrabajo, cuarto de huéspedes con visitas) es núcleo y no se cambia. Ninguna variante se
+# queda sin un grupo que el programa tenía (p. ej. sin estar).
 intercambios:                  # reemplazan un tipo por otro, con los datos de catálogo del nuevo tipo
-  - {de: estudio, a: dorm_huespedes}
-  - {de: dorm_huespedes, a: estudio}
-  - {de: sala, a: estudio}     # la sala formal como estudio (living flex)
+  - {de: sala, a: estudio}     # la sala formal como estudio (living flex), cuando la sala es opcional
 implantacion:                  # se combinan con cada variante
   social_hacia: [via, fondo]
   escalera: [frontal, central, lateral]   # solo aplica con 2 pisos o más

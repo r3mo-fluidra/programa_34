@@ -95,7 +95,7 @@ relaciones:
   # servicio: garaje -> mudroom -> cocina
   - [garaje, mudroom, directa]
   - [mudroom, cocina, directa]
-  - [mudroom, lavanderia, indirecta]
+  - [mudroom, lavanderia, directa]          # laundry / mud room contiguos (la fusión lavanderia_mudroom exige contigüidad)
   - [mudroom, cuarto_maquinas, indirecta]
   - [cocina, garaje, indirecta]
   - [cuarto_maquinas, garaje, indirecta]

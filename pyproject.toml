@@ -23,3 +23,4 @@ include = ["programa_34*"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-p no:cacheprovider"
+markers = ["lento: barridos y fuzz (más de 1 s); para iterar rápido: pytest -m 'not lento'"]

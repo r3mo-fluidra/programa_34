@@ -21,8 +21,58 @@ source .venv/bin/activate                 # el venv es 3.11; el proyecto pide 3.
 pip install -r requirements.txt           # pyyaml, pytest, networkx==3.6.1
 python -m pytest -q                       # ver el conteo en la sección Meta v1.1
 python -m programa_34.m3_programa proyectos/ejemplo   # 12 programas viables (2 briefs)
-python -m programa_34.m4_variantes proyectos/ejemplo  # 620 candidatos, 48 variantes
+python -m programa_34.m4_variantes proyectos/ejemplo  # 1612 candidatos, 66 variantes
 ```
+
+## Módulo 4 v2.1 (2026-12-08, rama `meta-v1`)
+
+Correcciones de la crítica de la v2 (arquitectura 7,8 y código 8,0), antes del commit:
+- **H1:** ningún piso queda sin habitable (regla dura). `requiere_en_planta` es condición, no descarte.
+- **H2:** el módulo 4 lee `02_envolvente.yaml` (vigencia incluida): frente ≤ ancho útil y holgura del garaje
+  lateral. En el ejemplo (2 autos) el garaje va siempre a la vía; con 1 auto el lateral cabe.
+- **H3:** puntaje = afinidad (sin pares internos de fusión), privacidad (puerta directa), banda de catálogo e
+  implantación preferida; lo no medible es `null` y se renormaliza.
+- **H4:** `area_a` se reparte en varios receptores con tope en el máximo del catálogo.
+- **H6:** la regla de planaridad con fachadas solo se exige si alguna implantación base es planar.
+- **Código:** `Elegida` en lugar de diccionarios por `id()`, `clave_topologia`, oráculo independiente en M4-9,
+  M4-16 a M4-18 y marcador `lento`.
+- **Tras la crítica de la v2.1** (arquitectura 8,0, código 8,3): `comun/envolvente.py` es el único validador
+  del 02 (un lote no edificable ya no rompe el módulo 4) y las fallas estructurales llevan el piso en la clave
+  (una falla del 03 en un piso no tapa la de una variante en otro).
+- **Ejemplo:** 635 candidatos, 66 variantes, 36 descartes. **Pruebas:** 365 (unos 19 s; 9 s con
+  `-m "not lento"`).
+- **Pendiente para llegar a 8,5** (críticas de la v2.1):
+  - **arquitectura:**
+    - huéspedes en planta 1 sin baño completo;
+    - una fusión pierde la negativa de una parte (great room y medio baño);
+    - el puntaje casi no discrimina (`privacidad` y `banda` constantes; `afinidad` 1,0 en 1 piso);
+    - proporción entre pisos sin control;
+    - 23 % de topologías repetidas entre programas hermanos;
+  - **código:**
+    - dividir `alternativas.py` en un subpaquete;
+    - tipado de `Candidato` y `Resultado`;
+    - fila en `descartadas` cuando a un grafo no le cabe ninguna implantación;
+    - `max_cambios` sin `_ent`;
+    - exigir `entradas.envolvente` cuando se pasa `envolvente`.
+
+## Módulo 4 v2 (2026-12-08, rama `meta-v1`, sobre `7e18512`)
+
+El módulo 4 se rediseñó con networkx según las decisiones D1–D11, que el usuario aceptó en bloque. Están en
+`doc/meta_v1.md`.
+
+- **Contratos:** `alternativas@2` y `variantes@4`.
+- **networkx genera, valida y elige.**
+  - Genera: reubicaciones entre pisos y fusiones solo de recintos contiguos.
+  - Valida: planaridad de las `directa`, conexidad por piso y recorrido garaje → cocina.
+  - Elige: puntaje por distancias (afinidad, privacidad y área) y diversidad por subárboles Weisfeiler-Lehman,
+    con umbral y selección MMR.
+- **Implantación:** las fachadas son nodos del grafo. Ejes: estar hacia el fondo o la vía, garaje de frente o
+  lateral.
+- **Programas casi iguales** (misma topología, útil a menos del 3 %): no generan variantes.
+- **Ejemplo:** 1612 candidatos y 66 variantes (6 por programa en 11 programas; `familia_tipo-p1-opt` queda como
+  casi igual de `p1-max`).
+- **Pruebas:** 350, en unos 19 s. La meta tiene 28 pruebas; `META_BARRIDO=completo` barre los 192 briefs
+  también en el módulo 4, unos 40 s. `FUZZ_MUESTRAS` vale 150 por defecto.
 
 ## Meta v1.1 (2026-12-08, rama `meta-v1`, sin commit sobre `8e9cebd`)
 

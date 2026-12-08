@@ -1,15 +1,18 @@
 import copy
+from collections import Counter
 from dataclasses import replace
 
 import pytest
 
 from programa_34.m4_variantes import modelos
 from programa_34.m4_variantes.alternativas import aplicar_fusion, estado_inicial
-from programa_34.m4_variantes.implantacion import combinaciones
+from programa_34.m4_variantes.implantacion import opciones
 from programa_34.m4_variantes.motor import generar
-from programa_34.m4_variantes.seleccion import distancia
+from programa_34.m4_variantes.evaluacion import distancia_wl
+from programa_34.m4_variantes.grafo import clave_grafo, con_fachadas, grafo_de_programa
+from programa_34.m4_variantes.seleccion import distancia, rasgos_distintos
 
-from apoyo_m4 import programa_por_id
+from apoyo_m4 import candidatos_elegidos, programa_por_id
 
 
 def _cat(catalogo_d, alternativas_d, **alt):
@@ -18,21 +21,70 @@ def _cat(catalogo_d, alternativas_d, **alt):
     return modelos.catalogo_desde_dict(catalogo_d, a)
 
 
+def _estar_mayor(p, cat):
+    """El espacio que une el eje social_hacia: el mayor del grupo estar en el piso 1."""
+    return max((e for e in p.espacios if e.planta == 1 and cat.tipos[e.tipo].grupo == "estar"),
+               key=lambda e: (e.area_m2, e.id)).id
+
+
+def _pares(ops):
+    """(implantación, fachadas) de cada opción: lo que fija la forma del grafo."""
+    return [(o.implantacion, o.fachadas) for o in ops]
+
+
 def test_implantacion_segun_pisos(programa, catalogo, alternativas_simples):
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
-    imp = alternativas_simples["implantacion"]
-    (n1, v1), (n2, v2) = imp.items()
+    ejes = alternativas_simples["implantacion"]["ejes"]
+    (n1, e1), (n2, e2) = ejes.items()
+    v1, v2 = e1["valores"], e2["valores"]
     p1 = modelos.programa_desde_dict(programa_por_id(programa, "p1-opt"))
     p2 = modelos.programa_desde_dict(programa_por_id(programa, "p2-opt"))
-    # con 1 piso la escalera no combina
-    assert combinaciones(p1, cat) == [{n1: v, n2: None} for v in v1]
-    # con 2 pisos: producto en el orden del catálogo, el primer parámetro varía más lento
-    assert combinaciones(p2, cat) == [{n1: a, n2: b} for a in v1 for b in v2]
+    # con 1 piso no hay escalera: el eje vale None, no multiplica y no agrega fachada
+    estar = _estar_mayor(p1, cat)
+    assert _pares(opciones(p1.espacios, cat)) == [({n1: v, n2: None}, ((estar, v),)) for v in v1]
+    # con 2 pisos: producto en el orden del catálogo, el primer eje varía más lento; se une la fila del piso 1
+    estar = _estar_mayor(p2, cat)
+    esc = next(e.id for e in p2.espacios if e.tipo == "escalera" and e.planta == 1)
+    assert _pares(opciones(p2.espacios, cat)) == [({n1: a, n2: b}, tuple(sorted(((estar, a), (esc, b)))))
+                                               for a in v1 for b in v2]
+
+
+def test_eje_sin_espacio_que_unir_vale_none(programa, catalogo, alternativas_simples):
+    """Un eje cuyo tipo no está en el programa (sin espacio en el piso 1) vale None y no multiplica."""
+    alternativas_simples["implantacion"]["ejes"]["vacio"] = {"une": "loft", "valores": ["via", "fondo"]}
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
+    p1 = modelos.programa_desde_dict(programa_por_id(programa, "p1-opt"))
+    combos = _pares(opciones(p1.espacios, cat))
+    assert len(combos) == 2 and all(imp["vacio"] is None and imp["escalera"] is None for imp, _ in combos)
+    assert all(len(fachadas) == 1 for _, fachadas in combos)
+
+
+def test_mismos_espacios_en_fachada_misma_clave(programa, catalogo, alternativas_simples):
+    """Dos implantaciones distintas que dejan los mismos espacios en las mismas fachadas son el mismo grafo:
+    misma clave con fachadas y, en la deduplicación global, la segunda es duplicado de la primera."""
+    alternativas_simples["fusiones"], alternativas_simples["intercambios"] = [], []
+    alternativas_simples["implantacion"]["ejes"] = {
+        "social_hacia": {"une": "estar", "valores": ["via", "fondo"]},
+        "familia_hacia": {"une": "sala_familiar", "valores": ["via", "fondo"]}}
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
+    p = modelos.programa_desde_dict(programa_por_id(programa, "p1-min"))    # su único estar: la sala familiar
+    combos = _pares(opciones(p.espacios, cat))
+    por_imp = {tuple(imp.values()): fachadas for imp, fachadas in combos}
+    assert por_imp[("via", "fondo")] == por_imp[("fondo", "via")]           # mismos espacios en fachada
+    assert por_imp[("via", "via")] != por_imp[("via", "fondo")]
+    g = grafo_de_programa(p, cat.alternativas.redondeo_area_hash_m2)
+    claves = {imp: clave_grafo(con_fachadas(g, f)) for imp, f in por_imp.items()}
+    assert claves[("via", "fondo")] == claves[("fondo", "via")]
+    assert len(set(claves.values())) == 3
+    res = generar([p], cat)
+    assert res.candidatos == 4
+    assert [(x["variante_candidata"], x["igual_a"]) for x in res.duplicados] == [(f"{p.id}-c3", f"{p.id}-c2")]
 
 
 # grafos por programa con las alternativas simples y el cuarto de huéspedes opcional: min 4 (great_room ×
 # intercambio; sin sala), opt y max 8 (dos fusiones × intercambio)
 GRAFOS = {"min": 4, "opt": 8, "max": 8}
+IMPLANTACIONES = {1: 2, 2: 6}           # social_hacia × escalera (sin escalera con 1 piso)
 
 
 def test_ejemplo_cuentas_y_diversidad(programa_huespedes_opcional, catalogo, alternativas_simples):
@@ -40,33 +92,66 @@ def test_ejemplo_cuentas_y_diversidad(programa_huespedes_opcional, catalogo, alt
     res = generar(modelos.programas_viables(programa_huespedes_opcional), cat)
     # grafos × implantaciones: (4 + 8 + 8) × 2 con 1 piso + (4 + 8 + 8) × 6 con 2 pisos
     assert res.candidatos == 160 and res.duplicados == [] and res.descartadas == []
-    assert [p.puntaje for p, _ in res.elegidas] == sorted((p.puntaje for p, _ in res.elegidas), reverse=True)
-    assert sum(len(e) for _, e in res.elegidas) == 24                           # 4 + 4 + 4 por número de pisos
-    for p, elegidos in res.elegidas:
-        assert len(elegidos) == min(cat.alternativas.n_max, GRAFOS[p.nivel])     # n_max cuenta grafos distintos
-        assert elegidos[0].alternativas == () and elegidos[0].orden == 0          # empieza por el base
-        assert len({c.alternativas for c in elegidos}) == len(elegidos)          # una variante por grafo
+    assert res.grafos == {p.id: GRAFOS[p.nivel] for p, _ in candidatos_elegidos(res)}
+    assert [p.puntaje for p, _ in candidatos_elegidos(res)] == sorted((p.puntaje for p, _ in candidatos_elegidos(res)), reverse=True)
+    assert sum(len(e) for _, e in candidatos_elegidos(res)) == 24                           # 6 programas × n_max 4
+    for p, elegidos in candidatos_elegidos(res):
+        assert len(elegidos) == cat.alternativas.n_max
+        # MMR: empieza por el de mayor puntaje (empate: el primero en orden canónico)
+        mejor = max(c.puntaje for c in elegidos)
+        assert elegidos[0].puntaje == pytest.approx(mejor)
+        assert len({c.alternativas for c in elegidos}) == len(elegidos)          # con umbral 0, grafos distintos
         assert len({c.firma_implantacion() for c in elegidos}) >= 2
 
 
 def test_n_max_nunca_se_pasa(programa_huespedes_opcional, catalogo, alternativas_simples):
+    """Con umbral 0 todo candidato distinto entra: se llena n_max o se agotan los candidatos del programa
+    (grafos × implantaciones). Una vez agotados los grafos, MMR repite grafo con otra implantación."""
     progs = modelos.programas_viables(programa_huespedes_opcional)
     for n in (1, 2, 3, 10, 30):
         res = generar(progs, _cat(catalogo, alternativas_simples, n_max=n))
-        for p, elegidos in res.elegidas:
-            assert len(elegidos) == min(n, GRAFOS[p.nivel])
+        for p, elegidos in candidatos_elegidos(res):
+            assert len(elegidos) == min(n, GRAFOS[p.nivel] * IMPLANTACIONES[p.pisos])
+            assert len({(c.alternativas, c.firma_implantacion()) for c in elegidos}) == len(elegidos)
     res = generar(progs, _cat(catalogo, alternativas_simples, n_max=10))
-    p2opt = next(e for p, e in res.elegidas if p.id.endswith("p2-opt"))
-    assert len({c.alternativas for c in p2opt}) == 8
+    p2opt = next(e for p, e in candidatos_elegidos(res) if p.id.endswith("p2-opt"))
+    assert len({c.alternativas for c in p2opt}) == 8                       # antes de repetir, todos los grafos
+    assert len({c.alternativas for c in p2opt[:8]}) == 8
+
+
+def test_umbral_limita_la_seleccion(programa_huespedes_opcional, catalogo, alternativas_simples):
+    """Con un umbral alto un programa recibe menos de n_max: solo entran los que superan la distancia."""
+    progs = modelos.programas_viables(programa_huespedes_opcional)
+    res = generar(progs, _cat(catalogo, alternativas_simples, n_max=30,
+                              diversidad={"umbral": 0.3, "peso_rasgos": 0.1, "peso_diversidad": 0.5,
+                                          "iteraciones_wl": 2}))
+    for p, elegidos in candidatos_elegidos(res):
+        assert 1 <= len(elegidos) < GRAFOS[p.nivel] * IMPLANTACIONES[p.pisos]
+        assert all(distancia(a, b) >= 0.3 - 1e-9 for i, a in enumerate(elegidos) for b in elegidos[:i])
+
+
+class _Ev:
+    def __init__(self, huella):
+        self.huella_wl = Counter(huella)
+
+
+class _C:
+    """Lo que `distancia` lee de un Candidato: alternativas, implantación y la huella WL de su evaluación."""
+
+    def __init__(self, alt, imp, huella):
+        self.alternativas, self.implantacion, self.evaluacion = alt, imp, _Ev(huella)
 
 
 def test_distancia():
-    class C:
-        def __init__(self, alt, imp):
-            self.alternativas, self.implantacion = alt, imp
-    a = C((), {"x": "u", "y": "s"})
-    b = C(("f", "g"), {"x": "v", "y": "s"})
-    assert distancia(a, b) == 3 and distancia(b, a) == 3 and distancia(a, a) == 0
+    a = _C((), {"x": "u", "y": "s"}, {"h1": 2, "h2": 1})
+    b = _C(("f", "g"), {"x": "v", "y": "s"}, {"h1": 1, "h3": 1})
+    # rasgos: 2 alternativas + 1 eje distintos; WL: común 1, unión 3 + 2 - 1 = 4 -> 1 - 1/4
+    assert rasgos_distintos(a, b) == rasgos_distintos(b, a) == 3
+    assert distancia_wl(a.evaluacion.huella_wl, b.evaluacion.huella_wl) == pytest.approx(0.75)
+    assert distancia(a, b) == pytest.approx(0.75 + 0.3) and distancia(b, a) == pytest.approx(0.75 + 0.3)
+    assert distancia(a, b, peso_rasgos=0) == pytest.approx(0.75)
+    assert distancia(a, b, peso_rasgos=1) == pytest.approx(3.75)
+    assert distancia(a, a) == 0
 
 
 def _variante_igual_en_fusion(programa_d, catalogo_d, alternativas_d):
@@ -93,14 +178,16 @@ def test_dedup_global_no_quita_cupos(programa, catalogo, alternativas_simples):
     assert len(res.duplicados) == 12
     assert all(x["variante_candidata"].startswith("otro-") for x in res.duplicados)
     assert all(x["igual_a"].startswith(d["id"]) for x in res.duplicados)
-    perdedor = next(e for p, e in res.elegidas if p.id == "otro-p2-opt")
-    ganador = next(e for p, e in res.elegidas if p.id == d["id"])
-    assert len(ganador) == 4 and len(perdedor) == 2           # el perdedor se queda con sus grafos no repetidos
+    perdedor = next(e for p, e in candidatos_elegidos(res) if p.id == "otro-p2-opt")
+    ganador = next(e for p, e in candidatos_elegidos(res) if p.id == d["id"])
+    # el perdedor no pierde cupos: llena n_max con sus candidatos no repetidos (2 grafos × 6 implantaciones)
+    assert len(ganador) == 4 and len(perdedor) == 4
     f1 = cat.alternativas.fusiones[1].id
     assert all(f1 not in c.alternativas for c in perdedor)
+    assert {c.alternativas for c in perdedor} <= {(), (cat.alternativas.fusiones[0].id,)}
     # `igual_a` es siempre el id de candidato; `igual_a_variante`, el id de variante si quedó elegido
     assert all(x["igual_a"].startswith(f"{d['id']}-c") for x in res.duplicados)
-    elegidas = {f"{p.id}-v{n}" for p, e in res.elegidas for n in range(1, len(e) + 1)}
+    elegidas = {f"{p.id}-v{n}" for p, e in candidatos_elegidos(res) for n in range(1, len(e) + 1)}
     assert any(x["igual_a_variante"] in elegidas for x in res.duplicados)
     assert all(x["igual_a_variante"] is None or x["igual_a_variante"] in elegidas for x in res.duplicados)
 
@@ -115,20 +202,21 @@ def test_gana_el_de_menos_cambios(programa, catalogo, alternativas_simples):
     assert len(res.duplicados) == 2                       # 1 grafo × 2 implantaciones
     assert all(x["variante_candidata"].startswith(a.id) for x in res.duplicados)
     assert all(x["igual_a"].startswith("ya-fusionado") for x in res.duplicados)
-    sel_a = next(e for p, e in res.elegidas if p is a)
-    assert len(sel_a) == 1 and sel_a[0].alternativas == ()       # su único grafo propio: el base
+    sel_a = next(e for p, e in candidatos_elegidos(res) if p is a)
+    # su único grafo propio es el base: sus dos implantaciones
+    assert len(sel_a) == 2 and all(c.alternativas == () for c in sel_a)
 
 
 def test_colision_de_hash_en_candidatos(programa_huespedes_opcional, catalogo, alternativas_simples):
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
     res = generar(modelos.programas_viables(programa_huespedes_opcional), cat, clave=lambda g: "ffffffffffff")
     assert res.candidatos == 160 and res.duplicados == []
-    assert sum(len(e) for _, e in res.elegidas) == 24
+    assert sum(len(e) for _, e in candidatos_elegidos(res)) == 24
 
 
 def test_determinista(programa, catalogo, alternativas_simples):
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
     progs = modelos.programas_viables(programa)
-    a = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in generar(progs, cat).elegidas]
-    b = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in generar(list(reversed(progs)), cat).elegidas]
+    a = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in candidatos_elegidos(generar(progs, cat))]
+    b = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in candidatos_elegidos(generar(list(reversed(progs)), cat))]
     assert a == b

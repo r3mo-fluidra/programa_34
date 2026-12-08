@@ -11,10 +11,24 @@ def test_ejemplo_carga_sin_errores(programa, catalogo, alternativas, archivos):
     assert len(progs) == 6
     cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     alt = cat.alternativas
-    assert alt.n_max == 4 and alt.redondeo_area_hash_m2 == 0.5
+    assert alt.n_max == alternativas["n_max"] == 6 and alt.redondeo_area_hash_m2 == 0.5
+    assert alt.max_cambios == alternativas["max_cambios"]
     assert [f.id for f in alt.fusiones] == [f["id"] for f in alternativas["fusiones"]]
     assert len(alt.intercambios) == len(alternativas["intercambios"])
-    assert [k for k, _ in alt.implantacion] == list(alternativas["implantacion"])
+    assert [(r.tipo, r.a_planta) for r in alt.reubicaciones] == [(r["tipo"], r["a_planta"])
+                                                                 for r in alternativas["reubicaciones"]]
+    assert [(r.de, r.a, r.max_pasos) for r in alt.recorridos] == [(r["de"], r["a"], r["max_pasos"])
+                                                                  for r in alternativas["recorridos"]]
+    imp = alternativas["implantacion"]
+    assert isinstance(alt.implantacion, modelos.Implantacion)
+    assert alt.implantacion.frente == imp["frente"]
+    assert alt.implantacion.fijas == tuple(imp["fijas"].items())
+    assert [(e.nombre, e.une, list(e.valores)) for e in alt.implantacion.ejes] == [
+        (k, e["une"], e["valores"]) for k, e in imp["ejes"].items()]
+    div = alternativas["diversidad"]
+    assert (alt.umbral_diversidad, alt.peso_rasgos, alt.peso_diversidad, alt.iteraciones_wl) == (
+        div["umbral"], div["peso_rasgos"], div["peso_diversidad"], div["iteraciones_wl"])
+    assert dict(alt.pesos_puntaje) == alternativas["puntaje"]
     # la escalera se reconoce por su `vertical` (una fila por piso), no por su id
     p2 = progs[-1]
     multi = [e for e in p2.espacios if e.varios_pisos]
@@ -32,14 +46,100 @@ def test_no_viables_se_ignoran(programa, archivos, catalogo, alternativas):
 
 def test_alternativas_mal_formadas(catalogo, alternativas):
     alt = alternativas
+    assert alt["meta"]["esquema"] == "alternativas@2"
     alt["n_max"] = 0
     alt["fusiones"][0]["tipos"] = ["inexistente", alt["fusiones"][0]["tipos"][1]]
     alt["fusiones"][1]["id"] = alt["fusiones"][0]["id"]
     alt["intercambios"][0]["a"] = alt["intercambios"][0]["de"]
-    alt["implantacion"]["social_hacia"] = []
+    alt["implantacion"]["ejes"]["social_hacia"]["valores"] = []
     campos = {f.campo for f in validar_alternativas(alt, "alt.yaml", catalogo["espacios"])}
     assert {"n_max", "fusiones[0].tipos", "fusiones[1].id",
-            "intercambios[0]", "implantacion.social_hacia"} <= campos
+            "intercambios[0]", "implantacion.ejes.social_hacia"} <= campos
+
+
+def _reubicaciones(alt, valor):
+    alt["reubicaciones"] = valor
+
+
+def _recorridos(alt, valor):
+    alt["recorridos"] = valor
+
+
+def _fijas(alt, valor):
+    alt["implantacion"]["fijas"] = valor
+
+
+def _eje(alt, valor):
+    alt["implantacion"]["ejes"]["social_hacia"] = valor
+
+
+def _fachadas(alt, valor):
+    alt["implantacion"]["fachadas"] = valor
+
+
+def _raiz(campo):
+    def poner(alt, valor):
+        alt[campo] = valor
+    return poner
+
+
+@pytest.mark.parametrize("poner, valor, campo", [
+    # reubicaciones: tipo del catálogo, una vez, a un piso >= 1, y no un tipo que ocupa todas las plantas
+    (_reubicaciones, "no es lista", "reubicaciones"),
+    (_reubicaciones, [{"tipo": "inexistente", "a_planta": 1}], "reubicaciones[0]"),
+    (_reubicaciones, [{"tipo": "lavanderia", "a_planta": 0}], "reubicaciones[0]"),
+    (_reubicaciones, [{"tipo": "lavanderia", "a_planta": 2}, {"tipo": "lavanderia", "a_planta": 1}],
+     "reubicaciones[1]"),
+    (_reubicaciones, [{"tipo": "escalera", "a_planta": 2}], "reubicaciones[0].tipo"),
+    # recorridos: dos tipos distintos del catálogo y max_pasos entero >= 1
+    (_recorridos, {"de": "garaje"}, "recorridos"),
+    (_recorridos, [{"de": "garaje", "a": "garaje", "max_pasos": 2}], "recorridos[0]"),
+    (_recorridos, [{"de": "garaje", "a": "inexistente", "max_pasos": 2}], "recorridos[0]"),
+    (_recorridos, [{"de": "garaje", "a": "cocina", "max_pasos": 0}], "recorridos[0]"),
+    (_recorridos, [{"de": "garaje", "a": "cocina", "max_pasos": 1.5}], "recorridos[0]"),
+    # implantación: fachadas, fijas y ejes
+    (_fachadas, [], "implantacion.fachadas"),
+    (_fachadas, ["via", "via"], "implantacion.fachadas"),
+    (_fijas, ["entrada"], "implantacion.fijas"),
+    (_fijas, {"entrada": "luna"}, "implantacion.fijas.entrada"),
+    (_fijas, {"inexistente": "via"}, "implantacion.fijas.inexistente"),
+    (_eje, {"une": "inexistente", "valores": ["via"]}, "implantacion.ejes.social_hacia"),
+    (_eje, {"une": "estar", "valores": ["luna"]}, "implantacion.ejes.social_hacia"),
+    (_eje, {"une": "estar", "valores": ["via", "via"]}, "implantacion.ejes.social_hacia"),
+    (_eje, ["via", "fondo"], "implantacion.ejes.social_hacia"),            # formato de alternativas@1
+    # diversidad
+    (_raiz("diversidad"), {"umbral": -0.1}, "diversidad"),
+    (_raiz("diversidad"), {"peso_rasgos": -1}, "diversidad"),
+    (_raiz("diversidad"), {"peso_diversidad": 1.5}, "diversidad"),
+    (_raiz("diversidad"), {"iteraciones_wl": 0}, "diversidad"),
+    (_raiz("diversidad"), {"iteraciones_wl": 2.5}, "diversidad"),
+    (_raiz("diversidad"), "alta", "diversidad"),
+    # puntaje: pesos >= 0 de afinidad, privacidad y area que suman 1
+    (_raiz("puntaje"), {"afinidad": 0.5, "privacidad": 0.25, "area": 0.5}, "puntaje"),
+    (_raiz("puntaje"), {"afinidad": 0.5, "privacidad": 0.25}, "puntaje"),
+    (_raiz("puntaje"), {"afinidad": 1.25, "privacidad": -0.25}, "puntaje"),
+    (_raiz("puntaje"), {"afinidad": 0.5, "belleza": 0.5}, "puntaje"),
+    (_raiz("puntaje"), {}, "puntaje"),
+    # parámetros numéricos con rango
+    (_raiz("max_cambios"), 0, "max_cambios"),
+    (_raiz("descuento_fusion_pct"), 50, "descuento_fusion_pct"),
+    (_raiz("proporcion_max_fusion"), 0.5, "proporcion_max_fusion"),
+    (_raiz("equivalencia_util_pct"), "tres", "equivalencia_util_pct"),
+])
+def test_alternativas_2_campos_nuevos_mal_formados(catalogo, alternativas, poner, valor, campo):
+    assert validar_alternativas(alternativas, "alt.yaml", catalogo["espacios"]) == []
+    poner(alternativas, valor)
+    campos = [f.campo for f in validar_alternativas(alternativas, "alt.yaml", catalogo["espacios"])]
+    seccion = campo.split(".")[0].split("[")[0]
+    # la falla esperada y ninguna fuera de su sección (unas fachadas inválidas invalidan también fijas y ejes)
+    assert campo in campos and all(c.startswith(seccion) for c in campos)
+
+
+def test_puntaje_que_suma_1_con_otros_pesos_es_valido(catalogo, alternativas):
+    alternativas["puntaje"] = {"afinidad": 0.2, "privacidad": 0.3, "implantacion": 0.5}
+    assert validar_alternativas(alternativas, "alt.yaml", catalogo["espacios"]) == []
+    alternativas["puntaje"] = {"afinidad": 1}
+    assert validar_alternativas(alternativas, "alt.yaml", catalogo["espacios"]) == []
 
 
 def test_alternativas_no_es_un_mapa(catalogo):

@@ -20,7 +20,7 @@ def _asignar(brief, envolvente, catalogo, factores, pisos, nivel="min"):
 def test_dos_pisos(brief, envolvente, catalogo, factores):
     cat, a = _asignar(brief, envolvente, catalogo, factores, 2)
     assert a.ok, a.motivo
-    assert a.piso_de["lavanderia"] == 2          # empata en afinidad y gana por espacio libre
+    assert a.piso_de["lavanderia"] == a.piso_de["mudroom"] == 1   # [mudroom, lavanderia] es directa
     assert a.piso_de["cuarto_maquinas"] == 1     # junto al garaje
     assert a.piso_de["bano_principal"] == a.piso_de["dorm_principal"] == 2
     assert a.piso_de["escalera"] == (1, 2)

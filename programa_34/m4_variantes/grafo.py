@@ -59,5 +59,31 @@ def isomorfos(g1: nx.Graph, g2: nx.Graph) -> bool:
 FuncionClave = Callable[[nx.Graph], str]
 
 
+def topologia(espacios: Iterable, relaciones: Iterable) -> nx.Graph:
+    """El grafo sin áreas (etiqueta `tipo|planta`, aristas con su relación): para comparar distribuciones
+    (programas casi iguales, diversidad Weisfeiler-Lehman)."""
+    g = nx.Graph()
+    for e in espacios:
+        g.add_node(e.id, **{ATRIBUTO_NODO: f"{e.tipo}|{texto_planta(e.planta)}"})
+    g.add_edges_from((a, b, {ATRIBUTO_ARISTA: rel}) for a, b, rel in relaciones if rel != "nula")
+    return g
+
+
+def clave_topologia(espacios, relaciones, fachadas=()) -> str:
+    """Hash Weisfeiler-Lehman de la topología (sin áreas) con las fachadas, recortado a 12 caracteres."""
+    g = con_fachadas(topologia(espacios, relaciones), fachadas)
+    return nx.weisfeiler_lehman_graph_hash(g, node_attr=ATRIBUTO_NODO, edge_attr=ATRIBUTO_ARISTA)[:LARGO_CLAVE]
+
+
+def con_fachadas(g: nx.Graph, fachadas) -> nx.Graph:
+    """El grafo con las fachadas del lote como nodos (`fachada|via`) unidos por `directa` (D2)."""
+    h = g.copy()
+    for espacio, fachada in fachadas:
+        nodo = f"fachada:{fachada}"
+        h.add_node(nodo, **{ATRIBUTO_NODO: f"fachada|{fachada}"})
+        h.add_edge(espacio, nodo, **{ATRIBUTO_ARISTA: "directa"})
+    return h
+
+
 def grafo_de_programa(programa, paso_m2: float) -> nx.Graph:
     return construir_grafo(programa.espacios, programa.relaciones, paso_m2)

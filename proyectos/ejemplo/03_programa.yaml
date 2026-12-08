@@ -6,7 +6,7 @@ meta:
   entradas:
     brief: {archivo: proyectos/ejemplo/00_brief.yaml, sha256_12: 7ceb093fd14e}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: f1a7c01b7647}
-    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: e741c3de9724}
+    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 574e5619dcf8}
     factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: f645349eba9f}
 perfil: california
 factibilidad:
@@ -31,7 +31,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: []
-  puntaje: 171.0
+  puntaje: 172.0
   factor_util: 0.82
   fraccion_reparto: 1.0
   banda_util_m2: {min: 103.7, opt: 152.8, max: 200.9}
@@ -75,7 +75,7 @@ programas:
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, sala_familiar_1, directa]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, mudroom_1, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
   - [lavanderia_1, cuarto_maquinas_1, indirecta]
   - [lavanderia_1, dorm_principal_1, indirecta]
   - [lavanderia_1, dorm_1, indirecta]
@@ -105,7 +105,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: [sala]
-  puntaje: 179.0
+  puntaje: 180.0
   factor_util: 0.82
   fraccion_reparto: 0.688
   banda_util_m2: {min: 103.7, opt: 152.8, max: 200.9}
@@ -152,7 +152,7 @@ programas:
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, sala_familiar_1, directa]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, mudroom_1, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
   - [lavanderia_1, cuarto_maquinas_1, indirecta]
   - [lavanderia_1, dorm_principal_1, indirecta]
   - [lavanderia_1, dorm_1, indirecta]
@@ -182,7 +182,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: [sala]
-  puntaje: 179.0
+  puntaje: 180.0
   factor_util: 0.82
   fraccion_reparto: 0.29
   banda_util_m2: {min: 103.7, opt: 152.8, max: 200.9}
@@ -229,7 +229,7 @@ programas:
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, sala_familiar_1, directa]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, mudroom_1, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
   - [lavanderia_1, cuarto_maquinas_1, indirecta]
   - [lavanderia_1, dorm_principal_1, indirecta]
   - [lavanderia_1, dorm_1, indirecta]
@@ -259,7 +259,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: []
-  puntaje: 192.0
+  puntaje: 193.0
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 116.5, opt: 166.0, max: 214.9}
@@ -270,13 +270,13 @@ programas:
   computable_m2: 146.5
   alcance_banda_pct: 100.0
   plantas:
-    1: {util_m2: 50.4, no_util_m2: 36.0, capacidad_util_m2: 137.5}
-    2: {util_m2: 66.1, no_util_m2: 0.0, capacidad_util_m2: 166.2}
+    1: {util_m2: 53.4, no_util_m2: 36.0, capacidad_util_m2: 137.5}
+    2: {util_m2: 63.1, no_util_m2: 0.0, capacidad_util_m2: 166.2}
   espacios:
   - {id: entrada_1, tipo: entrada, zona: social, area_m2: 2.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: comedor_1, tipo: comedor, zona: social, area_m2: 9.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cocina_1, tipo: cocina, zona: social, area_m2: 10.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 3.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 3.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 2.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 14.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
@@ -308,10 +308,9 @@ programas:
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, sala_familiar_1, directa]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, dorm_principal_1, indirecta]
-  - [lavanderia_1, dorm_1, indirecta]
-  - [lavanderia_1, dorm_2, indirecta]
-  - [lavanderia_1, escalera_1_p2, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
+  - [lavanderia_1, cuarto_maquinas_1, indirecta]
+  - [lavanderia_1, escalera_1_p1, indirecta]
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
@@ -341,7 +340,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: [sala]
-  puntaje: 200.0
+  puntaje: 201.0
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 116.5, opt: 166.0, max: 214.9}
@@ -352,14 +351,14 @@ programas:
   computable_m2: 208.8
   alcance_banda_pct: 100.0
   plantas:
-    1: {util_m2: 84.6, no_util_m2: 40.0, capacidad_util_m2: 134.4}
-    2: {util_m2: 81.4, no_util_m2: 0.0, capacidad_util_m2: 166.2}
+    1: {util_m2: 89.1, no_util_m2: 40.0, capacidad_util_m2: 134.4}
+    2: {util_m2: 76.9, no_util_m2: 0.0, capacidad_util_m2: 166.2}
   espacios:
   - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: sala_1, tipo: sala, zona: social, area_m2: 18.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: comedor_1, tipo: comedor, zona: social, area_m2: 11.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cocina_1, tipo: cocina, zona: social, area_m2: 14.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.5, planta: 2, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 18.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
@@ -393,10 +392,9 @@ programas:
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, sala_familiar_1, directa]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, dorm_principal_1, indirecta]
-  - [lavanderia_1, dorm_1, indirecta]
-  - [lavanderia_1, dorm_2, indirecta]
-  - [lavanderia_1, escalera_1_p2, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
+  - [lavanderia_1, cuarto_maquinas_1, indirecta]
+  - [lavanderia_1, escalera_1_p1, indirecta]
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
@@ -426,7 +424,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: [sala]
-  puntaje: 200.0
+  puntaje: 201.0
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 116.5, opt: 166.0, max: 214.9}
@@ -437,14 +435,14 @@ programas:
   computable_m2: 270.3
   alcance_banda_pct: 100.0
   plantas:
-    1: {util_m2: 115.2, no_util_m2: 48.0, capacidad_util_m2: 128.0}
-    2: {util_m2: 99.7, no_util_m2: 0.0, capacidad_util_m2: 166.2}
+    1: {util_m2: 121.2, no_util_m2: 48.0, capacidad_util_m2: 128.0}
+    2: {util_m2: 93.7, no_util_m2: 0.0, capacidad_util_m2: 166.2}
   espacios:
   - {id: entrada_1, tipo: entrada, zona: social, area_m2: 6.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: sala_1, tipo: sala, zona: social, area_m2: 26.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: comedor_1, tipo: comedor, zona: social, area_m2: 15.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cocina_1, tipo: cocina, zona: social, area_m2: 20.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 6.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 6.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 6.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 2.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 22.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
@@ -478,10 +476,9 @@ programas:
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, sala_familiar_1, directa]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, dorm_principal_1, indirecta]
-  - [lavanderia_1, dorm_1, indirecta]
-  - [lavanderia_1, dorm_2, indirecta]
-  - [lavanderia_1, escalera_1_p2, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
+  - [lavanderia_1, cuarto_maquinas_1, indirecta]
+  - [lavanderia_1, escalera_1_p1, indirecta]
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
@@ -511,7 +508,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: []
-  puntaje: 147.5
+  puntaje: 148.5
   factor_util: 0.82
   fraccion_reparto: 1.0
   banda_util_m2: {min: 80.7, opt: 107.8, max: 146.9}
@@ -552,7 +549,7 @@ programas:
   - [cocina_1, dorm_principal_1, negativa]
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, mudroom_1, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
   - [lavanderia_1, cuarto_maquinas_1, indirecta]
   - [lavanderia_1, dorm_principal_1, indirecta]
   - [mudroom_1, cuarto_maquinas_1, indirecta]
@@ -573,7 +570,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: []
-  puntaje: 147.5
+  puntaje: 148.5
   factor_util: 0.82
   fraccion_reparto: 1.0
   banda_util_m2: {min: 80.7, opt: 107.8, max: 146.9}
@@ -614,7 +611,7 @@ programas:
   - [cocina_1, dorm_principal_1, negativa]
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, mudroom_1, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
   - [lavanderia_1, cuarto_maquinas_1, indirecta]
   - [lavanderia_1, dorm_principal_1, indirecta]
   - [mudroom_1, cuarto_maquinas_1, indirecta]
@@ -635,7 +632,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: []
-  puntaje: 147.5
+  puntaje: 148.5
   factor_util: 0.82
   fraccion_reparto: 0.924
   banda_util_m2: {min: 80.7, opt: 107.8, max: 146.9}
@@ -676,7 +673,7 @@ programas:
   - [cocina_1, dorm_principal_1, negativa]
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, mudroom_1, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
   - [lavanderia_1, cuarto_maquinas_1, indirecta]
   - [lavanderia_1, dorm_principal_1, indirecta]
   - [mudroom_1, cuarto_maquinas_1, indirecta]
@@ -697,7 +694,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: []
-  puntaje: 167.5
+  puntaje: 168.5
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 93.5, opt: 121.0, max: 176.9}
@@ -708,14 +705,14 @@ programas:
   computable_m2: 117.6
   alcance_banda_pct: 100.0
   plantas:
-    1: {util_m2: 57.4, no_util_m2: 36.0, capacidad_util_m2: 137.5}
-    2: {util_m2: 36.1, no_util_m2: 0.0, capacidad_util_m2: 166.2}
+    1: {util_m2: 60.4, no_util_m2: 36.0, capacidad_util_m2: 137.5}
+    2: {util_m2: 33.1, no_util_m2: 0.0, capacidad_util_m2: 166.2}
   espacios:
   - {id: entrada_1, tipo: entrada, zona: social, area_m2: 2.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: sala_1, tipo: sala, zona: social, area_m2: 14.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: comedor_1, tipo: comedor, zona: social, area_m2: 9.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cocina_1, tipo: cocina, zona: social, area_m2: 10.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 3.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 3.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 2.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 14.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
@@ -744,8 +741,9 @@ programas:
   - [cocina_1, medio_bano_1, negativa]
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, dorm_principal_1, indirecta]
-  - [lavanderia_1, escalera_1_p2, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
+  - [lavanderia_1, cuarto_maquinas_1, indirecta]
+  - [lavanderia_1, escalera_1_p1, indirecta]
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
@@ -767,7 +765,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: []
-  puntaje: 167.5
+  puntaje: 168.5
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 93.5, opt: 121.0, max: 176.9}
@@ -778,14 +776,14 @@ programas:
   computable_m2: 152.2
   alcance_banda_pct: 100.0
   plantas:
-    1: {util_m2: 74.6, no_util_m2: 40.0, capacidad_util_m2: 134.4}
-    2: {util_m2: 46.4, no_util_m2: 0.0, capacidad_util_m2: 166.2}
+    1: {util_m2: 79.1, no_util_m2: 40.0, capacidad_util_m2: 134.4}
+    2: {util_m2: 41.9, no_util_m2: 0.0, capacidad_util_m2: 166.2}
   espacios:
   - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: sala_1, tipo: sala, zona: social, area_m2: 18.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: comedor_1, tipo: comedor, zona: social, area_m2: 11.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cocina_1, tipo: cocina, zona: social, area_m2: 14.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.5, planta: 2, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 18.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
@@ -814,8 +812,9 @@ programas:
   - [cocina_1, medio_bano_1, negativa]
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, dorm_principal_1, indirecta]
-  - [lavanderia_1, escalera_1_p2, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
+  - [lavanderia_1, cuarto_maquinas_1, indirecta]
+  - [lavanderia_1, escalera_1_p1, indirecta]
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
@@ -837,7 +836,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: [loft]
-  puntaje: 172.0
+  puntaje: 173.0
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 93.5, opt: 121.0, max: 176.9}
@@ -848,14 +847,14 @@ programas:
   computable_m2: 222.5
   alcance_banda_pct: 100.0
   plantas:
-    1: {util_m2: 102.2, no_util_m2: 48.0, capacidad_util_m2: 128.0}
-    2: {util_m2: 74.7, no_util_m2: 0.0, capacidad_util_m2: 166.2}
+    1: {util_m2: 108.2, no_util_m2: 48.0, capacidad_util_m2: 128.0}
+    2: {util_m2: 68.7, no_util_m2: 0.0, capacidad_util_m2: 166.2}
   espacios:
   - {id: entrada_1, tipo: entrada, zona: social, area_m2: 6.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: sala_1, tipo: sala, zona: social, area_m2: 26.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: comedor_1, tipo: comedor, zona: social, area_m2: 15.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cocina_1, tipo: cocina, zona: social, area_m2: 20.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 6.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 6.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 6.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 2.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 22.0, planta: 2, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
@@ -885,8 +884,9 @@ programas:
   - [cocina_1, medio_bano_1, negativa]
   - [cocina_1, garaje_1, indirecta]
   - [cocina_1, despensa_1, directa]
-  - [lavanderia_1, dorm_principal_1, indirecta]
-  - [lavanderia_1, escalera_1_p2, indirecta]
+  - [lavanderia_1, mudroom_1, directa]
+  - [lavanderia_1, cuarto_maquinas_1, indirecta]
+  - [lavanderia_1, escalera_1_p1, indirecta]
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]

@@ -11,13 +11,14 @@ from programa_34.m4_variantes import aplicacion
 
 RAIZ = Path(__file__).resolve().parents[2]
 PROGRAMA = "proyectos/ejemplo/03_programa.yaml"
+ENVOLVENTE = "proyectos/ejemplo/02_envolvente.yaml"
 CATALOGO = "datos/perfiles/california/catalogo_espacios.yaml"
 ALTERNATIVAS = "datos/perfiles/california/alternativas.yaml"
 GENERADO = "2026-12-07T00:00:00Z"
 
 
 def _almacen() -> AlmacenMemoria:
-    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (PROGRAMA, CATALOGO, ALTERNATIVAS)})
+    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (PROGRAMA, ENVOLVENTE, CATALOGO, ALTERNATIVAS)})
 
 
 def test_memoria_igual_que_cli(tmp_path):
@@ -29,6 +30,7 @@ def test_memoria_igual_que_cli(tmp_path):
     shutil.copytree(RAIZ / "datos", tmp_path / "datos")
     (tmp_path / "proyectos" / "ejemplo").mkdir(parents=True)
     shutil.copy(RAIZ / PROGRAMA, tmp_path / PROGRAMA)
+    shutil.copy(RAIZ / ENVOLVENTE, tmp_path / ENVOLVENTE)
     assert cli.main([str(tmp_path / "proyectos" / "ejemplo"), "--raiz", str(tmp_path), "--generado", GENERADO]) == 0
     assert almacen.archivos[r.destino] == (tmp_path / r.destino).read_bytes()
 
@@ -49,4 +51,4 @@ def test_memoria_sin_programa():
     del almacen.archivos[PROGRAMA]
     with pytest.raises(ErrorValidacion) as e:
         aplicacion.ejecutar(almacen, "proyectos/ejemplo", GENERADO)
-    assert e.value.fallas[0].archivo == PROGRAMA and "módulo 3" in e.value.fallas[0].esperado
+    assert e.value.fallas[0].archivo == PROGRAMA and "módulos 2 y 3" in e.value.fallas[0].esperado

@@ -5,7 +5,7 @@ unidas por el mismo valor, como en programa@4), y las fusiones, intercambios e i
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from programa_34.comun.numeros import INDICE_NIVEL as _INDICE_NIVEL
 from programa_34.comun.numeros import r1
@@ -96,7 +96,16 @@ class TipoCatalogo:
     requiere: tuple[str, ...]
     computa_util: bool
     cuenta_como: str | None = None
+    habitable: bool = False
     grupo: str | None = None       # p. ej. estar: toda variante conserva al menos uno si el programa lo tenía
+
+    @property
+    def area_min_m2(self) -> float:
+        return self.area_m2[0]
+
+    @property
+    def area_max_m2(self) -> float:
+        return self.area_m2[2]
 
     def area(self, nivel: str) -> float:
         return self.area_m2[_INDICE_NIVEL[nivel]]
@@ -124,12 +133,59 @@ class Intercambio:
 
 
 @dataclass(frozen=True)
+class Reubicacion:
+    tipo: str
+    a_planta: int
+    requiere_en_planta: tuple = ()   # tipos que deben estar en el piso destino
+
+    @property
+    def id(self) -> str:
+        return f"{self.tipo}@planta{self.a_planta}"
+
+
+@dataclass(frozen=True)
+class Recorrido:
+    de: str
+    a: str
+    max_pasos: int
+
+
+@dataclass(frozen=True)
+class Eje:
+    """Un eje de implantación: une el tipo (o grupo del catálogo) `une` con una de las fachadas `valores`."""
+
+    nombre: str
+    une: str
+    valores: tuple
+    preferencia: tuple = ()       # ((valor, 0 a 1), ...): término `implantacion` del puntaje
+    holgura_m: tuple = ()         # ((valor, metros), ...): ancho extra del lote que exige el valor
+
+
+@dataclass(frozen=True)
+class Implantacion:
+    fijas: tuple                  # ((tipo, fachada), ...)
+    ejes: tuple                   # Eje, en el orden del archivo
+    frente: str | None = None     # fachada que se mide contra el ancho útil del lote
+
+
+@dataclass(frozen=True)
 class Alternativas:
     n_max: int
     redondeo_area_hash_m2: float
     fusiones: tuple               # Fusion, en el orden del catálogo
     intercambios: tuple           # Intercambio, en el orden del catálogo
-    implantacion: tuple           # ((parametro, (valor, ...)), ...) en el orden del catálogo
+    implantacion: Implantacion
+    reubicaciones: tuple = ()     # Reubicacion
+    recorridos: tuple = ()        # Recorrido
+    max_cambios: int = 3
+    descuento_fusion_pct: float = 0.0
+    proporcion_max_fusion: float = 2.0
+    equivalencia_util_pct: float = 0.0
+    umbral_diversidad: float = 0.0
+    peso_rasgos: float = 0.1
+    peso_diversidad: float = 0.5
+    iteraciones_wl: int = 2
+    pesos_puntaje: tuple = (("afinidad", 0.35), ("privacidad", 0.2), ("banda", 0.3), ("implantacion", 0.15))
 
 
 @dataclass(frozen=True)
@@ -138,6 +194,8 @@ class Catalogo:
     tipos: dict                   # id -> TipoCatalogo
     relaciones_orden: tuple       # (a, b, relacion) en el orden del archivo, sin las nulas
     alternativas: Alternativas
+    ancho_util_m: float | None = None   # del lote (02_envolvente.yaml); None = sin reglas de frente
+    valor_relacion: dict = field(default_factory=lambda: {"directa": 3, "indirecta": 1, "negativa": -2})
 
 
 def espacio_desde_dict(d: dict) -> Espacio:
@@ -178,7 +236,8 @@ def catalogo_desde_dict(d: dict, alt: dict) -> Catalogo:
                                   misma_planta_que=e.get("misma_planta_que"),
                                   requiere=tuple(e.get("requiere") or []),
                                   computa_util=bool(e.get("computa_util", True)),
-                                  cuenta_como=e.get("cuenta_como"), grupo=e.get("grupo"))
+                                  cuenta_como=e.get("cuenta_como"), habitable=bool(e.get("habitable", False)),
+                                  grupo=e.get("grupo"))
     orden = tuple((a, b, rel) for a, b, rel in d.get("relaciones") or [] if rel != "nula")
     alternativas = Alternativas(
         n_max=int(alt["n_max"]),
@@ -187,9 +246,31 @@ def catalogo_desde_dict(d: dict, alt: dict) -> Catalogo:
                               lado_min_m=float(f["lado_min_m"]), paso=f["paso"])
                        for f in alt.get("fusiones") or []),
         intercambios=tuple(Intercambio(de=i["de"], a=i["a"]) for i in alt.get("intercambios") or []),
-        implantacion=tuple((k, tuple(v)) for k, v in (alt.get("implantacion") or {}).items()),
+        implantacion=implantacion_desde_dict(alt.get("implantacion") or {}),
+        reubicaciones=tuple(Reubicacion(r["tipo"], int(r["a_planta"]), tuple(r.get("requiere_en_planta") or ()))
+                            for r in alt.get("reubicaciones") or []),
+        recorridos=tuple(Recorrido(r["de"], r["a"], int(r["max_pasos"])) for r in alt.get("recorridos") or []),
+        max_cambios=int(alt.get("max_cambios", 3)),
+        descuento_fusion_pct=float(alt.get("descuento_fusion_pct", 0)),
+        proporcion_max_fusion=float(alt.get("proporcion_max_fusion", 2.0)),
+        equivalencia_util_pct=float(alt.get("equivalencia_util_pct", 0)),
+        umbral_diversidad=float((alt.get("diversidad") or {}).get("umbral", 0)),
+        peso_rasgos=float((alt.get("diversidad") or {}).get("peso_rasgos", 0.1)),
+        peso_diversidad=float((alt.get("diversidad") or {}).get("peso_diversidad", 0.5)),
+        iteraciones_wl=int((alt.get("diversidad") or {}).get("iteraciones_wl", 2)),
+        pesos_puntaje=tuple((k, float(v)) for k, v in (alt.get("puntaje") or {}).items())
+        or Alternativas.pesos_puntaje,
     )
-    return Catalogo(perfil=d["perfil"], tipos=tipos, relaciones_orden=orden, alternativas=alternativas)
+    valores = ((d.get("parametros") or {}).get("valor_relacion") or {"directa": 3, "indirecta": 1, "negativa": -2})
+    return Catalogo(perfil=d["perfil"], tipos=tipos, relaciones_orden=orden, alternativas=alternativas,
+                    valor_relacion=dict(valores))
+
+
+def implantacion_desde_dict(d: dict) -> Implantacion:
+    ejes = tuple(Eje(k, v["une"], tuple(v["valores"]), tuple((v.get("preferencia") or {}).items()),
+                     tuple((v.get("holgura_m") or {}).items()))
+                 for k, v in (d.get("ejes") or {}).items())
+    return Implantacion(fijas=tuple((d.get("fijas") or {}).items()), ejes=ejes, frente=d.get("frente"))
 
 
 def id_variante(programa_id: str, n: int) -> str:

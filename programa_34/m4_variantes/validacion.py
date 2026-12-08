@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from programa_34.comun import esquemas
 from programa_34.comun.catalogo import relacion_valida, siempre_presente, validar_catalogo
+from programa_34.comun.envolvente import NOMBRE as NOMBRE_ENVOLVENTE
+from programa_34.comun.envolvente import validar_envolvente
 from programa_34.comun.errores import Colector, ErrorValidacion, Falla
 from programa_34.comun.meta import fallas_de_vigencia
 from programa_34.comun.validacion import PASOS, RELACIONES, ZONAS, agregar, en, validar_esquema
@@ -91,13 +93,102 @@ def _validar_alternativas(c: Colector, alt, espacios: dict) -> None:
         if not (isinstance(x, dict) and en(x.get("de"), ids) and en(x.get("a"), ids) and x["de"] != x["a"]):
             c.falla(ri, "{de, a} con dos ids distintos del catálogo", x)
 
-    imp = alt.get("implantacion", {})
-    if not isinstance(imp, dict):
-        c.falla("implantacion", "mapa {parametro: [valores]}", imp)
+    _validar_reubicaciones(c, alt.get("reubicaciones", []), espacios)
+    _validar_recorridos(c, alt.get("recorridos", []), ids)
+    _validar_implantacion(c, alt.get("implantacion"), espacios)
+    _validar_parametros(c, alt)
+
+
+def _textos_distintos(v) -> bool:
+    return isinstance(v, list) and bool(v) and all(_texto(x) for x in v) and len(set(v)) == len(v)
+
+
+def _validar_reubicaciones(c: Colector, reub, espacios: dict) -> None:
+    if not isinstance(reub, list):
+        c.falla("reubicaciones", "lista de {tipo, a_planta}", reub)
         return
-    for k, v in imp.items():
-        if not (isinstance(v, list) and v and all(_texto(x) for x in v) and len(set(v)) == len(v)):
-            c.falla(f"implantacion.{k}", "lista no vacía de textos distintos", v)
+    vistos: set = set()
+    for i, r in enumerate(reub):
+        if not (isinstance(r, dict) and en(r.get("tipo"), espacios) and _ent(r.get("a_planta"))
+                and r["a_planta"] >= 1 and not en(r.get("tipo"), vistos)):
+            c.falla(f"reubicaciones[{i}]", "{tipo: id del catálogo (una vez), a_planta: entero >= 1}", r)
+            continue
+        vistos.add(r["tipo"])
+        req = r.get("requiere_en_planta", [])
+        if not (isinstance(req, list) and all(en(t, espacios) for t in req)):
+            c.falla(f"reubicaciones[{i}].requiere_en_planta", "lista de tipos del catálogo", req)
+        e = espacios[r["tipo"]]
+        if isinstance(e, dict) and e.get("planta") == "todas":
+            c.falla(f"reubicaciones[{i}].tipo", "un tipo que no ocupa todas las plantas", r["tipo"])
+
+
+def _validar_recorridos(c: Colector, recorridos, ids: set) -> None:
+    if not isinstance(recorridos, list):
+        c.falla("recorridos", "lista de {de, a, max_pasos}", recorridos)
+        return
+    for i, r in enumerate(recorridos):
+        if not (isinstance(r, dict) and en(r.get("de"), ids) and en(r.get("a"), ids) and r["de"] != r["a"]
+                and _ent(r.get("max_pasos")) and r["max_pasos"] >= 1):
+            c.falla(f"recorridos[{i}]", "{de, a: ids distintos del catálogo, max_pasos: entero >= 1}", r)
+
+
+def _validar_implantacion(c: Colector, imp, espacios: dict) -> None:
+    """fachadas: textos distintos; fijas: {tipo: fachada}; ejes: {nombre: {une: tipo o grupo, valores}}."""
+    if not isinstance(imp, dict):
+        c.falla("implantacion", "mapa {fachadas, fijas, ejes}", imp)
+        return
+    fachadas = imp.get("fachadas")
+    if not _textos_distintos(fachadas):
+        c.falla("implantacion.fachadas", "lista no vacía de textos distintos", fachadas)
+        fachadas = []
+    if "frente" in imp and not en(imp["frente"], fachadas):
+        c.falla("implantacion.frente", "una de las fachadas", imp["frente"])
+    grupos = {e.get("grupo") for e in espacios.values() if isinstance(e, dict) and _texto(e.get("grupo"))}
+    fijas = imp.get("fijas", {})
+    if not isinstance(fijas, dict):
+        c.falla("implantacion.fijas", "mapa {tipo: fachada}", fijas)
+        fijas = {}
+    for t, f in fijas.items():
+        if not (en(t, espacios) and en(f, fachadas)):
+            c.falla(f"implantacion.fijas.{t}", "tipo del catálogo unido a una de las fachadas", f)
+    ejes = imp.get("ejes", {})
+    if not isinstance(ejes, dict):
+        c.falla("implantacion.ejes", "mapa {nombre: {une, valores}}", ejes)
+        return
+    for k, eje in ejes.items():
+        if not (isinstance(eje, dict) and (en(eje.get("une"), espacios) or en(eje.get("une"), grupos))
+                and _textos_distintos(eje.get("valores")) and all(en(v, fachadas) for v in eje["valores"])):
+            c.falla(f"implantacion.ejes.{k}", "{une: tipo o grupo del catálogo, valores: fachadas distintas}", eje)
+            continue
+        for campo, lo, hi in (("preferencia", 0, 1), ("holgura_m", 0, 50)):
+            m = eje.get(campo, {})
+            if not (isinstance(m, dict) and all(en(v, eje["valores"]) and _num(x) and lo <= x <= hi
+                                                for v, x in m.items())):
+                c.falla(f"implantacion.ejes.{k}.{campo}", f"mapa {{valor del eje: número entre {lo} y {hi}}}", m)
+
+
+COMPONENTES_PUNTAJE = {"afinidad", "privacidad", "banda", "implantacion"}
+
+_PARAMETROS = {  # campo: (mínimo, máximo)
+    "max_cambios": (1, 10), "descuento_fusion_pct": (0, 30), "proporcion_max_fusion": (1, 10),
+    "equivalencia_util_pct": (0, 20),
+}
+
+
+def _validar_parametros(c: Colector, alt) -> None:
+    for campo, (lo, hi) in _PARAMETROS.items():
+        if campo in alt and not (_num(alt[campo]) and lo <= alt[campo] <= hi):
+            c.falla(campo, f"número entre {lo} y {hi}", alt[campo])
+    div = alt.get("diversidad", {})
+    if not (isinstance(div, dict) and all(_num(div.get(k, 0)) and div.get(k, 0) >= 0
+                                          for k in ("umbral", "peso_rasgos"))
+            and _num(div.get("peso_diversidad", 0.5)) and 0 <= div.get("peso_diversidad", 0.5) <= 1
+            and _ent(div.get("iteraciones_wl", 2)) and 1 <= div.get("iteraciones_wl", 2) <= 5):
+        c.falla("diversidad", "{umbral >= 0, peso_rasgos >= 0, peso_diversidad entre 0 y 1, iteraciones_wl entre 1 y 5}", div)
+    pts = alt.get("puntaje", {"afinidad": 1})
+    if not (isinstance(pts, dict) and pts and set(pts) <= COMPONENTES_PUNTAJE
+            and all(_num(v) and v >= 0 for v in pts.values()) and abs(sum(pts.values()) - 1) < 1e-6):
+        c.falla("puntaje", f"pesos >= 0 de {sorted(COMPONENTES_PUNTAJE)} que suman 1", pts)
 
 
 def _universal(f, espacios: dict) -> bool:
@@ -232,18 +323,21 @@ def validar_programa(d, archivo: str, tipos) -> list[Falla]:
 
 
 # Entradas del módulo 3 que el módulo 4 también lee: deben ser las mismas con las que se generó el 03.
-COMPARTIDAS = ("catalogo",)
+COMPARTIDAS = ("catalogo", "envolvente")
 
 
 def validar_entradas(programa: dict, catalogo: dict, alternativas: dict, archivos: dict,
-                     hashes: dict | None = None, aceptar_desactualizado: bool = False) -> list[str]:
-    """Valida las tres entradas y lanza `ErrorValidacion` con todas las fallas juntas.
+                     hashes: dict | None = None, aceptar_desactualizado: bool = False,
+                     envolvente=None) -> list[str]:
+    """Valida las entradas y lanza `ErrorValidacion` con todas las fallas juntas.
 
     Con `hashes` ({nombre: {archivo, sha256_12}} de lo leído ahora) revisa además que el 03 se haya
-    generado con el mismo catálogo. Si no, es una falla; con `aceptar_desactualizado` pasa a ser una
-    advertencia. Devuelve las advertencias.
+    generado con el mismo catálogo (y la misma envolvente, si se leyó). Si no, es una falla; con
+    `aceptar_desactualizado` pasa a ser una advertencia. Devuelve las advertencias.
     """
     fallas = validar_catalogo(catalogo, archivos["catalogo"])
+    if envolvente is not None:
+        fallas += validar_envolvente(envolvente, archivos.get("envolvente", NOMBRE_ENVOLVENTE))
     espacios = catalogo.get("espacios") if isinstance(catalogo, dict) else None
     espacios = espacios if isinstance(espacios, dict) else {}
     fallas += validar_alternativas(alternativas, archivos["alternativas"], espacios)
@@ -255,7 +349,7 @@ def validar_entradas(programa: dict, catalogo: dict, alternativas: dict, archivo
                                     d.get("perfil")))
     advertencias: list[str] = []
     if hashes and isinstance(programa, dict):
-        viejas = fallas_de_vigencia(programa.get("meta"), {k: hashes[k] for k in COMPARTIDAS},
+        viejas = fallas_de_vigencia(programa.get("meta"), {k: hashes[k] for k in COMPARTIDAS if k in hashes},
                                     archivos["programa"])
         if aceptar_desactualizado:
             advertencias += [f"03 desactualizado aceptado: {f}" for f in viejas]

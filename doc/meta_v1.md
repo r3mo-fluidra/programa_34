@@ -22,7 +22,7 @@ hijos, mayores, vehículos, pisos, presupuesto).
 | M3-9 | Lo que pide el brief está en los tres niveles: estudio con teletrabajo y cuarto de huéspedes con visitas (v1.1). |
 | M3-10 | Medio baño solo con 2 pisos o más. Cocina atravesable. Estudio con lado convertible en dormitorio. El garaje agrupado declara el lado mínimo del rectángulo de plazas lado a lado (v1.1). |
 
-## Módulo 4 (`variantes@3`)
+## Módulo 4 (`variantes@4`)
 
 | Id | Criterio |
 |---|---|
@@ -33,7 +33,17 @@ hijos, mayores, vehículos, pisos, presupuesto).
 | M4-5 | Las fusiones son tipologías reales: great room, cocina-comedor, sala-comedor, planta abierta, lavandería + mudroom y suite. |
 | M4-6 | Todo programa viable recibe al menos 2 grafos distintos. Si no, aparece la advertencia `sin_variedad`, que se cuenta antes de recortar a `n_max`. |
 | M4-7 | Cada variante conserva un estar y todo lo que pide el núcleo del programa. Un intercambio solo quita un opcional (v1.1). |
-| M4-8 | Cada programa del ejemplo tiene variedad fuera de la zona social: la fusión lavandería + mudroom o la suite (v1.1). |
+| M4-8 | Cada programa del ejemplo tiene variedad fuera de la zona social: lavandería + mudroom, suite o una reubicación (v1.1). |
+| M4-9 | D1/D8: en cada variante, las `directa` de cada piso son planares (el piso 1 también con el exterior), cada piso es conexo y garaje → cocina se cumple en 2 pasos (v2). Desde v2.1 con un oráculo propio (BFS, cota de Euler y `check_planarity` directo), sin llamar a `evaluacion.py`. |
+| M4-10 | D5: todo recinto cabe (área ≥ lado²), una fusión no es un pasillo (lado ≥ √(área/2)) y la variante conserva el útil del programa (v2). |
+| M4-11 | D6/D11: dos variantes de un programa quedan a una distancia ≥ `umbral` (Weisfeiler-Lehman + rasgos) (v2). |
+| M4-12 | D7: cada variante trae su `evaluacion` (0 a 100) y la primera de cada programa es la de mayor puntaje (v2). |
+| M4-13 | D2: la entrada da a la vía y cada programa prueba al menos 2 implantaciones; la clave del grafo incluye las fachadas (v2). |
+| M4-14 | D4: todo programa de 2 pisos recibe al menos una variante con una reubicación (v2). |
+| M4-15 | D9: un programa casi igual a otro se reporta como `casi_igual` y no repite variantes (v2). |
+| M4-16 | H1: ningún piso de una variante queda sin un espacio habitable (v2.1). |
+| M4-17 | H2: lo que da al frente cabe en el ancho útil del 02 y un valor con holgura (garaje lateral) solo aparece si lado + holgura ≤ ancho; en el ejemplo, garaje siempre a la vía (v2.1). |
+| M4-18 | H4: el área que libera un intercambio no deja ningún receptor por encima de la suma de los máximos de catálogo de lo que cubre (v2.1). |
 
 ## Banda de mercado (California, m²)
 
@@ -69,3 +79,27 @@ La tabla no depende del catálogo. El garaje se mide por plaza y la escalera por
 - **v1.1 (2026-12-08):** se agregaron M3-9, M3-10, M4-7 y M4-8, y se refinaron M3-1 y M4-6, tras la segunda
   crítica. `tests/meta/` tiene 21 pruebas y todas pasan. El ejemplo da 12 programas viables y 48 variantes,
   4 por programa.
+- **Módulo 4 v2 (2026-12-08):** se rediseñó con networkx (decisiones D1–D11, ver abajo). Se agregaron M4-9 a M4-15.
+  `tests/meta/` tiene 28 pruebas y todas pasan, también con `META_BARRIDO=completo`. Por defecto, el módulo 4
+  se barre sobre 32 de los 192 briefs.
+- **Módulo 4 v2.1 (2026-12-08):** correcciones de la crítica de la v2 (arquitectura 7,8, código 8,0): piso
+  habitable, implantación limitada por el ancho útil del lote, puntaje sin sesgos (`banda`, `implantacion`,
+  componentes no medibles en `null`), reparto de `area_a` con tope, planaridad con fachadas que no vacía un
+  programa, y limpieza de código (sin `id()`, `Elegida`, `clave_topologia`). Se agregaron M4-16 a M4-18.
+  `tests/meta/` tiene 31 pruebas; las del barrido llevan el marcador `lento` (`pytest -m "not lento"`).
+
+## Decisiones del módulo 4 (aceptadas el 2026-12-08)
+
+| Id | Decisión |
+|---|---|
+| D1 | `indirecta` significa «cercano»: la planaridad se exige sobre las relaciones `directa`. |
+| D2 | La implantación entra al grafo: las fachadas son nodos. Ejes: estar hacia el fondo o la vía, y garaje de frente o lateral (lateral solo si cabe con su maniobra en el ancho útil, v2.1). |
+| D3 | Alternativas mixtas: lista blanca de tipologías más la regla de contigüidad (una fusión solo une recintos unidos por `directa`). |
+| D4 | Reubicaciones entre pisos: dormitorio principal y huéspedes a planta baja, lavandería arriba. |
+| D5 | Área: el intercambio conserva el útil, todo recinto cabe y el lado de una fusión crece con su área. El descuento por fusión es un parámetro (0). |
+| D6 | Distancia = Jaccard de los subárboles Weisfeiler-Lehman + rasgos, con un umbral mínimo. |
+| D7 | Puntaje de la variante: afinidad como distancia, privacidad, banda de áreas del catálogo e implantación preferida (v2.1; antes profundidad y área). |
+| D8 | Reglas duras: planaridad, conexidad por piso y recorridos. |
+| D9 | Los programas casi iguales (misma topología, útil a menos del 3 %) no repiten variantes. |
+| D10 | El 04 sigue autocontenido. |
+| D11 | `n_max` 6, contando solo las variantes que superan el umbral. Selección por relevancia marginal máxima (MMR). |

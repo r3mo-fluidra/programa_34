@@ -84,13 +84,15 @@ def test_grafos_con_fusiones_e_intercambio(programa, catalogo, alternativas_simp
                                                 (f0, f1, i0)]
     assert descartadas == []
     ultimo = grafos[-1]
-    assert (ultimo.fusiones, ultimo.intercambios) == (2, 1)
+    assert [("intercambiar" in c, "fusionar" in c) for c in ultimo.cambios] == [(True, False), (False, True),
+                                                                                (False, True)]
     assert "intercambiar" in ultimo.cambios[0]          # primero los intercambios, luego las fusiones
 
 
 def _destino_mas_grande(catalogo, inter):
-    """El tipo destino un poco más grande que el de origen, para que el intercambio sume útil."""
-    catalogo["espacios"][inter["a"]]["area_m2"] = [10.0, 13.0, 15.0]
+    """El destino con un mínimo de catálogo (13 m²) mayor que el origen (12 m²): el intercambio no pasa del
+    área del reemplazado, salvo para no bajar del mínimo del catálogo; así suma 1 m² de útil."""
+    catalogo["espacios"][inter["a"]]["area_m2"] = [13.0, 14.0, 15.0]
 
 
 def test_excede_capacidad_del_piso(programa, catalogo, alternativas_simples):
@@ -193,3 +195,35 @@ def test_intercambio_que_conserva_otro_estar_aplica(programa, catalogo, alternat
     """p2-opt tiene además la sala: sin la sala familiar sigue teniendo estar."""
     _, (grafos, descartadas) = _sin_unico_estar(programa, catalogo, alternativas_simples, "p2-opt")
     assert descartadas == [] and [g.alternativas for g in grafos] == [(), ("sala_familiar->estudio",)]
+
+
+# --- Conservación del área (D5) -----------------------------------------------------------
+
+def test_intercambio_conserva_el_area_util(programa, catalogo, alternativas_simples):
+    """Si el nuevo es más chico, lo que sobra pasa a otro espacio del mismo piso (`area_a`): el útil no cambia."""
+    d, inter = _sintetico(programa, catalogo, alternativas_simples, area=12.0)
+    catalogo["espacios"][inter["a"]].update(area_m2=[6.0, 7.0, 8.0], lado_min_m=2.0)
+    p, _, r = _aplicar(d, catalogo, alternativas_simples)
+    assert isinstance(r, Aplicada)
+    nuevo = next(x for x in r.estado.espacios if x.tipo == inter["a"])
+    assert nuevo.area_m2 <= 8.0                                           # no pasa del máximo del catálogo
+    receptores = r.cambio["area_a"]                                       # repartido sin pasar máximos
+    assert sum(x["area_m2"] for x in receptores) == pytest.approx(12.0 - nuevo.area_m2)
+    for receptor in receptores:
+        antes = next((e for e in p.espacios if e.id == receptor["espacio"]), None)
+        despues = next(e for e in r.estado.espacios if e.id == receptor["espacio"])
+        base = antes.area_m2 if antes is not None else nuevo.area_m2 - receptor["area_m2"]
+        assert despues.area_m2 == pytest.approx(base + receptor["area_m2"])
+        assert despues.planta == nuevo.planta and despues.computa_util
+    assert r.estado.util_m2 == pytest.approx(p.util_m2)
+    assert r.estado.util_por_piso == pytest.approx({k: v.util_m2 for k, v in p.plantas.items()})
+
+
+def test_intercambio_no_baja_de_lado_al_cuadrado(programa, catalogo, alternativas_simples):
+    """El recinto nuevo tiene que caber: aunque el catálogo y el reemplazado den menos, no baja de lado²."""
+    d, inter = _sintetico(programa, catalogo, alternativas_simples, area=12.0, holgura=20.0)
+    catalogo["espacios"][inter["a"]].update(area_m2=[6.0, 7.0, 8.0], lado_min_m=4.0)
+    p, _, r = _aplicar(d, catalogo, alternativas_simples)
+    assert isinstance(r, Aplicada)
+    assert r.cambio["area_m2"] == 16.0 and "area_a" not in r.cambio
+    assert r.estado.util_m2 == pytest.approx(p.util_m2 + 4.0)

@@ -2,8 +2,10 @@
 
 - `programa`: el 03 del ejemplo con solo el brief familia_tipo (6 programas: 2 pisos × 3 niveles).
 - `alternativas`: alternativas.yaml del perfil, tal cual (las que usa el motor de verdad).
-- `alternativas_simples`: alternativas fijas para probar mecanismos (dos fusiones disjuntas que se pueden
-  combinar y un par de intercambios); no cambian cuando se recalibra el perfil.
+- `alternativas_simples`: alternativas@2 fijas para probar mecanismos (dos fusiones disjuntas que se pueden
+  combinar, un par de intercambios, sin reubicaciones ni recorridos, umbral de diversidad 0 y dos ejes de
+  implantación: social_hacia × 2 y escalera × 3, que solo une algo con 2 pisos); no cambian cuando se
+  recalibra el perfil. Se usan con `catalogo_desde_dict`, sin validar: no tienen una fusión universal (M4-6).
 - `programa_huespedes_opcional`: `programa` con dorm_huespedes en `opcionales_elegidos` de cada programa. En el
   ejemplo el cuarto de huéspedes es núcleo (visitas) y un intercambio no quita el núcleo; así el intercambio
   dorm_huespedes->estudio de `alternativas_simples` aplica y se combina con las fusiones.
@@ -59,10 +61,14 @@ def alternativas():
 
 
 _SIMPLES = {
-    "meta": {"esquema": "alternativas@1", "modulo": None, "generado": "2026-12-08", "entradas": {}},
+    "meta": {"esquema": "alternativas@2", "modulo": None, "generado": "2026-12-08", "entradas": {}},
     "perfil": _PROGRAMA["perfil"],
     "n_max": 4,
+    "max_cambios": 3,
     "redondeo_area_hash_m2": 0.5,
+    "descuento_fusion_pct": 0,
+    "proporcion_max_fusion": 2.0,
+    "equivalencia_util_pct": 0,
     "fusiones": [
         {"id": "great_room", "tipos": ["cocina", "sala_familiar"], "en": "great_room", "zona": "social",
          "lado_min_m": 3.4, "paso": "atravesable"},
@@ -70,7 +76,14 @@ _SIMPLES = {
          "lado_min_m": 3.4, "paso": "atravesable"},
     ],
     "intercambios": [{"de": "estudio", "a": "dorm_huespedes"}, {"de": "dorm_huespedes", "a": "estudio"}],
-    "implantacion": {"social_hacia": ["via", "fondo"], "escalera": ["frontal", "central", "lateral"]},
+    "reubicaciones": [],
+    "recorridos": [],
+    # social_hacia une el mayor estar del piso 1; escalera solo tiene espacio que unir con 2 pisos
+    "implantacion": {"fachadas": ["via", "fondo", "lateral"], "fijas": {},
+                     "ejes": {"social_hacia": {"une": "estar", "valores": ["via", "fondo"]},
+                              "escalera": {"une": "escalera", "valores": ["via", "fondo", "lateral"]}}},
+    "diversidad": {"umbral": 0, "peso_rasgos": 0.1, "peso_diversidad": 0.5, "iteraciones_wl": 2},
+    "puntaje": {"afinidad": 0.5, "privacidad": 0.25, "area": 0.25},
 }
 
 

@@ -75,7 +75,7 @@ def test_fusion_conserva_area_y_relaciones_externas(programa, catalogo, alternat
         for v, rel in _rels(ini, x.id).items():
             if v not in {y.id for y in partes}:
                 por_vecino.setdefault(v, set()).add(rel)
-    esperadas = {v: next(r for r in ("directa", "negativa", "indirecta") if r in rels) for v, rels in por_vecino.items()}
+    esperadas = {v: next(r for r in ("directa", "indirecta", "negativa") if r in rels) for v, rels in por_vecino.items()}
     assert _rels(est, nuevo.id) == esperadas
     ids = {e.id for e in est.espacios}
     assert all(a in ids and b in ids for a, b, _ in est.relaciones)
@@ -154,4 +154,5 @@ def test_d3_precedencias(programa, catalogo, alternativas_simples):
     r = aplicar_fusion(estado_inicial(modelos.programa_desde_dict(d)), f)
     assert isinstance(r, Aplicada)
     rels = _rels(r.estado, f"{f.en}_1")
-    assert rels[v1] == "directa" and rels[v2] == "negativa"
+    # D3: directa > indirecta > negativa (indirecta, «cercano con un recinto de por medio», ya cumple negativa)
+    assert rels[v1] == "directa" and rels[v2] == "indirecta"

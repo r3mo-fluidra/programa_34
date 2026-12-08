@@ -1,17 +1,23 @@
 # Alternativas del módulo 4 (variantes) para el perfil california.
 # Separadas de catalogo_espacios.yaml para que editarlas no deje viejo el 03_programa.yaml: el módulo 4
 # exige que el catálogo sea el mismo con el que corrió el módulo 3, pero estas reglas solo las usa el 4.
-# fusiones[].tipos e intercambios[].de/a son ids de espacios de catalogo_espacios.yaml del mismo perfil.
+# Los tipos nombrados aquí son ids de espacios de catalogo_espacios.yaml del mismo perfil.
 meta:
-  esquema: alternativas@1
+  esquema: alternativas@2
   modulo: null            # dato editable, no lo genera un módulo
   generado: 2026-12-08
   entradas: {}
 perfil: california
-n_max: 4                       # variantes máximas por programa
+n_max: 6                       # variantes máximas por programa; solo entran las que superan diversidad.umbral
+max_cambios: 3                 # alternativas como máximo en una misma variante
 redondeo_area_hash_m2: 0.5     # redondeo del área para la clave de grafo (Weisfeiler-Lehman)
-# Tipologías reales de California. cocina_comedor usa solo tipos que siempre están en el núcleo: garantiza que
-# todo programa reciba al menos una distribución distinta del base (meta v1, M4-6; el módulo 4 lo valida).
+descuento_fusion_pct: 0        # % de área que ahorra una fusión (muros que desaparecen); criterio, 0 = suma exacta
+proporcion_max_fusion: 2.0     # lado mínimo de una fusión >= sqrt(área / proporción): no sale un pasillo
+equivalencia_util_pct: 3       # programas con la misma topología y útil a menos de este % se tratan como uno
+
+# Fusiones: lista blanca de tipologías reales de California. Una fusión solo une recintos contiguos (sus partes
+# forman un subgrafo conexo por relaciones directa, en el mismo piso). cocina_comedor y lavanderia_mudroom usan
+# solo tipos que siempre están en el núcleo: todo programa recibe al menos una distribución distinta (M4-6).
 fusiones:                      # contraen nodos: suman áreas y unen relaciones
   - {id: great_room, tipos: [cocina, comedor, sala_familiar], en: great_room, zona: social, lado_min_m: 3.4, paso: atravesable}   # cocina + comedor + family room
   - {id: cocina_comedor, tipos: [cocina, comedor], en: cocina_comedor, zona: social, lado_min_m: 3.0, paso: atravesable}         # eat-in kitchen
@@ -19,12 +25,39 @@ fusiones:                      # contraen nodos: suman áreas y unen relaciones
   - {id: planta_abierta, tipos: [cocina, comedor, sala], en: planta_abierta, zona: social, lado_min_m: 3.4, paso: atravesable}   # open plan sin family room
   - {id: lavanderia_mudroom, tipos: [lavanderia, mudroom], en: lavanderia_mudroom, zona: servicio, lado_min_m: 1.6, paso: atravesable}   # laundry / mud room junto al garaje
   - {id: suite, tipos: [bano_principal, vestier], en: bano_vestier, zona: privado, lado_min_m: 1.8, paso: atravesable}   # baño principal con walk-in closet integrado
-# Un intercambio solo quita un espacio opcional del programa (opcionales_elegidos): lo que pide el brief
-# (estudio con teletrabajo, cuarto de huéspedes con visitas) es núcleo y no se cambia. Ninguna variante se
-# queda sin un grupo que el programa tenía (p. ej. sin estar).
-intercambios:                  # reemplazan un tipo por otro, con los datos de catálogo del nuevo tipo
+# Intercambios: solo quitan un espacio opcional (opcionales_elegidos); el área útil se conserva (lo que el nuevo
+# no usa pasa al espacio que queda de su mismo grupo o zona en el piso).
+intercambios:
   - {de: sala, a: estudio}     # la sala formal como estudio (living flex), cuando la sala es opcional
-implantacion:                  # se combinan con cada variante
-  social_hacia: [via, fondo]
-  escalera: [frontal, central, lateral]   # solo aplica con 2 pisos o más
+# Reubicaciones: llevan un tipo (y lo que va en su misma planta, misma_planta_que) a otro piso, si cabe en la
+# capacidad útil de ese piso. Solo aplican a programas de 2 pisos o más.
+# Toda variante conserva al menos un espacio habitable en cada piso que lo tenía (regla dura).
+# requiere_en_planta: tipos que deben estar en el piso destino para que la reubicación tenga sentido.
+reubicaciones:
+  - {tipo: dorm_principal, a_planta: 1}   # primary suite en planta baja (envejecer en casa)
+  - {tipo: lavanderia, a_planta: 2, requiere_en_planta: [dorm_principal]}   # upstairs laundry, junto al principal
+  - {tipo: dorm_huespedes, a_planta: 1}   # cuarto de huéspedes en planta baja
+# Recorridos obligatorios (reglas duras): pasos como máximo entre dos tipos por relaciones directa.
+recorridos:
+  - {de: garaje, a: cocina, max_pasos: 2}   # garaje -> mudroom -> cocina (descarga de compras)
+# Implantación (D2): fachadas del lote como nodos del grafo; cada eje une un tipo o un grupo con una fachada.
+# frente: fachada que se mide contra el ancho útil del lote (ancho_util_m de 02_envolvente.yaml): la suma de los
+# lados mínimos de lo que da a ella no puede pasarlo. holgura_m: ancho extra que exige un valor (maniobra del
+# garaje lateral). preferencia (0 a 1): cuánto suma cada valor al término `implantacion` del puntaje.
+implantacion:
+  fachadas: [via, fondo, lateral]
+  frente: via
+  fijas: {entrada: via}
+  ejes:
+    social_hacia: {une: estar, valores: [fondo, via], preferencia: {fondo: 1.0, via: 0.5}}   # patio trasero
+    garaje: {une: garaje, valores: [via, lateral], preferencia: {via: 1.0, lateral: 0.8}, holgura_m: {lateral: 7.3}}   # lateral: ~24 ft de maniobra
+# Diversidad (D6): distancia = 1 - Jaccard de los subárboles Weisfeiler-Lehman + peso_rasgos × rasgos distintos.
+# Selección (MMR): (1 - peso_diversidad) × puntaje/100 + peso_diversidad × distancia mínima a las ya elegidas.
+diversidad: {umbral: 0.3, peso_rasgos: 0.05, peso_diversidad: 0.5, iteraciones_wl: 2}
+# Puntaje de la variante (D7), 0 a 100: pesos de cada componente (suman 1).
+#   afinidad: relaciones del catálogo entre espacios distintos que se cumplen como distancia (sobre todo entre pisos)
+#   privacidad: espacios privados sin puerta directa a lo social ni al acceso
+#   banda: espacios con el área dentro del rango del catálogo (lo fusionado, contra la suma de sus partes)
+#   implantacion: preferencia de los valores de los ejes
+puntaje: {afinidad: 0.35, privacidad: 0.2, banda: 0.3, implantacion: 0.15}
 fuente: supuesto

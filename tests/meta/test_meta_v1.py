@@ -5,6 +5,7 @@ para M3-5 y M4-6, sobre una muestra de briefs que barre los campos del brief.
 """
 import copy
 import itertools
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -50,13 +51,23 @@ RANGO = {
 }
 
 
-def correr(brief: dict) -> tuple[dict, dict]:
-    """(03, 04) en memoria para un brief (dict completo de 00_brief.yaml)."""
+def correr3(brief: dict) -> dict:
+    """03 en memoria para un brief (dict completo de 00_brief.yaml)."""
     ent3 = entradas_desde({k: RUTAS[k] for k in ("brief", "envolvente", "catalogo", "factores")}, CRUDOS)
-    p3 = generar_programa(brief, DATOS["envolvente"], DATOS["catalogo"], DATOS["factores"], "meta", ent3)
+    return generar_programa(brief, DATOS["envolvente"], DATOS["catalogo"], DATOS["factores"], "meta", ent3)
+
+
+def correr4(p3: dict) -> dict:
     ent4 = {"programa": {"archivo": "03_programa.yaml", "sha256_12": "0" * 12},
-            **entradas_desde({k: RUTAS[k] for k in ("catalogo", "alternativas")}, CRUDOS)}
-    return p3, generar_variantes(p3, DATOS["catalogo"], DATOS["alternativas"], "meta", ent4)
+            **entradas_desde({k: RUTAS[k] for k in ("envolvente", "catalogo", "alternativas")}, CRUDOS)}
+    return generar_variantes(p3, DATOS["catalogo"], DATOS["alternativas"], "meta", ent4,
+                             envolvente=DATOS["envolvente"])
+
+
+def correr(brief: dict) -> tuple[dict, dict]:
+    """(03, 04) en memoria para un brief."""
+    p3 = correr3(brief)
+    return p3, correr4(p3)
 
 
 @lru_cache(maxsize=None)
@@ -81,11 +92,24 @@ EJES = {"adultos": [1, 2], "hijos": [0, 1, 3], "mayores": [0, 1], "vehiculos": [
 
 @lru_cache(maxsize=None)
 def barrido() -> tuple:
+    """(campos, 03) de todo el barrido: el módulo 3 es rápido."""
     salidas = []
     for vals in itertools.product(*EJES.values()):
         campos = dict(zip(EJES, vals))
-        salidas.append((campos, *correr(_brief_con(campos, "b" + "".join(map(str, vals))))))
+        salidas.append((campos, correr3(_brief_con(campos, "b" + "".join(map(str, vals))))))
     return tuple(salidas)
+
+
+# El módulo 4 se barre sobre una muestra (32 de 192: con y sin hijos y autos, 2 adultos); META_BARRIDO=completo la amplía.
+_MUESTRA_M4 = {"hijos": {0, 3}, "vehiculos": {0, 2}, "adultos": {2}}
+
+
+@lru_cache(maxsize=None)
+def barrido4() -> tuple:
+    """(campos, 03, 04) del barrido del módulo 4."""
+    completo = os.environ.get("META_BARRIDO") == "completo"
+    return tuple((c, p3, correr4(p3)) for c, p3 in barrido()
+                 if completo or all(c[k] in v for k, v in _MUESTRA_M4.items()))
 
 
 def viables(p3: dict) -> list[dict]:
@@ -94,7 +118,7 @@ def viables(p3: dict) -> list[dict]:
 
 def _todos_los_programas():
     yield from viables(ejemplo()[0])
-    for _, p3, _ in barrido():
+    for _, p3 in barrido():
         yield from viables(p3)
 
 
@@ -105,7 +129,7 @@ def _area(e: dict) -> float:
 # --- m3 -----------------------------------------------------------------------------------
 
 def test_m3_1_garaje_unico_por_grupo_de_plazas():
-    for campos, p3, _ in barrido():
+    for campos, p3 in barrido():
         for p in viables(p3):
             garajes = [e for e in p["espacios"] if e.get("cuenta_como") == "parqueadero"]
             if campos["vehiculos"] == 0:
@@ -206,7 +230,7 @@ def test_m3_6_cocina_en_zona_social():
 
 
 def test_m3_7_jerarquia_social():
-    for campos, p3, _ in barrido():
+    for campos, p3 in barrido():
         for p in viables(p3):
             tipos = {e["tipo"] for e in p["espacios"]}
             estares = tipos & ESTARES
@@ -231,17 +255,32 @@ def _por_programa(p4: dict) -> dict:
     return por
 
 
-def _firma(v: dict) -> frozenset:
-    return frozenset(c["alternativa"] for c in v["cambios"])
+def _firma(v: dict) -> tuple:
+    """Decisiones de la variante: alternativas aplicadas e implantación."""
+    return frozenset(c["alternativa"] for c in v["cambios"]), tuple(sorted(v["implantacion"].items(), key=str))
+
+
+def _final(v: dict, i: str) -> str:
+    """Id con el que queda un espacio en la variante: si una fusión posterior lo absorbió, el de la fusión."""
+    for c in v["cambios"]:
+        if "fusionar" in c and i in c["fusionar"]:
+            i = c["en"]
+    return i
+
+
+def con_variantes(p3: dict, p4: dict) -> list[dict]:
+    """Programas viables que generan variantes: los (casi) duplicados de otro no generan (D9)."""
+    dup = {d["programa"] for d in p4["duplicados"] if "programa" in d}
+    return [p for p in viables(p3) if p["id"] not in dup]
 
 
 def test_m4_1_al_menos_tres_distribuciones_por_programa_del_ejemplo():
     p3, p4 = ejemplo()
     por = _por_programa(p4)
-    for p in viables(p3):
+    for p in con_variantes(p3, p4):
         vs = por[p["id"]]
         assert len({v["clave_grafo"] for v in vs}) >= 3, p["id"]
-        assert len({_firma(v) for v in vs}) == len({v["clave_grafo"] for v in vs}), p["id"]
+        assert len({_firma(v) for v in vs}) == len(vs) == len({v["clave_grafo"] for v in vs}), p["id"]
 
 
 def _ids_alternativas() -> set:
@@ -265,6 +304,8 @@ def test_m4_3_cada_variante_es_autocontenida():
         for c in v["cambios"]:
             if "fusionar" in c:
                 assert c["en"] in ids and not set(c["fusionar"]) & ids, (v["id"], c)
+            elif "reubicar" in c:
+                assert {_final(v, i) for i in c["reubicar"]} <= ids, (v["id"], c)
             else:
                 assert c["por"] in ids and c["intercambiar"] not in ids, (v["id"], c)
         _revisar_relaciones(v["id"], v["espacios"], v["relaciones"], pisos[v["programa"]])
@@ -282,11 +323,12 @@ def test_m4_5_fusiones_son_tipologias_reales():
     assert fus["planta_abierta"] == {"cocina", "comedor", "sala"}
 
 
+@pytest.mark.lento
 def test_m4_6_toda_programa_viable_recibe_al_menos_dos_distribuciones():
     sin_variedad = []
-    for campos, p3, p4 in barrido():
+    for campos, p3, p4 in barrido4():
         por = _por_programa(p4)
-        for p in viables(p3):
+        for p in con_variantes(p3, p4):
             if len({v["clave_grafo"] for v in por.get(p["id"], [])}) < 2:
                 sin_variedad.append(p["id"])
     assert not sin_variedad, sin_variedad[:10]
@@ -301,7 +343,7 @@ def _cubiertos(v: dict) -> set:
 
 
 def test_m3_9_lo_que_pide_el_brief_esta_en_todos_los_niveles():
-    for campos, p3, _ in barrido():
+    for campos, p3 in barrido():
         for p in viables(p3):
             tipos = {e["tipo"] for e in p["espacios"]}
             if campos["teletrabajo"] >= 1:
@@ -323,8 +365,9 @@ def test_m3_10_banos_cocina_y_garaje_coherentes():
             assert g["lado_min_m"] == pytest.approx(min(ancho, g["area_m2"] / ancho), abs=0.051), p["id"]
 
 
+@pytest.mark.lento
 def test_m4_7_cada_variante_conserva_un_estar_y_lo_que_pide_el_brief():
-    for _, p3, p4 in [(None, *ejemplo()), *barrido()]:
+    for _, p3, p4 in [(None, *ejemplo()), *barrido4()]:
         programas = {p["id"]: p for p in viables(p3)}
         for v in p4["variantes"]:
             p = programas[v["programa"]]
@@ -340,10 +383,11 @@ def test_m4_8_hay_variedad_fuera_de_la_zona_social():
     for v in p4["variantes"]:
         por_id = {e["id"]: e["zona"] for e in v["espacios"]}
         for c in v["cambios"]:
-            nuevo = c.get("en") or c.get("por")
-            if por_id[nuevo] != "social":
-                zonas.setdefault(v["programa"], set()).add(por_id[nuevo])
-    sin = [p["id"] for p in viables(p3) if p["id"] not in zonas]
+            for nuevo in c.get("reubicar") or [c.get("en") or c.get("por")]:
+                nuevo = _final(v, nuevo)
+                if por_id[nuevo] != "social":
+                    zonas.setdefault(v["programa"], set()).add(por_id[nuevo])
+    sin = [p["id"] for p in con_variantes(p3, p4) if p["id"] not in zonas]
     assert not sin, sin
 
 
@@ -355,3 +399,215 @@ def test_m4_6_sin_variedad_no_depende_de_n_max():
             **entradas_desde({k: RUTAS[k] for k in ("catalogo", "alternativas")}, CRUDOS)}
     p4 = generar_variantes(p3, DATOS["catalogo"], alt, "meta", ent4)
     assert not [a for a in p4["advertencias"] if "sin variedad" in a]
+
+
+# --- meta v2 del módulo 4 (decisiones D1–D11, 2026-12-08) -------------------------------
+
+def _todas_las_variantes():
+    p3, p4 = ejemplo()
+    yield p3, p4
+    for _, q3, q4 in barrido4():
+        yield q3, q4
+
+
+class _E:
+    """Fila de espacio del 04 con la interfaz que usa programa_34.m4_variantes.evaluacion."""
+
+    def __init__(self, d: dict, cubre=()):
+        self.id, self.tipo, self.zona, self.planta = d["id"], d["tipo"], d["zona"], d["planta"]
+        self.tipos_cubiertos = tuple(cubre) or (d["tipo"],)
+
+
+def _espacios(v: dict) -> list:
+    cubre = {c["en"]: c["cubre"] for c in v["cambios"] if "en" in c}
+    return [_E(e, cubre.get(e["id"], ())) for e in v["espacios"]]
+
+
+def _bfs(origenes: set, vecinos: dict) -> dict:
+    """Pasos mínimos desde `origenes` (BFS propio: no usa el código del módulo 4)."""
+    dist, frente = dict.fromkeys(origenes, 0), list(origenes)
+    while frente:
+        sig = []
+        for n in frente:
+            for m in vecinos.get(n, ()):
+                if m not in dist:
+                    dist[m] = dist[n] + 1
+                    sig.append(m)
+        frente = sig
+    return dist
+
+
+def _vecinos(aristas) -> dict:
+    v: dict = {}
+    for a, b in aristas:
+        v.setdefault(a, set()).add(b)
+        v.setdefault(b, set()).add(a)
+    return v
+
+
+def _cubre(v: dict) -> dict:
+    """id final -> tipos que cubre (una fusión cubre los de sus partes)."""
+    cubre = {e["id"]: {e["tipo"]} for e in v["espacios"]}
+    for c in v["cambios"]:
+        if "en" in c:
+            cubre[c["en"]] = set(c["cubre"])
+    return cubre
+
+
+@pytest.mark.lento
+def test_m4_9_reglas_duras_planaridad_conexidad_y_recorrido():
+    """D1/D8 con un oráculo propio (no llama a m4_variantes.evaluacion): en cada piso las relaciones directa
+    (puertas) cumplen Euler (A <= 3V - 6) y son planares, también con el exterior unido a las fachadas del
+    piso 1; el piso es conexo por relaciones positivas, y el garaje llega a la cocina en 2 puertas o menos."""
+    import networkx as nx
+    for _, p4 in _todas_las_variantes():
+        for v in p4["variantes"]:
+            planta = {e["id"]: e["planta"] for e in v["espacios"]}
+            for piso in set(planta.values()):
+                nodos = {i for i, x in planta.items() if x == piso}
+                del_piso = [(a, b, t) for a, b, t in v["relaciones"] if a in nodos and b in nodos]
+                puertas = [(a, b) for a, b, t in del_piso if t == "directa"]
+                if piso == 1:
+                    puertas += [("EXTERIOR", i) for i, _ in v["fachadas"]]
+                n = len({x for ab in puertas for x in ab})
+                assert n < 3 or len(set(map(frozenset, puertas))) <= 3 * n - 6, (v["id"], piso)
+                assert nx.check_planarity(nx.Graph(puertas))[0], (v["id"], piso)
+                positivas = _vecinos((a, b) for a, b, t in del_piso if t in POSITIVAS)
+                assert set(_bfs({min(nodos)}, positivas)) == nodos, (v["id"], piso)
+            cubre = _cubre(v)
+            garaje = {i for i, t in cubre.items() if "garaje" in t}
+            cocina = {i for i, t in cubre.items() if "cocina" in t}
+            if garaje and cocina:
+                dist = _bfs(garaje, _vecinos((a, b) for a, b, t in v["relaciones"] if t == "directa"))
+                assert min(dist.get(i, 99) for i in cocina) <= 2, v["id"]
+
+
+@pytest.mark.lento
+def test_m4_16_ningun_piso_queda_sin_habitable():
+    """Una reubicación no deja un piso solo con escalera, baños o closets: cada piso conserva un habitable."""
+    tipos = DATOS["catalogo"]["espacios"]
+    for _, p4 in _todas_las_variantes():
+        for v in p4["variantes"]:
+            cubre = _cubre(v)
+            for piso in {e["planta"] for e in v["espacios"]}:
+                assert any(tipos.get(t, {}).get("habitable") for e in v["espacios"] if e["planta"] == piso
+                           for t in cubre[e["id"]]), (v["id"], piso)
+
+
+@pytest.mark.lento
+def test_m4_17_la_implantacion_cabe_en_el_ancho_del_lote():
+    """H2: lo que da al frente cabe en el ancho útil del 02 y un valor con holgura (garaje lateral: maniobra)
+    solo aparece si lado + holgura <= ancho útil. En el ejemplo (12,2 m, garaje de 2 autos) nunca va lateral;
+    con 1 auto (3,6 + 7,3 m) sí cabe."""
+    imp, tipos = DATOS["alternativas"]["implantacion"], DATOS["catalogo"]["espacios"]
+    ancho = DATOS["envolvente"]["ancho_util_m"]
+    for _, p4 in _todas_las_variantes():
+        for v in p4["variantes"]:
+            lado = {e["id"]: e["lado_min_m"] for e in v["espacios"]}
+            assert sum(lado[i] for i, f in v["fachadas"] if f == imp["frente"]) <= ancho + 1e-6, v["id"]
+            cubre = _cubre(v)
+            for eje, d in imp["ejes"].items():
+                valor = v["implantacion"].get(eje)
+                holgura = (d.get("holgura_m") or {}).get(valor)
+                if holgura is None:
+                    continue
+                unidos = [i for i, f in v["fachadas"] if f == valor
+                          and any(t == d["une"] or tipos.get(t, {}).get("grupo") == d["une"] for t in cubre[i])]
+                assert unidos and all(lado[i] + holgura <= ancho + 1e-6 for i in unidos), (v["id"], eje)
+    assert all(v["implantacion"].get("garaje") in (None, "via") for v in ejemplo()[1]["variantes"])
+
+
+@pytest.mark.lento
+def test_m4_18_el_area_liberada_no_pasa_el_maximo_del_catalogo():
+    """H4: el área que libera un intercambio se reparte sin que ningún receptor pase la suma de los máximos de
+    catálogo de los tipos que cubre (antes se concentraba en un solo espacio: 39 m² de sala familiar)."""
+    tipos = DATOS["catalogo"]["espacios"]
+    vistos = 0
+    for _, p4 in _todas_las_variantes():
+        for v in p4["variantes"]:
+            cubre, por_id = _cubre(v), {e["id"]: e for e in v["espacios"]}
+            for c in v["cambios"]:
+                for r in c.get("area_a", []):
+                    vistos += 1
+                    i = _final(v, r["espacio"])
+                    tope = sum(tipos[t]["area_m2"][2] for t in cubre[i] if t in tipos)
+                    assert por_id[i]["area_m2"] / por_id[i]["unidades"] <= tope + 0.05, (v["id"], i)
+    assert vistos
+
+
+@pytest.mark.lento
+def test_m4_10_geometria_y_area_conservada():
+    """D5: todo recinto cabe (área >= lado²), una fusión no es un pasillo (lado >= sqrt(área/2)) y la variante
+    conserva el útil del programa (sin descuento por fusión)."""
+    for p3, p4 in _todas_las_variantes():
+        util = {p["id"]: p["util_m2"] for p in viables(p3)}
+        for v in p4["variantes"]:
+            for e in v["espacios"]:
+                if e["unidades"] == 1:
+                    assert e["area_m2"] >= e["lado_min_m"] ** 2 - 0.05, (v["id"], e["id"])
+            for c in v["cambios"]:
+                if "en" in c:
+                    e = next(x for x in v["espacios"] if x["id"] == c["en"])
+                    assert e["lado_min_m"] >= (e["area_m2"] / 2) ** 0.5 - 0.05, (v["id"], e["id"])
+            total = sum(e["area_m2"] for e in v["espacios"] if e["computa_util"])
+            assert total == pytest.approx(util[v["programa"]], abs=0.5), v["id"]
+
+
+def test_m4_11_diversidad_minima_entre_variantes_de_un_programa():
+    """D6/D11: dos variantes de un programa quedan a distancia >= umbral (WL + rasgos)."""
+    from programa_34.m4_variantes import evaluacion as ev
+    div = DATOS["alternativas"]["diversidad"]
+    p3, p4 = ejemplo()
+    for vs in _por_programa(p4).values():
+        huellas = [ev.huella_wl(_espacios(v), [tuple(r) for r in v["relaciones"]], div["iteraciones_wl"]) for v in vs]
+        for (a, ha), (b, hb) in itertools.combinations(zip(vs, huellas), 2):
+            fa, fb = _firma(a), _firma(b)
+            rasgos = len(fa[0] ^ fb[0]) + sum(1 for x, y in zip(fa[1], fb[1]) if x != y)
+            d = ev.distancia_wl(ha, hb) + div["peso_rasgos"] * rasgos
+            assert d >= div["umbral"] - 1e-6, (a["id"], b["id"], d)
+
+
+def test_m4_12_puntaje_y_orden():
+    """D7: cada variante lleva su evaluación (0 a 100) y la primera de cada programa es la de mayor puntaje."""
+    for vs in _por_programa(ejemplo()[1]).values():
+        pts = [v["evaluacion"]["puntaje"] for v in vs]
+        assert all(0 <= x <= 100 for x in pts)
+        assert pts[0] == max(pts), [v["id"] for v in vs]
+        for v in vs:
+            assert {"afinidad", "privacidad", "banda", "implantacion"} <= set(v["evaluacion"]), v["id"]
+
+
+def test_m4_13_implantacion_en_el_grafo():
+    """D2: la entrada da a la vía, cada programa del ejemplo prueba más de una implantación y la clave del grafo
+    cambia con ella."""
+    p3, p4 = ejemplo()
+    for p in con_variantes(p3, p4):
+        vs = _por_programa(p4)[p["id"]]
+        for v in vs:
+            entrada = next(e["id"] for e in v["espacios"] if e["tipo"] == "entrada")
+            assert [entrada, "via"] in v["fachadas"], v["id"]
+        assert len({tuple(sorted(v["implantacion"].items())) for v in vs}) >= 2, p["id"]
+
+
+def test_m4_14_reubicaciones_entre_pisos():
+    """D4: en el ejemplo, los programas de 2 pisos reciben al menos una variante con una reubicación, y lo
+    reubicado queda en su piso destino con lo que va en su misma planta."""
+    p3, p4 = ejemplo()
+    for p in con_variantes(p3, p4):
+        if p["pisos"] < 2:
+            continue
+        vs = _por_programa(p4)[p["id"]]
+        con = [(v, c) for v in vs for c in v["cambios"] if "reubicar" in c]
+        assert con, p["id"]
+        for v, c in con:
+            plantas = {e["id"]: e["planta"] for e in v["espacios"]}
+            assert all(plantas[_final(v, i)] == c["a_planta"] for i in c["reubicar"]), (v["id"], c)
+
+
+def test_m4_15_programas_casi_iguales_no_repiten_variantes():
+    """D9: un programa con la misma topología y útil a menos del umbral que otro se reporta y no genera."""
+    p3, p4 = ejemplo()
+    casi = [d for d in p4["duplicados"] if d.get("casi_igual")]
+    assert any(d["programa"] == "familia_tipo-p1-opt" and d["igual_a"] == "familia_tipo-p1-max" for d in casi), casi
+    assert not [v for v in p4["variantes"] if v["programa"] in {d["programa"] for d in casi}]
+

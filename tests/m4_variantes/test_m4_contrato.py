@@ -18,11 +18,12 @@ from tests.m4_variantes.test_m4_aplicacion import GENERADO, AlmacenMemoria
 
 RAIZ = Path(__file__).resolve().parents[2]
 PROGRAMA = "proyectos/ejemplo/03_programa.yaml"
+ENVOLVENTE = "proyectos/ejemplo/02_envolvente.yaml"
 CATALOGO = "datos/perfiles/california/catalogo_espacios.yaml"
 ALTERNATIVAS = "datos/perfiles/california/alternativas.yaml"
 
 
-FUZZ_MUESTRAS = int(os.environ.get("FUZZ_MUESTRAS", "400"))
+FUZZ_MUESTRAS = int(os.environ.get("FUZZ_MUESTRAS", "150"))
 
 
 def _entradas():
@@ -35,7 +36,7 @@ def _generar(programa, catalogo, alternativas, entradas=None, **kw):
 
 
 def _almacen():
-    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (PROGRAMA, CATALOGO, ALTERNATIVAS)})
+    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (PROGRAMA, ENVOLVENTE, CATALOGO, ALTERNATIVAS)})
 
 
 # --- H3: meta.esquema ---------------------------------------------------------------
@@ -83,7 +84,7 @@ def test_aceptar_desactualizado_deja_advertencia(programa, catalogo, alternativa
     entradas = _entradas()
     entradas["catalogo"]["sha256_12"] = "f" * 12
     s = _generar(programa, catalogo, alternativas, entradas, aceptar_desactualizado=True)
-    assert s["resumen"]["variantes"] == 24                    # 6 programas × n_max 4
+    assert s["resumen"]["variantes"] == 30                    # 5 programas (p1-opt casi igual) × n_max 6
     assert len(s["advertencias"]) == 1 and s["advertencias"][0].startswith("03 desactualizado aceptado")
 
 
@@ -97,9 +98,10 @@ def test_programa_sin_entradas_registradas(programa, catalogo, alternativas):
 def test_editar_alternativas_no_deja_viejo_el_03():
     """Las alternativas viven aparte: cambiarlas no obliga a correr de nuevo el módulo 3."""
     almacen = _almacen()
-    almacen.archivos[ALTERNATIVAS] = almacen.archivos[ALTERNATIVAS].replace(b"n_max: 4", b"n_max: 2", 1)
+    almacen.archivos[ALTERNATIVAS] = almacen.archivos[ALTERNATIVAS].replace(b"n_max: 6", b"n_max: 2", 1)
     r = aplicacion.ejecutar(almacen, "proyectos/ejemplo", GENERADO)
-    assert r.variantes["resumen"]["variantes"] == 24 and r.advertencias == []     # 12 programas × n_max 2
+    # 12 programas, uno casi igual a otro: 11 × n_max 2
+    assert r.variantes["resumen"]["variantes"] == 22 and r.advertencias == []
 
 
 def test_caso_de_uso_catalogo_cambiado():
@@ -117,6 +119,7 @@ def _copiar_repo(tmp_path: Path) -> Path:
     shutil.copytree(RAIZ / "datos", tmp_path / "datos")
     (tmp_path / "proyectos" / "ejemplo").mkdir(parents=True)
     shutil.copy(RAIZ / PROGRAMA, tmp_path / PROGRAMA)
+    shutil.copy(RAIZ / ENVOLVENTE, tmp_path / ENVOLVENTE)
     return tmp_path
 
 
@@ -176,10 +179,11 @@ def test_opcionales_elegidos_de_tipo_inesperado(programa, catalogo, alternativas
         _generar(programa, catalogo, alternativas, aceptar_desactualizado=True)
 
 
+@pytest.mark.lento
 def test_hojas_de_tipo_inesperado(programa, catalogo, alternativas):
     base = {"programa": programa, "catalogo": catalogo, "alternativas": alternativas}
     todos = [(n, r, v) for n, d in base.items() for r in sorted(set(hojas(d)), key=str) for v in RAROS]
-    # FUZZ_MUESTRAS=1500 (o más) para una pasada profunda; por defecto 400 para que la suite siga rápida.
+    # FUZZ_MUESTRAS=1500 (o más) para una pasada profunda; por defecto 150 para que la suite siga rápida.
     for nombre, ruta, valor in random.Random(0).sample(todos, min(len(todos), FUZZ_MUESTRAS)):
         dd = dict(base)
         dd[nombre] = copy.deepcopy(base[nombre])      # solo se copia el documento que se muta

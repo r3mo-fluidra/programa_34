@@ -9,14 +9,8 @@ corregidos. Todo está unido a **`main`** (`4753846`, con push a GitHub el 2026-
 
 ## Ramas
 
-| Rama | Qué tiene | Remoto |
-|---|---|---|
-| `main` | Módulos 3 y 4 completos (fast-forward desde `m4-refactor`) | `origin/main` (`4753846`) |
-| `m4-variantes` | Módulo 4 como lo dejaron las tareas en la nube | igual a `origin/m4-variantes` (`684f2b6`) |
-| `m3-refactor` | Refactor del módulo 3 (`0e6791c`) | sin push |
-| `m4-refactor` | `m4-variantes` + `m3-refactor` + refactor del módulo 4 + B1–B4 + campo `alternativa` | `origin/m4-refactor` (ya unida a `main`) |
-
-Las ramas `m3-refactor`, `m4-variantes` y `m4-refactor` ya están en `main`; se pueden borrar si se quiere.
+Solo queda `main` (local y en GitHub). Las ramas de trabajo (`m3-programa`, `m3-refactor`, `m4-variantes` y
+`m4-refactor`) ya estaban unidas y se borraron el 2026-12-07; su historia sigue en `main`.
 
 ## Verificar en 1 minuto
 

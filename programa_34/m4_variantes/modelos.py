@@ -1,21 +1,16 @@
 """Modelos inmutables del módulo 4, construidos desde los dicts ya validados.
 
-Ningún modelo conoce ids de espacios: el espacio de circulación vertical se reconoce porque su `planta` es una
-tupla de pisos, y las fusiones, intercambios e implantación salen del catálogo.
+Ningún modelo conoce ids de espacios: la circulación vertical se reconoce por su `vertical` (una fila por piso
+unidas por el mismo valor, como en programa@4), y las fusiones, intercambios e implantación salen del catálogo.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-NIVELES = ("min", "opt", "max")
-_INDICE_NIVEL = {"min": 0, "opt": 1, "max": 2}
+from programa_34.comun.numeros import INDICE_NIVEL as _INDICE_NIVEL
+from programa_34.comun.numeros import NIVELES, r1  # noqa: F401  (se reexportan)
 
 EPS = 1e-6   # tolerancia para comparar áreas calculadas con coma flotante
-
-
-def r1(x: float) -> float:
-    """Redondeo a 0,1 m² como en el módulo 3 (`+ 0.0` evita el -0.0)."""
-    return round(x + 0.0, 1) + 0.0
 
 
 def pisos_de(planta) -> tuple:
@@ -41,11 +36,14 @@ class Espacio:
     tipo: str
     zona: str
     area_m2: float
-    planta: int | tuple[int, ...]   # tupla = ocupa varios pisos (circulación vertical)
+    planta: int
     lado_min_m: float
     paso: str
     computa_util: bool
     cubre: tuple = ()             # tipos cuyo papel cumple (fusión); vacío = solo su propio tipo
+    vertical: str | None = None   # filas de un mismo elemento que ocupa varios pisos (la escalera)
+    unidades: int = 1             # unidades agrupadas en el espacio (p. ej. plazas de un garaje)
+    cuenta_como: str | None = None
 
     @property
     def tipos_cubiertos(self) -> tuple:
@@ -54,7 +52,8 @@ class Espacio:
 
     @property
     def varios_pisos(self) -> bool:
-        return isinstance(self.planta, tuple)
+        """Es parte de un elemento de varios pisos (una fila por piso con el mismo `vertical`)."""
+        return self.vertical is not None
 
     @property
     def pisos(self) -> tuple:
@@ -95,6 +94,7 @@ class TipoCatalogo:
     misma_planta_que: str | None
     requiere: tuple[str, ...]
     computa_util: bool
+    cuenta_como: str | None = None
 
     def area(self, nivel: str) -> float:
         return self.area_m2[_INDICE_NIVEL[nivel]]
@@ -138,14 +138,18 @@ class Catalogo:
     alternativas: Alternativas
 
 
-def _planta(valor) -> int | tuple[int, ...]:
-    return tuple(valor) if isinstance(valor, list) else valor
-
-
 def espacio_desde_dict(d: dict) -> Espacio:
     return Espacio(id=d["id"], tipo=d["tipo"], zona=d["zona"], area_m2=float(d["area_m2"]),
-                   planta=_planta(d["planta"]), lado_min_m=float(d["lado_min_m"]), paso=d["paso"],
-                   computa_util=bool(d["computa_util"]))
+                   planta=int(d["planta"]), lado_min_m=float(d["lado_min_m"]), paso=d["paso"],
+                   computa_util=bool(d["computa_util"]), vertical=d.get("vertical"),
+                   unidades=int(d.get("unidades", 1)), cuenta_como=d.get("cuenta_como"))
+
+
+def espacio_a_dict(e: Espacio) -> dict:
+    """La fila de un espacio con la misma forma que en 03_programa.yaml (programa@4)."""
+    return {"id": e.id, "tipo": e.tipo, "zona": e.zona, "area_m2": r1(e.area_m2), "planta": e.planta,
+            "vertical": e.vertical, "unidades": e.unidades, "lado_min_m": e.lado_min_m, "paso": e.paso,
+            "computa_util": e.computa_util, "cuenta_como": e.cuenta_como}
 
 
 def programa_desde_dict(d: dict) -> Programa:
@@ -170,7 +174,8 @@ def catalogo_desde_dict(d: dict, alt: dict) -> Catalogo:
                                   lado_min_m=float(e["lado_min_m"]), paso=e["paso"], planta=e.get("planta"),
                                   misma_planta_que=e.get("misma_planta_que"),
                                   requiere=tuple(e.get("requiere") or []),
-                                  computa_util=bool(e.get("computa_util", True)))
+                                  computa_util=bool(e.get("computa_util", True)),
+                                  cuenta_como=e.get("cuenta_como"))
     orden = tuple((a, b, rel) for a, b, rel in d.get("relaciones") or [] if rel != "nula")
     alternativas = Alternativas(
         n_max=int(alt["n_max"]),

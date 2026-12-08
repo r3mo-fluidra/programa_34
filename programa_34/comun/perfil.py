@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from programa_34.comun.almacen import Almacen
+from programa_34.comun.almacen import Almacen, NoExiste
 from programa_34.comun.errores import ErrorValidacion, Falla
 
 PATRON_PERFIL = re.compile(r"[a-z0-9_-]+")
@@ -26,8 +26,17 @@ def ruta_perfil(perfil: str, nombre: str) -> str:
     return f"datos/perfiles/{perfil}/{nombre}"
 
 
-def exigir_archivos(almacen: Almacen, rutas: list, esperado: str) -> None:
-    """ErrorValidacion con una falla por cada ruta que no existe en el almacén."""
-    faltan = [Falla(r, "(archivo)", esperado) for r in rutas if not almacen.existe(r)]
+def leer_archivos(almacen: Almacen, rutas: dict, esperado: str) -> dict:
+    """{nombre: bytes} leyendo cada ruta una sola vez (un GET en S3, sin HEAD previo).
+
+    Las que no existen se juntan en un solo ErrorValidacion, una falla por ruta, con `esperado`.
+    """
+    crudos, faltan = {}, []
+    for nombre, ruta in rutas.items():
+        try:
+            crudos[nombre] = almacen.leer(ruta)
+        except NoExiste:
+            faltan.append(Falla(ruta, "(archivo)", esperado))
     if faltan:
         raise ErrorValidacion(faltan)
+    return crudos

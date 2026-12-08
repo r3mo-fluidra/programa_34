@@ -5,6 +5,10 @@ import yaml
 
 from programa_34.comun.errores import ErrorValidacion, Falla
 
+# libyaml (C) cuando está instalado: unas 5-8 veces más rápido y con la misma salida; si no, Python puro.
+_Cargador = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+_BaseVolcador = getattr(yaml, "CSafeDumper", yaml.SafeDumper)
+
 
 def cargar(texto: bytes | str, archivo: str = "(yaml)"):
     """Parsea YAML con el cargador seguro.
@@ -15,7 +19,7 @@ def cargar(texto: bytes | str, archivo: str = "(yaml)"):
     try:
         if isinstance(texto, bytes):
             texto = texto.decode("utf-8")
-        return yaml.safe_load(texto)
+        return yaml.load(texto, Loader=_Cargador)
     except UnicodeDecodeError as e:
         raise ErrorValidacion([Falla(archivo, "(codificación)", "texto UTF-8", str(e))]) from None
     except yaml.YAMLError as e:
@@ -37,7 +41,7 @@ def _es_fila(valor) -> bool:
     return False
 
 
-class _Volcador(yaml.SafeDumper):
+class _Volcador(_BaseVolcador):
     def ignore_aliases(self, data):  # nunca anclas
         return True
 

@@ -1,8 +1,8 @@
 # Módulo 3 — Programa → `03_programa.yaml`
 
 **Entradas:** `00_brief.yaml` (`brief@3`: `perfil` y `tope_construida_m2`, que reemplaza a
-`presupuesto_construida_m2` del PDF; es un tope de área, no dinero), `02_envolvente.yaml`,
-`02_envolvente.yaml` (`envolvente@1`), `datos/perfiles/<perfil>/catalogo_espacios.yaml` (`catalogo@3`) y
+`presupuesto_construida_m2` del PDF; es un tope de área, no dinero), `02_envolvente.yaml`
+(`envolvente@1`), `datos/perfiles/<perfil>/catalogo_espacios.yaml` (`catalogo@4`) y
 `datos/perfiles/<perfil>/factores.yaml` (`factores@1`), donde `<perfil>` sale del campo `perfil` del brief.
 Cada entrada debe declarar en `meta.esquema` exactamente esa versión (`programa_34/comun/esquemas.py`), y el
 catálogo y los factores deben declarar el mismo `perfil` que el brief.
@@ -51,7 +51,7 @@ Tres capas, de afuera hacia adentro:
 | `mochila.py` | Opcionales: búsqueda completa o en haz (crítica 5) |
 | `reparto.py` | Reparto del sobrante con fracción común t (crítica 6) |
 | `motor.py` | `preparar_grupo` (lo común a los 3 niveles de un brief × pisos), `resolver_nivel`, `resolver_grupo` (unidad paralelizable), `calcular` y `generar_programa` (todo el archivo) |
-| `salida.py` | Serialización al esquema `programa@3` |
+| `salida.py` | Serialización al esquema `programa@4` |
 | `recalibrar.py` | `recalibrar(factores, mediciones, fecha) -> dict` (crítica 4), pura; la usa el módulo 7 |
 
 El código no conoce ids de espacios: la escalera se reconoce por `planta: todas`, el garaje por
@@ -67,7 +67,10 @@ El código no conoce ids de espacios: la escalera se reconoce por `planta: todas
 4. Elegibles del nivel: núcleo + opcionales activos con prioridad >= `umbral_prioridad[nivel]`.
 5. Forma: si un espacio del núcleo no cabe en el ancho, el caso no es viable (`geometría: ...`);
    un opcional se descarta con advertencia.
-6. Banda: min = núcleo con áreas mínimas; opt y max = elegibles con las áreas del nivel.
+6. Banda: min = núcleo con áreas mínimas; opt y max = elegibles con las áreas del nivel. Un grupo con
+   `parametros.max_por_grupo` (estar: 2) deja entrar como mucho ese número de tipos, contando el núcleo:
+   quedan los de mayor prioridad. `nucleo` puede ser una condición `{campo, min?, max?}` del brief (la sala
+   es núcleo solo sin hijos; con hijos el estar del núcleo es la sala familiar).
    La escalera cuenta siempre su área mínima en cada piso; lo no útil queda fuera.
 7. Plantas: `todas` → `baja` → `alta` → `misma_planta_que` → `cualquiera`, de mayor a menor área
    mínima. `alta` intenta el piso superior y baja si no cabe. `cualquiera` va al piso con mayor suma
@@ -81,14 +84,17 @@ El código no conoce ids de espacios: la escalera se reconoce por `planta: todas
 9. Reparto: t = min(1, t de cada piso, t de los topes); área = min + t·(nivel − min), redondeada
    hacia abajo a 0,1 m², devolviendo el residuo en pasos de 0,1 a los de mayor resto sin pasar el
    área exacta del piso. Lo no útil toma el área de su nivel; la escalera, su mínimo por piso.
+   Si el caso no llega a su banda (lo limita el lote o el brief), se resuelve otra vez con lo no útil en
+   su área mínima: el garaje cede área antes que lo habitable. Si aun así no llega, se agrega la advertencia
+   `alcance N % de la banda <nivel>: limitado por <huella | FAR | tope del brief>; quedan fuera X m² útiles`.
 10. Topes: útil del lote = `area_construible_m2` × factor (restando antes lo no útil si
     `parqueadero_cuenta_ic`); útil del brief = (`tope_construida_m2` − no útil) × factor.
 
-## Salida (`programa@3`)
+## Salida (`programa@4`)
 
 ```yaml
 # Salida del módulo 3. No editar a mano: ...
-meta: {esquema: programa@3, modulo: 3, generado, entradas: {brief, envolvente, catalogo, factores: {archivo, sha256_12}}}
+meta: {esquema: programa@4, modulo: 3, generado, entradas: {brief, envolvente, catalogo, factores: {archivo, sha256_12}}}
 perfil: california
 factibilidad:                    # resumen, una fila por caso
 - {brief, pisos, nivel, viable, util_m2, construida_m2, motivo}
@@ -109,12 +115,15 @@ programas:
                                  # parqueadero_cuenta_ic es false; sin la escalera si escalera_cuenta_ic es false
   alcance_banda_pct              # util / banda del nivel × 100
   plantas: {1: {util_m2, no_util_m2, capacidad_util_m2}, ...}
-  espacios:                      # una fila por unidad, id <tipo>_<n>
-  - {id, tipo, zona, area_m2, planta, lado_min_m, paso, computa_util, cuenta_como}
-  - {id: escalera_1, ..., area_por_piso_m2: 5.5, area_m2: 11.0, planta: [1, 2], ...}
-  relaciones:                    # pares de unidades con relación distinta de nula
+  espacios:                      # todas las filas con la misma forma; planta es siempre un piso
+  - {id, tipo, zona, area_m2, planta, vertical: null, unidades: 1, lado_min_m, paso, computa_util, cuenta_como}
+  - {id: garaje_1, ..., area_m2: 40.0, unidades: 2, ...}          # agrupar: true -> una fila (área × unidades)
+  - {id: escalera_1_p1, ..., area_m2: 5.5, planta: 1, vertical: escalera_1, ...}   # una fila por piso
+  - {id: escalera_1_p2, ..., area_m2: 5.5, planta: 2, vertical: escalera_1, ...}
+  relaciones:                    # mismo piso (o el mismo vertical, directa), relación distinta de nula
   - [sala_1, comedor_1, directa]
-  advertencias: []               # parqueaderos_min, núcleo excluido, monotonía, geometría, forzar
+  - [escalera_1_p1, escalera_1_p2, directa]
+  advertencias: []               # alcance, parqueaderos_min, núcleo excluido, monotonía, geometría, forzar
 ```
 
 ## Pruebas

@@ -65,7 +65,14 @@ def generar_variantes(programa_yaml: dict, catalogo: dict, alternativas: dict, g
     if not programas:
         advertencias.append(sin_viables(programa_yaml))
     resultado = generar(programas, cat, clave)
+    advertencias += sin_variedad(resultado)
     return salida.construir(programa_yaml["perfil"], len(programas), resultado, generado, entradas, advertencias)
+
+
+def sin_variedad(resultado: Resultado) -> list[str]:
+    """Una advertencia por programa que solo recibe su grafo base (ninguna alternativa le aplica)."""
+    return [f"{p.id} sin variedad: solo el grafo base (ninguna alternativa de alternativas.yaml le aplica)"
+            for p, elegidos in resultado.elegidas if len({c.alternativas for c in elegidos}) < 2]
 
 
 def sin_viables(programa_yaml: dict, max_motivos: int = 5) -> str:

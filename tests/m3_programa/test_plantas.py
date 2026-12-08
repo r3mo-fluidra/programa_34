@@ -25,7 +25,7 @@ def test_dos_pisos(brief, envolvente, catalogo, factores):
     assert a.piso_de["bano_principal"] == a.piso_de["dorm_principal"] == 2
     assert a.piso_de["escalera"] == (1, 2)
     assert a.no_util_m2 == {1: 36.0, 2: 0.0}
-    assert a.util_m2[1] + a.util_m2[2] == pytest.approx(93.3)
+    assert a.util_m2[1] + a.util_m2[2] == pytest.approx(103.5)
 
 
 def test_vestier_con_dorm_principal(brief, envolvente, catalogo, factores):

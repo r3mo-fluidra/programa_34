@@ -3,26 +3,13 @@ from pathlib import Path
 
 import pytest
 
+from programa_34.comun.almacen import AlmacenMemoria
 from programa_34.comun.errores import ErrorValidacion
 from programa_34.m3_programa import __main__ as cli
 from programa_34.m3_programa import aplicacion
 from tests.m3_programa.conftest import ARCHIVOS, RAIZ
 
 GENERADO = "2026-12-07T00:00:00Z"
-
-
-class AlmacenMemoria:
-    def __init__(self, archivos: dict):
-        self.archivos = dict(archivos)
-
-    def leer(self, ruta: str) -> bytes:
-        return self.archivos[ruta]
-
-    def existe(self, ruta: str) -> bool:
-        return ruta in self.archivos
-
-    def escribir(self, ruta: str, datos: bytes) -> None:
-        self.archivos[ruta] = datos
 
 
 def _almacen() -> AlmacenMemoria:

@@ -35,8 +35,8 @@ def test_redondeo_y_etiqueta(programa):
     assert area_redondeada(18.25, PASO) == 18.5
     assert area_redondeada(18.6, PASO) == 18.5
     p2 = modelos.programa_desde_dict(programa_por_id(programa, "p2-opt"))
-    multi = next(e for e in p2.espacios if e.varios_pisos)
-    assert etiqueta(multi, PASO).endswith("|11.0|1-2")
+    escalera = [e for e in p2.espacios if e.varios_pisos]         # programa@4: una fila por piso
+    assert [etiqueta(e, PASO).split("|", 1)[1] for e in escalera] == ["5.5|1", "5.5|2"]
     assert all(etiqueta(e, PASO).count("|") == 2 for e in p2.espacios)
 
 

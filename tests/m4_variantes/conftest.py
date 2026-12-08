@@ -1,4 +1,10 @@
-"""Fixtures del módulo 4: el programa del ejemplo, el catálogo y las alternativas, como dicts (copias nuevas)."""
+"""Fixtures del módulo 4: el programa del ejemplo, el catálogo y las alternativas, como dicts (copias nuevas).
+
+- `programa`: el 03 del ejemplo con solo el brief familia_tipo (6 programas: 2 pisos × 3 niveles).
+- `alternativas`: alternativas.yaml del perfil, tal cual (las que usa el motor de verdad).
+- `alternativas_simples`: alternativas fijas para probar mecanismos (dos fusiones disjuntas que se pueden
+  combinar y un par de intercambios); no cambian cuando se recalibra el perfil.
+"""
 import copy
 from pathlib import Path
 
@@ -15,6 +21,8 @@ def _leer(ruta: Path):
 
 
 _PROGRAMA = _leer(PROYECTO / "03_programa.yaml")
+_PROGRAMA["programas"] = [p for p in _PROGRAMA["programas"] if p["brief"] == "familia_tipo"]
+_PROGRAMA["factibilidad"] = [f for f in _PROGRAMA["factibilidad"] if f["brief"] == "familia_tipo"]
 _CATALOGO = _leer(RAIZ / "datos" / "perfiles" / _PROGRAMA["perfil"] / "catalogo_espacios.yaml")
 _ALTERNATIVAS = _leer(RAIZ / "datos" / "perfiles" / _PROGRAMA["perfil"] / "alternativas.yaml")
 
@@ -38,6 +46,27 @@ def catalogo():
 @pytest.fixture
 def alternativas():
     return copy.deepcopy(_ALTERNATIVAS)
+
+
+_SIMPLES = {
+    "meta": {"esquema": "alternativas@1", "modulo": None, "generado": "2026-12-08", "entradas": {}},
+    "perfil": _PROGRAMA["perfil"],
+    "n_max": 4,
+    "redondeo_area_hash_m2": 0.5,
+    "fusiones": [
+        {"id": "great_room", "tipos": ["cocina", "sala_familiar"], "en": "great_room", "zona": "social",
+         "lado_min_m": 3.4, "paso": "atravesable"},
+        {"id": "sala_comedor", "tipos": ["sala", "comedor"], "en": "sala_comedor", "zona": "social",
+         "lado_min_m": 3.4, "paso": "atravesable"},
+    ],
+    "intercambios": [{"de": "estudio", "a": "dorm_huespedes"}, {"de": "dorm_huespedes", "a": "estudio"}],
+    "implantacion": {"social_hacia": ["via", "fondo"], "escalera": ["frontal", "central", "lateral"]},
+}
+
+
+@pytest.fixture
+def alternativas_simples():
+    return copy.deepcopy(_SIMPLES)
 
 
 @pytest.fixture

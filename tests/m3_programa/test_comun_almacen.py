@@ -1,3 +1,6 @@
+import pytest
+
+
 from programa_34.comun.almacen import AlmacenLocal, unir
 from programa_34.comun.meta import entradas_desde, sha256_12
 
@@ -18,3 +21,14 @@ def test_almacen_local(tmp_path):
 def test_entradas_desde():
     e = entradas_desde({"brief": "p/00.yaml"}, {"brief": b"abc"})
     assert e == {"brief": {"archivo": "p/00.yaml", "sha256_12": sha256_12(b"abc")}}
+
+
+def test_leer_lo_que_no_existe_lanza_no_existe(tmp_path):
+    from programa_34.comun.almacen import AlmacenLocal, AlmacenMemoria, NoExiste
+    for a in (AlmacenLocal(tmp_path), AlmacenMemoria()):
+        with pytest.raises(NoExiste) as e:
+            a.leer("falta.yaml")
+        assert e.value.ruta == "falta.yaml"
+    (tmp_path / "carpeta").mkdir()
+    with pytest.raises(NoExiste):
+        AlmacenLocal(tmp_path).leer("carpeta")

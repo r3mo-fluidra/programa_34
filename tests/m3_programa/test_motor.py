@@ -14,15 +14,17 @@ from tests.m3_programa.conftest import ARCHIVOS, RAIZ
 GENERADO = "2026-12-07T00:00:00Z"
 ENTRADAS = {k: {"archivo": v, "sha256_12": "000000000000"} for k, v in ARCHIVOS.items()}
 
-# Caso: (útil, garaje, construida, FAR sin garaje) — tabla del handoff
+# Caso de familia_tipo: (útil, garaje, construida, FAR sin garaje) — catálogo de la meta v1 (doc/meta_v1.md).
+# Con 1 piso, opt y max los limita la huella: el garaje baja a su mínimo (36 m²) y queda una advertencia de alcance.
 ESPERADOS = {
-    (1, "min"): (80.5, 36.0, 134.2, 98.2),
-    (1, "opt"): (125.2, 40.0, 192.7, 152.7),
-    (1, "max"): (132.0, 48.0, 209.0, 161.0),
-    (2, "min"): (93.3, 36.0, 153.4, 117.4),
-    (2, "opt"): (136.2, 40.0, 211.3, 171.3),
-    (2, "max"): (206.9, 48.0, 308.3, 260.3),
+    (1, "min"): (90.7, 36.0, 146.6, 110.6),
+    (1, "opt"): (141.8, 36.0, 208.9, 172.9),
+    (1, "max"): (141.8, 36.0, 208.9, 172.9),
+    (2, "min"): (103.5, 36.0, 166.2, 130.2),
+    (2, "opt"): (155.0, 40.0, 235.0, 195.0),
+    (2, "max"): (214.9, 48.0, 318.3, 270.3),
 }
+LIMITADOS = {(1, "opt"), (1, "max")}
 
 
 def _generar(brief, envolvente, catalogo, factores):
@@ -44,7 +46,9 @@ def test_valores_esperados_del_ejemplo(brief, envolvente, catalogo, factores, pi
     assert p["computable_m2"] == pytest.approx(far, abs=0.1)
     assert p["computable_m2"] <= 278.7                     # area_construible_m2 del lote
     assert p["metodo_seleccion"] == "completa"
-    assert p["advertencias"] == []
+    avisos = [a for a in p["advertencias"] if not a.startswith("alcance")]
+    assert avisos == []
+    assert (len(p["advertencias"]) == 1) == ((pisos, nivel) in LIMITADOS)
     # la suma de los espacios útiles coincide con el útil del programa y de las plantas
     suma = sum(e["area_m2"] for e in p["espacios"] if e["computa_util"])
     assert suma == pytest.approx(p["util_m2"], abs=1e-6)
@@ -55,21 +59,23 @@ def test_valores_esperados_del_ejemplo(brief, envolvente, catalogo, factores, pi
 
 def test_esquema_y_escalera(brief, envolvente, catalogo, factores):
     s = _generar(brief, envolvente, catalogo, factores)
-    assert s["meta"]["esquema"] == "programa@3" and s["meta"]["modulo"] == 3
+    assert s["meta"]["esquema"] == "programa@4" and s["meta"]["modulo"] == 3
     assert s["perfil"] == "california"
-    assert len(s["factibilidad"]) == 6
+    assert len(s["factibilidad"]) == 12                    # 2 briefs × 2 pisos × 3 niveles
     p1 = _programa(s, 1, "max")
-    assert p1["fraccion_reparto"] == pytest.approx(0.385, abs=0.001)
-    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 18.6
-    assert not any(isinstance(e["planta"], list) for e in p1["espacios"])
+    assert p1["fraccion_reparto"] == pytest.approx(0.265, abs=0.001)
+    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 17.2
+    assert all(e["vertical"] is None for e in p1["espacios"])
     p2 = _programa(s, 2, "min")
-    esc = [e for e in p2["espacios"] if isinstance(e["planta"], list)]
-    assert len(esc) == 1 and esc[0]["area_por_piso_m2"] == 5.5 and esc[0]["area_m2"] == 11.0
-    assert esc[0]["planta"] == [1, 2]
+    esc = [e for e in p2["espacios"] if e["vertical"] is not None]
+    assert [(e["id"], e["planta"], e["area_m2"]) for e in esc] == [("escalera_1_p1", 1, 5.5), ("escalera_1_p2", 2, 5.5)]
+    assert ["escalera_1_p1", "escalera_1_p2", "directa"] in p2["relaciones"]
     ids = [e["id"] for e in p2["espacios"]]
     assert len(ids) == len(set(ids))
-    assert all(re.fullmatch(r"[a-z_]+_\d+", i) for i in ids)
-    assert {"dorm_1", "dorm_2", "garaje_1", "garaje_2"} <= set(ids)
+    assert all(re.fullmatch(r"[a-z_]+_\d+(_p\d+)?", i) for i in ids)
+    assert {"dorm_1", "dorm_2", "garaje_1"} <= set(ids) and "garaje_2" not in ids
+    garaje = next(e for e in p2["espacios"] if e["id"] == "garaje_1")
+    assert garaje["unidades"] == 2 and garaje["area_m2"] == 36.0
 
 
 def test_determinista_y_puro(brief, envolvente, catalogo, factores):
@@ -121,9 +127,7 @@ def test_cli_dos_corridas_bytes_identicos(tmp_path, capsys):
 def test_cli_junta_errores(tmp_path, capsys):
     raiz = _copiar_repo(tmp_path)
     ruta = raiz / "datos" / "perfiles" / "california" / "catalogo_espacios.yaml"
-    texto = ruta.read_text(encoding="utf-8").replace("paso: atravesable, planta: baja, nucleo: true, cantidad: 1, "
-                                                     "requiere: [], prioridad: 10", "paso: volando, planta: baja, "
-                                                     "nucleo: true, cantidad: 1, requiere: [], prioridad: 10", 1)
+    texto = re.sub(r"(?m)^(  sala: .*?)paso: atravesable", r"\1paso: volando", ruta.read_text(encoding="utf-8"), count=1)
     ruta.write_text(texto, encoding="utf-8")
     codigo = cli.main([str(raiz / "proyectos" / "ejemplo"), "--raiz", str(raiz), "--generado", GENERADO])
     assert codigo == 2
@@ -160,10 +164,13 @@ def test_pisos_huella_chica_rechaza_dos_pisos(brief, envolvente, catalogo, facto
 
 
 def test_tope_del_brief(brief, envolvente, catalogo, factores):
-    brief["briefs"][0]["tope_construida_m2"] = 250.0          # (250 − 48 de garaje) × 0.795 = 160.6 útiles en 2 pisos
+    # el tope limita: el garaje baja a su mínimo (36 m²) y (250 − 36) × 0.795 = 170.1 útiles en 2 pisos
+    brief["briefs"][0]["tope_construida_m2"] = 250.0
     s = _generar(brief, envolvente, catalogo, factores)
     p = _programa(s, 2, "max")
-    assert p["viable"] and p["tope_util_m2"] == pytest.approx(160.6, abs=0.1)
+    assert p["viable"] and p["tope_util_m2"] == pytest.approx(170.1, abs=0.1)
+    assert p["no_util_m2"] == 36.0
+    assert any(a.startswith("alcance") and "tope del brief" in a for a in p["advertencias"])
     assert p["util_m2"] <= p["tope_util_m2"]
     assert p["construida_m2"] <= 250.0 + 0.1                # el garaje ya no deja pasar el tope
 

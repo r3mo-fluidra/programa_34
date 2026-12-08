@@ -30,7 +30,7 @@ def _imprimir_resumen(resultado: dict) -> None:
           f"descartadas {r['descartadas']}")
 
 
-def ejecutar(proyecto: Path, raiz: Path, generado: str | None = None, aceptar_desactualizado: bool = False) -> Path:
+def ejecutar_en_disco(proyecto: Path, raiz: Path, generado: str | None = None, aceptar_desactualizado: bool = False) -> Path:
     """Genera las variantes del proyecto, imprime el resumen (y los avisos en stderr) y devuelve la ruta escrita."""
     r = aplicacion.ejecutar(AlmacenLocal(raiz), ruta_proyecto(proyecto, raiz), generado or ahora(),
                             aceptar_desactualizado)
@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="generar aunque 03_programa.yaml se haya hecho con otro catálogo (queda como aviso)")
     args = parser.parse_args(argv)
     try:
-        destino = ejecutar(Path(args.proyecto), Path(args.raiz), args.generado, args.aceptar_desactualizado)
+        destino = ejecutar_en_disco(Path(args.proyecto), Path(args.raiz), args.generado, args.aceptar_desactualizado)
     except ErrorValidacion as e:
         print(e, file=sys.stderr)
         return 2

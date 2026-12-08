@@ -254,17 +254,19 @@ def _espacio_intercambiado(viejo: Espacio, intercambio, programa, catalogo) -> E
     factor = viejo.area_m2 / catalogo.tipos[intercambio.de].area(programa.nivel)
     return Espacio(id=f"{intercambio.a}_1", tipo=intercambio.a, zona=tipo_nuevo.zona,
                    area_m2=r1(tipo_nuevo.area(programa.nivel) * factor), planta=viejo.planta,
-                   lado_min_m=tipo_nuevo.lado_min_m, paso=tipo_nuevo.paso, computa_util=tipo_nuevo.computa_util)
+                   lado_min_m=tipo_nuevo.lado_min_m, paso=tipo_nuevo.paso, computa_util=tipo_nuevo.computa_util,
+                   cuenta_como=tipo_nuevo.cuenta_como)
 
 
 def _relaciones_intercambio(estado: Estado, viejo: Espacio, nuevo: Espacio, espacios: tuple, catalogo) -> tuple:
-    """Fuera las del viejo; las del nuevo salen del catálogo, con todas las unidades del vecino."""
+    """Fuera las del viejo; las del nuevo salen del catálogo, con las unidades del vecino en su mismo piso
+    (como en programa@4: entre pisos solo se relacionan las filas de un mismo `vertical`)."""
     relaciones = [(a, b, r) for a, b, r in estado.relaciones if viejo.id not in (a, b)]
     for a, b, rel in catalogo.relaciones_orden:
         if nuevo.tipo not in (a, b):
             continue
         otro = b if a == nuevo.tipo else a
-        relaciones += [(nuevo.id, e.id, rel) for e in espacios if e.tipo == otro]
+        relaciones += [(nuevo.id, e.id, rel) for e in espacios if e.tipo == otro and e.planta == nuevo.planta]
     return tuple(relaciones)
 
 

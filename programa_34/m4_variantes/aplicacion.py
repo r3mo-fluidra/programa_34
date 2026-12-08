@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from programa_34.comun.almacen import Almacen, normalizar, unir
 from programa_34.comun.meta import entradas_desde
-from programa_34.comun.perfil import exigir_archivos, perfil_de, ruta_perfil
+from programa_34.comun.perfil import leer_archivos, perfil_de, ruta_perfil
 from programa_34.comun.yaml_io import cargar
 from programa_34.m4_variantes.motor import generar_variantes
 from programa_34.m4_variantes.salida import a_yaml
@@ -37,15 +37,13 @@ def ejecutar(almacen: Almacen, proyecto: str, generado: str, aceptar_desactualiz
     """
     proyecto = normalizar(proyecto)
     rutas = {"programa": unir(proyecto, ENTRADA)}
-    exigir_archivos(almacen, [rutas["programa"]], "que exista (correr antes el módulo 3)")
-    crudos = {"programa": almacen.leer(rutas["programa"])}
+    crudos = leer_archivos(almacen, rutas, "que exista (correr antes el módulo 3)")
     datos = {"programa": cargar(crudos["programa"], rutas["programa"])}
     perfil = perfil_de(datos["programa"], rutas["programa"])
-    rutas.update({k: ruta_perfil(perfil, nombre) for k, nombre in ENTRADAS_PERFIL.items()})
-    exigir_archivos(almacen, [rutas[k] for k in ENTRADAS_PERFIL], f"que exista para el perfil '{perfil}'")
-    for k in ENTRADAS_PERFIL:
-        crudos[k] = almacen.leer(rutas[k])
-        datos[k] = cargar(crudos[k], rutas[k])
+    del_perfil = {k: ruta_perfil(perfil, nombre) for k, nombre in ENTRADAS_PERFIL.items()}
+    rutas.update(del_perfil)
+    crudos.update(leer_archivos(almacen, del_perfil, f"que exista para el perfil '{perfil}'"))
+    datos.update({k: cargar(crudos[k], rutas[k]) for k in del_perfil})
     variantes = generar_variantes(datos["programa"], datos["catalogo"], datos["alternativas"], generado,
                                   entradas_desde(rutas, crudos), aceptar_desactualizado=aceptar_desactualizado)
     destino = unir(proyecto, SALIDA)

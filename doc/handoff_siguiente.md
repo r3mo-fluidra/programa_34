@@ -4,8 +4,9 @@ Fecha: 2026-12-08. **Leer esto primero.** Los detalles están en los documentos 
 
 ## Estado en una línea
 
-Los módulos 3 (Programa) y 4 (Variantes) están completos, optimizados, modularizados y con los bugs B1–B4
-corregidos. Todo está unido a **`main`** (`4753846`, con push a GitHub el 2026-12-07).
+Los módulos 3 (Programa) y 4 (Variantes) están completos y cumplen la **meta v1** (`doc/meta_v1.md`,
+verificada por `tests/meta/`). El trabajo de la meta v1 está en la rama **`meta-v1`**, sin commit hasta que el
+usuario lo revise; `contrato-robusto` (`45b56bc`) ya tiene push, sin PR.
 
 ## Ramas
 
@@ -18,10 +19,24 @@ Solo queda `main` (local y en GitHub). Las ramas de trabajo (`m3-programa`, `m3-
 git switch main && git pull
 source .venv/bin/activate                 # el venv es 3.11; el proyecto pide 3.12
 pip install -r requirements.txt           # pyyaml, pytest, networkx==3.6.1
-python -m pytest -q                       # 246 passed
-python -m programa_34.m3_programa proyectos/ejemplo   # 6 programas viables
-python -m programa_34.m4_variantes proyectos/ejemplo  # 80 candidatos, 24 variantes
+python -m pytest -q                       # 267 passed
+python -m programa_34.m3_programa proyectos/ejemplo   # 12 programas viables (2 briefs)
+python -m programa_34.m4_variantes proyectos/ejemplo  # 368 candidatos, 46 variantes
 ```
+
+## Meta v1 (2026-12-08, rama `meta-v1`, sin commit)
+
+Un crítico de arquitectura puntuó las salidas (m3 6,5; m4 5). Se fijó una meta verificable (m3 ≥ 9, m4 ≥ 8,5;
+criterios M3-1…M3-8 y M4-1…M4-6 en `doc/meta_v1.md`) y se implementó por etapas:
+
+- **Contratos:** `catalogo@4`, `programa@4`, `variantes@3`. Filas uniformes (`vertical`, `unidades`); la escalera
+  es una fila por piso; un solo garaje (`agrupar`); relaciones solo de mismo piso o del mismo vertical.
+- **Módulo 3:** lo no útil cede área primero cuando el lote limita; advertencia de alcance con causa y m²;
+  `nucleo` condicional (sala o sala familiar según hijos); `max_por_grupo` (≤ 2 estares).
+- **Módulo 4:** variantes autocontenidas (`espacios` y `relaciones`); una variante por grafo distinto;
+  `sin_variedad`; precedencia de relaciones en fusiones; un solo validador de catálogo (`comun/catalogo.py`).
+- **Datos:** catálogo y alternativas de California revisados (tipologías reales, cocina social, núcleo con
+  despensa, closets y mudroom); `00_brief.yaml` de ejemplo con dos briefs (familia y pareja con teletrabajo).
 
 ## Lo que cambió el 2026-12-08 (rama `contrato-robusto`, sin commit hasta que el usuario lo revise)
 

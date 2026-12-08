@@ -17,10 +17,10 @@ def _caso(brief, envolvente, catalogo, factores, pisos, nivel):
 
 
 @pytest.mark.parametrize("pisos,nivel,esperados", [
-    (1, "opt", {"sala_familiar", "vestier", "medio_bano"}),
-    (1, "max", {"sala_familiar", "vestier", "medio_bano", "despensa", "closet_abrigos", "closet_blancos"}),
-    (2, "opt", {"sala_familiar", "vestier"}),
-    (2, "max", {"sala_familiar", "vestier", "loft", "despensa", "closet_abrigos", "closet_blancos"}),
+    (1, "opt", {"sala", "vestier", "medio_bano"}),
+    (1, "max", {"sala", "vestier", "medio_bano", "dorm_huespedes"}),
+    (2, "opt", {"sala", "vestier"}),
+    (2, "max", {"sala", "vestier", "dorm_huespedes"}),       # sin loft: estar ya tiene 2 (max_por_grupo)
 ])
 def test_completa_y_haz_coinciden_en_el_ejemplo(brief, envolvente, catalogo, factores, pisos, nivel, esperados):
     cat, sel, cands, fac_fn = _caso(brief, envolvente, catalogo, factores, pisos, nivel)

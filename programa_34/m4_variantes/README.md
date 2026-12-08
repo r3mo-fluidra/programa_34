@@ -1,7 +1,7 @@
 # Módulo 4 — Variantes → `04_variantes.yaml`
 
-**Entradas:** `proyectos/<id>/03_programa.yaml` (`programa@3` con `meta.modulo: 3`; solo los programas con
-`viable: true`), `datos/perfiles/<perfil>/catalogo_espacios.yaml` (`catalogo@3`: `espacios` y `relaciones`) y
+**Entradas:** `proyectos/<id>/03_programa.yaml` (`programa@4` con `meta.modulo: 3`; solo los programas con
+`viable: true`), `datos/perfiles/<perfil>/catalogo_espacios.yaml` (`catalogo@4`: `espacios` y `relaciones`; el mismo validador que usa el módulo 3, en `comun/catalogo.py`) y
 `datos/perfiles/<perfil>/alternativas.yaml` (`alternativas@1`: `n_max`, `redondeo_area_hash_m2`, `fusiones`,
 `intercambios`, `implantacion`), donde `<perfil>` sale del campo `perfil` del 03.
 
@@ -33,12 +33,15 @@ python -m pytest tests/m4_variantes
 ## Pasos
 
 1. **Programas idénticos:** grafo no dirigido del programa (nodo = `"<tipo>|<área redondeada a 0,5>|<planta>"`,
-   la escalera con planta `"1-2"`; arista = `relacion`). Clave = `weisfeiler_lehman_graph_hash` recortado a 12;
+   las filas de un mismo `vertical` (la escalera por piso) se juntan en un nodo con planta `"1-2"`; arista = `relacion`). Clave = `weisfeiler_lehman_graph_hash` recortado a 12;
    si dos claves coinciden se confirma con `is_isomorphic`. Queda el de mayor puntaje (empate: id menor).
 2. **Alternativas:** fusiones (contraen nodos, suman áreas, unen relaciones; D1, D2, D3) e intercambios
    (área de catálogo × factor de escala del reemplazado; D6, D6b). Se combinan si no comparten tipos.
    Lo que viola una regla va a `descartadas`; lo que no aplica (falta un tipo) no se reporta.
    Reglas agregadas el 2026-12-07 (bugs B1 a B3):
+   - Una fusión solo puede declararse si todos sus tipos son núcleo siempre o ninguno lo es, y sus
+     relaciones con terceros no pueden chocar (directa + negativa); si coinciden, gana directa > negativa >
+     indirecta (D3). Los intercambios usan solo relaciones de mismo piso.
    - Una fusión solo une partes con el mismo `computa_util` (el catálogo lo valida y, si un programa no
      coincide, la fusión se descarta con "mezcla espacios útiles y no útiles").
    - El espacio fusionado **cubre** los tipos que absorbe (campo `cubre` del cambio): cumple el `requiere` y
@@ -51,11 +54,14 @@ python -m pytest tests/m4_variantes
    nombre es un tipo del catálogo (la escalera) solo varía si el programa tiene ese tipo en varios pisos.
 4. **Deduplicación global** (misma clave, misma implantación e isomorfo; gana el de menos cambios, luego el de
    mayor puntaje, luego el id menor) **antes** de recortar, y **selección de máxima diversidad** hasta `n_max`
-   por programa: grafo aún no elegido → mayor distancia mínima → mayor suma de distancias → orden canónico.
-   Distancia = alternativas en la diferencia simétrica + parámetros de implantación distintos.
+   por programa, **una variante por grafo distinto** (la implantación no crea variantes nuevas): grafo aún no
+   elegido → mayor distancia mínima → mayor suma de distancias → orden canónico. Distancia = alternativas en
+   la diferencia simétrica + parámetros de implantación distintos. Un programa viable con un solo grafo
+   queda en `advertencias` como `sin_variedad`.
 
-Los espacios de cada variante no se copian: solo se guardan los `cambios` respecto al programa de origen,
-en el orden en que hay que aplicarlos (primero intercambios, luego fusiones).
+Cada variante es **autocontenida**: trae sus `espacios` y `relaciones` ya aplicados (el módulo 5 no necesita el
+03), y además los `cambios` respecto al programa de origen, en el orden en que se aplicaron (primero
+intercambios, luego fusiones).
 
 ## Arquitectura
 
@@ -79,14 +85,15 @@ Tres capas, igual que el módulo 3:
 | `candidatos.py` | `Candidato` y `candidatos_de_programa`: grafos × implantaciones (reutiliza el grafo base del paso 1) |
 | `seleccion.py` | Deduplicación de programas y de candidatos, selección de máxima diversidad |
 | `motor.py` | `generar(programas, catalogo)` (pasos 1 a 4) y `generar_variantes(programa_yaml, catalogo, alternativas, generado, entradas, aceptar_desactualizado=False) -> dict` |
-| `salida.py` | Arma `04_variantes.yaml` (`variantes@2`) |
+| `salida.py` | Arma `04_variantes.yaml` (`variantes@3`) |
 
-## Salida (`variantes@2`)
+## Salida (`variantes@3`)
 
 `meta` (con `entradas` {programa, catalogo, alternativas}), `perfil`, `resumen` {programas, candidatos,
 variantes, duplicados, descartadas}, `advertencias` (lista de textos: 03 sin programas viables con sus
 motivos, o 03 desactualizado aceptado; vacía si no hay), `variantes` (id
-`<programa>-vN`, `programa`, `clave_grafo`, `puntaje_programa`, `cambios`, `implantacion`, `rasgos`),
+`<programa>-vN`, `programa`, `clave_grafo`, `puntaje_programa`, `cambios`, `implantacion`, `rasgos`,
+`espacios` (filas con la forma de `programa@4`) y `relaciones`),
 `duplicados` ({programa, igual_a} o {variante_candidata, igual_a, igual_a_variante}) y `descartadas`
 ({programa, alternativa, motivo}).
 
@@ -100,4 +107,6 @@ motivos, o 03 desactualizado aceptado; vacía si no hay), `variantes` (id
 `puntaje_programa` es el del módulo 3: el módulo 4 no vuelve a puntuar.
 
 Cambios de `variantes@1` a `variantes@2` (2026-12-08): `meta.entradas.alternativas` y el campo `advertencias`.
-Las variantes, duplicados y descartadas no cambian.
+
+Cambios de `variantes@2` a `variantes@3` (meta v1): cada variante trae `espacios` y `relaciones`; `rasgos` ya no
+repite las claves de `implantacion`; una variante por grafo distinto; advertencia `sin_variedad`.

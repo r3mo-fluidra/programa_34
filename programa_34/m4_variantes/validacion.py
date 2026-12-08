@@ -6,72 +6,14 @@ los dos archivos y lanza `ErrorValidacion` una sola vez con todas.
 from __future__ import annotations
 
 from programa_34.comun import esquemas
+from programa_34.comun.catalogo import relacion_valida, validar_catalogo
 from programa_34.comun.errores import Colector, ErrorValidacion, Falla
 from programa_34.comun.meta import fallas_de_vigencia
-from programa_34.comun.validacion import PASOS, PLANTAS, RELACIONES, ZONAS, agregar, en, textos, validar_esquema
+from programa_34.comun.validacion import PASOS, RELACIONES, ZONAS, agregar, en, validar_esquema
 from programa_34.comun.validacion import es_entero as _ent
 from programa_34.comun.validacion import es_numero as _num
 from programa_34.comun.validacion import es_texto as _texto
 from programa_34.m4_variantes.modelos import NIVELES
-
-
-def _relacion_valida(rel, ids: set) -> bool:
-    """[a, b, tipo] con dos ids distintos de `ids` y un tipo de relación conocido."""
-    return (isinstance(rel, list) and len(rel) == 3 and en(rel[0], ids) and en(rel[1], ids)
-            and rel[0] != rel[1] and en(rel[2], RELACIONES))
-
-
-def validar_catalogo(d, archivo: str) -> list[Falla]:
-    """Revisa `espacios` y `relaciones` (lo que usan las alternativas)."""
-    c = Colector(archivo)
-    if not isinstance(d, dict):
-        c.falla("(raíz)", "un mapa YAML", type(d).__name__)
-        return c.fallas
-    validar_esquema(c, d, esquemas.CATALOGO)
-    if not _texto(d.get("perfil")):
-        c.falla("perfil", "texto con el nombre del perfil", d.get("perfil"))
-
-    espacios = d.get("espacios")
-    if not isinstance(espacios, dict) or not espacios:
-        c.falla("espacios", "un mapa no vacío de espacios")
-        espacios = {}
-    ids = set(espacios)
-    for eid, e in espacios.items():
-        r = f"espacios.{eid}"
-        if not isinstance(e, dict):
-            c.falla(r, "un mapa con los campos del espacio", e)
-            continue
-        if not en(e.get("zona"), ZONAS):
-            c.falla(f"{r}.zona", f"uno de {sorted(ZONAS)}", e.get("zona"))
-        a = e.get("area_m2")
-        if not (isinstance(a, list) and len(a) == 3 and all(_num(x) and x > 0 for x in a)):
-            c.falla(f"{r}.area_m2", "lista [min, opt, max] de números > 0", a)
-        if not (_num(e.get("lado_min_m")) and e.get("lado_min_m") > 0):
-            c.falla(f"{r}.lado_min_m", "número > 0", e.get("lado_min_m"))
-        if not en(e.get("paso"), PASOS):
-            c.falla(f"{r}.paso", f"uno de {sorted(PASOS)}", e.get("paso"))
-        mpq = e.get("misma_planta_que")
-        if mpq is not None and not en(mpq, ids):
-            c.falla(f"{r}.misma_planta_que", "id de un espacio del catálogo", mpq)
-        if e.get("planta") is not None and not en(e.get("planta"), PLANTAS):
-            c.falla(f"{r}.planta", f"uno de {sorted(PLANTAS)}", e.get("planta"))
-        if mpq is None and e.get("planta") is None:
-            c.falla(f"{r}.planta", f"uno de {sorted(PLANTAS)} (o misma_planta_que)")
-        req = e.get("requiere", [])
-        if not isinstance(req, list) or any(not en(x, ids) for x in req):
-            c.falla(f"{r}.requiere", "lista de ids de espacios del catálogo", req)
-        if "computa_util" in e and not isinstance(e["computa_util"], bool):
-            c.falla(f"{r}.computa_util", "true o false", e["computa_util"])
-
-    rels = d.get("relaciones") or []
-    if not isinstance(rels, list):
-        c.falla("relaciones", "lista de [a, b, tipo]", rels)
-        rels = []
-    for i, rel in enumerate(rels):
-        if not _relacion_valida(rel, ids):
-            c.falla(f"relaciones[{i}]", f"[a, b, tipo] con ids del catálogo y tipo en {sorted(RELACIONES)}", rel)
-
-    return c.fallas
 
 
 def validar_alternativas(d, archivo: str, espacios: dict) -> list[Falla]:
@@ -96,7 +38,7 @@ def _validar_alternativas(c: Colector, alt, espacios: dict) -> None:
     if not (_ent(alt.get("n_max")) and alt["n_max"] >= 1):
         c.falla("n_max", "entero >= 1", alt.get("n_max"))
     if not (_num(alt.get("redondeo_area_hash_m2")) and alt["redondeo_area_hash_m2"] > 0):
-        c.falla(f"redondeo_area_hash_m2", "número > 0", alt.get("redondeo_area_hash_m2"))
+        c.falla("redondeo_area_hash_m2", "número > 0", alt.get("redondeo_area_hash_m2"))
 
     fusiones = alt.get("fusiones", [])
     if not isinstance(fusiones, list):
@@ -135,6 +77,11 @@ def _validar_alternativas(c: Colector, alt, espacios: dict) -> None:
         if not en(f.get("paso"), PASOS):
             c.falla(f"{rf}.paso", f"uno de {sorted(PASOS)}", f.get("paso"))
 
+    if isinstance(fusiones, list) and espacios and not any(_universal(f, espacios) for f in fusiones):
+        c.falla("fusiones", "al menos una fusión cuyos tipos estén siempre en el núcleo (nucleo: true, activa: true, "
+                "cantidad 1, sin existe_desde_pisos): garantiza que todo programa tenga una distribución distinta "
+                "de la base", [f.get("id") for f in fusiones if isinstance(f, dict)])
+
     intercambios = alt.get("intercambios", [])
     if not isinstance(intercambios, list):
         c.falla("intercambios", "lista de {de, a}", intercambios)
@@ -151,6 +98,18 @@ def _validar_alternativas(c: Colector, alt, espacios: dict) -> None:
     for k, v in imp.items():
         if not (isinstance(v, list) and v and all(_texto(x) for x in v) and len(set(v)) == len(v)):
             c.falla(f"implantacion.{k}", "lista no vacía de textos distintos", v)
+
+
+def _siempre_en_el_nucleo(e) -> bool:
+    """El tipo entra en todo programa: núcleo incondicional, activo, una unidad y en cualquier número de pisos."""
+    return (isinstance(e, dict) and e.get("nucleo") is True and e.get("activa", True) is True
+            and e.get("cantidad", 1) == 1 and e.get("existe_desde_pisos") is None)
+
+
+def _universal(f, espacios: dict) -> bool:
+    tipos = f.get("tipos") if isinstance(f, dict) else None
+    return isinstance(tipos, list) and bool(tipos) and all(en(t, espacios) and _siempre_en_el_nucleo(espacios[t])
+                                                          for t in tipos)
 
 
 def _validar_espacios(c: Colector, rp: str, p: dict, tipos: set) -> set:
@@ -178,13 +137,12 @@ def _validar_espacios(c: Colector, rp: str, p: dict, tipos: set) -> set:
         if not (_num(e.get("area_m2")) and e["area_m2"] > 0):
             c.falla(f"{re_}.area_m2", "número > 0", e.get("area_m2"))
         pl = e.get("planta")
-        rango = range(1, pisos + 1) if pisos else None
-        if isinstance(pl, list):
-            ok = len(pl) >= 2 and all(_ent(x) for x in pl) and (rango is None or all(x in rango for x in pl))
-        else:
-            ok = _ent(pl) and (rango is None or pl in rango)
-        if not ok:
-            c.falla(f"{re_}.planta", "piso entre 1 y pisos, o lista de 2 o más pisos", pl)
+        if not (_ent(pl) and (pisos is None or 1 <= pl <= pisos)):
+            c.falla(f"{re_}.planta", "piso entre 1 y pisos (programa@4: una fila por piso)", pl)
+        if e.get("vertical") is not None and not _texto(e.get("vertical")):
+            c.falla(f"{re_}.vertical", "texto o null", e.get("vertical"))
+        if not (_ent(e.get("unidades")) and e["unidades"] >= 1):
+            c.falla(f"{re_}.unidades", "entero >= 1", e.get("unidades"))
         if not (_num(e.get("lado_min_m")) and e["lado_min_m"] > 0):
             c.falla(f"{re_}.lado_min_m", "número > 0", e.get("lado_min_m"))
         if not en(e.get("paso"), PASOS):
@@ -211,7 +169,7 @@ def _validar_relaciones(c: Colector, rp: str, rels, ids: set) -> None:
         c.falla(f"{rp}.relaciones", "lista de [a, b, tipo]", rels)
         return
     for j, rel in enumerate(rels):
-        if not _relacion_valida(rel, ids):
+        if not relacion_valida(rel, ids):
             c.falla(f"{rp}.relaciones[{j}]",
                     f"[a, b, tipo] con ids de espacios del programa y tipo en {sorted(RELACIONES)}", rel)
 

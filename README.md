@@ -27,7 +27,8 @@ Están hechos para usarse solos y para copiarse después al workflow completo (m
 - Los nombres van en español y en `snake_case`, con ids estables (`dorm_2`).
 - El YAML es simple: sin anclas ni tabulaciones.
 - Cada módulo exige la versión exacta de `meta.esquema` de cada entrada (`programa_34/comun/esquemas.py`):
-  `brief@3`, `envolvente@1`, `catalogo@3`, `factores@1`, `alternativas@1` y `programa@3`; escribe `programa@3` y `variantes@2`.
+  `brief@3`, `envolvente@1`, `catalogo@4`, `factores@1`, `alternativas@1` y `programa@4`; escribe `programa@4` y `variantes@3`.
+  La meta de calidad de las salidas está en `doc/meta_v1.md` y se verifica con `tests/meta/`.
 - El módulo 4 exige que el catálogo sea el mismo con el que corrió el módulo 3 (por su hash en `meta.entradas`).
 - Cualquier entrada inválida (falta, YAML roto, otro esquema, tipos inesperados, rutas fuera de la raíz) termina
   con código 2 y la lista completa de errores, sin escribir nada.
@@ -45,7 +46,7 @@ programa34-m4 proyectos/<id> --raiz /ruta/al/proyecto
 El paquete no trae datos. El proyecto que lo use necesita, bajo `--raiz`:
 
 ```
-datos/perfiles/<perfil>/catalogo_espacios.yaml   # catalogo@3
+datos/perfiles/<perfil>/catalogo_espacios.yaml   # catalogo@4
 datos/perfiles/<perfil>/factores.yaml            # factores@1
 datos/perfiles/<perfil>/alternativas.yaml        # alternativas@1
 proyectos/<id>/00_brief.yaml                     # brief@3 (en el workflow completo, módulo 0)

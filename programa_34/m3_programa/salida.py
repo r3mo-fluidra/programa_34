@@ -1,10 +1,20 @@
-"""Serialización de los casos al esquema programa@3 (dicts ordenados y redondeados)."""
+"""Serialización de los casos al esquema `esquemas.PROGRAMA` (dicts ordenados y redondeados).
+
+Todos los espacios tienen la misma forma: `planta` es siempre un piso. Lo que ocupa varios pisos (la escalera)
+sale como una fila por piso, unidas por el mismo `vertical`. Lo que se agrupa (`agrupar` en el catálogo, p. ej.
+el garaje) sale como una sola fila con `unidades` > 1.
+
+Relaciones: se escriben entre espacios del mismo piso; entre pisos solo se unen las filas de un mismo
+`vertical` (directa). Así lo que está en otro piso no se lee como vecino.
+"""
 from __future__ import annotations
 
 from itertools import combinations
 
 from programa_34.comun import esquemas
 from programa_34.comun.meta import construir_meta
+from programa_34.comun.numeros import r1 as _r1
+from programa_34.comun.numeros import r3 as _r3
 from programa_34.comun.yaml_io import volcar
 
 ESQUEMA = esquemas.PROGRAMA
@@ -13,45 +23,44 @@ COMENTARIO = ("Salida del módulo 3. No editar a mano: editar 00_brief.yaml o "
               "datos/perfiles/<perfil>/*.yaml y volver a correr.")
 
 
-def _r1(x):
-    # `+ 0.0` convierte -0.0 en 0.0, para que el YAML nunca muestre "-0.0"
-    return None if x is None else round(x + 0.0, 1) + 0.0
+
+def _fila(e, iid: str, tipo: str, area: float, piso: int, vertical: str | None, unidades: int) -> dict:
+    return {"id": iid, "tipo": tipo, "zona": e.zona, "area_m2": _r1(area), "planta": piso, "vertical": vertical,
+            "unidades": unidades, "lado_min_m": e.lado_min_m, "paso": e.paso, "computa_util": e.computa_util,
+            "cuenta_como": e.cuenta_como}
 
 
-def _r3(x):
-    return None if x is None else round(x, 3) + 0.0
+def _filas_de(e, t: str, cantidad: int, area: float, piso) -> list[dict]:
+    """Filas de un tipo: una por unidad (o una sola si se agrupa) y, si ocupa varios pisos, una por piso."""
+    unidades = [(f"{t}_1", cantidad)] if e.agrupar else [(f"{t}_{n}", 1) for n in range(1, cantidad + 1)]
+    filas = []
+    for iid, k in unidades:
+        if isinstance(piso, tuple):
+            filas += [_fila(e, f"{iid}_p{i}", t, area, i, iid, k) for i in piso]
+        else:
+            filas.append(_fila(e, iid, t, area * k, piso, None, k))
+    return filas
+
+
+def _relaciones(catalogo, filas: list[dict]) -> list:
+    relaciones = []
+    for a, b in combinations(filas, 2):
+        if a["vertical"] is not None and a["vertical"] == b["vertical"]:
+            relaciones.append([a["id"], b["id"], "directa"])
+            continue
+        if a["planta"] != b["planta"] or a["tipo"] == b["tipo"]:
+            continue
+        rel = catalogo.relacion(a["tipo"], b["tipo"])
+        if rel != "nula":
+            relaciones.append([a["id"], b["id"], rel])
+    return relaciones
 
 
 def _espacios_y_relaciones(catalogo, caso) -> tuple[list, list]:
     filas = []
-    instancias = []      # (id, tipo)
     for t, p in caso.piezas.items():
-        e = catalogo.espacios[t]
-        for n in range(1, p.cantidad + 1):
-            iid = f"{t}_{n}"
-            fila = {"id": iid, "tipo": t, "zona": e.zona}
-            piso = caso.piso_de[t]
-            if isinstance(piso, tuple):
-                fila["area_por_piso_m2"] = _r1(caso.area_m2[t])
-                fila["area_m2"] = _r1(caso.area_m2[t] * len(piso))
-                fila["planta"] = list(piso)
-            else:
-                fila["area_m2"] = _r1(caso.area_m2[t])
-                fila["planta"] = piso
-            fila["lado_min_m"] = e.lado_min_m
-            fila["paso"] = e.paso
-            fila["computa_util"] = e.computa_util
-            fila["cuenta_como"] = e.cuenta_como
-            filas.append(fila)
-            instancias.append((iid, t))
-    relaciones = []
-    for (ia, ta), (ib, tb) in combinations(instancias, 2):
-        if ta == tb:
-            continue
-        rel = catalogo.relacion(ta, tb)
-        if rel != "nula":
-            relaciones.append([ia, ib, rel])
-    return filas, relaciones
+        filas += _filas_de(catalogo.espacios[t], t, p.cantidad, caso.area_m2[t], caso.piso_de[t])
+    return filas, _relaciones(catalogo, filas)
 
 
 def programa(catalogo, caso) -> dict:

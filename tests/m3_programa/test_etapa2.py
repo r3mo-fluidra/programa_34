@@ -35,11 +35,11 @@ def test_banda_calculada(brief, envolvente, catalogo, factores):
     cat, br, _, _ = construir(brief, envolvente, catalogo, factores)
     _, b1, _ = _banda(cat, br, 1)
     _, b2, _ = _banda(cat, br, 2)
-    assert b1["min"] == pytest.approx(80.5)
-    assert b2["min"] == pytest.approx(93.3)
-    assert b1["opt"] == pytest.approx(125.2)
-    assert b2["opt"] == pytest.approx(136.2)
-    assert b2["max"] == pytest.approx(206.9)
+    assert b1["min"] == pytest.approx(90.7)
+    assert b2["min"] == pytest.approx(103.5)
+    assert b1["opt"] == pytest.approx(144.0)
+    assert b2["opt"] == pytest.approx(155.0)
+    assert b2["max"] == pytest.approx(214.9)
 
 
 def test_pisos_escalera_y_garaje(brief, envolvente, catalogo, factores):
@@ -74,7 +74,7 @@ def test_ancho(brief, envolvente, catalogo, factores):
     cat, br, env, _ = construir(brief, envolvente, catalogo, factores)
     sel = espacios.armar(cat, br, 1)
     fuera = dict(forma.no_caben(cat, sel.nucleo, env.ancho_util_m))
-    assert "sala" in fuera                       # 3.4 m atravesable
+    assert "sala_familiar" in fuera              # 3.4 m atravesable (con hijos es el estar del núcleo)
     assert fuera["cocina"] == pytest.approx(2.7 + 0.91)
     assert "bano" not in fuera                   # 1.5 + 0.91 = 2.41 cabe
     env_ok = construir(brief, {**envolvente, "ancho_util_m": 12.2}, catalogo, factores)[2]

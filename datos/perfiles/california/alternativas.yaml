@@ -10,12 +10,17 @@ meta:
 perfil: california
 n_max: 4                       # variantes máximas por programa
 redondeo_area_hash_m2: 0.5     # redondeo del área para la clave de grafo (Weisfeiler-Lehman)
+# Tipologías reales de California. cocina_comedor usa solo tipos que siempre están en el núcleo: garantiza que
+# todo programa reciba al menos una distribución distinta del base (meta v1, M4-6; el módulo 4 lo valida).
 fusiones:                      # contraen nodos: suman áreas y unen relaciones
-  - {id: great_room, tipos: [cocina, sala_familiar], en: great_room, zona: social, lado_min_m: 3.4, paso: atravesable}
-  - {id: sala_comedor, tipos: [sala, comedor], en: sala_comedor, zona: social, lado_min_m: 3.4, paso: atravesable}
+  - {id: great_room, tipos: [cocina, comedor, sala_familiar], en: great_room, zona: social, lado_min_m: 3.4, paso: atravesable}   # cocina + comedor + family room
+  - {id: cocina_comedor, tipos: [cocina, comedor], en: cocina_comedor, zona: social, lado_min_m: 3.0, paso: atravesable}         # eat-in kitchen
+  - {id: sala_comedor, tipos: [sala, comedor], en: sala_comedor, zona: social, lado_min_m: 3.4, paso: atravesable}               # living-dining
+  - {id: planta_abierta, tipos: [cocina, comedor, sala], en: planta_abierta, zona: social, lado_min_m: 3.4, paso: atravesable}   # open plan sin family room
 intercambios:                  # reemplazan un tipo por otro, con los datos de catálogo del nuevo tipo
   - {de: estudio, a: dorm_huespedes}
   - {de: dorm_huespedes, a: estudio}
+  - {de: sala, a: estudio}     # la sala formal como estudio (living flex)
 implantacion:                  # se combinan con cada variante
   social_hacia: [via, fondo]
   escalera: [frontal, central, lateral]   # solo aplica con 2 pisos o más

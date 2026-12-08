@@ -15,10 +15,10 @@ def test_ejemplo_carga_sin_errores(programa, catalogo, alternativas, archivos):
     assert [f.id for f in alt.fusiones] == [f["id"] for f in alternativas["fusiones"]]
     assert len(alt.intercambios) == len(alternativas["intercambios"])
     assert [k for k, _ in alt.implantacion] == list(alternativas["implantacion"])
-    # la escalera se reconoce por su planta en varios pisos, no por su id
+    # la escalera se reconoce por su `vertical` (una fila por piso), no por su id
     p2 = progs[-1]
     multi = [e for e in p2.espacios if e.varios_pisos]
-    assert len(multi) == 1 and multi[0].planta == (1, 2)
+    assert [e.planta for e in multi] == [1, 2] and len({e.vertical for e in multi}) == 1
     assert all(not e.varios_pisos for e in progs[0].espacios)
     assert set(p2.plantas) == {1, 2}
 
@@ -74,3 +74,20 @@ def test_perfil_distinto(programa, catalogo, alternativas, archivos, cual):
     with pytest.raises(ErrorValidacion) as exc:
         validar_entradas(programa, catalogo, alternativas, archivos)
     assert any(f.campo == "perfil" and f.archivo == archivos[cual] for f in exc.value.fallas)
+
+
+def test_alternativas_sin_fusion_universal_es_error(catalogo, alternativas):
+    """Sin una fusión de tipos que siempre están en el núcleo, algún programa podría quedar sin variedad (M4-6)."""
+    alternativas["fusiones"] = [f for f in alternativas["fusiones"] if f["id"] != "cocina_comedor"]
+    for f in alternativas["fusiones"]:
+        f["tipos"] = [t for t in f["tipos"] if t != "comedor"] if "sala" in f["tipos"] or "sala_familiar" in f["tipos"] else f["tipos"]
+    campos = [x.campo for x in validar_alternativas(alternativas, "alt", catalogo["espacios"])]
+    assert "fusiones" in campos
+
+
+def test_programa_4_rechaza_planta_en_lista(programa, catalogo, alternativas, archivos):
+    p = next(x for x in programa["programas"] if x["viable"] and x["pisos"] == 2)
+    p["espacios"][0]["planta"] = [1, 2]
+    with pytest.raises(ErrorValidacion) as e:
+        validar_entradas(programa, catalogo, alternativas, archivos)
+    assert any(f.campo.endswith(".planta") for f in e.value.fallas)

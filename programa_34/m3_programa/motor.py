@@ -110,14 +110,14 @@ def preparar_grupo(catalogo: Catalogo, brief: Brief, envolvente: Envolvente, fac
 # --- piezas de resolver_nivel ------------------------------------------------------------
 
 def verificador(catalogo: Catalogo, brief: Brief, pisos: int, nivel: str, huella_m2: dict, factor: float,
-                tope_util: Callable[[float], float]):
+                tope_util: Callable[[float], float], no_util_minimo: bool = False):
     """Función {tipo: cantidad} -> Asignacion | None para la mochila.
 
     Factible = el útil mínimo no pasa el tope útil y todo cabe por plantas con áreas mínimas.
     `tope_util(no_util_m2)` da el tope para el área no útil de la selección.
     """
     def factible(tipos: dict):
-        pz = espacios.piezas(catalogo, brief, tipos, nivel)
+        pz = espacios.piezas(catalogo, brief, tipos, nivel, no_util_minimo)
         if banda.util_m2(pz, pisos, usar_minimo=True) > tope_util(banda.no_util_m2(pz)) + EPS:
             return None
         a = plantas.asignar(catalogo, pz, pisos, huella_m2, factor)
@@ -156,24 +156,63 @@ def _advertencia_parqueaderos(catalogo: Catalogo, envolvente: Envolvente, piezas
 
 # --- casos -------------------------------------------------------------------------------
 
+def _limitado(caso: Caso) -> bool:
+    """El caso no llega a la banda de su nivel (lo limita el lote o el brief)."""
+    return caso.viable and caso.util_m2 < caso.banda_util_m2[caso.nivel] - TOL_REDONDEO
+
+
+def _causa_del_limite(g: Grupo, caso: Caso) -> str:
+    """Qué tope deja el caso por debajo de su banda: el FAR, el tope del brief o la huella de las plantas."""
+    tope_lote, tope_brief = g.topes(caso.no_util_m2)
+    banda_nivel = caso.banda_util_m2[caso.nivel]
+    if tope_brief is not None and tope_brief < banda_nivel - TOL_REDONDEO and tope_brief <= tope_lote:
+        return "el tope del brief (tope_construida_m2)"
+    if tope_lote < banda_nivel - TOL_REDONDEO:
+        return "el FAR (area_construible_m2)"
+    return "la huella de las plantas (huella_max_m2 y polígonos)"
+
+
+def _advertencia_alcance(g: Grupo, caso: Caso) -> str:
+    banda_nivel = caso.banda_util_m2[caso.nivel]
+    pct = 100.0 * caso.util_m2 / banda_nivel
+    return (f"alcance {pct:.1f} % de la banda {caso.nivel}: limitado por {_causa_del_limite(g, caso)}; "
+            f"quedan fuera {banda_nivel - caso.util_m2:.1f} m² útiles")
+
+
 def resolver_nivel(g: Grupo, nivel: str) -> Caso:
-    """Resuelve un nivel del grupo: forma del núcleo, opcionales (crítica 5) y reparto (crítica 6)."""
+    """Resuelve un nivel: si el lote no alcanza para la banda, se repite con lo no útil en su mínimo.
+
+    Así el garaje cede área antes que lo habitable. Si aun así no llega a la banda, el caso lleva una
+    advertencia `alcance ...` con la causa y los m² que quedan fuera.
+    """
+    caso = _resolver_nivel(g, nivel, no_util_minimo=False)
+    if _limitado(caso) and nivel != "min":
+        reintento = _resolver_nivel(g, nivel, no_util_minimo=True)
+        if reintento.viable:
+            caso = reintento
+    if _limitado(caso):
+        caso.advertencias.append(_advertencia_alcance(g, caso))
+    return caso
+
+
+def _resolver_nivel(g: Grupo, nivel: str, no_util_minimo: bool) -> Caso:
+    """Un intento de resolver el nivel: forma del núcleo, opcionales (crítica 5) y reparto (crítica 6)."""
     caso = Caso(brief=g.brief.id, pisos=g.pisos, nivel=nivel, viable=False, factor_util=g.factor,
-                banda_util_m2=dict(g.banda_util_m2), advertencias=g.sel.advertencias + g.avisos[nivel])
+                banda_util_m2=dict(g.banda_util_m2), advertencias=list(g.sel.advertencias) + g.avisos[nivel])
     ancho = g.envolvente.ancho_util_m
     if g.fuera_nucleo:
         caso.motivo = "geometría: " + "; ".join(
             f"{t} necesita {req:.2f} m de ancho y el lote tiene {ancho:.2f} m" for t, req in g.fuera_nucleo)
         return caso
 
-    factible = verificador(g.catalogo, g.brief, g.pisos, nivel, g.huella_m2, g.factor, g.tope_util)
+    factible = verificador(g.catalogo, g.brief, g.pisos, nivel, g.huella_m2, g.factor, g.tope_util, no_util_minimo)
     candidatos = {t: g.sel.opcionales[t] for t in g.elegibles[nivel]}
     r = mochila.seleccionar(g.catalogo, g.sel.nucleo, candidatos, factible)
     if r is None:
         caso.motivo = _motivo_no_viable(g, nivel)
         return caso
 
-    pz = espacios.piezas(g.catalogo, g.brief, _con_elegidos(g.sel, r.elegidos), nivel)
+    pz = espacios.piezas(g.catalogo, g.brief, _con_elegidos(g.sel, r.elegidos), nivel, no_util_minimo)
     asig = r.asignacion
     cap = {i: capacidad.capacidad_util_m2(g.huella_m2[i], asig.no_util_m2[i], g.factor) for i in g.huella_m2}
     no_util = banda.no_util_m2(pz)

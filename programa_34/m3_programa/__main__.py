@@ -18,7 +18,7 @@ from programa_34.m3_programa import aplicacion
 SALIDA = aplicacion.SALIDA
 
 
-def ejecutar(proyecto: Path, raiz: Path, generado: str | None = None) -> Path:
+def ejecutar_en_disco(proyecto: Path, raiz: Path, generado: str | None = None) -> Path:
     """Genera el programa del proyecto, imprime el resumen y devuelve la ruta escrita."""
     r = aplicacion.ejecutar(AlmacenLocal(raiz), ruta_proyecto(proyecto, raiz), generado or ahora())
     for f in r.programa["factibilidad"]:
@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--generado", default=None, help="timestamp fijo para meta.generado (pruebas)")
     args = parser.parse_args(argv)
     try:
-        destino = ejecutar(Path(args.proyecto), Path(args.raiz), args.generado)
+        destino = ejecutar_en_disco(Path(args.proyecto), Path(args.raiz), args.generado)
     except ErrorValidacion as e:
         print(e, file=sys.stderr)
         return 2

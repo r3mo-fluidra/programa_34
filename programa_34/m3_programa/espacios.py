@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from programa_34.comun.catalogo import cumple
 from programa_34.m3_programa.modelos import Brief, Catalogo, Espacio
 
 
@@ -19,17 +20,18 @@ def cantidad(esp: Espacio, campos: dict) -> int:
 
 def esta_activa(esp: Espacio, campos: dict) -> bool:
     a = esp.activa
-    if isinstance(a, dict):
-        return campos.get(a["campo"], 0) >= a["min"]
-    return bool(a)
+    return cumple(a, campos) if isinstance(a, dict) else bool(a)
 
 
 def existe(esp: Espacio, pisos: int) -> bool:
     return esp.existe_desde_pisos is None or pisos >= esp.existe_desde_pisos
 
 
-def es_nucleo(esp: Espacio, pisos: int) -> bool:
-    if esp.nucleo:
+def es_nucleo(esp: Espacio, pisos: int, campos: dict | None = None) -> bool:
+    if isinstance(esp.nucleo, dict):
+        if cumple(esp.nucleo, campos or {}):
+            return True
+    elif esp.nucleo:
         return True
     return esp.nucleo_desde_pisos is not None and pisos >= esp.nucleo_desde_pisos
 
@@ -87,7 +89,7 @@ def armar(catalogo: Catalogo, brief: Brief, pisos: int) -> Seleccion:
             continue
         n = cantidad(e, campos)
         posibles[t] = n
-        if es_nucleo(e, pisos) and esta_activa(e, campos) and n > 0:
+        if es_nucleo(e, pisos, campos) and esta_activa(e, campos) and n > 0:
             nucleo.add(t)
 
     # forzar pasa por encima de activa (y de cantidad 0), no de existe_desde_pisos
@@ -128,11 +130,26 @@ def armar(catalogo: Catalogo, brief: Brief, pisos: int) -> Seleccion:
 
 
 def elegibles(catalogo: Catalogo, sel: Seleccion, nivel: str) -> list[str]:
-    """Opcionales del nivel: prioridad >= umbral_prioridad[nivel] (null = ninguno)."""
+    """Opcionales del nivel: prioridad >= umbral_prioridad[nivel] (null = ninguno).
+
+    Un grupo con `max_por_grupo` (p. ej. estar: 2) admite como mucho ese número de tipos contando los del
+    núcleo: entran los de mayor prioridad (desempate: orden del catálogo) y el resto queda fuera del nivel.
+    """
     umbral = catalogo.umbral_prioridad.get(nivel)
     if umbral is None:
         return []
-    return [t for t in sel.opcionales if catalogo.espacios[t].prioridad >= umbral]
+    eleg = [t for t in sel.opcionales if catalogo.espacios[t].prioridad >= umbral]
+    return _tope_por_grupo(catalogo, sel, eleg)
+
+
+def _tope_por_grupo(catalogo: Catalogo, sel: Seleccion, eleg: list[str]) -> list[str]:
+    fuera = set()
+    for grupo, maximo in catalogo.max_por_grupo.items():
+        libres = maximo - sum(1 for t in sel.nucleo if catalogo.espacios[t].grupo == grupo)
+        del_grupo = [t for t in eleg if catalogo.espacios[t].grupo == grupo]
+        orden = sorted(del_grupo, key=lambda t: -catalogo.espacios[t].prioridad)   # sorted es estable
+        fuera |= set(orden[max(libres, 0):])
+    return [t for t in eleg if t not in fuera]
 
 
 def dependencias_cumplibles(catalogo: Catalogo, nucleo: set[str], candidatos: list[str]) -> list[str]:
@@ -172,8 +189,12 @@ class Pieza:
         return self.area_nivel_m2 if self.fija else self.area_min_m2
 
 
-def piezas(catalogo: Catalogo, brief: Brief, tipos: dict, nivel: str) -> dict:
-    """tipo -> Pieza para los tipos dados (tipo -> cantidad), en orden topológico."""
+def piezas(catalogo: Catalogo, brief: Brief, tipos: dict, nivel: str, no_util_minimo: bool = False) -> dict:
+    """tipo -> Pieza para los tipos dados (tipo -> cantidad), en orden topológico.
+
+    `no_util_minimo`: lo no útil (el garaje) en su área mínima en vez de la del nivel; se usa cuando el
+    lote no alcanza para la banda, para no recortar lo habitable mientras el garaje queda en su máximo.
+    """
     resultado = {}
     for t in catalogo.orden_topologico:
         if t not in tipos:
@@ -181,7 +202,7 @@ def piezas(catalogo: Catalogo, brief: Brief, tipos: dict, nivel: str) -> dict:
         e = catalogo.espacios[t]
         amin = e.area("min")
         # `todas` se queda en su mínimo por piso; lo demás (también lo no útil) va al área del nivel
-        anivel = amin if e.en_todas else e.area(nivel)
+        anivel = amin if e.en_todas or (no_util_minimo and not e.computa_util) else e.area(nivel)
         resultado[t] = Pieza(tipo=t, cantidad=tipos[t], area_min_m2=amin, area_nivel_m2=anivel,
                              planta=planta_efectiva(e, brief.campos), misma_planta_que=e.misma_planta_que,
                              computa_util=e.computa_util, en_todas=e.en_todas)

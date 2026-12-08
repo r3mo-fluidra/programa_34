@@ -79,7 +79,7 @@ def test_aceptar_desactualizado_deja_advertencia(programa, catalogo, alternativa
     entradas = _entradas()
     entradas["catalogo"]["sha256_12"] = "f" * 12
     s = _generar(programa, catalogo, alternativas, entradas, aceptar_desactualizado=True)
-    assert s["resumen"]["variantes"] == 24
+    assert s["resumen"]["variantes"] == 22
     assert len(s["advertencias"]) == 1 and s["advertencias"][0].startswith("03 desactualizado aceptado")
 
 
@@ -95,7 +95,7 @@ def test_editar_alternativas_no_deja_viejo_el_03():
     almacen = _almacen()
     almacen.archivos[ALTERNATIVAS] = almacen.archivos[ALTERNATIVAS].replace(b"n_max: 4", b"n_max: 2", 1)
     r = aplicacion.ejecutar(almacen, "proyectos/ejemplo", GENERADO)
-    assert r.variantes["resumen"]["variantes"] == 12 and r.advertencias == []
+    assert r.variantes["resumen"]["variantes"] == 24 and r.advertencias == []     # 12 programas × n_max 2
 
 
 def test_caso_de_uso_catalogo_cambiado():

@@ -14,8 +14,18 @@ from typing import Protocol
 from programa_34.comun.errores import ErrorValidacion, Falla
 
 
+class NoExiste(Exception):
+    """`Almacen.leer` de una ruta que no existe (en S3: NoSuchKey). Lleva la ruta pedida."""
+
+    def __init__(self, ruta: str):
+        super().__init__(ruta)
+        self.ruta = ruta
+
+
 class Almacen(Protocol):
-    def leer(self, ruta: str) -> bytes: ...
+    def leer(self, ruta: str) -> bytes:
+        """Los bytes de `ruta`; lanza `NoExiste` si no hay un archivo ahí."""
+        ...
 
     def existe(self, ruta: str) -> bool: ...
 
@@ -47,7 +57,11 @@ class AlmacenLocal:
         return self.raiz / normalizar(ruta)
 
     def leer(self, ruta: str) -> bytes:
-        return self._ruta(ruta).read_bytes()
+        destino = self._ruta(ruta)
+        try:
+            return destino.read_bytes()
+        except (FileNotFoundError, IsADirectoryError, NotADirectoryError):
+            raise NoExiste(ruta) from None
 
     def existe(self, ruta: str) -> bool:
         return self._ruta(ruta).is_file()
@@ -63,6 +77,25 @@ class AlmacenLocal:
         except BaseException:
             Path(tmp).unlink(missing_ok=True)
             raise
+
+
+class AlmacenMemoria:
+    """Almacén en memoria ({ruta: bytes}): para pruebas y para encadenar módulos sin disco."""
+
+    def __init__(self, archivos: dict | None = None):
+        self.archivos = {normalizar(k): v for k, v in (archivos or {}).items()}
+
+    def leer(self, ruta: str) -> bytes:
+        try:
+            return self.archivos[normalizar(ruta)]
+        except KeyError:
+            raise NoExiste(ruta) from None
+
+    def existe(self, ruta: str) -> bool:
+        return normalizar(ruta) in self.archivos
+
+    def escribir(self, ruta: str, datos: bytes) -> None:
+        self.archivos[normalizar(ruta)] = datos
 
 
 def unir(carpeta: str, nombre: str) -> str:

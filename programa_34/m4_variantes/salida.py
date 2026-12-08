@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from programa_34.comun import esquemas
 from programa_34.comun.meta import construir_meta
+from programa_34.comun.numeros import r3 as _r3
 from programa_34.comun.yaml_io import volcar
-from programa_34.m4_variantes.modelos import id_variante
+from programa_34.m4_variantes.modelos import espacio_a_dict, id_variante
 
 ESQUEMA = esquemas.VARIANTES
 MODULO = 4
@@ -12,15 +13,13 @@ COMENTARIO = ("Salida del módulo 4. No editar a mano: editar 03_programa.yaml o
               "datos/perfiles/<perfil>/alternativas.yaml y volver a correr.")
 
 
-def _r3(x: float) -> float:
-    return round(x, 3) + 0.0
-
-
 def variante(c, n: int) -> dict:
-    """Fila de `variantes` para el candidato `c`, elegido en el lugar `n` de su programa."""
+    """Fila de `variantes` para el candidato `c`, elegido en el lugar `n` de su programa.
+
+    Es autocontenida: `espacios` y `relaciones` ya traen aplicados los `cambios` (el módulo 5 no necesita
+    alternativas.yaml); `cambios` queda como traza de qué se hizo sobre el programa del 03.
+    """
     gv = c.grafo_variante
-    rasgos = {"apertura_social": gv.fusiones, "intercambios": gv.intercambios}
-    rasgos.update(c.implantacion)
     return {
         "id": id_variante(c.programa.id, n),
         "programa": c.programa.id,
@@ -28,7 +27,9 @@ def variante(c, n: int) -> dict:
         "puntaje_programa": _r3(c.programa.puntaje),
         "cambios": [dict(x) for x in gv.cambios],
         "implantacion": dict(c.implantacion),
-        "rasgos": rasgos,
+        "rasgos": {"apertura_social": gv.fusiones, "intercambios": gv.intercambios},
+        "espacios": [espacio_a_dict(e) for e in gv.estado.espacios],
+        "relaciones": [list(r) for r in gv.estado.relaciones],
     }
 
 

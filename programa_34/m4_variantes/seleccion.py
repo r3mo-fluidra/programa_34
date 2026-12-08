@@ -63,27 +63,25 @@ def distancia(a: Candidato, b: Candidato) -> int:
 
 
 def seleccionar_diversos(candidatos: list[Candidato], n_max: int) -> list[Candidato]:
-    """Selección voraz de máxima diversidad (farthest-point) sobre los candidatos de un programa.
+    """Selección voraz de máxima diversidad (farthest-point): una variante por grafo distinto.
 
     `candidatos` llega en orden canónico. Se empieza por el primero (el base con su primera
-    implantación, si sobrevivió a la deduplicación). En cada paso se elige, en este orden:
-    1. un candidato de un grafo que todavía no está elegido (para que estén todos los grafos
-       si caben: el voraz puro con desempate canónico deja fuera alguno en el ejemplo);
-    2. la mayor distancia mínima a los ya elegidos;
-    3. la mayor suma de distancias a los ya elegidos;
-    4. el primero en orden canónico.
+    implantación, si sobrevivió a la deduplicación). `n_max` cuenta grafos distintos: una vez elegido
+    un grafo, sus otras implantaciones salen del juego (no se gastan lugares en la misma distribución
+    con otra orientación). En cada paso se elige, en este orden:
+    1. la mayor distancia mínima a los ya elegidos;
+    2. la mayor suma de distancias a los ya elegidos;
+    3. el primero en orden canónico.
     """
     if not candidatos or n_max <= 0:
         return []
     elegidos = [candidatos[0]]
-    grafos_elegidos = {candidatos[0].alternativas}
-    resto = list(candidatos[1:])
+    resto = [c for c in candidatos[1:] if c.alternativas != candidatos[0].alternativas]
     while resto and len(elegidos) < n_max:
         def criterio(c: Candidato):
             ds = [distancia(c, e) for e in elegidos]
-            return (c.alternativas not in grafos_elegidos, min(ds), sum(ds), -c.orden)
+            return (min(ds), sum(ds), -c.orden)
         mejor = max(resto, key=criterio)
         elegidos.append(mejor)
-        grafos_elegidos.add(mejor.alternativas)
-        resto.remove(mejor)
+        resto = [c for c in resto if c.alternativas != mejor.alternativas]
     return elegidos

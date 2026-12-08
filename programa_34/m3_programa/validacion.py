@@ -7,11 +7,11 @@ from __future__ import annotations
 
 from programa_34.comun import esquemas
 from programa_34.comun.errores import Colector, ErrorValidacion, Falla
-from programa_34.comun.validacion import PASOS, PLANTAS, RELACIONES, ZONAS, agregar, en, textos, validar_esquema
+from programa_34.comun.catalogo import validar_catalogo
+from programa_34.comun.validacion import agregar, en, textos, validar_esquema
 from programa_34.comun.validacion import es_entero as _ent
 from programa_34.comun.validacion import es_numero as _num
-from programa_34.m3_programa.modelos import (NIVELES, POR_DEFECTO_ESPACIO, dependencias_de, es_en_todas,
-                                             orden_topologico)
+
 
 def campos_de_brief_usados(catalogo: dict) -> list[tuple[str, str]]:
     """(campo del brief, ruta en el catálogo) que el catálogo lee del brief."""
@@ -20,176 +20,11 @@ def campos_de_brief_usados(catalogo: dict) -> list[tuple[str, str]]:
     for eid, e in (espacios if isinstance(espacios, dict) else {}).items():
         if not isinstance(e, dict):
             continue
-        for clave in ("cantidad", "activa", "planta_si"):
+        for clave in ("cantidad", "activa", "planta_si", "nucleo"):
             v = e.get(clave)
             if isinstance(v, dict) and isinstance(v.get("campo"), str):
                 usados.append((v["campo"], f"espacios.{eid}.{clave}.campo"))
     return usados
-
-
-def _parametros(c: Colector, p) -> None:
-    if not isinstance(p, dict):
-        c.falla("parametros", "un mapa")
-        p = {}
-    if not (_num(p.get("ancho_pasillo_m")) and p.get("ancho_pasillo_m") >= 0):
-        c.falla("parametros.ancho_pasillo_m", "número >= 0", p.get("ancho_pasillo_m"))
-    umb = p.get("umbral_prioridad")
-    if not isinstance(umb, dict):
-        c.falla("parametros.umbral_prioridad", "mapa {min, opt, max}", umb)
-    else:
-        for n in NIVELES:
-            if n not in umb or not (umb[n] is None or _ent(umb[n])):
-                c.falla(f"parametros.umbral_prioridad.{n}", "entero o null", umb.get(n))
-    if not (_ent(p.get("ancho_haz")) and p.get("ancho_haz") >= 1):
-        c.falla("parametros.ancho_haz", "entero >= 1", p.get("ancho_haz"))
-    if not (_ent(p.get("max_opcionales_completa")) and p.get("max_opcionales_completa") >= 0):
-        c.falla("parametros.max_opcionales_completa", "entero >= 0", p.get("max_opcionales_completa"))
-    if not _num(p.get("peso_afinidad")):
-        c.falla("parametros.peso_afinidad", "número", p.get("peso_afinidad"))
-    vr = p.get("valor_relacion")
-    if not isinstance(vr, dict) or set(vr) != RELACIONES or not all(_num(x) for x in vr.values()):
-        c.falla("parametros.valor_relacion", f"números para {sorted(RELACIONES)}", vr)
-
-
-def _norma(c: Colector, norma) -> dict:
-    """Valida norma_minimos y la devuelve como mapa (vacío si falta o está mal)."""
-    if norma is not None and not isinstance(norma, dict):
-        c.falla("norma_minimos", "un mapa", norma)
-        norma = None
-    norma = norma or {}
-    for campo in ("area_habitable_m2", "lado_habitable_m", "ancho_pasillo_m", "ancho_escalera_m"):
-        if campo in norma and not _num(norma[campo]):
-            c.falla(f"norma_minimos.{campo}", "número", norma[campo])
-    return norma
-
-
-def _espacio(c: Colector, eid: str, e: dict, ids: set, norma: dict) -> list[str]:
-    """Valida un espacio y devuelve sus dependencias válidas (para buscar ciclos)."""
-    r = f"espacios.{eid}"
-    if not en(e.get("zona"), ZONAS):
-        c.falla(f"{r}.zona", f"uno de {sorted(ZONAS)}", e.get("zona"))
-    a = e.get("area_m2")
-    if not (isinstance(a, list) and len(a) == 3 and all(_num(x) for x in a)):
-        c.falla(f"{r}.area_m2", "lista [min, opt, max] de números", a)
-        a = None
-    elif not (0 < a[0] <= a[1] <= a[2]):
-        c.falla(f"{r}.area_m2", "0 < min <= opt <= max", a)
-    if not (_num(e.get("lado_min_m")) and e.get("lado_min_m") > 0):
-        c.falla(f"{r}.lado_min_m", "número > 0", e.get("lado_min_m"))
-    if not en(e.get("paso"), PASOS):
-        c.falla(f"{r}.paso", f"uno de {sorted(PASOS)}", e.get("paso"))
-    mpq = e.get("misma_planta_que")
-    if mpq is not None and not en(mpq, ids):
-        c.falla(f"{r}.misma_planta_que", "id de un espacio del catálogo", mpq)
-    if mpq is None and not en(e.get("planta"), PLANTAS):
-        c.falla(f"{r}.planta", f"uno de {sorted(PLANTAS)} (o misma_planta_que)", e.get("planta"))
-    elif mpq is not None and e.get("planta") is not None and not en(e.get("planta"), PLANTAS):
-        c.falla(f"{r}.planta", f"uno de {sorted(PLANTAS)}", e.get("planta"))
-    ps = e.get("planta_si")
-    if ps is not None and not (isinstance(ps, dict) and isinstance(ps.get("campo"), str)
-                               and "valor" in ps and en(ps.get("planta"), PLANTAS - {"todas"})):
-        c.falla(f"{r}.planta_si", "{campo, valor, planta} con planta baja | alta | cualquiera", ps)
-    for campo in ("nucleo", "habitable", "computa_util"):
-        if campo in e and not isinstance(e[campo], bool):
-            c.falla(f"{r}.{campo}", "true o false", e[campo])
-    for campo in ("nucleo_desde_pisos", "existe_desde_pisos"):
-        if e.get(campo) is not None and not (_ent(e[campo]) and e[campo] >= 1):
-            c.falla(f"{r}.{campo}", "entero >= 1", e[campo])
-    cant = e.get("cantidad", POR_DEFECTO_ESPACIO["cantidad"])
-    if isinstance(cant, dict):
-        if not (isinstance(cant.get("campo"), str) and _ent(cant.get("min")) and _ent(cant.get("max"))
-                and 0 <= cant["min"] <= cant["max"]):
-            c.falla(f"{r}.cantidad", "{campo, min, max} con 0 <= min <= max enteros", cant)
-    elif not (_ent(cant) and cant >= 0):
-        c.falla(f"{r}.cantidad", "entero >= 0 o {campo, min, max}", cant)
-    req = e.get("requiere", [])
-    if not isinstance(req, list):
-        c.falla(f"{r}.requiere", "lista de ids", req)
-        req = []
-    for x in req:
-        if not en(x, ids):
-            c.falla(f"{r}.requiere", "ids de espacios del catálogo", x)
-        if x == eid:
-            c.falla(f"{r}.requiere", "no requerirse a sí mismo", x)
-    if not (_ent(e.get("prioridad")) and 1 <= e.get("prioridad") <= 10):
-        c.falla(f"{r}.prioridad", "entero entre 1 y 10", e.get("prioridad"))
-    act = e.get("activa", POR_DEFECTO_ESPACIO["activa"])
-    if not (isinstance(act, bool) or (isinstance(act, dict) and isinstance(act.get("campo"), str)
-                                      and _num(act.get("min")))):
-        c.falla(f"{r}.activa", "true, false o {campo, min}", act)
-    if e.get("cuenta_como") is not None and not isinstance(e.get("cuenta_como"), str):
-        c.falla(f"{r}.cuenta_como", "texto", e.get("cuenta_como"))
-    _norma_del_espacio(c, r, e, a, mpq, norma)
-    return dependencias_de([x for x in req if en(x, ids)], mpq if en(mpq, ids) else None)
-
-
-def _norma_del_espacio(c: Colector, r: str, e: dict, a, mpq, norma: dict) -> None:
-    """Mínimos de la norma del perfil: habitables y lo que ocupa todas las plantas."""
-    if e.get("habitable") is True and a is not None:
-        amin, lmin = norma.get("area_habitable_m2"), norma.get("lado_habitable_m")
-        if _num(amin) and a[0] < amin:
-            c.falla(f"{r}.area_m2[0]", f">= {amin} m² (norma_minimos.area_habitable_m2) por ser habitable", a[0])
-        if _num(lmin) and _num(e.get("lado_min_m")) and e["lado_min_m"] < lmin:
-            c.falla(f"{r}.lado_min_m", f">= {lmin} m (norma_minimos.lado_habitable_m) por ser habitable",
-                    e["lado_min_m"])
-    if es_en_todas(e.get("planta"), mpq):
-        aesc = norma.get("ancho_escalera_m")
-        if _num(aesc) and _num(e.get("lado_min_m")) and e["lado_min_m"] < aesc:
-            c.falla(f"{r}.lado_min_m", f">= {aesc} m (norma_minimos.ancho_escalera_m) por ocupar todas las plantas",
-                    e["lado_min_m"])
-
-
-def _relaciones(c: Colector, rels, ids: set) -> None:
-    if not isinstance(rels, list):
-        c.falla("relaciones", "lista de [a, b, tipo]", rels)
-        rels = []
-    vistos = set()
-    for i, rel in enumerate(rels):
-        if not (isinstance(rel, list) and len(rel) == 3):
-            c.falla(f"relaciones[{i}]", "[a, b, tipo]", rel)
-            continue
-        a_, b_, t_ = rel
-        if not en(a_, ids) or not en(b_, ids):
-            c.falla(f"relaciones[{i}]", "ids de espacios del catálogo", rel)
-        if a_ == b_:
-            c.falla(f"relaciones[{i}]", "dos tipos distintos", rel)
-        if not en(t_, RELACIONES):
-            c.falla(f"relaciones[{i}][2]", f"uno de {sorted(RELACIONES)}", t_)
-        if not (isinstance(a_, str) and isinstance(b_, str)):
-            continue
-        par = frozenset((a_, b_))
-        if par in vistos:
-            c.falla(f"relaciones[{i}]", "un solo valor por par de tipos", rel)
-        vistos.add(par)
-
-
-def validar_catalogo(d, archivo: str) -> list[Falla]:
-    c = Colector(archivo)
-    if not isinstance(d, dict):
-        c.falla("(raíz)", "un mapa YAML", type(d).__name__)
-        return c.fallas
-    validar_esquema(c, d, esquemas.CATALOGO)
-    if not isinstance(d.get("perfil"), str) or not d.get("perfil"):
-        c.falla("perfil", "texto con el nombre del perfil", d.get("perfil"))
-    _parametros(c, d.get("parametros"))
-    norma = _norma(c, d.get("norma_minimos"))
-
-    espacios = d.get("espacios")
-    if not isinstance(espacios, dict) or not espacios:
-        c.falla("espacios", "un mapa no vacío de espacios")
-        return c.fallas
-    ids = set(espacios)
-    dependencias: dict[str, list[str]] = {}
-    for eid, e in espacios.items():
-        if not isinstance(e, dict):
-            c.falla(f"espacios.{eid}", "un mapa con los campos del espacio", e)
-            continue
-        dependencias[eid] = _espacio(c, eid, e, ids, norma)
-    _, ciclo = orden_topologico(dependencias)
-    if ciclo:
-        c.falla("espacios.*.requiere / misma_planta_que", "dependencias sin ciclos", sorted(ciclo))
-    _relaciones(c, d.get("relaciones") or [], ids)
-    return c.fallas
 
 
 def validar_factores(d, archivo: str) -> list[Falla]:

@@ -4,14 +4,21 @@ meta:
   esquema: brief@3
   modulo: 0
   modo: default
-  generado: 2026-12-06
+  generado: 2026-12-08
   entradas: {}
 perfil: california                # elige datos/perfiles/<perfil>/; se cambia aquí, no en el código
 briefs:
-  - id: familia_tipo                # 2 adultos + 2 hijos, 2 autos
-    campos: {adultos: 2, hijos: 2, mayores: 0, vehiculos: 2, teletrabajo: 0, visitas: 0, movilidad_reducida: 0, servicio_interno: 0}
+  - id: familia_tipo                # 2 adultos + 2 hijos, 2 autos, reciben visitas
+    campos: {adultos: 2, hijos: 2, mayores: 0, vehiculos: 2, teletrabajo: 0, visitas: 1, movilidad_reducida: 0, servicio_interno: 0}
     origen: {adultos: default, hijos: default, mayores: default, vehiculos: default, teletrabajo: default, visitas: default, movilidad_reducida: default, servicio_interno: default}
     forzar: []
     excluir: []
     tope_construida_m2: null        # m² construidos máximos que acepta la familia (área, no dinero); null = sin tope
+    advertencias: []
+  - id: pareja_teletrabajo          # 2 adultos sin hijos, 2 autos, uno trabaja en casa
+    campos: {adultos: 2, hijos: 0, mayores: 0, vehiculos: 2, teletrabajo: 1, visitas: 0, movilidad_reducida: 0, servicio_interno: 0}
+    origen: {adultos: default, hijos: default, mayores: default, vehiculos: default, teletrabajo: default, visitas: default, movilidad_reducida: default, servicio_interno: default}
+    forzar: []
+    excluir: []
+    tope_construida_m2: null
     advertencias: []

@@ -3,8 +3,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-NIVELES = ("min", "opt", "max")
-_INDICE_NIVEL = {"min": 0, "opt": 1, "max": 2}
+from programa_34.comun.catalogo import (POR_DEFECTO_ESPACIO, dependencias_de,  # noqa: F401  (se reexportan)
+                                       es_en_todas, orden_topologico)
+from programa_34.comun.numeros import INDICE_NIVEL as _INDICE_NIVEL
+from programa_34.comun.numeros import NIVELES  # noqa: F401  (se reexporta)
 
 ROL_PARQUEADERO = "parqueadero"   # valor de `cuenta_como` que se compara con exigencias.parqueaderos_min
 
@@ -12,23 +14,9 @@ EPS = 1e-9            # tolerancia para comparar áreas y anchos calculados con 
 TOL_REDONDEO = 1e-6   # tolerancia al redondear a 0,1 m² (absorbe errores como 13.299999…)
 
 
-# Valores por defecto de los campos opcionales de un espacio del catálogo (los usan modelos y validación).
-POR_DEFECTO_ESPACIO = {"cantidad": 1, "activa": True, "nucleo": False, "habitable": False, "computa_util": True}
-
-
 def por_piso(pisos: int, valor: float = 0.0) -> dict:
     """{1: valor, ..., pisos: valor}."""
     return {i: valor for i in range(1, pisos + 1)}
-
-
-def es_en_todas(planta, misma_planta_que) -> bool:
-    """Ocupa todos los pisos (la escalera): `planta: todas` sin `misma_planta_que`."""
-    return planta == "todas" and misma_planta_que is None
-
-
-def dependencias_de(requiere, misma_planta_que) -> list:
-    """Lo que debe ubicarse antes que el espacio: lo que requiere y su referencia de planta."""
-    return list(requiere) + ([misma_planta_que] if misma_planta_que else [])
 
 
 @dataclass(frozen=True)
@@ -41,7 +29,7 @@ class Espacio:
     planta: str | None
     planta_si: dict | None
     misma_planta_que: str | None
-    nucleo: bool
+    nucleo: bool | dict         # True/False, o {campo, min?, max?} tomado del brief
     nucleo_desde_pisos: int | None
     existe_desde_pisos: int | None
     cantidad: int | dict        # entero, o {campo, min, max} tomado del brief
@@ -51,6 +39,8 @@ class Espacio:
     habitable: bool
     computa_util: bool
     cuenta_como: str | None
+    agrupar: bool = False       # sus unidades salen como un solo espacio (p. ej. un garaje de 2 plazas)
+    grupo: str | None = None    # p. ej. estar: parametros.max_por_grupo limita cuántos tipos del grupo entran
 
     def area(self, nivel: str) -> float:
         return self.area_m2[_INDICE_NIVEL[nivel]]
@@ -74,6 +64,7 @@ class Catalogo:
     peso_afinidad: float
     valor_relacion: dict      # nombre -> valor
     norma_minimos: dict
+    max_por_grupo: dict = field(default_factory=dict)   # grupo -> tipos distintos como máximo
     valor_par: dict = field(default_factory=dict)   # (a, b) -> valor de su relación (precalculado)
 
     def relacion(self, a: str, b: str) -> str:
@@ -123,7 +114,7 @@ def _espacio(id_: str, d: dict) -> Espacio:
         planta=d.get("planta"),
         planta_si=d.get("planta_si"),
         misma_planta_que=d.get("misma_planta_que"),
-        nucleo=bool(d.get("nucleo", POR_DEFECTO_ESPACIO["nucleo"])),
+        nucleo=_nucleo(d.get("nucleo", POR_DEFECTO_ESPACIO["nucleo"])),
         nucleo_desde_pisos=d.get("nucleo_desde_pisos"),
         existe_desde_pisos=d.get("existe_desde_pisos"),
         cantidad=d.get("cantidad", POR_DEFECTO_ESPACIO["cantidad"]),
@@ -133,23 +124,13 @@ def _espacio(id_: str, d: dict) -> Espacio:
         habitable=bool(d.get("habitable", POR_DEFECTO_ESPACIO["habitable"])),
         computa_util=bool(d.get("computa_util", POR_DEFECTO_ESPACIO["computa_util"])),
         cuenta_como=d.get("cuenta_como"),
+        agrupar=bool(d.get("agrupar", POR_DEFECTO_ESPACIO["agrupar"])),
+        grupo=d.get("grupo"),
     )
 
 
-def orden_topologico(dependencias: dict) -> tuple[list[str], list[str]]:
-    """Kahn estable por el orden de las claves. Devuelve (orden, ids en ciclo)."""
-    pendientes = {k: [d for d in v if d in dependencias] for k, v in dependencias.items()}
-    orden: list[str] = []
-    hechos: set[str] = set()
-    avanzo = True
-    while avanzo:
-        avanzo = False
-        for k in dependencias:
-            if k not in hechos and all(d in hechos for d in pendientes[k]):
-                orden.append(k)
-                hechos.add(k)
-                avanzo = True
-    return orden, [k for k in dependencias if k not in hechos]
+def _nucleo(v) -> bool | dict:
+    return dict(v) if isinstance(v, dict) else bool(v)
 
 
 def catalogo_desde_dict(d: dict) -> Catalogo:
@@ -174,6 +155,7 @@ def catalogo_desde_dict(d: dict) -> Catalogo:
         peso_afinidad=float(p["peso_afinidad"]),
         valor_relacion=valor_relacion,
         norma_minimos=dict(d.get("norma_minimos") or {}),
+        max_por_grupo=dict(p.get("max_por_grupo") or {}),
         valor_par={par: valor_relacion.get(tipo, 0) for par, tipo in relaciones.items()},
     )
 

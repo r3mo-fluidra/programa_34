@@ -8,8 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from programa_34.comun.almacen import Almacen, unir
-from programa_34.comun.errores import ErrorValidacion, Falla
 from programa_34.comun.meta import entradas_desde
+from programa_34.comun.perfil import exigir_archivos, perfil_de, ruta_perfil
 from programa_34.comun.yaml_io import cargar
 from programa_34.m3_programa.motor import generar_programa
 from programa_34.m3_programa.salida import a_yaml
@@ -28,14 +28,7 @@ class Resultado:
 
 def rutas_perfil(perfil: str) -> dict:
     """Rutas del catálogo y los factores del perfil: datos/perfiles/<perfil>/..."""
-    return {k: f"datos/perfiles/{perfil}/{nombre}" for k, nombre in ENTRADAS_PERFIL.items()}
-
-
-def perfil_del_brief(brief, archivo: str) -> str:
-    perfil = brief.get("perfil") if isinstance(brief, dict) else None
-    if not isinstance(perfil, str) or not perfil:
-        raise ErrorValidacion([Falla(archivo, "perfil", "el nombre de una carpeta de datos/perfiles/", perfil)])
-    return perfil
+    return {k: ruta_perfil(perfil, nombre) for k, nombre in ENTRADAS_PERFIL.items()}
 
 
 def ejecutar(almacen: Almacen, proyecto: str, generado: str) -> Resultado:
@@ -43,12 +36,9 @@ def ejecutar(almacen: Almacen, proyecto: str, generado: str) -> Resultado:
     rutas = {k: unir(proyecto, nombre) for k, nombre in ENTRADAS_PROYECTO.items()}
     crudos = {k: almacen.leer(r) for k, r in rutas.items()}
     datos = {k: cargar(v) for k, v in crudos.items()}
-    perfil = perfil_del_brief(datos["brief"], rutas["brief"])
+    perfil = perfil_de(datos["brief"], rutas["brief"])
     rutas.update(rutas_perfil(perfil))
-    faltan = [Falla(rutas[k], "(archivo)", f"que exista para el perfil '{perfil}'")
-              for k in ENTRADAS_PERFIL if not almacen.existe(rutas[k])]
-    if faltan:
-        raise ErrorValidacion(faltan)
+    exigir_archivos(almacen, [rutas[k] for k in ENTRADAS_PERFIL], f"que exista para el perfil '{perfil}'")
     for k in ENTRADAS_PERFIL:
         crudos[k] = almacen.leer(rutas[k])
         datos[k] = cargar(crudos[k])

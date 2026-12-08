@@ -7,30 +7,19 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 from programa_34.comun.almacen import AlmacenLocal
+from programa_34.comun.cli import ahora, relativa
 from programa_34.comun.errores import ErrorValidacion
 from programa_34.m3_programa import aplicacion
 
 SALIDA = aplicacion.SALIDA
 
 
-def _relativa(ruta: Path, raiz: Path) -> str:
-    try:
-        return ruta.resolve().relative_to(raiz.resolve()).as_posix()
-    except ValueError:
-        return ruta.resolve().as_posix()
-
-
-def ahora() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
 def ejecutar(proyecto: Path, raiz: Path, generado: str | None = None) -> Path:
     """Genera el programa del proyecto, imprime el resumen y devuelve la ruta escrita."""
-    r = aplicacion.ejecutar(AlmacenLocal(raiz), _relativa(proyecto, raiz), generado or ahora())
+    r = aplicacion.ejecutar(AlmacenLocal(raiz), relativa(proyecto, raiz), generado or ahora())
     for f in r.programa["factibilidad"]:
         estado = (f"útil {f['util_m2']} m², construida {f['construida_m2']} m²" if f["viable"]
                   else f"no viable: {f['motivo']}")

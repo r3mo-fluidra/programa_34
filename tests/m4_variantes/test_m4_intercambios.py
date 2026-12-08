@@ -49,7 +49,7 @@ def test_intercambio_aplica_con_factor_de_escala(programa, catalogo):
     viejo, nuevo = cat.tipos[inter["de"]], cat.tipos[inter["a"]]
     factor = 12.0 / viejo.area("opt")
     area = round(nuevo.area("opt") * factor, 1)
-    assert r.cambio == {"intercambiar": f"{inter['de']}_1", "por": f"{inter['a']}_1", "area_m2": area, "planta": 1}
+    assert r.cambio == {"alternativa": f"{inter['de']}->{inter['a']}", "intercambiar": f"{inter['de']}_1", "por": f"{inter['a']}_1", "area_m2": area, "planta": 1}
     e = next(x for x in r.estado.espacios if x.tipo == inter["a"])
     assert (e.zona, e.lado_min_m, e.paso, e.computa_util) == (nuevo.zona, nuevo.lado_min_m, nuevo.paso,
                                                               nuevo.computa_util)

@@ -6,7 +6,8 @@ import pytest
 from programa_34.m4_variantes import modelos
 from programa_34.m4_variantes.alternativas import aplicar_fusion, estado_inicial
 from programa_34.m4_variantes.implantacion import combinaciones
-from programa_34.m4_variantes.seleccion import distancia, generar
+from programa_34.m4_variantes.motor import generar
+from programa_34.m4_variantes.seleccion import distancia
 
 from apoyo_m4 import programa_por_id
 
@@ -95,8 +96,11 @@ def test_dedup_global_no_quita_cupos(programa, catalogo):
     perdedor = next(e for p, e in res.elegidas if p.id == "otro-p2-opt")
     f1 = cat.alternativas.fusiones[1].id
     assert all(f1 not in c.alternativas for c in perdedor)
-    # cuando el ganador está elegido, `igual_a` usa su id de variante
-    assert any(x["igual_a"].startswith(f"{d['id']}-v") for x in res.duplicados)
+    # `igual_a` es siempre el id de candidato; `igual_a_variante`, el id de variante si quedó elegido
+    assert all(x["igual_a"].startswith(f"{d['id']}-c") for x in res.duplicados)
+    elegidas = {f"{p.id}-v{n}" for p, e in res.elegidas for n in range(1, len(e) + 1)}
+    assert any(x["igual_a_variante"] in elegidas for x in res.duplicados)
+    assert all(x["igual_a_variante"] is None or x["igual_a_variante"] in elegidas for x in res.duplicados)
 
 
 def test_gana_el_de_menos_cambios(programa, catalogo):

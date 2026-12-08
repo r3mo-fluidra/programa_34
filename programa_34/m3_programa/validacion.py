@@ -5,25 +5,12 @@ todos los archivos y lanza `ErrorValidacion` una sola vez con todas.
 """
 from __future__ import annotations
 
-from numbers import Real
-
 from programa_34.comun.errores import Colector, ErrorValidacion, Falla
+from programa_34.comun.validacion import PASOS, PLANTAS, RELACIONES, ZONAS
+from programa_34.comun.validacion import es_entero as _ent
+from programa_34.comun.validacion import es_numero as _num
 from programa_34.m3_programa.modelos import (NIVELES, POR_DEFECTO_ESPACIO, dependencias_de, es_en_todas,
                                              orden_topologico)
-
-ZONAS = {"social", "servicio", "privado", "circulacion"}
-PASOS = {"propio", "atravesable"}
-PLANTAS = {"baja", "alta", "cualquiera", "todas"}
-RELACIONES = {"directa", "indirecta", "nula", "negativa"}
-
-
-def _num(v) -> bool:
-    return isinstance(v, Real) and not isinstance(v, bool)
-
-
-def _ent(v) -> bool:
-    return isinstance(v, int) and not isinstance(v, bool)
-
 
 def campos_de_brief_usados(catalogo: dict) -> list[tuple[str, str]]:
     """(campo del brief, ruta en el catálogo) que el catálogo lee del brief."""

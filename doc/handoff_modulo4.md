@@ -69,7 +69,10 @@ Los espacios de cada variante no se copian: solo se guardan los `cambios` respec
 - **D3. Relaciones:** las relaciones internas de la fusión desaparecen. Las externas pasan al espacio fusionado. Si las partes tienen relaciones distintas con un mismo vecino:
   - directa contra negativa → **la fusión se descarta** con motivo "relaciones en conflicto";
   - directa contra indirecta → gana directa; negativa contra indirecta → gana negativa.
-- **Datos del espacio fusionado:** `area_m2` = suma de las partes; `zona`, `lado_min_m` y `paso` salen de la fila de la fusión en el catálogo; id `<en>_1`; misma planta que las partes; `computa_util` true si alguna parte lo es.
+- **Datos del espacio fusionado:** `area_m2` = suma de las partes; `zona`, `lado_min_m` y `paso` salen de la fila de la fusión en el catálogo; id `<en>_1`; misma planta que las partes. ~~`computa_util` true si alguna parte lo es~~ **(cambiado el 2026-12-07, B1):** todas las partes deben tener el mismo `computa_util` (el catálogo lo valida; en ejecución, si no coinciden, la fusión va a `descartadas`).
+- **Cubre (2026-12-07, B3):** el espacio fusionado cumple el papel de los tipos que absorbe (`cubre` en el cambio y en el modelo): satisface `requiere` y `misma_planta_que` de los demás. Tras cada alternativa se revisan las dependencias de todo el estado contando los tipos cubiertos; si algo queda roto, la alternativa va a `descartadas`.
+- **`alternativa` en `cambios` (2026-12-07):** cada fila de `cambios` empieza con el id de la alternativa del catálogo (`<fusiones[].id>` o `"<de>-><a>"`), para que el módulo 5 no dependa del id del espacio nuevo.
+- **Ids (2026-12-07, B2):** el `en` de una fusión no puede ser un tipo de `espacios` ni repetirse entre fusiones; un intercambio se descarta si `<a>_1` ya existe.
 - **D4.** Las fusiones se combinan entre sí cuando no comparten tipos.
 
 ### Intercambios
@@ -89,6 +92,7 @@ Los espacios de cada variante no se copian: solo se guardan los `cambios` respec
 - **Grafo:** undirected. Nodo con un solo atributo de etiqueta `"<tipo>|<area redondeada>|<planta>"` (la escalera con planta `"1-2"`). Arista con atributo `relacion` (directa, indirecta, negativa). Hash con `node_attr` y `edge_attr`, recortado a 12 caracteres.
 - **Confirmación exacta:** si dos claves coinciden, se confirma con `nx.is_isomorphic` comparando las etiquetas de nodos y aristas. Solo si es isomorfo es duplicado.
 - **Paso 1 (programas):** si dos programas son duplicados, se conserva el de mayor puntaje (empate: id menor); el otro va a `duplicados` y no genera variantes.
+- **Duplicados de candidatos (2026-12-07, B4):** `igual_a` es siempre el id de candidato `<programa>-cN`; `igual_a_variante` da el `-vN` del conservado o `null` si quedó fuera por `n_max`.
 - **D7b. Paso 4 (variantes):** la deduplicación es **global (entre todos los programas)** y se hace **antes** de recortar a `n_max`, para que un programa no pierda cupos. Si chocan dos candidatos, se queda el de menos `cambios`, luego el de mayor puntaje, luego el de id de programa menor.
 
 ### Selección de `n_max` (D5, innovación 1: máxima diversidad)

@@ -54,8 +54,9 @@ def test_fusion_conserva_area_y_relaciones_externas(programa, catalogo):
     assert _rels(est, nuevo.id) == esperadas
     ids = {e.id for e in est.espacios}
     assert all(a in ids and b in ids for a, b, _ in est.relaciones)
-    assert r.cambio == {"fusionar": [x.id for x in partes], "en": nuevo.id, "area_m2": nuevo.area_m2,
-                        "planta": nuevo.planta}
+    assert r.cambio == {"alternativa": f.id, "fusionar": [x.id for x in partes], "en": nuevo.id, "area_m2": nuevo.area_m2,
+                        "planta": nuevo.planta, "cubre": list(f.tipos)}
+    assert nuevo.cubre == tuple(f.tipos)
 
 
 def test_dos_fusiones_juntas(programa, catalogo):

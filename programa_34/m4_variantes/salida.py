@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from programa_34.comun.meta import construir_meta
 from programa_34.comun.yaml_io import volcar
-from programa_34.m4_variantes.seleccion import id_variante
+from programa_34.m4_variantes.modelos import id_variante
 
 ESQUEMA = "variantes@1"
 MODULO = 4

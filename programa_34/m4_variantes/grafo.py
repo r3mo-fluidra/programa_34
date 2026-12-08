@@ -14,6 +14,8 @@ from typing import Callable, Iterable
 
 import networkx as nx
 
+from programa_34.m4_variantes.modelos import texto_planta
+
 ATRIBUTO_NODO = "etiqueta"
 ATRIBUTO_ARISTA = "relacion"
 LARGO_CLAVE = 12
@@ -22,12 +24,6 @@ LARGO_CLAVE = 12
 def area_redondeada(area_m2: float, paso_m2: float) -> float:
     """Redondea al múltiplo de `paso_m2` más cercano (la mitad sube; sin banker's rounding)."""
     return round(math.floor(area_m2 / paso_m2 + 0.5 + 1e-9) * paso_m2, 6) + 0.0
-
-
-def texto_planta(planta) -> str:
-    if isinstance(planta, tuple):
-        return "-".join(str(p) for p in planta)
-    return str(planta)
 
 
 def etiqueta(espacio, paso_m2: float) -> str:

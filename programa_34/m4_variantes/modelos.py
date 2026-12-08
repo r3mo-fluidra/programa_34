@@ -18,6 +18,21 @@ def r1(x: float) -> float:
     return round(x + 0.0, 1) + 0.0
 
 
+def pisos_de(planta) -> tuple:
+    """Pisos que ocupa una planta: la tupla tal cual, o (piso,)."""
+    return planta if isinstance(planta, tuple) else (planta,)
+
+
+def texto_planta(planta) -> str:
+    """"1-2" para varios pisos; "1" para uno."""
+    return "-".join(str(p) for p in pisos_de(planta))
+
+
+def planta_yaml(planta):
+    """Lista para varios pisos (como en 03_programa.yaml); el número para uno."""
+    return list(planta) if isinstance(planta, tuple) else planta
+
+
 @dataclass(frozen=True)
 class Espacio:
     """Un espacio de un programa del módulo 3 (o creado por una alternativa)."""
@@ -30,10 +45,20 @@ class Espacio:
     lado_min_m: float
     paso: str
     computa_util: bool
+    cubre: tuple = ()             # tipos cuyo papel cumple (fusión); vacío = solo su propio tipo
+
+    @property
+    def tipos_cubiertos(self) -> tuple:
+        """Tipos cuyo `requiere` y `misma_planta_que` satisface este espacio."""
+        return self.cubre or (self.tipo,)
 
     @property
     def varios_pisos(self) -> bool:
         return isinstance(self.planta, tuple)
+
+    @property
+    def pisos(self) -> tuple:
+        return pisos_de(self.planta)
 
 
 @dataclass(frozen=True)
@@ -109,12 +134,8 @@ class Alternativas:
 class Catalogo:
     perfil: str
     tipos: dict                   # id -> TipoCatalogo
-    relaciones: dict              # (a, b) -> relacion, en ambos sentidos, sin las nulas
     relaciones_orden: tuple       # (a, b, relacion) en el orden del archivo, sin las nulas
     alternativas: Alternativas
-
-    def relacion(self, a: str, b: str) -> str:
-        return self.relaciones.get((a, b), "nula")
 
 
 def _planta(valor) -> int | tuple[int, ...]:
@@ -149,13 +170,7 @@ def catalogo_desde_dict(d: dict) -> Catalogo:
                                   misma_planta_que=e.get("misma_planta_que"),
                                   requiere=tuple(e.get("requiere") or []),
                                   computa_util=bool(e.get("computa_util", True)))
-    relaciones, orden = {}, []
-    for a, b, rel in d.get("relaciones") or []:
-        if rel == "nula":
-            continue
-        relaciones[(a, b)] = rel
-        relaciones[(b, a)] = rel
-        orden.append((a, b, rel))
+    orden = tuple((a, b, rel) for a, b, rel in d.get("relaciones") or [] if rel != "nula")
     alt = d["alternativas"]
     alternativas = Alternativas(
         n_max=int(alt["n_max"]),
@@ -166,5 +181,9 @@ def catalogo_desde_dict(d: dict) -> Catalogo:
         intercambios=tuple(Intercambio(de=i["de"], a=i["a"]) for i in alt.get("intercambios") or []),
         implantacion=tuple((k, tuple(v)) for k, v in (alt.get("implantacion") or {}).items()),
     )
-    return Catalogo(perfil=d["perfil"], tipos=tipos, relaciones=relaciones, relaciones_orden=tuple(orden),
-                    alternativas=alternativas)
+    return Catalogo(perfil=d["perfil"], tipos=tipos, relaciones_orden=orden, alternativas=alternativas)
+
+
+def id_variante(programa_id: str, n: int) -> str:
+    """Id de la variante n (desde 1) de un programa: <programa>-vN."""
+    return f"{programa_id}-v{n}"

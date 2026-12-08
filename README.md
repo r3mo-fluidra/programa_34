@@ -13,7 +13,7 @@ Están hechos para usarse solos y para copiarse después al workflow completo (m
 |---|---|---|
 | `doc/` | Especificación del workflow (PDF) | — |
 | `datos/` | Conocimiento en YAML: perfiles (catálogo y factores por referencia, hoy `california`), normativa, referencias | Sí |
-| `programa_34/comun/` | Utilidades compartidas: carga y escritura de YAML, encabezado `meta`, hashes SHA-256, errores de validación y el puerto de almacenamiento (`Almacen`, `AlmacenLocal`) | Código |
+| `programa_34/comun/` | Utilidades compartidas: carga y escritura de YAML, encabezado `meta`, hashes SHA-256, errores y vocabulario de validación, perfil (`perfil_de`, `ruta_perfil`), ayudas de los CLI y el puerto de almacenamiento (`Almacen`, `AlmacenLocal`) | Código |
 | `programa_34/m3_programa/` | Módulo 3: motor de grafo → `03_programa.yaml` | Código |
 | `programa_34/m4_variantes/` | Módulo 4: variantes y deduplicación → `04_variantes.yaml` | Código |
 | `tests/` | Pruebas por módulo (una por crítica en el módulo 3) | Código |

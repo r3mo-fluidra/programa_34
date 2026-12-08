@@ -5,27 +5,18 @@ los dos archivos y lanza `ErrorValidacion` una sola vez con todas.
 """
 from __future__ import annotations
 
-from numbers import Real
-
 from programa_34.comun.errores import Colector, ErrorValidacion, Falla
+from programa_34.comun.validacion import PASOS, PLANTAS, RELACIONES, ZONAS
+from programa_34.comun.validacion import es_entero as _ent
+from programa_34.comun.validacion import es_numero as _num
+from programa_34.comun.validacion import es_texto as _texto
 from programa_34.m4_variantes.modelos import NIVELES
 
-ZONAS = {"social", "servicio", "privado", "circulacion"}
-PASOS = {"propio", "atravesable"}
-PLANTAS = {"baja", "alta", "cualquiera", "todas"}
-RELACIONES = {"directa", "indirecta", "nula", "negativa"}
 
-
-def _num(v) -> bool:
-    return isinstance(v, Real) and not isinstance(v, bool)
-
-
-def _ent(v) -> bool:
-    return isinstance(v, int) and not isinstance(v, bool)
-
-
-def _texto(v) -> bool:
-    return isinstance(v, str) and bool(v)
+def _relacion_valida(rel, ids: set) -> bool:
+    """[a, b, tipo] con dos ids distintos de `ids` y un tipo de relación conocido."""
+    return (isinstance(rel, list) and len(rel) == 3 and rel[0] in ids and rel[1] in ids
+            and rel[0] != rel[1] and rel[2] in RELACIONES)
 
 
 def validar_catalogo(d, archivo: str) -> list[Falla]:
@@ -74,15 +65,15 @@ def validar_catalogo(d, archivo: str) -> list[Falla]:
         c.falla("relaciones", "lista de [a, b, tipo]", rels)
         rels = []
     for i, rel in enumerate(rels):
-        if not (isinstance(rel, list) and len(rel) == 3 and rel[0] in ids and rel[1] in ids
-                and rel[0] != rel[1] and rel[2] in RELACIONES):
+        if not _relacion_valida(rel, ids):
             c.falla(f"relaciones[{i}]", f"[a, b, tipo] con ids del catálogo y tipo en {sorted(RELACIONES)}", rel)
 
-    _validar_alternativas(c, d.get("alternativas"), ids)
+    _validar_alternativas(c, d.get("alternativas"), espacios if isinstance(espacios, dict) else {})
     return c.fallas
 
 
-def _validar_alternativas(c: Colector, alt, ids: set) -> None:
+def _validar_alternativas(c: Colector, alt, espacios: dict) -> None:
+    ids = set(espacios)
     r = "alternativas"
     if not isinstance(alt, dict):
         c.falla(r, "un mapa {n_max, redondeo_area_hash_m2, fusiones, intercambios, implantacion}", alt)
@@ -96,7 +87,7 @@ def _validar_alternativas(c: Colector, alt, ids: set) -> None:
     if not isinstance(fusiones, list):
         c.falla(f"{r}.fusiones", "lista de fusiones", fusiones)
         fusiones = []
-    vistos = set()
+    vistos, destinos = set(), set()
     for i, f in enumerate(fusiones):
         rf = f"{r}.fusiones[{i}]"
         if not isinstance(f, dict):
@@ -113,6 +104,15 @@ def _validar_alternativas(c: Colector, alt, ids: set) -> None:
             c.falla(f"{rf}.tipos", "lista de 2 o más ids distintos del catálogo", tipos)
         if not _texto(f.get("en")):
             c.falla(f"{rf}.en", "texto con el tipo del espacio fusionado", f.get("en"))
+        elif f["en"] in ids or f["en"] in destinos:
+            c.falla(f"{rf}.en", "un tipo nuevo: ni un id de espacios ni el `en` de otra fusión", f["en"])
+        destinos.add(f.get("en"))
+        if isinstance(tipos, list) and all(t in ids for t in tipos):
+            utiles = {bool((espacios[t] or {}).get("computa_util", True)) if isinstance(espacios[t], dict) else True
+                      for t in tipos}
+            if len(utiles) > 1:
+                c.falla(f"{rf}.tipos", "partes con el mismo computa_util (no se fusiona lo útil con lo no útil)",
+                        tipos)
         if f.get("zona") not in ZONAS:
             c.falla(f"{rf}.zona", f"uno de {sorted(ZONAS)}", f.get("zona"))
         if not (_num(f.get("lado_min_m")) and f["lado_min_m"] > 0):
@@ -179,6 +179,47 @@ def _validar_espacios(c: Colector, rp: str, p: dict, tipos: set) -> set:
     return ids
 
 
+def _validar_plantas(c: Colector, rp: str, p: dict) -> None:
+    plantas = p.get("plantas")
+    if not isinstance(plantas, dict) or not plantas:
+        c.falla(f"{rp}.plantas", "mapa {piso: {util_m2, capacidad_util_m2}}", plantas)
+        return
+    if _ent(p.get("pisos")) and sorted(plantas) != list(range(1, p["pisos"] + 1)):
+        c.falla(f"{rp}.plantas", f"una entrada por piso, de 1 a {p['pisos']}", sorted(plantas, key=str))
+    for k, v in plantas.items():
+        if not (isinstance(v, dict) and _num(v.get("util_m2")) and _num(v.get("capacidad_util_m2"))):
+            c.falla(f"{rp}.plantas.{k}", "{util_m2, capacidad_util_m2} numéricos", v)
+
+
+def _validar_relaciones(c: Colector, rp: str, rels, ids: set) -> None:
+    if not isinstance(rels, list):
+        c.falla(f"{rp}.relaciones", "lista de [a, b, tipo]", rels)
+        return
+    for j, rel in enumerate(rels):
+        if not _relacion_valida(rel, ids):
+            c.falla(f"{rp}.relaciones[{j}]",
+                    f"[a, b, tipo] con ids de espacios del programa y tipo en {sorted(RELACIONES)}", rel)
+
+
+def _validar_un_programa(c: Colector, rp: str, p: dict, tipos: set, vistos: set) -> None:
+    """Un programa viable: id, pisos, nivel, números, plantas, espacios y relaciones."""
+    if not _texto(p.get("id")):
+        c.falla(f"{rp}.id", "texto", p.get("id"))
+    elif p["id"] in vistos:
+        c.falla(f"{rp}.id", "id único entre los programas", p["id"])
+    vistos.add(p.get("id"))
+    if not (_ent(p.get("pisos")) and p["pisos"] >= 1):
+        c.falla(f"{rp}.pisos", "entero >= 1", p.get("pisos"))
+    if p.get("nivel") not in NIVELES:
+        c.falla(f"{rp}.nivel", f"uno de {list(NIVELES)}", p.get("nivel"))
+    for campo in ("puntaje", "tope_util_m2", "util_m2"):
+        if not _num(p.get(campo)):
+            c.falla(f"{rp}.{campo}", "número", p.get(campo))
+    _validar_plantas(c, rp, p)
+    ids = _validar_espacios(c, rp, p, tipos)
+    _validar_relaciones(c, rp, p.get("relaciones"), ids)
+
+
 def validar_programa(d, archivo: str, tipos: set) -> list[Falla]:
     """Revisa 03_programa.yaml. `tipos` = ids de espacios del catálogo del perfil."""
     c = Colector(archivo)
@@ -191,7 +232,7 @@ def validar_programa(d, archivo: str, tipos: set) -> list[Falla]:
     if not isinstance(programas, list):
         c.falla("programas", "lista de programas", programas)
         return c.fallas
-    vistos = set()
+    vistos: set = set()
     for i, p in enumerate(programas):
         rp = f"programas[{i}]"
         if not isinstance(p, dict):
@@ -199,39 +240,8 @@ def validar_programa(d, archivo: str, tipos: set) -> list[Falla]:
             continue
         if not isinstance(p.get("viable"), bool):
             c.falla(f"{rp}.viable", "true o false", p.get("viable"))
-        if p.get("viable") is not True:
-            continue
-        if not _texto(p.get("id")):
-            c.falla(f"{rp}.id", "texto", p.get("id"))
-        elif p["id"] in vistos:
-            c.falla(f"{rp}.id", "id único entre los programas", p["id"])
-        vistos.add(p.get("id"))
-        if not (_ent(p.get("pisos")) and p["pisos"] >= 1):
-            c.falla(f"{rp}.pisos", "entero >= 1", p.get("pisos"))
-        if p.get("nivel") not in NIVELES:
-            c.falla(f"{rp}.nivel", f"uno de {list(NIVELES)}", p.get("nivel"))
-        for campo in ("puntaje", "tope_util_m2", "util_m2"):
-            if not _num(p.get(campo)):
-                c.falla(f"{rp}.{campo}", "número", p.get(campo))
-        plantas = p.get("plantas")
-        if not isinstance(plantas, dict) or not plantas:
-            c.falla(f"{rp}.plantas", "mapa {piso: {util_m2, capacidad_util_m2}}", plantas)
-        else:
-            if _ent(p.get("pisos")) and sorted(plantas) != list(range(1, p["pisos"] + 1)):
-                c.falla(f"{rp}.plantas", f"una entrada por piso, de 1 a {p['pisos']}", sorted(plantas, key=str))
-            for k, v in plantas.items():
-                if not (isinstance(v, dict) and _num(v.get("util_m2")) and _num(v.get("capacidad_util_m2"))):
-                    c.falla(f"{rp}.plantas.{k}", "{util_m2, capacidad_util_m2} numéricos", v)
-        ids = _validar_espacios(c, rp, p, tipos)
-        rels = p.get("relaciones")
-        if not isinstance(rels, list):
-            c.falla(f"{rp}.relaciones", "lista de [a, b, tipo]", rels)
-            continue
-        for j, rel in enumerate(rels):
-            if not (isinstance(rel, list) and len(rel) == 3 and rel[0] in ids and rel[1] in ids
-                    and rel[0] != rel[1] and rel[2] in RELACIONES):
-                c.falla(f"{rp}.relaciones[{j}]",
-                        f"[a, b, tipo] con ids de espacios del programa y tipo en {sorted(RELACIONES)}", rel)
+        if p.get("viable") is True:
+            _validar_un_programa(c, rp, p, tipos, vistos)
     return c.fallas
 
 

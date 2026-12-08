@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from itertools import combinations
 
-from programa_34.m4_variantes.modelos import EPS, Espacio, r1
+from programa_34.m4_variantes.modelos import EPS, Espacio, planta_yaml, r1, texto_planta
 
 # Precedencia cuando las partes de una fusión tienen relaciones distintas con un mismo vecino (D3).
 _GANA = ("directa", "negativa", "indirecta")
@@ -34,6 +34,10 @@ class Estado:
 
     def tipos(self) -> set:
         return {e.tipo for e in self.espacios}
+
+    def tipos_cubiertos(self) -> set:
+        """Tipos presentes, contando los que cumple un espacio fusionado (B3)."""
+        return {t for e in self.espacios for t in e.tipos_cubiertos}
 
 
 @dataclass(frozen=True)
@@ -64,20 +68,11 @@ def estado_inicial(programa) -> Estado:
                   util_m2=programa.util_m2)
 
 
-def _planta_yaml(planta):
-    return list(planta) if isinstance(planta, tuple) else planta
-
-
-def _texto_planta(planta) -> str:
-    return "-".join(map(str, planta)) if isinstance(planta, tuple) else str(planta)
-
-
 def aporte_util(e: Espacio) -> dict:
     """Útil que aporta un espacio a cada piso (un espacio en varios pisos se reparte por igual)."""
     if not e.computa_util:
         return {}
-    pisos = e.planta if isinstance(e.planta, tuple) else (e.planta,)
-    return {p: e.area_m2 / len(pisos) for p in pisos}
+    return {p: e.area_m2 / len(e.pisos) for p in e.pisos}
 
 
 def _mover_util(estado: Estado, quitar: list, poner: list) -> tuple[dict, float]:
@@ -103,42 +98,26 @@ def aplicar_fusion(estado: Estado, fusion) -> Aplicada | Descarte | None:
         detalle = ", ".join(f"{t} tiene {n}" for t, n in varios)
         return Descarte(f"cada tipo debe tener exactamente una unidad ({detalle})")
     partes = [g[0] for g in grupos]
+    if len({p.computa_util for p in partes}) > 1:
+        detalle = ", ".join(f"{p.id} {'útil' if p.computa_util else 'no útil'}" for p in partes)
+        return Descarte(f"mezcla espacios útiles y no útiles ({detalle})")
     if len({p.planta for p in partes}) > 1:
-        detalle = ", ".join(f"{p.id} en {_texto_planta(p.planta)}" for p in partes)
+        detalle = ", ".join(f"{p.id} en {texto_planta(p.planta)}" for p in partes)
         return Descarte(f"espacios en pisos distintos ({detalle})")
     ids_partes = {p.id for p in partes}
     nuevo_id = f"{fusion.en}_1"
     if any(e.id == nuevo_id for e in estado.espacios if e.id not in ids_partes):
         return Descarte(f"ya existe un espacio {nuevo_id}")
 
-    # Relaciones: las internas desaparecen; las externas pasan al espacio fusionado.
-    externas: dict[str, set] = {}
-    orden_vecinos: list[str] = []
-    quedan = []
-    for a, b, rel in estado.relaciones:
-        dentro_a, dentro_b = a in ids_partes, b in ids_partes
-        if dentro_a and dentro_b:
-            continue
-        if not (dentro_a or dentro_b):
-            quedan.append((a, b, rel))
-            continue
-        vecino = b if dentro_a else a
-        if vecino not in externas:
-            externas[vecino] = set()
-            orden_vecinos.append(vecino)
-        externas[vecino].add(rel)
-    nuevas = []
-    for vecino in orden_vecinos:
-        rels = externas[vecino]
-        if _EN_CONFLICTO <= rels:
-            return Descarte(f"relaciones en conflicto con {vecino}: directa y negativa")
-        gana = next(r for r in _GANA if r in rels)
-        nuevas.append((nuevo_id, vecino, gana))
+    relaciones = _relaciones_fusion(estado.relaciones, ids_partes, nuevo_id)
+    if isinstance(relaciones, Descarte):
+        return relaciones
 
     area = r1(sum(p.area_m2 for p in partes))
+    cubre = tuple(dict.fromkeys(t for p in partes for t in p.tipos_cubiertos))   # unión, en el orden de las partes
     nuevo = Espacio(id=nuevo_id, tipo=fusion.en, zona=fusion.zona, area_m2=area, planta=partes[0].planta,
-                    lado_min_m=fusion.lado_min_m, paso=fusion.paso,
-                    computa_util=any(p.computa_util for p in partes))
+                    lado_min_m=fusion.lado_min_m, paso=fusion.paso, computa_util=partes[0].computa_util,
+                    cubre=cubre)
     espacios = []
     for e in estado.espacios:
         if e.id == partes[0].id:
@@ -146,11 +125,31 @@ def aplicar_fusion(estado: Estado, fusion) -> Aplicada | Descarte | None:
         elif e.id not in ids_partes:
             espacios.append(e)
     por_piso, total = _mover_util(estado, partes, [nuevo])
-    nuevo_estado = replace(estado, espacios=tuple(espacios), relaciones=tuple(quedan + nuevas),
+    nuevo_estado = replace(estado, espacios=tuple(espacios), relaciones=relaciones,
                            util_por_piso=por_piso, util_m2=total)
-    cambio = {"fusionar": [p.id for p in partes], "en": nuevo_id, "area_m2": area,
-              "planta": _planta_yaml(nuevo.planta)}
+    cambio = {"alternativa": fusion.id, "fusionar": [p.id for p in partes], "en": nuevo_id, "area_m2": area,
+              "planta": planta_yaml(nuevo.planta), "cubre": list(cubre)}
     return Aplicada(nuevo_estado, cambio)
+
+
+def _relaciones_fusion(relaciones: tuple, ids_partes: set, nuevo_id: str) -> tuple | Descarte:
+    """Las internas desaparecen; las externas pasan al espacio fusionado (D3: una por vecino)."""
+    externas: dict[str, set] = {}          # vecino -> relaciones con las partes (orden de aparición)
+    quedan = []
+    for a, b, rel in relaciones:
+        dentro_a, dentro_b = a in ids_partes, b in ids_partes
+        if dentro_a and dentro_b:
+            continue
+        if not (dentro_a or dentro_b):
+            quedan.append((a, b, rel))
+            continue
+        externas.setdefault(b if dentro_a else a, set()).add(rel)
+    nuevas = []
+    for vecino, rels in externas.items():
+        if _EN_CONFLICTO <= rels:
+            return Descarte(f"relaciones en conflicto con {vecino}: directa y negativa")
+        nuevas.append((nuevo_id, vecino, next(r for r in _GANA if r in rels)))
+    return tuple(quedan + nuevas)
 
 
 # --------------------------------------------------------------------------- combinaciones
@@ -160,18 +159,27 @@ class _Alternativa:
     id: str
     tipos: frozenset
     es_fusion: bool
-    aplicar: object            # Callable[[Estado], Aplicada | Descarte | None]
+    regla: object              # modelos.Fusion o modelos.Intercambio
 
 
-def _alternativas(programa, catalogo) -> list[_Alternativa]:
+def _alternativas(catalogo) -> list[_Alternativa]:
     """Las alternativas del catálogo en su orden canónico: fusiones y luego intercambios."""
     alt = catalogo.alternativas
-    lista = [_Alternativa(f.id, frozenset(f.tipos), True, lambda est, f=f: aplicar_fusion(est, f))
-             for f in alt.fusiones]
-    for i in alt.intercambios:
-        lista.append(_Alternativa(i.id, frozenset((i.de, i.a)), False,
-                                  lambda est, i=i: aplicar_intercambio(est, i, programa, catalogo)))
-    return lista
+    return ([_Alternativa(f.id, frozenset(f.tipos), True, f) for f in alt.fusiones]
+            + [_Alternativa(i.id, frozenset((i.de, i.a)), False, i) for i in alt.intercambios])
+
+
+def _aplicar(a: _Alternativa, estado: Estado, programa, catalogo) -> Aplicada | Descarte | None:
+    """Aplica una alternativa y revisa el estado que deja: útil (fusiones) y dependencias (todas)."""
+    if a.es_fusion:
+        r = aplicar_fusion(estado, a.regla)
+        if isinstance(r, Aplicada) and (motivo := comprobar_util(r.estado, programa)):
+            return Descarte(motivo)
+    else:
+        r = aplicar_intercambio(estado, a.regla, programa, catalogo)
+    if isinstance(r, Aplicada) and (motivo := comprobar_dependencias(r.estado, catalogo)):
+        return Descarte(motivo)
+    return r
 
 
 def _motivo_planta(nuevo_tipo, piso: int, estado: Estado, programa) -> str | None:
@@ -199,50 +207,87 @@ def _motivo_planta(nuevo_tipo, piso: int, estado: Estado, programa) -> str | Non
 
 def aplicar_intercambio(estado: Estado, intercambio, programa, catalogo) -> Aplicada | Descarte | None:
     """Reemplaza el espacio del tipo `de` por uno del tipo `a`, en su misma planta (D6, D6b)."""
-    viejos = estado.unidades(intercambio.de)
-    if not viejos:
-        return None
-    if len(viejos) > 1:
-        return Descarte(f"cada tipo debe tener exactamente una unidad ({intercambio.de} tiene {len(viejos)})")
-    viejo = viejos[0]
-    if estado.unidades(intercambio.a):
-        return Descarte(f"el tipo destino {intercambio.a} ya existe en el programa")
-    if viejo.varios_pisos:
-        return Descarte(f"{viejo.id} ocupa varios pisos")
-    tipo_nuevo = catalogo.tipos[intercambio.a]
-    tipo_viejo = catalogo.tipos[intercambio.de]
-    motivo = _motivo_planta(tipo_nuevo, viejo.planta, estado, programa)
-    if motivo:
-        return Descarte(motivo)
-    presentes = {e.tipo for e in estado.espacios if e.id != viejo.id}
-    faltan = [t for t in tipo_nuevo.requiere if t not in presentes]
-    if faltan:
-        return Descarte(f"{intercambio.a} requiere {', '.join(faltan)}, que no está en el programa")
-
-    factor = viejo.area_m2 / tipo_viejo.area(programa.nivel)
-    area = r1(tipo_nuevo.area(programa.nivel) * factor)
-    nuevo = Espacio(id=f"{intercambio.a}_1", tipo=intercambio.a, zona=tipo_nuevo.zona, area_m2=area,
-                    planta=viejo.planta, lado_min_m=tipo_nuevo.lado_min_m, paso=tipo_nuevo.paso,
-                    computa_util=tipo_nuevo.computa_util)
+    viejo = _reemplazable(estado, intercambio, programa, catalogo)
+    if viejo is None or isinstance(viejo, Descarte):
+        return viejo
+    nuevo = _espacio_intercambiado(viejo, intercambio, programa, catalogo)
     por_piso, total = _mover_util(estado, [viejo], [nuevo])
     espacios = tuple(nuevo if e.id == viejo.id else e for e in estado.espacios)
     nuevo_estado = replace(estado, espacios=espacios, util_por_piso=por_piso, util_m2=total)
     motivo = comprobar_util(nuevo_estado, programa)
     if motivo:
         return Descarte(motivo)
+    nuevo_estado = replace(nuevo_estado, relaciones=_relaciones_intercambio(estado, viejo, nuevo, espacios, catalogo))
+    cambio = {"alternativa": intercambio.id, "intercambiar": viejo.id, "por": nuevo.id, "area_m2": nuevo.area_m2, "planta": nuevo.planta}
+    return Aplicada(nuevo_estado, cambio)
 
-    # Relaciones: fuera las del viejo; las del nuevo salen del catálogo, con todas las unidades del vecino.
+
+def _reemplazable(estado: Estado, intercambio, programa, catalogo) -> Espacio | Descarte | None:
+    """El espacio que se reemplaza; None si no aplica; Descarte si viola una regla."""
+    viejos = estado.unidades(intercambio.de)
+    if not viejos:
+        return None
+    if len(viejos) > 1:
+        return Descarte(f"cada tipo debe tener exactamente una unidad ({intercambio.de} tiene {len(viejos)})")
+    viejo = viejos[0]
+    if estado.unidades(intercambio.a) or intercambio.a in estado.tipos_cubiertos():
+        return Descarte(f"el tipo destino {intercambio.a} ya existe en el programa")
+    nuevo_id = f"{intercambio.a}_1"
+    if any(e.id == nuevo_id for e in estado.espacios):
+        return Descarte(f"ya existe un espacio {nuevo_id}")
+    if viejo.varios_pisos:
+        return Descarte(f"{viejo.id} ocupa varios pisos")
+    tipo_nuevo = catalogo.tipos[intercambio.a]
+    motivo = _motivo_planta(tipo_nuevo, viejo.planta, estado, programa)
+    if motivo:
+        return Descarte(motivo)
+    presentes = {t for e in estado.espacios if e.id != viejo.id for t in e.tipos_cubiertos}
+    faltan = [t for t in tipo_nuevo.requiere if t not in presentes]
+    if faltan:
+        return Descarte(f"{intercambio.a} requiere {', '.join(faltan)}, que no está en el programa")
+    return viejo
+
+
+def _espacio_intercambiado(viejo: Espacio, intercambio, programa, catalogo) -> Espacio:
+    """Datos de catálogo del tipo nuevo; el área escala igual que la del reemplazado."""
+    tipo_nuevo = catalogo.tipos[intercambio.a]
+    factor = viejo.area_m2 / catalogo.tipos[intercambio.de].area(programa.nivel)
+    return Espacio(id=f"{intercambio.a}_1", tipo=intercambio.a, zona=tipo_nuevo.zona,
+                   area_m2=r1(tipo_nuevo.area(programa.nivel) * factor), planta=viejo.planta,
+                   lado_min_m=tipo_nuevo.lado_min_m, paso=tipo_nuevo.paso, computa_util=tipo_nuevo.computa_util)
+
+
+def _relaciones_intercambio(estado: Estado, viejo: Espacio, nuevo: Espacio, espacios: tuple, catalogo) -> tuple:
+    """Fuera las del viejo; las del nuevo salen del catálogo, con todas las unidades del vecino."""
     relaciones = [(a, b, r) for a, b, r in estado.relaciones if viejo.id not in (a, b)]
     for a, b, rel in catalogo.relaciones_orden:
-        if intercambio.a not in (a, b):
+        if nuevo.tipo not in (a, b):
             continue
-        otro = b if a == intercambio.a else a
-        for e in espacios:
-            if e.tipo == otro:
-                relaciones.append((nuevo.id, e.id, rel))
-    nuevo_estado = replace(nuevo_estado, relaciones=tuple(relaciones))
-    cambio = {"intercambiar": viejo.id, "por": nuevo.id, "area_m2": area, "planta": nuevo.planta}
-    return Aplicada(nuevo_estado, cambio)
+        otro = b if a == nuevo.tipo else a
+        relaciones += [(nuevo.id, e.id, rel) for e in espacios if e.tipo == otro]
+    return tuple(relaciones)
+
+
+def _compatibles(combo) -> bool:
+    """Las alternativas de una combinación no pueden compartir tipos (D4)."""
+    return not any(x.tipos & y.tipos for x, y in combinations(combo, 2))
+
+
+def _fila_descartada(programa, ids: tuple, motivo: str) -> dict:
+    return {"programa": programa.id, "alternativa": "+".join(ids), "motivo": motivo}
+
+
+def _aplicar_combinacion(inicial: Estado, combo: tuple, programa, catalogo) -> GrafoVariante | str:
+    """Aplica primero los intercambios y luego las fusiones; el motivo si alguna falla."""
+    estado, cambios = inicial, []
+    for a in [a for a in combo if not a.es_fusion] + [a for a in combo if a.es_fusion]:
+        r = _aplicar(a, estado, programa, catalogo)
+        if not isinstance(r, Aplicada):
+            return r.motivo if isinstance(r, Descarte) else f"{a.id} deja de aplicar en la combinación"
+        estado = r.estado
+        cambios.append(r.cambio)
+    n_fus = sum(1 for a in combo if a.es_fusion)
+    return GrafoVariante(tuple(a.id for a in combo), tuple(cambios), estado, n_fus, len(combo) - n_fus)
 
 
 def grafos_de_programa(programa, catalogo) -> tuple[list[GrafoVariante], list[dict]]:
@@ -254,35 +299,53 @@ def grafos_de_programa(programa, catalogo) -> tuple[list[GrafoVariante], list[di
     inicial = estado_inicial(programa)
     grafos = [GrafoVariante((), (), inicial, 0, 0)]
     descartadas: list[dict] = []
-    alternativas = _alternativas(programa, catalogo)
-    aplicables = []
-    for a in alternativas:
-        r = a.aplicar(inicial)
+    aplicables = []                       # alternativas que aplican solas
+    solas: dict[int, GrafoVariante] = {}  # posición en `aplicables` -> su grafo (no se recalcula)
+    for a in _alternativas(catalogo):
+        r = _aplicar(a, inicial, programa, catalogo)
         if isinstance(r, Descarte):
-            descartadas.append({"programa": programa.id, "alternativa": a.id, "motivo": r.motivo})
+            descartadas.append(_fila_descartada(programa, (a.id,), r.motivo))
         elif isinstance(r, Aplicada):
+            solas[len(aplicables)] = GrafoVariante((a.id,), (r.cambio,), r.estado, int(a.es_fusion),
+                                                   int(not a.es_fusion))
             aplicables.append(a)
 
     for k in range(1, len(aplicables) + 1):
-        for combo in combinations(aplicables, k):
-            if any(x.tipos & y.tipos for x, y in combinations(combo, 2)):
+        for posiciones in combinations(range(len(aplicables)), k):
+            combo = tuple(aplicables[i] for i in posiciones)
+            if not _compatibles(combo):
                 continue
-            orden = [a for a in combo if not a.es_fusion] + [a for a in combo if a.es_fusion]
-            estado, cambios, motivo = inicial, [], None
-            for a in orden:
-                r = a.aplicar(estado)
-                if not isinstance(r, Aplicada):
-                    motivo = r.motivo if isinstance(r, Descarte) else f"{a.id} deja de aplicar en la combinación"
-                    break
-                estado = r.estado
-                cambios.append(r.cambio)
-            ids = tuple(a.id for a in combo)
-            if motivo is not None:
-                descartadas.append({"programa": programa.id, "alternativa": "+".join(ids), "motivo": motivo})
-                continue
-            n_fus = sum(1 for a in combo if a.es_fusion)
-            grafos.append(GrafoVariante(ids, tuple(cambios), estado, n_fus, len(combo) - n_fus))
+            gv = solas[posiciones[0]] if k == 1 else _aplicar_combinacion(inicial, combo, programa, catalogo)
+            if isinstance(gv, str):
+                descartadas.append(_fila_descartada(programa, tuple(a.id for a in combo), gv))
+            else:
+                grafos.append(gv)
     return grafos, descartadas
+
+
+def comprobar_dependencias(estado: Estado, catalogo) -> str | None:
+    """Motivo si algún espacio queda sin un tipo de su `requiere` o lejos de su `misma_planta_que` (B3).
+
+    Cuenta los tipos que cumple un espacio fusionado. Los tipos que no están en el catálogo
+    (los creados por una fusión) no tienen dependencias propias.
+    """
+    cubiertos = estado.tipos_cubiertos()
+    for e in estado.espacios:
+        tipo = catalogo.tipos.get(e.tipo)
+        if tipo is None:
+            continue
+        for r in tipo.requiere:
+            if r not in cubiertos:
+                return f"{e.id} requiere {r}, que ya no está en el programa"
+        ref = tipo.misma_planta_que
+        if ref is None:
+            continue
+        refs = [x for x in estado.espacios if ref in x.tipos_cubiertos]
+        if not refs:
+            return f"{e.id} va en la planta de {ref}, que ya no está en el programa"
+        if any(e.planta not in x.pisos for x in refs):
+            return f"{e.id} debe ir en la misma planta que {ref}"
+    return None
 
 
 def comprobar_util(estado: Estado, programa) -> str | None:

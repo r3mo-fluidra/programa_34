@@ -16,6 +16,7 @@ from programa_34.comun.validacion import es_numero as _num
 from programa_34.comun.validacion import es_texto as _texto
 
 PESOS = ("directas", "negativas", "circulacion", "compacidad", "fachadas", "apilar")
+PESOS_OPCIONALES = ("cruces", "puertas_privadas")   # etapa 3: un distribucion.yaml sin ellos sigue siendo válido
 VINCULOS = ("puerta", "vano", "abierto")
 FACHADAS = ("via", "fondo", "lateral")
 # Entradas del 04 que el 05 también lee: deben ser las mismas con las que se generó el 04 (D-M5-10).
@@ -68,9 +69,10 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
         if _num(minimo) and ap < minimo:
             c.falla("algoritmo.ancho_pasillo_m", f">= norma_minimos.ancho_pasillo_m del catálogo ({minimo})", ap)
     pesos = a.get("pesos")
-    if not (isinstance(pesos, dict) and set(pesos) == set(PESOS) and all(_num(v) and v >= 0 for v in pesos.values())
-            and sum(pesos.values()) > 0):
-        c.falla("algoritmo.pesos", f"un mapa con {list(PESOS)}, números >= 0 de suma > 0", pesos)
+    if not (isinstance(pesos, dict) and set(PESOS) <= set(pesos) <= set(PESOS) | set(PESOS_OPCIONALES)
+            and all(_num(v) and v >= 0 for v in pesos.values()) and sum(pesos.values()) > 0):
+        c.falla("algoritmo.pesos", f"un mapa con {list(PESOS)} (y opcionales {list(PESOS_OPCIONALES)}), números >= 0 "
+                "de suma > 0", pesos)
 
     formas = d.get("formas_escalera")
     if not (isinstance(formas, dict) and formas):

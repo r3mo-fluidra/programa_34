@@ -50,6 +50,17 @@ def test_m5_7_medidas_razonables(corrida):
         assert 0 <= m["relaciones_directas_cumplidas_pct"] <= 100
 
 
+def test_cobertura_de_la_huella(corrida):
+    """Recintos, circulación y sobrante cubren la huella de cada piso, sin solapes (crítica de código del plan de la
+    etapa 3: los bolsillos, el recorte del pasillo, los anexos y los vacíos no pueden dejar huecos sin dueño)."""
+    for p in _plantas(corrida)["plantas"]:
+        for piso, q in p["pisos"].items():
+            h = q["huella_m"]
+            rects = [r["rect_m"] for r in q["recintos"]] + q["circulacion"]["rects_m"] + q["sobrante"]["rects_m"]
+            rects += [a["rect_m"] for r in q["recintos"] for a in r.get("anexos", [])] + q.get("vacios_m", [])
+            assert abs(h[2] * h[3] - sum(r[2] * r[3] for r in rects)) < 1e-6, (p["id"], piso)
+
+
 def test_m5_10_igual_al_05_del_repo_byte_a_byte(corrida):
     almacen, r = corrida
     assert almacen.archivos[r.destino] == (RAIZ / r.destino).read_bytes()

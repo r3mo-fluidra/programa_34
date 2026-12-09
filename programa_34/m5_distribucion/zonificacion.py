@@ -4,9 +4,7 @@ from __future__ import annotations
 import hashlib
 import random
 
-from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
-
-SATELITE_M2 = 3.0     # recintos más chicos que esto, sin fachada, van junto a su anfitrión
+from programa_34.m5_distribucion.modelos import ATRAVESABLE, SATELITE_M2, Contexto  # noqa: F401 (SATELITE_M2 se reexporta)
 
 
 def semilla(texto: str) -> int:
@@ -49,7 +47,7 @@ def orden_inicial(items: list, ctx: Contexto, piso_bajo: bool) -> list:
     indice = {e.id: k for k, e in enumerate(items)}
     orden = sorted(items, key=lambda e: (pos[e.id], indice[e.id]))
     anfitrion = {}
-    satelites = {e.id for e in orden if e.area_m2 < SATELITE_M2 and not ctx.exige_fachada(e)}
+    satelites = {e.id for e in orden if ctx.es_satelite(e)}
     duenos = {e.id: ctx.dueno_suite(e) for e in orden if ctx.dueno_suite(e)}
     satelites |= {i for i, t in duenos.items() if any(t in o.tipos for o in orden)}
     for e in orden:

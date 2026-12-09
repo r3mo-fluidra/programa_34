@@ -5,6 +5,7 @@ import math
 from dataclasses import dataclass, field, replace
 
 ATRAVESABLE = "atravesable"
+SATELITE_M2 = 3.0     # recintos más chicos que esto, sin fachada, van junto a su anfitrión (closet, despensa, ...)
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,11 @@ class Contexto:
         if e.id not in self._fachada:           # se consulta cientos de miles de veces en la búsqueda
             self._fachada[e.id] = any(self.config.tipos.get(t, TipoDist()).exige_fachada for t in e.tipos)
         return self._fachada[e.id]
+
+    def es_satelite(self, e: Espacio) -> bool:
+        """Recinto chico sin fachada (closet, despensa, cuarto de máquinas, medio baño): va junto a un anfitrión con
+        vínculo y se alcanza por él. Único predicado para el orden, el empaque y la medida de circulación."""
+        return e.area_m2 < SATELITE_M2 and not self.exige_fachada(e)
 
     def proporcion_max(self, e: Espacio) -> float:
         propias = [self.config.tipos[t].proporcion_max for t in e.tipos

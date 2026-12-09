@@ -79,12 +79,15 @@ Reglas de validación (`m5_distribucion/validacion.py`, una falla por campo, tod
 - `vinculos`: filas `[a, b, puerta|vano|abierto]`, `a` y `b` ids distintos del catálogo, sin pares repetidos (en
   cualquier orden) y sin pares que el catálogo marque `negativa`.
 
-### 3.2 `plantas@1` (`proyectos/<id>/05_plantas.yaml`, salida)
+### 3.2 `plantas@2` (`proyectos/<id>/05_plantas.yaml`, salida)
+
+`plantas@2` (2026-12-09, decisión del usuario): igual que `@1` más los campos de la etapa 3 que cambian el significado
+de `rect_m` y `huella_m` (`anexos` de un recinto, `vacios_m` de un piso). Un lector de `@1` no debe leer un `@2`.
 
 ```yaml
 # Salida del módulo 5. No editar a mano: editar 04_variantes.yaml o datos/perfiles/<perfil>/distribucion.yaml y volver a correr.
 meta:
-  esquema: plantas@1
+  esquema: plantas@2
   modulo: 5
   generado: '2026-12-08T00:00:00Z'
   entradas: {variantes: {...}, programa: {...}, envolvente: {...}, catalogo: {...}, distribucion: {...}}

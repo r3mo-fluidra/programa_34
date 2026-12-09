@@ -14,7 +14,6 @@ import networkx as nx
 
 from programa_34.m5_distribucion.geometria import EPS, area, bordes, dentro, muro, solape
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
-from programa_34.m5_distribucion.zonificacion import SATELITE_M2
 
 DURAS = frozenset({"completa", "dentro", "envolvente", "construida", "solape", "escalera", "conexion", "suite"})
 CLAVES = ("completa", "dentro", "envolvente", "construida", "suite", "solape", "area", "lado_min", "proporcion", "fachada", "escalera", "conexion")
@@ -217,8 +216,7 @@ def _atravesados(g: nx.Graph, ctx: Contexto, inicio: list) -> dict:
                 continue      # un dormitorio (habitable propio) solo se alcanza desde la circulación o lo atravesable
             estado = (v, restringido)
             # un satélite (despensa, cuarto de máquinas) se alcanza por su anfitrión sin contar como atravesado
-            costo = 0 if (paso and ev is not None and ev.area_m2 < SATELITE_M2
-                          and ctx.vinculo(eu, ev) is not None) else paso
+            costo = 0 if (paso and ev is not None and ctx.es_satelite(ev) and ctx.vinculo(eu, ev) is not None) else paso
             if c + costo < mejor.get(estado, math.inf):
                 mejor[estado] = c + costo
                 (cola.appendleft if costo == 0 else cola.append)((c + costo, v, restringido))

@@ -57,4 +57,4 @@ Reglas duras y métricas: `reglas.py` (validador independiente del generador, so
 | `generador.py` | Huella, pasillo, escalera, reparto, franja social, equilibrio y búsqueda |
 | `reglas.py` | Reglas duras y grafo de comunicación (networkx) |
 | `metricas.py` | Puntaje, `medido` y `adyacencias` |
-| `salida.py` | `plantas@1` |
+| `salida.py` | `plantas@2` |

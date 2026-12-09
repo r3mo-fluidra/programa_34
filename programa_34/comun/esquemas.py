@@ -13,4 +13,4 @@ ALTERNATIVAS = "alternativas@3"  # datos/perfiles/<perfil>/alternativas.yaml (m�
 PROGRAMA = "programa@4"          # proyectos/<id>/03_programa.yaml (salida del módulo 3)
 VARIANTES = "variantes@5"        # proyectos/<id>/04_variantes.yaml (salida del módulo 4)
 DISTRIBUCION = "distribucion@1"  # datos/perfiles/<perfil>/distribucion.yaml (módulo 5; luego el 6)
-PLANTAS = "plantas@1"            # proyectos/<id>/05_plantas.yaml (salida del módulo 5)
+PLANTAS = "plantas@2"            # proyectos/<id>/05_plantas.yaml (salida del módulo 5; @2: anexos y vacíos, etapa 3)

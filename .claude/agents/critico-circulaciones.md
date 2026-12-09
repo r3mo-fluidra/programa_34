@@ -10,7 +10,7 @@ Eres un arquitecto especialista en circulaciones de vivienda unifamiliar. Respon
 común, entregable, prioridades y alcance) y sigue sus reglas.
 
 ## Contexto
-- Plantas: `proyectos/<id>/05_plantas.yaml` (`plantas@1`): por piso, `huella_m`, `recintos` (`rect_m` a ejes de muro),
+- Plantas: `proyectos/<id>/05_plantas.yaml` (`plantas@2`): por piso, `huella_m`, `recintos` (`rect_m` a ejes de muro),
   `circulacion.rects_m`, `sobrante`, `adyacencias` `[a, b, muro_m, vínculo]` y `medido`. Grafo del 04 en
   `04_variantes.yaml` (zonas, relaciones). Datos del 5 en `datos/perfiles/<perfil>/distribucion.yaml`.
 - Diseño y decisiones: `doc/handoff_modulo5.md`; plan vigente: `doc/handoff_siguiente.md`.

@@ -12,7 +12,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from programa_34.m5_distribucion.empaque import absorber, empacar
-from programa_34.m5_distribucion.zonificacion import SATELITE_M2, orden_inicial, perturbar, semilla
+from programa_34.m5_distribucion.zonificacion import orden_inicial, perturbar, semilla
 from programa_34.m5_distribucion.metricas import evaluar
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
 from programa_34.m5_distribucion.reglas import DURAS, circulacion_id, grafo_comunicacion, validar_planta
@@ -111,8 +111,7 @@ class Generador:
         if len(abiertos) < 2:
             return []
         # sus satélites (la despensa de la cocina) van con ellos
-        satelites = [e for e in self.items[self.ctx.pisos[0]] if e not in abiertos and e.area_m2 < SATELITE_M2
-                     and not self.ctx.exige_fachada(e)
+        satelites = [e for e in self.items[self.ctx.pisos[0]] if e not in abiertos and self.ctx.es_satelite(e)
                      and any(self.ctx.vinculo(e, o) is not None and o.paso == ATRAVESABLE for o in abiertos)]
         return abiertos + satelites
 
@@ -357,7 +356,7 @@ class Generador:
         """`i` puede ir en la pila de satélites de `anfitrion`: chico, sin fachada y comunicable con él."""
         ctx = self.ctx
         a, e = ctx.espacios[anfitrion], ctx.espacios[i]
-        return e.area_m2 < SATELITE_M2 and not ctx.exige_fachada(e) and ctx.vinculo(a, e) is not None
+        return ctx.es_satelite(e) and ctx.vinculo(a, e) is not None
 
     def _necesita(self, i: str) -> int:
         """Prioridad por el borde del pasillo dentro de una fila: la entrada; luego lo que no exige fachada y se

@@ -60,7 +60,7 @@ def medir(p, var):
         for r in q["circulacion"]["rects_m"]:
             cc |= {(piso, c) for c in celdas(r, x0, y0)}
         circ_celdas |= cc
-        for (pz, (i, j)) in cc:
+        for (pz, (i, j)) in sorted(cc):
             for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 v = (pz, (i + d[0], j + d[1]))
                 if v in cc:
@@ -68,8 +68,8 @@ def medir(p, var):
                 elif v in duenio:
                     rid = duenio[v]
                     contacto[rid].add(("c", pz, (i, j)))
-    for rid, cs in contacto.items():
-        for c in cs:
+    for rid, cs in sorted(contacto.items()):
+        for c in sorted(cs):
             g.add_edge(("r", rid), c, w=PASO_RECINTO / 2)
     for a, b, m, v in p["adyacencias"]:
         if v is not None and not a.startswith("circulacion") and not b.startswith("circulacion"):
@@ -85,8 +85,8 @@ def medir(p, var):
 
     privados = {i for i, z in zona.items() if z == "privado"}
     da_a = defaultdict(set)     # celda de circulación -> recintos a los que da
-    for rid, cs in contacto.items():
-        for c in cs:
+    for rid, cs in sorted(contacto.items()):
+        for c in sorted(cs):
             da_a[c].add(rid)
 
     def camino(a, b):
@@ -161,6 +161,32 @@ def medir(p, var):
             "priv_extra_pct": 100 * priv_extra * G * G / sin_garaje if sin_garaje else 0.0}
 
 
+def resumen(plantas: dict, var: dict) -> dict:
+    """Las medidas de la tabla de la etapa 3 como números (lo usa también herramientas/ruido_etapa3.py)."""
+    filas = [(p, p["medido"], medir(p, var[p["variante"]]), len(p["pisos"])) for p in plantas["plantas"]]
+    p1 = [f for f in filas if f[3] == 1]
+    p2 = [f for f in filas if f[3] == 2]
+    pts = [x for f in filas for x in f[2]["puertas"]]
+    ok = [x for x in pts if x is not None]
+    huella = sum(q["huella_m"][2] * q["huella_m"][3] - sum(r["area_m2"] for r in q["recintos"] if r["tipo"] == "garaje")
+                 for f in filas for q in f[0]["pisos"].values())
+    m = lambda k: mean(f[1][k] for f in filas) if filas else 0.0
+    return {
+        "plantas": len(filas), "variantes": len(var),
+        "p1_max": sum(f[0]["variante"].startswith("familia_tipo-p1-max") for f in filas),
+        "puntaje": mean(f[0]["evaluacion"]["puntaje"] for f in filas) if filas else 0.0,
+        "circulacion": m("circulacion_pct"), "circulacion_1p": mean(f[1]["circulacion_pct"] for f in p1) if p1 else 0.0,
+        "sobrante": m("sobrante_pct"), "directas": m("relaciones_directas_cumplidas_pct"),
+        "sin_puerta": 100 * sum(f[1].get("circulacion_sin_puerta_m2", 0) for f in filas) / huella if huella else 0.0,
+        "exceso": m("construida_exceso_pct"), "exceso_15": sum(f[1]["construida_exceso_pct"] > 15 for f in filas),
+        "cruces_2p": sum(f[2]["cruces"] for f in p2), "cruces_1p": sum(f[2]["cruces"] for f in p1),
+        "puertas_m": mean(ok) if ok else None, "puertas_sin": pts.count(None),
+        "priv_extra": mean(f[2]["priv_extra_pct"] for f in filas) if filas else 0.0,
+        "ids": sorted(f[0]["id"] for f in filas),
+        "por_planta": {f[0]["id"]: {"circulacion": f[1]["circulacion_pct"], "detalle": f[2]["detalle"]} for f in filas},
+    }
+
+
 def main():
     plantas = yaml.safe_load(open(sys.argv[1]))
     var = {v["id"]: v for v in yaml.safe_load(open(sys.argv[2]))["variantes"]}
@@ -194,4 +220,5 @@ def main():
     print(f"circulación privada extra {mean(f[2]['priv_extra_pct'] for f in filas):.1f} % de la huella sin garaje")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -15,6 +15,26 @@ Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos 
 4. Etapa 3.0: refactor de `generador._piso` con salida idéntica y línea base medida.
 5. Siete críticos especialistas con protocolo común (`doc/criticos.md`) y dibujo de plantas en PNG.
 
+**Corrida completa del resto de la etapa 3 (aprobada el 2026-12-09; plan revisado tras arquitectura 6,5,
+circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anexos y vacíos cambian el significado de
+`rect_m` y `huella_m`). Orden:
+- **Fase 0 (salida idéntica):** arnés de ruido (`herramientas/ruido_etapa3.py`: intentos 270/300/330, mediana);
+  prueba de cobertura de la huella; pesos opcionales (`cruces`, `puertas_privadas`); `Contexto.es_satelite` único.
+- **Fase 1 (solo `medido`, peso 0):** `cruces` (definición nueva y vieja), `puertas_privadas_m`,
+  `ala_privada_terminal`, `circulacion_exceso_m2`, estructurales.
+- **Fase 2:** búsqueda monótona (nueva línea base).
+- **Fase 3:** zonificación tract (1 piso: social primero, ala privada al fondo; sala formal a la vía) → huecos con
+  tipo → bolsillos (nunca entre dos recintos con vínculo directo) → lado mínimo por tipo (tope automático por área) →
+  recorte del pasillo → anexos (útiles: closet frente ≥ 1,2; vestíbulo solo en el principal; medir área efectiva) y
+  pasada de cierre (anexo → recinto social → vacío → sobrante ≤ 1,5 %) → casa en L (vacío ≥ 1,8 m de lado y ≥ 4 m²,
+  planta baja en la esquina de la vía, arriba solo sobre vacío) → baño compartido → construida 15 % → escalera pegada y
+  suite partida (al final, más riesgo) → servicio como regla dura (si deja una variante sin planta, aviso) →
+  cobertura (las 14 sin planta).
+- **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
+  meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
+  que no entra se revierte sin commit y va al informe con números.
+- **Cierre:** los 7 críticos y nota del módulo. Pronóstico de arquitectura: 7–7,5.
+
 **En curso: etapa 3.1, franjas a medida, rediseñada el 2026-12-09 tras 5 críticos** (circulaciones 6, estructural 6,
 mobiliario 6, arquitectura 6,5, código 6,5). Diseño y críticas en el scratch de esa sesión; lo que vale está aquí.
 - **Desglose de la circulación (28,2 %):** pasillo 11,2; recintos chicos solos en una fila ~5,4 (closet_blancos,

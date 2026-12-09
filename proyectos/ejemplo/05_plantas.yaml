@@ -1,6 +1,6 @@
 # Salida del módulo 5. No editar a mano: editar 04_variantes.yaml o datos/perfiles/<perfil>/distribucion.yaml y volver a correr.
 meta:
-  esquema: plantas@1
+  esquema: plantas@2
   modulo: 5
   generado: '2026-12-08T00:00:00Z'
   entradas:

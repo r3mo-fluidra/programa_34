@@ -33,6 +33,7 @@ algoritmo:
     fachadas: 0.15              # pares [espacio, fachada] del 04 cumplidos (el recinto toca ese borde)
     cruces: 0.15                # recorridos (visitas, servicio, familia) sin cruces (etapa 3)
     mobiliario: 0.1             # recintos con lado_min_m del perfil que lo cumplen (etapa 3)
+    puertas_privadas: 0.1       # puerta del baño compartido a <= 1,2 m de las de sus dormitorios (etapa 3)
     apilar: 0.1                 # filas de `apilar` del 04 cuyo húmedo de arriba queda sobre uno de abajo
 
 formas_escalera:                # [lado_corto_m, lado_largo_m] del rectángulo de cada forma (múltiplos de grilla_m; cualquier orientación)

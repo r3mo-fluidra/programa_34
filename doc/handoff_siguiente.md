@@ -41,6 +41,8 @@ circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anex
   3–4 variantes y la p1-max (también solo con el principal); queda como aviso `medido.bajo_lado_mobiliario` y peso
   opcional `mobiliario: 0.1`: dormitorios bajo su lado 20 → 11, circulación 26,4, construida +13,0 %, cruces 2 pisos 1;
   directas 57,0 → 54,2.
+  Peso `puertas_privadas: 0.1`: baño compartido 4,0 → 2,6 m (meta ≤ 3), directas 57,4; circulación 27,2, construida
+  +13,8 %, dormitorios bajo su lado 13.
 - **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
   meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
   que no entra se revierte sin commit y va al informe con números.

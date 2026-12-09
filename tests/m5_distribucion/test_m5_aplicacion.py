@@ -1,6 +1,8 @@
 """CLI y caso de uso: el mismo resultado en disco que en memoria; vigencia aceptada como aviso."""
 import shutil
 
+import pytest
+
 from programa_34.m5_distribucion import __main__ as cli
 from programa_34.m5_distribucion import aplicacion
 
@@ -58,3 +60,18 @@ def test_sin_planta_no_falla_la_corrida():
     r = aplicacion.ejecutar(almacen, PROYECTO, GENERADO, aceptar_desactualizado=True)
     assert r.plantas["resumen"]["plantas"] == 0 and len(r.plantas["sin_planta"]) == r.plantas["resumen"]["variantes"]
     assert any("ninguna variante" in a for a in r.advertencias)
+
+
+@pytest.mark.parametrize("vid", ["familia_tipo-p2-opt-v5", "familia_tipo-p1-min-v5"])
+def test_mas_intentos_nunca_bajan_el_puntaje(ejemplo, vid):
+    """Etapa 3.7: la búsqueda es monótona en el presupuesto (la secuencia con n intentos es prefijo de la de n + k)."""
+    from dataclasses import replace
+
+    from programa_34.m5_distribucion.generador import distribuir
+    from programa_34.m5_distribucion.modelos import contexto_desde_variante
+    puntajes = []
+    for n in (120, 200, 300, 400):
+        ctx = contexto_desde_variante(ejemplo["variantes"][vid], replace(ejemplo["config"], intentos=n))
+        r = distribuir(ctx, ejemplo["poligonos"], ejemplo["envolvente"])
+        puntajes.append(r.planta["evaluacion"]["puntaje"] if r.planta else -1)
+    assert puntajes == sorted(puntajes), puntajes

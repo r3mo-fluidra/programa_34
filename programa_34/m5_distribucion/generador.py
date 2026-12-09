@@ -25,6 +25,7 @@ MIN_FRANJA = 6        # celdas mínimas de una franja (3,6 m: un dormitorio de l
 RECORTES = (0, 2, 4)  # celdas que puede perder arriba la franja sin escalera
 ANCHOS_MENOS = 8      # la huella prueba anchos de hasta 8 celdas (4,8 m) menos que el polígono, de 2 en 2
 HOLGURA_FRANJA = 6    # celdas que una franja puede ir adelante de la otra para recibir un recinto que cabe solo
+COMBOS_FASE1 = 150    # combinaciones de la fase 1 de la búsqueda (con 300 intentos, la mitad, como antes)
 
 
 @dataclass(frozen=True)
@@ -517,12 +518,12 @@ class Generador:
             huella = sum(q["huella_m"][2] * q["huella_m"][3] for q in planta["pisos"].values()) if f else 0.0
             return (duras, len(f) - duras, round(huella, 2), -puntaje, i), combo, ordenes, planta
 
-        # 1) combinaciones con el orden inicial: un prefijo de las combinaciones barajadas una vez (con más
-        #    presupuesto se exploran las mismas y algunas más); el resto del presupuesto es búsqueda local.
-        #    shortcut: la monotonía en el presupuesto cubre solo esta fase (la 2 comparte el `rng`); para la 2,
-        #    un Random por estado derivado de la semilla
+        # Búsqueda monótona (etapa 3.7). 1) Combinaciones con el orden inicial: las primeras `COMBOS_FASE1` de las
+        # barajadas una vez (un número fijo, no una fracción de `intentos`). 2) El resto es búsqueda local. Cada
+        # intento depende solo de los anteriores, así que la secuencia con `n` intentos es el comienzo de la de
+        # `n + k`: más intentos nunca dan una planta peor (prueba en test_m5_aplicacion).
         rng.shuffle(combos)
-        combos = combos[:max(1, n // 2)]
+        combos = combos[:min(n, COMBOS_FASE1)]
         for i, combo in enumerate(combos):
             r = probar(i, combo, self.ordenes(combo), None)
             if r is not None:

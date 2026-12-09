@@ -25,7 +25,16 @@ Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos 
    03, 04 y 05 regenerados; 448 pruebas pasan (1 xfail), sin tocar código. El ejemplo da **15 plantas** (pierde
    `p2-max-v1-d1`). El fusionado `bano_vestier` abre al dormitorio con `vano` (opción A, aceptada).
    Commit en `m5-distribucion`.
-2. **p1-max en el 03:** revisar cómo reparte lo no útil en 1 piso y proponer el diseño del margen de circulación.
+2. **p1-max en el 03: hecha** (commits `1039a67` y el siguiente). Dato opcional `reserva_huella_pct` en
+   `factores.yaml` (solo `1: 4.0`): capacidad útil = (huella − no útil) × (1 − reserva/100) × factor; solo pesa
+   cuando la huella es el tope. 4 % es el menor valor que da planta a p1-max en un barrido de 2 a 6 % (3,5 % no
+   alcanza: queda en el borde). Críticos del diseño: arquitectura 6, código 6,5 (corregidos: reserva sin el garaje,
+   nombre `reserva_huella_pct` y no `holgura`, campo aparte en `Factores`, dos commits). Efecto: p1-opt y p1-max
+   136,1 m² útiles (antes 141,8), construida 202,0; 814 candidatos en el 04; **16 plantas**, una de p1-max
+   (`p1-max-v2-d1`), las otras 5 variantes de p1-max fallan por `reparto` y `envolvente` (etapa 3). Pruebas: 462,
+   sin xfail. **Regla de retiro:** bajar la reserva a 0 cuando `circulacion_pct` de 1 piso llegue a 13,7 % o el 5
+   recorte el pasillo (D-M5-14). Pendiente opcional (crítico de arquitectura): que el 03 marque p1-max como
+   «colapsado en opt» en vez de emitir un gemelo; no se hizo (amplía el alcance).
 3. **Ronda de calidad del 5** (abajo), críticos con meta 8, probar construida a 15 % y unir el PR. Incluye: partir
    la suite fusionada por dentro (vestier contra el dormitorio, baño al fondo con `puerta`) y dar el sobrante primero
    al vestier (hasta el máximo del catálogo).
@@ -53,9 +62,9 @@ Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos 
 
 **Módulo 5 (Distribución) v1 en la rama `m5-distribucion`** (desde `meta-v1`), con PR hacia `meta-v1` sin unir.
 Diseño y decisiones en **`doc/handoff_modulo5.md`** (D-M5-1 a 23, **revisadas el 2026-12-09**, §7 bis). El ejemplo
-da **16 plantas válidas de 30 variantes**, con al menos una en 4 de los 5 programas (p2-max, p2-opt, p2-min y p1-min);
-**p1-max no tiene ninguna**. Pruebas: **448 pasan y 1 es xfail** (p1-max), en ~1,5 min. Las 398 previas no cambian.
-Tampoco cambian el 03, el 04 ni `catalogo_espacios.yaml`.
+da **16 plantas válidas de 30 variantes**, con al menos una en los 5 programas (p1-max, con una sola, desde la
+reserva de huella del 03). Pruebas: **462 pasan**, en ~30 s. El 03 y el 04 cambiaron por la suite en cadena (D-M5-23)
+y por `reserva_huella_pct` (etapas 1 y 2 del 2026-12-09).
 
 Notas de los críticos (meta ≥ 8, **no alcanzada**):
 
@@ -74,9 +83,8 @@ Notas de los críticos (meta ≥ 8, **no alcanzada**):
   deja un hueco al lado del pasillo.
 - **Relaciones directas cumplidas: 56 % de media** (meta 70 %). Fallan sobre todo el baño compartido con los dos
   dormitorios, entrada–sala (lo social va a la franja del fondo) y garaje–mudroom.
-- **p1-max sin planta.** El 04 la dimensiona en 208,9 de los 209 m² de `huella_max_m2`. Los recintos (~190 m²) más el
-  pasillo no dejan margen: es un problema aguas arriba (el 03/04 no deja lugar a la circulación de una planta de un
-  piso).
+- **p1-max con una sola planta de 6 variantes.** Antes el 04 la dimensionaba en 208,9 de los 209 m²; con la reserva
+  del 03 queda en 202,0 y sale `p1-max-v2-d1`. Las otras 5 fallan por `reparto` y `envolvente` (búsqueda del 5).
 
 ## Módulo 5 v1: qué hay
 
@@ -124,7 +132,7 @@ D-M5-1 a 23. Las que más pesan:
    - una franja más angosta para los dormitorios en la planta alta.
 2. **Directas:** `obligatorio: true` en `vinculos` (garaje–mudroom, cocina–comedor) y el baño compartido entre sus
    dos dormitorios.
-3. **p1-max:** decidir aguas arriba (margen de circulación en el 03 para 1 piso) o permitir pasillo transversal.
+3. **p1-max:** resuelto en parte en el 03 (reserva 4 %, 1 de 6 variantes); el resto, con la búsqueda del 5.
 4. **Rendimiento:** 13 s el ejemplo con 300 intentos (el crítico de código pide menos de 10 s para su 8: es lo único que
    le falta). 200 intentos dan ~9 s pero 14 plantas en vez de 16. Lo que más pesa ahora es `empacar` (44 000 llamadas
    sin repetir). `generador._piso` sigue grande.
@@ -141,8 +149,8 @@ D-M5-1 a 23. Las que más pesan:
 ```bash
 git switch m5-distribucion
 source .venv/bin/activate
-python -m pytest -q tests/m5_distribucion          # 51 pruebas (1 xfail: p1-max), ~1 min
-python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # ~13 s, 16 plantas
+python -m pytest -q tests/m5_distribucion          # 51 pruebas
+python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # ~4 s en esta Mac, 16 plantas
 git diff --exit-code proyectos/ejemplo/05_plantas.yaml   # sale igual byte a byte
 ```
 

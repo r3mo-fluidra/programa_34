@@ -47,6 +47,7 @@ def test_modelo_lee_la_reserva_por_pisos(brief, envolvente, catalogo, factores):
 
 
 def test_reserva_solo_pesa_cuando_la_huella_es_el_tope(brief, envolvente, catalogo, factores):
+    factores["factores"][1].pop("reserva_huella_pct", None)          # base sin reserva, sea cual sea el perfil
     antes = _programas(brief, envolvente, catalogo, factores)
     factores["factores"][1]["reserva_huella_pct"] = RESERVA
     despues = _programas(brief, envolvente, catalogo, factores)

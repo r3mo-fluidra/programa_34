@@ -20,20 +20,13 @@ def test_m5_1_la_familia_tipo_tiene_plantas(corrida):
     assert plantas["resumen"]["variantes"] == len(leer("variantes")["variantes"])
 
 
-PROGRAMAS_CON_PLANTA = ["familia_tipo-p2-max", "familia_tipo-p2-opt", "familia_tipo-p2-min", "familia_tipo-p1-min"]
-# Sin planta en la v1 (se reporta en sin_planta): p1-max no cabe en huella_max_m2 = 209 (recintos ~190 m² +
-# pasillo ~20 m²).
-PROGRAMAS_SIN_PLANTA = ["familia_tipo-p1-max"]
+# p1-max tiene planta desde reserva_huella_pct 4 % en factores.yaml (antes el 03 llenaba 208,9 de los 209 m²).
+PROGRAMAS_CON_PLANTA = ["familia_tipo-p2-max", "familia_tipo-p2-opt", "familia_tipo-p2-min", "familia_tipo-p1-min",
+                        "familia_tipo-p1-max"]
 
 
 @pytest.mark.parametrize("programa", PROGRAMAS_CON_PLANTA)
 def test_m5_1_cada_programa_tiene_al_menos_una_planta(corrida, programa):
-    assert any(p["variante"].startswith(programa + "-") for p in _plantas(corrida)["plantas"])
-
-
-@pytest.mark.xfail(reason="v1: ver PROGRAMAS_SIN_PLANTA", strict=True)
-@pytest.mark.parametrize("programa", PROGRAMAS_SIN_PLANTA)
-def test_m5_1_programas_aun_sin_planta(corrida, programa):
     assert any(p["variante"].startswith(programa + "-") for p in _plantas(corrida)["plantas"])
 
 

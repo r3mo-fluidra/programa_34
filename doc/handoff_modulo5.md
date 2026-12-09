@@ -223,7 +223,8 @@ Revisadas una por una las que más pesan; el resto, en bloque.
 | D-M5-2 a 5, 7 a 19 | Aprobadas en bloque. |
 
 Otras decisiones del mismo día:
-- **p1-max sin planta:** se resuelve aguas arriba, en el 03 (margen de circulación para un piso).
+- **p1-max sin planta:** se resuelve aguas arriba, en el 03 (margen de circulación para un piso). **Hecho:**
+  `reserva_huella_pct: 4.0` para 1 piso en `factores.yaml`; p1-max tiene 1 planta de 6 (`p1-max-v2-d1`).
 - **PR #1:** otra ronda de calidad (circulación 12–18 %, directas ≥ 70 %, < 10 s) y después unir a `meta-v1`.
 
 ## 7. Decisiones D-M5-n (propuestas originales; ver §7 bis)

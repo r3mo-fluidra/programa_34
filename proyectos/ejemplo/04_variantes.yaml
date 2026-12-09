@@ -4,12 +4,12 @@ meta:
   modulo: 4
   generado: '2026-12-08T00:00:00Z'
   entradas:
-    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: f789283fd139}
+    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: adfc9dea4127}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: f1a7c01b7647}
     catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
     alternativas: {archivo: datos/perfiles/california/alternativas.yaml, sha256_12: af02f913b27c}
 perfil: california
-resumen: {programas: 6, candidatos: 806, variantes: 30, duplicados: 1, descartadas: 3}
+resumen: {programas: 6, candidatos: 814, variantes: 30, duplicados: 1, descartadas: 3}
 advertencias: []
 variantes:
 - id: familia_tipo-p2-max-v1
@@ -1350,10 +1350,10 @@ variantes:
   - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p1-max-v1
   programa: familia_tipo-p1-max
-  clave_grafo: 1e87750c4522
+  clave_grafo: b4fc5c87e7c7
   clave_topologia: 309206a0e588
   puntaje_programa: 174.0
-  evaluacion: {puntaje: 95.989, afinidad: 1.0, privacidad: 0.853, zonificacion: 0.976, equilibrio: null, implantacion: 1.0}
+  evaluacion: {puntaje: 96.019, afinidad: 1.0, privacidad: 0.854, zonificacion: 0.977, equilibrio: null, implantacion: 1.0}
   cambios: []
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
   fachadas:
@@ -1362,25 +1362,25 @@ variantes:
   - [garaje_1, via]
   - [sala_familiar_1, fondo]
   pisos:
-    1: {util_m2: 141.8, no_util_m2: 36.0, muros_y_circulacion_m2: 31.1, construida_m2: 208.9}
+    1: {util_m2: 136.1, no_util_m2: 36.0, muros_y_circulacion_m2: 29.9, construida_m2: 202.0}
   apilar: []
   espacios:
-  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: sala_1, tipo: sala, zona: social, area_m2: 19.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: comedor_1, tipo: comedor, zona: social, area_m2: 11.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: cocina_1, tipo: cocina, zona: social, area_m2: 14.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 17.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 8.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 3.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_1, tipo: sala, zona: social, area_m2: 18.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: comedor_1, tipo: comedor, zona: social, area_m2: 11.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cocina_1, tipo: cocina, zona: social, area_m2: 13.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 3.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 16.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 7.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
   - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 36.0, planta: 1, vertical: null, unidades: 2, lado_min_m: 6.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
-  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 20.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 19.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_abrigos_1, tipo: closet_abrigos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_blancos_1, tipo: closet_blancos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   relaciones:
@@ -1419,12 +1419,12 @@ variantes:
   - [bano_1, closet_blancos_1, indirecta]
 - id: familia_tipo-p1-max-v2
   programa: familia_tipo-p1-max
-  clave_grafo: 0af1e7b49615
+  clave_grafo: 3388f74fd988
   clave_topologia: dfe4ec994385
   puntaje_programa: 174.0
-  evaluacion: {puntaje: 95.989, afinidad: 1.0, privacidad: 0.853, zonificacion: 0.976, equilibrio: null, implantacion: 1.0}
+  evaluacion: {puntaje: 96.019, afinidad: 1.0, privacidad: 0.854, zonificacion: 0.977, equilibrio: null, implantacion: 1.0}
   cambios:
-  - {alternativa: great_room, fusionar: [cocina_1, comedor_1, sala_familiar_1], en: great_room_1, area_m2: 46.2, planta: 1, cubre: [cocina, comedor, sala_familiar]}
+  - {alternativa: great_room, fusionar: [cocina_1, comedor_1, sala_familiar_1], en: great_room_1, area_m2: 44.3, planta: 1, cubre: [cocina, comedor, sala_familiar]}
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
   fachadas:
   - [dorm_principal_1, fondo]
@@ -1432,23 +1432,23 @@ variantes:
   - [garaje_1, via]
   - [great_room_1, fondo]
   pisos:
-    1: {util_m2: 141.8, no_util_m2: 36.0, muros_y_circulacion_m2: 31.1, construida_m2: 208.9}
+    1: {util_m2: 136.1, no_util_m2: 36.0, muros_y_circulacion_m2: 29.9, construida_m2: 202.0}
   apilar: []
   espacios:
-  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: sala_1, tipo: sala, zona: social, area_m2: 19.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: great_room_1, tipo: great_room, zona: social, area_m2: 46.2, planta: 1, vertical: null, unidades: 1, lado_min_m: 4.8, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 17.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 8.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 3.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_1, tipo: sala, zona: social, area_m2: 18.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: great_room_1, tipo: great_room, zona: social, area_m2: 44.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 4.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 3.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 16.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 7.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
   - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 36.0, planta: 1, vertical: null, unidades: 2, lado_min_m: 6.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
-  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_abrigos_1, tipo: closet_abrigos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_blancos_1, tipo: closet_blancos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   relaciones:
@@ -1483,14 +1483,14 @@ variantes:
   - [great_room_1, despensa_1, directa]
 - id: familia_tipo-p1-max-v3
   programa: familia_tipo-p1-max
-  clave_grafo: 3eb8610e55e7
+  clave_grafo: 1e44e7b5f38c
   clave_topologia: 57c434ce6185
   puntaje_programa: 174.0
-  evaluacion: {puntaje: 93.279, afinidad: 1.0, privacidad: 0.838, zonificacion: 0.976, equilibrio: null, implantacion: 0.867}
+  evaluacion: {puntaje: 93.313, afinidad: 1.0, privacidad: 0.839, zonificacion: 0.977, equilibrio: null, implantacion: 0.867}
   cambios:
-  - {alternativa: planta_abierta, fusionar: [cocina_1, comedor_1, sala_1], en: planta_abierta_1, area_m2: 45.0, planta: 1, cubre: [cocina, comedor, sala]}
-  - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 8.3, planta: 1, cubre: [lavanderia, mudroom]}
-  - {alternativa: suite, fusionar: [bano_principal_1, vestier_1], en: bano_vestier_1, area_m2: 12.8, planta: 1, cubre: [bano_principal, vestier]}
+  - {alternativa: planta_abierta, fusionar: [cocina_1, comedor_1, sala_1], en: planta_abierta_1, area_m2: 43.0, planta: 1, cubre: [cocina, comedor, sala]}
+  - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 7.8, planta: 1, cubre: [lavanderia, mudroom]}
+  - {alternativa: suite, fusionar: [bano_principal_1, vestier_1], en: bano_vestier_1, area_m2: 12.2, planta: 1, cubre: [bano_principal, vestier]}
   implantacion: {social_hacia: lateral, garaje: via, principal_hacia: lateral}
   fachadas:
   - [dorm_principal_1, lateral]
@@ -1498,21 +1498,21 @@ variantes:
   - [garaje_1, via]
   - [planta_abierta_1, lateral]
   pisos:
-    1: {util_m2: 141.8, no_util_m2: 36.0, muros_y_circulacion_m2: 31.1, construida_m2: 208.9}
+    1: {util_m2: 136.1, no_util_m2: 36.0, muros_y_circulacion_m2: 29.9, construida_m2: 202.0}
   apilar: []
   espacios:
-  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: planta_abierta_1, tipo: planta_abierta, zona: social, area_m2: 45.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 4.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, zona: servicio, area_m2: 8.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.0, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 17.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_vestier_1, tipo: bano_vestier, zona: privado, area_m2: 12.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 3.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: planta_abierta_1, tipo: planta_abierta, zona: social, area_m2: 43.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 4.6, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, zona: servicio, area_m2: 7.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.0, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 16.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_vestier_1, tipo: bano_vestier, zona: privado, area_m2: 12.2, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
   - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 36.0, planta: 1, vertical: null, unidades: 2, lado_min_m: 6.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
-  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 20.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 19.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_abrigos_1, tipo: closet_abrigos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_blancos_1, tipo: closet_blancos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   relaciones:
@@ -1543,21 +1543,21 @@ variantes:
   - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p1-max-v4
   programa: familia_tipo-p1-max
-  clave_grafo: fe1afbbe1a07
+  clave_grafo: 14cc01cbcf53
   clave_topologia: 255b84453173
   puntaje_programa: 174.0
-  evaluacion: {puntaje: 94.813, afinidad: 1.0, privacidad: 0.853, zonificacion: 0.976, equilibrio: null, implantacion: 0.933}
+  evaluacion: {puntaje: 94.842, afinidad: 1.0, privacidad: 0.854, zonificacion: 0.977, equilibrio: null, implantacion: 0.933}
   cambios:
   - alternativa: sala->estudio
     intercambiar: sala_1
     por: estudio_1
-    area_m2: 9.6
+    area_m2: 9.2
     planta: 1
     area_a:
-    - {espacio: sala_familiar_1, area_m2: 5.7}
-    - {espacio: cocina_1, area_m2: 3.8}
-  - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 29.7, planta: 1, cubre: [cocina, comedor]}
-  - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 8.3, planta: 1, cubre: [lavanderia, mudroom]}
+    - {espacio: sala_familiar_1, area_m2: 6.4}
+    - {espacio: cocina_1, area_m2: 2.7}
+  - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 27.4, planta: 1, cubre: [cocina, comedor]}
+  - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 7.8, planta: 1, cubre: [lavanderia, mudroom]}
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: lateral}
   fachadas:
   - [dorm_principal_1, lateral]
@@ -1565,23 +1565,23 @@ variantes:
   - [garaje_1, via]
   - [sala_familiar_1, fondo]
   pisos:
-    1: {util_m2: 141.8, no_util_m2: 36.0, muros_y_circulacion_m2: 31.1, construida_m2: 208.9}
+    1: {util_m2: 136.1, no_util_m2: 36.0, muros_y_circulacion_m2: 29.9, construida_m2: 202.0}
   apilar: []
   espacios:
-  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: estudio_1, tipo: estudio, zona: social, area_m2: 9.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: cocina_comedor_1, tipo: cocina_comedor, zona: social, area_m2: 29.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.9, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, zona: servicio, area_m2: 8.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.0, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 17.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 8.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 3.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: estudio_1, tipo: estudio, zona: social, area_m2: 9.2, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: cocina_comedor_1, tipo: cocina_comedor, zona: social, area_m2: 27.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, zona: servicio, area_m2: 7.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.0, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 16.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 7.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
   - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 36.0, planta: 1, vertical: null, unidades: 2, lado_min_m: 6.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
-  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 26.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_abrigos_1, tipo: closet_abrigos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_blancos_1, tipo: closet_blancos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   relaciones:
@@ -1616,13 +1616,13 @@ variantes:
   - [lavanderia_mudroom_1, cocina_comedor_1, directa]
 - id: familia_tipo-p1-max-v5
   programa: familia_tipo-p1-max
-  clave_grafo: 73e1d44f6009
+  clave_grafo: 22b8bc04b1b7
   clave_topologia: b1f783e0515a
   puntaje_programa: 174.0
-  evaluacion: {puntaje: 93.279, afinidad: 1.0, privacidad: 0.838, zonificacion: 0.976, equilibrio: null, implantacion: 0.867}
+  evaluacion: {puntaje: 93.313, afinidad: 1.0, privacidad: 0.839, zonificacion: 0.977, equilibrio: null, implantacion: 0.867}
   cambios:
-  - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 25.9, planta: 1, cubre: [cocina, comedor]}
-  - {alternativa: suite, fusionar: [bano_principal_1, vestier_1], en: bano_vestier_1, area_m2: 12.8, planta: 1, cubre: [bano_principal, vestier]}
+  - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 24.7, planta: 1, cubre: [cocina, comedor]}
+  - {alternativa: suite, fusionar: [bano_principal_1, vestier_1], en: bano_vestier_1, area_m2: 12.2, planta: 1, cubre: [bano_principal, vestier]}
   implantacion: {social_hacia: lateral, garaje: via, principal_hacia: lateral}
   fachadas:
   - [dorm_principal_1, lateral]
@@ -1630,23 +1630,23 @@ variantes:
   - [garaje_1, via]
   - [sala_familiar_1, lateral]
   pisos:
-    1: {util_m2: 141.8, no_util_m2: 36.0, muros_y_circulacion_m2: 31.1, construida_m2: 208.9}
+    1: {util_m2: 136.1, no_util_m2: 36.0, muros_y_circulacion_m2: 29.9, construida_m2: 202.0}
   apilar: []
   espacios:
-  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: sala_1, tipo: sala, zona: social, area_m2: 19.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: cocina_comedor_1, tipo: cocina_comedor, zona: social, area_m2: 25.9, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.6, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 17.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_vestier_1, tipo: bano_vestier, zona: privado, area_m2: 12.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 3.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_1, tipo: sala, zona: social, area_m2: 18.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cocina_comedor_1, tipo: cocina_comedor, zona: social, area_m2: 24.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_1, tipo: lavanderia, zona: servicio, area_m2: 4.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.6, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: mudroom_1, tipo: mudroom, zona: servicio, area_m2: 3.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 16.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_vestier_1, tipo: bano_vestier, zona: privado, area_m2: 12.2, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
   - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 36.0, planta: 1, vertical: null, unidades: 2, lado_min_m: 6.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
-  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 20.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 19.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_abrigos_1, tipo: closet_abrigos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_blancos_1, tipo: closet_blancos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   relaciones:
@@ -1681,13 +1681,13 @@ variantes:
   - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p1-max-v6
   programa: familia_tipo-p1-max
-  clave_grafo: 37eb430b848b
+  clave_grafo: 6e49c092b877
   clave_topologia: 67a6644ce7a4
   puntaje_programa: 174.0
-  evaluacion: {puntaje: 94.813, afinidad: 1.0, privacidad: 0.853, zonificacion: 0.976, equilibrio: null, implantacion: 0.933}
+  evaluacion: {puntaje: 94.842, afinidad: 1.0, privacidad: 0.854, zonificacion: 0.977, equilibrio: null, implantacion: 0.933}
   cambios:
-  - {alternativa: sala_comedor, fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 30.7, planta: 1, cubre: [sala, comedor]}
-  - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 8.3, planta: 1, cubre: [lavanderia, mudroom]}
+  - {alternativa: sala_comedor, fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 29.4, planta: 1, cubre: [sala, comedor]}
+  - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 7.8, planta: 1, cubre: [lavanderia, mudroom]}
   implantacion: {social_hacia: lateral, garaje: via, principal_hacia: fondo}
   fachadas:
   - [dorm_principal_1, fondo]
@@ -1695,23 +1695,23 @@ variantes:
   - [garaje_1, via]
   - [sala_comedor_1, lateral]
   pisos:
-    1: {util_m2: 141.8, no_util_m2: 36.0, muros_y_circulacion_m2: 31.1, construida_m2: 208.9}
+    1: {util_m2: 136.1, no_util_m2: 36.0, muros_y_circulacion_m2: 29.9, construida_m2: 202.0}
   apilar: []
   espacios:
-  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 4.0, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: sala_comedor_1, tipo: sala_comedor, zona: social, area_m2: 30.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.9, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: cocina_1, tipo: cocina, zona: social, area_m2: 14.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, zona: servicio, area_m2: 8.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.0, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 17.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 8.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: entrada_1, tipo: entrada, zona: social, area_m2: 3.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_comedor_1, tipo: sala_comedor, zona: social, area_m2: 29.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cocina_1, tipo: cocina, zona: social, area_m2: 13.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.7, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, zona: servicio, area_m2: 7.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.0, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.5, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 16.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 7.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
   - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 36.0, planta: 1, vertical: null, unidades: 2, lado_min_m: 6.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
-  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 20.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
-  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
+  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 19.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_abrigos_1, tipo: closet_abrigos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_blancos_1, tipo: closet_blancos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
   relaciones:

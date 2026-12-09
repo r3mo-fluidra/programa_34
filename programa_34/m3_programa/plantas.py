@@ -7,7 +7,7 @@ Al elegir el piso de una pieza se revisa junto con las que van en su misma plant
 `cualquiera` va al piso con mayor suma de relaciones con lo ya ubicado; desempata el
 espacio libre (más es mejor) y luego el número de piso menor. Siempre dentro de la capacidad.
 
-Capacidad útil libre de un piso = (huella del piso − área no útil del piso) × factor − útil ya ubicado.
+Capacidad útil libre de un piso = (huella del piso − área no útil del piso) × (1 − reserva) × factor − útil ya ubicado.
 """
 from __future__ import annotations
 
@@ -40,12 +40,14 @@ def _orden(piezas: list) -> list:
 class _Asignador:
     """Estado de una asignación: qué hay en cada piso y cuánto queda libre."""
 
-    def __init__(self, catalogo: Catalogo, piezas: dict, pisos: int, huella_m2: dict, factor: float):
+    def __init__(self, catalogo: Catalogo, piezas: dict, pisos: int, huella_m2: dict, factor: float,
+                 reserva_pct: float = 0.0):
         self.catalogo = catalogo
         self.piezas = piezas
         self.pisos = pisos
         self.huella_m2 = huella_m2
         self.factor = factor
+        self.reserva_pct = reserva_pct
         self.asig = Asignacion(ok=True, util_m2=por_piso(pisos), no_util_m2=por_piso(pisos))
         self.seguidores: dict[str, list] = {}
         for q in self.con_referencia():
@@ -59,12 +61,12 @@ class _Asignador:
     def libre(self, i: int) -> float:
         """Capacidad útil que le queda al piso i."""
         a = self.asig
-        return capacidad_util_m2(self.huella_m2[i], a.no_util_m2[i], self.factor) - a.util_m2[i]
+        return capacidad_util_m2(self.huella_m2[i], a.no_util_m2[i], self.factor, self.reserva_pct) - a.util_m2[i]
 
     def necesidad(self, p) -> float:
-        """Capacidad útil que consume la pieza: lo no útil quita huella, que vale área × factor."""
+        """Capacidad útil que consume la pieza: lo no útil quita huella, que vale área × (1 − reserva) × factor."""
         area = p.area_asignacion_m2 * p.cantidad
-        return area if p.computa_util else area * self.factor
+        return area if p.computa_util else capacidad_util_m2(area, 0.0, self.factor, self.reserva_pct)
 
     def necesidad_bloque(self, p) -> float:
         """La pieza más las que van en su misma planta (transitivo): se revisan juntas."""
@@ -156,9 +158,10 @@ class _Asignador:
         return self.asig
 
 
-def asignar(catalogo: Catalogo, piezas: dict, pisos: int, huella_m2: dict, factor: float) -> Asignacion:
+def asignar(catalogo: Catalogo, piezas: dict, pisos: int, huella_m2: dict, factor: float,
+            reserva_pct: float = 0.0) -> Asignacion:
     """Asigna cada pieza a un piso con su área de asignación.
 
-    `huella_m2[piso]` = huella del piso (antes de restar lo no útil).
+    `huella_m2[piso]` = huella del piso (antes de restar lo no útil); `reserva_pct`, la de `factores`.
     """
-    return _Asignador(catalogo, piezas, pisos, huella_m2, factor).asignar()
+    return _Asignador(catalogo, piezas, pisos, huella_m2, factor, reserva_pct).asignar()

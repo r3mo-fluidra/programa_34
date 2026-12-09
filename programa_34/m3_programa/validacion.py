@@ -43,6 +43,9 @@ def validar_factores(d, archivo: str) -> list[Falla]:
         m, ci = v.get("muros_pct"), v.get("circulacion_pct")
         if not (_num(m) and _num(ci) and m >= 0 and ci >= 0 and m + ci < 100):
             c.falla(f"factores.{k}", "muros_pct y circulacion_pct >= 0 con suma < 100", v)
+        r = v.get("reserva_huella_pct", 0)
+        if not (_num(r) and 0 <= r < 50):
+            c.falla(f"factores.{k}.reserva_huella_pct", "número >= 0 y < 50 (opcional)", r)
     return c.fallas
 
 

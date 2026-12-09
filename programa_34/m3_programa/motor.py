@@ -50,6 +50,7 @@ class Grupo:
     banda_util_m2: dict
     fuera_nucleo: list       # [(tipo, ancho requerido)] del núcleo que no cabe de ancho
     huella_m2: dict          # piso -> huella
+    reserva_pct: float = 0.0  # reserva_huella_pct de su número de pisos
 
     def tope_util(self, no_util_m2: float) -> float:
         """El menor de los topes útiles para una selección con ese área no útil."""
@@ -104,13 +105,14 @@ def preparar_grupo(catalogo: Catalogo, brief: Brief, envolvente: Envolvente, fac
                  factor=capacidad.factor_util(factores, pisos), sel=sel, elegibles=elegibles, avisos=avisos,
                  banda_util_m2=_banda(catalogo, brief, sel, elegibles, pisos),
                  fuera_nucleo=forma.no_caben(catalogo, sel.nucleo, envolvente.ancho_util_m),
-                 huella_m2=capacidad.huellas_m2(envolvente, pisos))
+                 huella_m2=capacidad.huellas_m2(envolvente, pisos),
+                 reserva_pct=capacidad.reserva_pct(factores, pisos))
 
 
 # --- piezas de resolver_nivel ------------------------------------------------------------
 
 def verificador(catalogo: Catalogo, brief: Brief, pisos: int, nivel: str, huella_m2: dict, factor: float,
-                tope_util: Callable[[float], float], no_util_minimo: bool = False):
+                tope_util: Callable[[float], float], no_util_minimo: bool = False, reserva_pct: float = 0.0):
     """Función {tipo: cantidad} -> Asignacion | None para la mochila.
 
     Factible = el útil mínimo no pasa el tope útil y todo cabe por plantas con áreas mínimas.
@@ -120,7 +122,7 @@ def verificador(catalogo: Catalogo, brief: Brief, pisos: int, nivel: str, huella
         pz = espacios.piezas(catalogo, brief, tipos, nivel, no_util_minimo)
         if banda.util_m2(pz, pisos, usar_minimo=True) > tope_util(banda.no_util_m2(pz)) + EPS:
             return None
-        a = plantas.asignar(catalogo, pz, pisos, huella_m2, factor)
+        a = plantas.asignar(catalogo, pz, pisos, huella_m2, factor, reserva_pct)
         return a if a.ok else None
 
     return factible
@@ -133,7 +135,7 @@ def _motivo_no_viable(g: Grupo, nivel: str) -> str:
     tope = g.tope_util(banda.no_util_m2(pz))
     if util_min > tope + EPS:
         return f"plantas: el núcleo mínimo ({util_min:.1f} m² útiles) supera el tope útil ({tope:.1f} m²)"
-    return plantas.asignar(g.catalogo, pz, g.pisos, g.huella_m2, g.factor).motivo
+    return plantas.asignar(g.catalogo, pz, g.pisos, g.huella_m2, g.factor, g.reserva_pct).motivo
 
 
 def _computable_m2(envolvente: Envolvente, caso: Caso) -> float:
@@ -169,7 +171,8 @@ def _causa_del_limite(g: Grupo, caso: Caso) -> str:
         return "el tope del brief (tope_construida_m2)"
     if tope_lote < banda_nivel - TOL_REDONDEO:
         return "el FAR (area_construible_m2)"
-    return "la huella de las plantas (huella_max_m2 y polígonos)"
+    reserva = f" menos reserva_huella_pct {g.reserva_pct:g} %" if g.reserva_pct else ""
+    return f"la huella de las plantas (huella_max_m2 y polígonos{reserva})"
 
 
 def _advertencia_alcance(g: Grupo, caso: Caso) -> str:
@@ -205,7 +208,8 @@ def _resolver_nivel(g: Grupo, nivel: str, no_util_minimo: bool) -> Caso:
             f"{t} necesita {req:.2f} m de ancho y el lote tiene {ancho:.2f} m" for t, req in g.fuera_nucleo)
         return caso
 
-    factible = verificador(g.catalogo, g.brief, g.pisos, nivel, g.huella_m2, g.factor, g.tope_util, no_util_minimo)
+    factible = verificador(g.catalogo, g.brief, g.pisos, nivel, g.huella_m2, g.factor, g.tope_util, no_util_minimo,
+                           g.reserva_pct)
     candidatos = {t: g.sel.opcionales[t] for t in g.elegibles[nivel]}
     r = mochila.seleccionar(g.catalogo, g.sel.nucleo, candidatos, factible)
     if r is None:
@@ -214,7 +218,8 @@ def _resolver_nivel(g: Grupo, nivel: str, no_util_minimo: bool) -> Caso:
 
     pz = espacios.piezas(g.catalogo, g.brief, _con_elegidos(g.sel, r.elegidos), nivel, no_util_minimo)
     asig = r.asignacion
-    cap = {i: capacidad.capacidad_util_m2(g.huella_m2[i], asig.no_util_m2[i], g.factor) for i in g.huella_m2}
+    cap = {i: capacidad.capacidad_util_m2(g.huella_m2[i], asig.no_util_m2[i], g.factor, g.reserva_pct)
+           for i in g.huella_m2}
     no_util = banda.no_util_m2(pz)
     tope_lote, tope_brief = g.topes(no_util)
     rep = reparto.repartir(pz, asig.piso_de, g.pisos, cap, [tope_lote, tope_brief])
@@ -236,6 +241,11 @@ def _resolver_nivel(g: Grupo, nivel: str, no_util_minimo: bool) -> Caso:
     caso.computable_m2 = _computable_m2(g.envolvente, caso)
     if aviso := _advertencia_parqueaderos(g.catalogo, g.envolvente, pz):
         caso.advertencias.append(aviso)
+    if g.reserva_pct:
+        reservado = "; ".join(f"piso {i}: {(g.huella_m2[i] - asig.no_util_m2[i]) * g.reserva_pct / 100:.1f} m²"
+                              for i in range(1, g.pisos + 1))
+        caso.advertencias.append(f"reserva_huella_pct {g.reserva_pct:g} %: el 03 deja sin llenar parte de la huella "
+                                 f"para el módulo 5 ({reservado})")
     return caso
 
 

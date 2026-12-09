@@ -106,3 +106,100 @@ def test_conexion_dormitorio_nunca_es_de_paso(ejemplo):
     mal = [t for k, t in validar_planta(_planta_pasillo(False), ctx, pol) if k == "conexion"]
     assert mal and "dorm_2" in mal[0]
     assert not [k for k, _ in validar_planta(_planta_pasillo(True), ctx, pol) if k == "conexion"]
+
+
+# --- casos de la crítica de código (M5-12 completo) ---
+
+def test_escalera_forma_no_admitida(base):
+    p, ctx, ej = base
+    for q in p["pisos"].values():
+        for r in q["recintos"]:
+            if r["tipo"] == "escalera":
+                r["rect_m"][2:] = [1.2, 4.8]          # recta: no está en espacios.escalera.formas
+    assert "escalera" in _claves(p, ctx, ej)
+
+
+def test_huella_fuera_de_la_de_abajo(base):
+    p, ctx, ej = base
+    p["pisos"][2]["huella_m"][3] = p["pisos"][1]["huella_m"][3] + 0.6
+    assert any("de abajo" in t for k, t in validar_planta(p, ctx, ej["poligonos"], ej["envolvente"]) if k == "dentro")
+
+
+@pytest.mark.parametrize("limites", [{"huella_max_m2": 10.0}, {"area_construible_m2": 10.0}, {"pisos_max": 1}])
+def test_envolvente_cada_tope(base, limites):
+    p, ctx, ej = base
+    assert "envolvente" in _claves(p, ctx, ej, limites)
+
+
+def test_construida(base):
+    p, ctx, ej = base
+    ctx.construida_m2 = 50.0
+    assert "construida" in _claves(p, ctx, ej)
+
+
+def test_completa_id_repetido(base):
+    p, ctx, ej = base
+    p["pisos"][1]["recintos"].append(copy.deepcopy(p["pisos"][1]["recintos"][0]))
+    assert "completa" in _claves(p, ctx, ej)
+
+
+E = Espacio
+
+
+def _ctx(config, espacios, rel=None):
+    return Contexto("prueba", {e.id: e for e in espacios}, rel or {}, [], {}, [], config)
+
+
+def _planta(recintos, circulacion, ancho=12.0):
+    return {"pisos": {1: {"huella_m": [0.0, 0.0, ancho, 12.0],
+                          "recintos": [{"id": i, "tipo": t, "rect_m": r} for i, t, r in recintos],
+                          "circulacion": {"id": "circulacion_p1", "area_m2": 0.0, "rects_m": circulacion}}}}
+
+
+def _conexion(planta, ctx):
+    return [t for k, t in validar_planta(planta, ctx, {1: (0.0, 0.0, 20.0, 20.0)}) if k == "conexion"]
+
+
+ENTRADA = E("entrada_1", "entrada", "social", 9.0, 1, None, 1.5, "atravesable", ("entrada",))
+
+
+def test_isla_de_circulacion_no_conecta(ejemplo):
+    """Un rectángulo de circulación que solo toca dorm_2 no lo conecta con el pasillo (crítica de código 1.2)."""
+    dorm = E("dorm_2", "dorm", "privado", 9.0, 1, None, 3.0, "propio", ("dorm",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, dorm])
+    planta = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), ("dorm_2", "dorm", [4.2, 3.0, 3.0, 3.0])],
+                     [[0.0, 0.0, 1.2, 12.0], [7.2, 3.0, 1.2, 1.5]])
+    assert _conexion(planta, ctx)
+
+
+def test_garaje_nunca_es_de_paso(ejemplo):
+    garaje = E("garaje_1", "garaje", "servicio", 36.0, 1, None, 6.0, "atravesable", ("garaje",))
+    mud = E("mudroom_1", "mudroom", "servicio", 4.0, 1, None, 1.5, "atravesable", ("mudroom",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, garaje, mud], {frozenset(("garaje_1", "mudroom_1")): "directa"})
+    planta = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), ("garaje_1", "garaje", [1.2, 3.0, 6.0, 6.0]),
+                      ("mudroom_1", "mudroom", [7.2, 3.0, 2.4, 2.4])], [[0.0, 0.0, 1.2, 12.0]])
+    assert "mudroom_1" in _conexion(planta, ctx)[0]
+
+
+def test_suite_solo_por_el_dormitorio(ejemplo):
+    dp = E("dorm_principal_1", "dorm_principal", "privado", 18.0, 1, None, 3.4, "propio", ("dorm_principal",))
+    bp = E("bano_principal_1", "bano_principal", "privado", 9.0, 1, None, 1.8, "atravesable", ("bano_principal",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, dp, bp], {frozenset((dp.id, bp.id)): "directa"})
+    pol = {1: (0.0, 0.0, 20.0, 20.0)}
+    bien = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), (dp.id, dp.tipo, [1.2, 3.0, 4.2, 4.2]),
+                    (bp.id, bp.tipo, [1.2, 7.2, 3.0, 3.0])], [[0.0, 0.0, 1.2, 12.0]])
+    assert not [k for k, _ in validar_planta(bien, ctx, pol) if k in ("suite", "conexion")]
+    mal = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), (dp.id, dp.tipo, [1.2, 3.0, 4.2, 4.2]),
+                   (bp.id, bp.tipo, [1.2, 8.4, 3.0, 3.0])], [[0.0, 0.0, 1.2, 12.0]])   # el baño solo toca el pasillo
+    assert "suite" in {k for k, _ in validar_planta(mal, ctx, pol)}
+
+
+@pytest.mark.parametrize("rect, falla", [([1.2, 3.0, 3.6, 2.4], False), ([1.2, 3.0, 2.4, 3.6], True)])
+def test_escalera_descanso_en_el_lado_corto(ejemplo, rect, falla):
+    """La U arranca y llega por un lado corto: tocar el pasillo por el lado largo no es un descanso."""
+    esc = E("escalera_1_p1", "escalera", "circulacion", 5.5, 1, "escalera_1", 0.91, "atravesable", ("escalera",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, esc])
+    planta = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), (esc.id, "escalera", rect)],
+                     [[0.0, 0.0, 1.2, 12.0]])
+    claves = {k for k, _ in validar_planta(planta, ctx, {1: (0.0, 0.0, 20.0, 20.0)})}
+    assert ("escalera" in claves) == falla

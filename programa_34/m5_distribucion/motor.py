@@ -22,8 +22,11 @@ def generar_plantas(datos: dict, archivos: dict, generado: str, entradas: dict,
             filas.append(salida.planta(v["id"], config.grilla_m, r.planta))
         else:
             orden = {k: i for i, k in enumerate(CLAVES + ("reparto",))}
-            sin_planta.append({"variante": v["id"], "intentos": r.intentos,
-                               "fallas": dict(sorted(r.fallas.items(), key=lambda kv: (-kv[1], orden.get(kv[0], 99))))})
+            fila = {"variante": v["id"], "intentos": r.intentos,
+                    "fallas": dict(sorted(r.fallas.items(), key=lambda kv: (-kv[1], orden.get(kv[0], 99))))}
+            if r.mas_cerca:
+                fila["mejor_intento"] = {"reglas_duras": r.mas_cerca[0], "reglas_de_forma": r.mas_cerca[1]}
+            sin_planta.append(fila)
     if not filas:
         advertencias.append("ninguna variante tiene una planta que cumpla las reglas (ver sin_planta)")
     return salida.construir(datos["variantes"].get("perfil"), filas, sin_planta, generado, entradas, advertencias)

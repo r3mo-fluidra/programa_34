@@ -1143,39 +1143,52 @@ sin_planta:
 - variante: familia_tipo-p2-opt-v3
   intentos: 120
   fallas: {conexion: 72, fachada: 55, construida: 30, reparto: 25, escalera: 15, envolvente: 9, suite: 1}
+  mejor_intento: {reglas_duras: 0, reglas_de_forma: 1}
 - variante: familia_tipo-p2-min-v2
   intentos: 120
   fallas: {construida: 92, fachada: 53, conexion: 28, reparto: 28, lado_min: 14, escalera: 11, suite: 2}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p2-min-v3
   intentos: 120
   fallas: {construida: 93, conexion: 37, fachada: 35, reparto: 27, escalera: 11, suite: 2}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p2-min-v4
   intentos: 120
   fallas: {construida: 85, reparto: 35, conexion: 32, fachada: 23, escalera: 7}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p2-min-v5
   intentos: 120
   fallas: {construida: 89, fachada: 31, reparto: 31, conexion: 23, escalera: 9, envolvente: 7, suite: 4}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p2-min-v6
   intentos: 120
   fallas: {conexion: 56, construida: 54, fachada: 53, reparto: 32, escalera: 6}
+  mejor_intento: {reglas_duras: 0, reglas_de_forma: 1}
 - variante: familia_tipo-p1-max-v1
   intentos: 120
   fallas: {reparto: 65, envolvente: 55, conexion: 47, fachada: 10}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-max-v2
   intentos: 120
   fallas: {envolvente: 63, reparto: 57, conexion: 35, fachada: 4}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-max-v3
   intentos: 120
   fallas: {reparto: 73, envolvente: 47, conexion: 24, fachada: 6}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-max-v4
   intentos: 120
   fallas: {reparto: 88, envolvente: 32, fachada: 20, conexion: 20, lado_min: 5, suite: 2}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-max-v5
   intentos: 120
   fallas: {reparto: 66, envolvente: 54, conexion: 40, fachada: 10}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-max-v6
   intentos: 120
   fallas: {reparto: 66, envolvente: 54, conexion: 39, fachada: 5}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-min-v2
   intentos: 120
   fallas: {construida: 102, envolvente: 17, reparto: 16, conexion: 13, fachada: 4}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}

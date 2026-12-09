@@ -26,7 +26,35 @@ def test_m5_8_desactualizado_aceptado_queda_en_advertencias(monkeypatch):
     almacen = almacen_ejemplo()
     almacen.archivos[ARCHIVOS["programa"]] += b"\n# cambio\n"
     monkeypatch.setattr("programa_34.m5_distribucion.motor.distribuir",
-                        lambda ctx, pol, lim: type("R", (), {"planta": None, "intentos": 1, "fallas": {"reparto": 1}})())
+                        lambda ctx, pol, lim: type("R", (), {"planta": None, "intentos": 1, "fallas": {"reparto": 1}, "mas_cerca": ()})())
     r = aplicacion.ejecutar(almacen, PROYECTO, GENERADO, aceptar_desactualizado=True)
     assert any("04 desactualizado aceptado" in a for a in r.advertencias)
     assert r.plantas["resumen"]["plantas"] == 0 and r.plantas["sin_planta"]
+
+
+def test_m5_10_determinista_con_otro_hashseed(corrida, tmp_path):
+    """Mismo 05 byte a byte en otro proceso con otro PYTHONHASHSEED (el orden de los set no se cuela)."""
+    import os
+    import subprocess
+    import sys
+    almacen, r = corrida
+    for ruta in ARCHIVOS.values():
+        (tmp_path / ruta).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(RAIZ / ruta, tmp_path / ruta)
+    env = {**os.environ, "PYTHONHASHSEED": "12345", "PYTHONPATH": str(RAIZ)}
+    subprocess.run([sys.executable, "-m", "programa_34.m5_distribucion", PROYECTO, "--raiz", str(tmp_path),
+                    "--generado", GENERADO], check=True, env=env, capture_output=True)
+    assert (tmp_path / r.destino).read_bytes() == almacen.archivos[r.destino]
+
+
+def test_sin_planta_no_falla_la_corrida():
+    """Un polígono diminuto: todas las variantes van a sin_planta, con aviso, y el 05 se escribe igual."""
+    almacen = almacen_ejemplo()
+    texto = almacen.archivos[ARCHIVOS["envolvente"]].decode()
+    for piso in ("1", "2"):
+        texto = texto.replace(f"  {piso}: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]",
+                              f"  {piso}: [[1.52, 6.1], [4.52, 6.1], [4.52, 9.1], [1.52, 9.1]]")
+    almacen.archivos[ARCHIVOS["envolvente"]] = texto.encode()
+    r = aplicacion.ejecutar(almacen, PROYECTO, GENERADO, aceptar_desactualizado=True)
+    assert r.plantas["resumen"]["plantas"] == 0 and len(r.plantas["sin_planta"]) == r.plantas["resumen"]["variantes"]
+    assert any("ninguna variante" in a for a in r.advertencias)

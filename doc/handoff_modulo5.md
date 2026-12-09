@@ -384,3 +384,27 @@ Decisiones nuevas (**pendientes de aprobación**):
 
 Resultado tras las correcciones (ejemplo, `intentos: 300`): ver `doc/handoff_siguiente.md` y la segunda ronda de
 críticos más abajo.
+
+## 13. Segunda ronda de críticos (commit `e996f7d`) y correcciones
+
+**Notas: arquitectura 6/10 (antes 5), código 7/10 (antes 6).**
+
+Aplicado después de la segunda ronda (commits `be3294a` y `6a23e40`):
+- **Descanso por norma** (IRC R311.7.6): un lado corto de la escalera tiene que quedar cubierto entero por
+  circulación de ≥ 0,91 m o por un recinto con vínculo con ella (la entrada). Prueba con un closet que tapa el descanso.
+- **Entrada–escalera y loft–escalera**: la escalera se comunica por su lado corto con la circulación o con un recinto
+  con vínculo (ya no hay contradicción con `vinculos`).
+- **Sobrante fuera de la circulación**: lo más angosto que 0,91 m se suma al recinto que comparte su lado entero si
+  sigue cumpliendo área y proporción; lo demás sale como `pisos.N.sobrante` (cambio aditivo de `plantas@1`).
+- `medido.construida_exceso_pct` frente a la construida del 04.
+- **Directas de servicio**: la despensa va con la cocina en la franja social; el servicio sigue a su vecino directo
+  (mudroom detrás del garaje) y lo unido a un acceso de la vía va detrás de él; el equilibrio de franjas cuesta 2 celdas
+  por relación directa que corta.
+- **Búsqueda monótona**: las combinaciones se barajan una vez y se toma un prefijo (con más presupuesto se exploran
+  las mismas y más). Se probó generar anchos y recortes solo cuando hacen falta: empeoró (13 plantas) y se descartó.
+- **Escalera por `vertical`** (no por `zona`), `pisos.*.construida_m2` validado, ajuste de áreas acotado por la
+  tolerancia, sin el default muerto de `tolerancia_construida_pct`, sin `planta_cerca` ni la condición `rel(o, o)`.
+
+No aplicado (pendiente): pasillos dobles (bolsillos de circulación junto al pasillo), `obligatorio: true` en
+`vinculos` (garaje–mudroom, cocina–comedor como regla), precalcular `_afinidad` y `exige_fachada` en el `Contexto`
+(~10 % del tiempo), prueba de que más intentos no bajan el puntaje, `generador.py` aún grande (`_piso` ~75 líneas).

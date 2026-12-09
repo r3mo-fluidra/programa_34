@@ -71,6 +71,11 @@ circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anex
   vínculo solo en el muro del descanso (contrato); (e) recorte del piso alto: regla de apoyo (estructura recomienda);
   (f) `norte_deg` en el 02 cuando exista el módulo 6; (g) `reserva_huella_pct` 6–8 % para 1 piso (p1-max por
   envolvente).
+  **Resueltas por el usuario (2026-12-09):** sí a (a) dorm 3,0 / principal 3,6 + `largo_min_m` (dorm 3,6; principal 4,2
+  donde cabe), (d) escalera con vínculo solo en el muro del descanso, (e) apoyo del piso alto en dos pasos (vacíos de
+  arriba abajo + `apoyo_carga_pct`; luego recorte ≤ 1,2 m y nunca sobre el garaje, como regla o peso si pierde
+  plantas), (g) barrido de `reserva_huella_pct` 6–8 % en 1 piso. **No** a (f) `norte_deg`: no se agrega. (b) y (c)
+  quedan como recomendé: b solo medir `social_contiguo`; c en la etapa 4.
 - **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
   meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
   que no entra se revierte sin commit y va al informe con números.

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import networkx as nx
 
-from programa_34.m5_distribucion.geometria import EPS, bordes, dentro, muro, solape
+from programa_34.m5_distribucion.geometria import EPS, area, bordes, dentro, muro, solape
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
 
 DURAS = frozenset({"completa", "dentro", "envolvente", "construida", "solape", "escalera", "conexion", "suite"})
@@ -49,7 +49,7 @@ def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
             if i not in ctx.espacios:
                 ps[j] = (f"{i}#{k}", r)
                 k += 1
-        g.add_nodes_from(i for i, _ in ps)
+        g.add_nodes_from((i, {"rect": r}) for i, r in ps)
         for i, (a, ra) in enumerate(ps):
             for b, rb in ps[i + 1:]:
                 if a == b:
@@ -74,6 +74,30 @@ def puerta_minima(ctx: Contexto, a: str, ra, b: str, rb) -> float:
     chico si es menor (un closet de 0,6 m abre en todo su frente)."""
     lados = [min(r[2], r[3]) for i, r in ((a, ra), (b, rb)) if i in ctx.espacios]
     return min([ctx.config.puerta_min_m] + lados)
+
+
+def circulacion_sin_puerta(g: nx.Graph, ctx: Contexto) -> list:
+    """Nodos de circulación (circulacion_pN#k) a los que ninguna puerta necesita abrir (criterio 2 del usuario: la
+    circulación llega solo hasta las puertas): se quitan de a uno, del más chico al más grande, mientras todo lo que
+    se alcanzaba desde la entrada se siga alcanzando. Atrapa islas, fondos de saco y el hueco junto a un recinto
+    que ya abre a otro tramo; un tramo que es el único acceso de un recinto, o paso entre dos, se queda."""
+    def es_circ(n):
+        return base(n) != n
+    def recintos(h):
+        return {n for n in alcanzables(h, ctx) if not es_circ(n)}
+    h = g.copy()
+    meta = recintos(h)
+    quitados = []
+    for n in sorted((n for n in g if es_circ(n)), key=lambda n: (area(g.nodes[n]["rect"]), n)):
+        vecinos = list(h[n])
+        h.remove_node(n)
+        if recintos(h) >= meta:
+            quitados.append(n)
+        else:
+            h.add_node(n, **g.nodes[n])
+            h.add_edges_from((n, v, g.edges[n, v]) for v in vecinos)
+    return sorted(quitados)
+
 
 
 def base(nodo: str) -> str:

@@ -207,6 +207,9 @@ Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 
 - `circulacion_pct` = área de circulación (sin la escalera, que es útil en el 03) / área de las huellas × 100.
 - `relaciones_directas_cumplidas_pct` = `directas` × 100; `negativas_adyacentes` (entero);
   `fachadas_cumplidas_pct`; `apilados_pct`.
+- `circulacion_sin_puerta_m2` (etapa 3.1, solo medida): área de los rectángulos de circulación a los que ninguna puerta
+  necesita abrir (criterio 2 del usuario). Se quitan de a uno, del más chico al más grande, mientras todo lo que se
+  alcanzaba desde la entrada se siga alcanzando (`reglas.circulacion_sin_puerta`). Meta: 0; control de la 3.1.
 
 ## 7 bis. Decisiones del usuario (2026-12-09)
 

@@ -15,12 +15,41 @@ Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos 
 4. Etapa 3.0: refactor de `generador._piso` con salida idéntica y línea base medida.
 5. Siete críticos especialistas con protocolo común (`doc/criticos.md`) y dibujo de plantas en PNG.
 
-**Lo siguiente: etapa 3.1, franjas a medida** (plan completo y metas en «Etapa 3» más abajo):
-- ancho de franja según su contenido;
-- final de franja sin relleno (hoy 6,6 % de la huella sin garaje);
-- escalera pegada al pasillo.
-
-Críticos del paso: circulaciones, estructural y mobiliario.
+**En curso: etapa 3.1, franjas a medida, rediseñada el 2026-12-09 tras 5 críticos** (circulaciones 6, estructural 6,
+mobiliario 6, arquitectura 6,5, código 6,5). Diseño y críticas en el scratch de esa sesión; lo que vale está aquí.
+- **Desglose de la circulación (28,2 %):** pasillo 11,2; recintos chicos solos en una fila ~5,4 (closet_blancos,
+  cuarto_maquinas, despensa); final de franja ~4,0; filas parciales sociales ~2,9; dormitorios más angostos que su
+  franja ~2,7; descanso de la escalera 1,0; sobrante 0,8. `circulacion_max_pct: 20` deja el componente en 0 para
+  toda planta > 20 % (con 40: 27,3 %, cruces 2 pisos 18 → 12).
+- **Fuera:** la 3.1d (recortar en planta alta el borde exterior de la franja de la escalera): muros de arriba sin
+  muro debajo, casa irregular (CRC R301.2.2.6).
+- **Commits, en orden** (tabla antes/después en cada uno; tiempo ≤ 6,45 s; no perder ninguna de las 16 plantas):
+  1. Medida `circulacion_sin_puerta_m2` (**hecho**: 247 m², 7,2 % de la huella sin garaje, en las 16 plantas).
+  2. `circulacion_max_pct: 40` (dato).
+  3. `empacar` devuelve sus huecos con tipo (`parcial`, `antes_escalera`, `lado_escalera`, `final`), salida igual.
+  4. Bolsillos en `bolsillos.py` (pasada después de `_estirar_franjas` y la franja social, antes de `_absorber`; plan B:
+     empaque de hoy). Predicado único `es_bolsillo`: < `SATELITE_M2` (3,0), sin fachada, con vecino con vínculo, no
+     húmedo salvo `medio_bano`. Junto a su vecino con vínculo (despensa → cocina, máquinas → garaje o mudroom,
+     blancos entre dormitorios); nunca en el descanso, el vestíbulo ni el muro de mesones; abre por su lado largo con
+     frente ≥ 0,9; despensa walk-in con lado corto ≥ 1,8 o reach-in de 0,6; máquinas con 0,76 × 0,76 libres delante.
+  5. Escalera pegada al pasillo: lado corto de la U al pasillo (el pasillo es el descanso), la escalera es pieza de su
+     fila con un compañero (la tira de 0,6 contra la fachada va primero a un bolsillo), franja de la escalera ≥ 4,2 en
+     todos los pisos, no toca la fachada, ninguna puerta da solo al descanso.
+  6. Lado mínimo por tipo como **dato** en `distribucion.yaml` (campo opcional): `dorm` y `dorm_huespedes` 3,6;
+     `dorm_principal` 4,2 en opt y max.
+  7. Métricas estructurales en `medido`, sin peso: `apoyo_muros_altos_pct` (≥ 90 %), `descanso_libre`, líneas de
+     arriostramiento ≤ 7,6 m (los muros del pasillo son la línea interior).
+- **Control de entrada de la 3.1:** circulación media ≤ 24 % (≤ 30 % en 1 piso) y `circulacion_sin_puerta_m2` = 0.
+  Pronóstico (arquitectura): 24 ± 1 % con la 3.1; 19–21 % con la 3.2; la meta 16–20 % pide la casa en L.
+- **Decisiones del usuario (2026-12-09):** `circulacion_meta_pct` **no por ahora** (crear el campo cuando una planta
+  baje de 18 %); lado mínimo por tipo como dato **sí**; **casa en L sí, después de la 3.2**, acotada: un vacío
+  rectangular en una esquina de cada huella, primero el garaje adelantado (campo `vacios_m` en `plantas@1`). El
+  `recorte` actual (hasta 2,4 m sin muro debajo) no se toca: se mide y se decide en la 3.6. El cuarto de máquinas no
+  lleva `exige_fachada`: va junto a su vecino con vínculo (garaje o mudroom).
+- **Para la 3.2:** el closet como anexo no debe contarse dos veces (el área de `dorm` ya lo incluye); fondo del closet
+  0,6 a ejes contra ≥ 0,72 de mobiliario (decide carpintería); el recorte del pasillo no puede borrar la línea
+  interior de arriostramiento (manda estructura). **Para la 3.5:** franja ancha de la planta alta en dos capas
+  (con fachada afuera, sin fachada contra el pasillo).
 
 **Cómo trabajar cada paso (reglas acordadas con el usuario):**
 1. Antes de cambiar nada, guardar la línea base: copiar el 05 al scratch y medir con

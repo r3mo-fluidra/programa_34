@@ -4,7 +4,7 @@ from __future__ import annotations
 from programa_34.comun.numeros import r1, r3
 from programa_34.m5_distribucion.geometria import EPS, area, bordes, muro, solape
 from programa_34.m5_distribucion.modelos import Contexto
-from programa_34.m5_distribucion.reglas import base, grafo_comunicacion, piezas
+from programa_34.m5_distribucion.reglas import base, circulacion_sin_puerta, grafo_comunicacion, piezas
 
 
 def adyacencias(planta: dict, ctx: Contexto, g=None) -> list:
@@ -31,6 +31,7 @@ def adyacencias(planta: dict, ctx: Contexto, g=None) -> list:
 def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     """(evaluacion, medido, adyacencias)."""
     cfg = ctx.config
+    g = g if g is not None else grafo_comunicacion(planta, ctx)
     ady = adyacencias(planta, ctx, g)
     largo = {frozenset((a, b)): m for a, b, m, _ in ady}
     rects = {r["id"]: tuple(r["rect_m"]) for p in planta["pisos"].values() for r in p["recintos"]}
@@ -53,6 +54,7 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     sin_garaje = total - garajes
     circ_pct = 100 * circ / sin_garaje if sin_garaje else 0.0
     sobrante_pct = 100 * sobrante / sin_garaje if sin_garaje else 0.0
+    sin_puerta = sum(area(g.nodes[n]["rect"]) for n in circulacion_sin_puerta(g, ctx))
     c_circ = max(0.0, min(1.0, 1 - (circ_pct + sobrante_pct) / cfg.circulacion_max_pct))
 
     pesos_area = sum(area(r) for r in rects.values())
@@ -88,6 +90,7 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     puntaje = 100 * sum(cfg.pesos[k] * v for k, v in usados.items()) / suma if suma else 0.0
     evaluacion = {"puntaje": r1(puntaje), "compacidad": r3(c_comp)}
     medido = {"muros_pct": r1(muros_pct), "circulacion_pct": r1(circ_pct), "sobrante_pct": r1(sobrante_pct),
+              "circulacion_sin_puerta_m2": round(sin_puerta, 2),
               "relaciones_directas_cumplidas_pct": None if c_directas is None else r1(100 * c_directas),
               "negativas_adyacentes": n_neg,
               "construida_exceso_pct": None if not ctx.construida_m2 else r1(100 * (total / ctx.construida_m2 - 1)),

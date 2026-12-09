@@ -4,7 +4,7 @@ import copy
 import pytest
 
 from programa_34.m5_distribucion.modelos import Contexto, Espacio
-from programa_34.m5_distribucion.reglas import _reglas_recinto, validar_planta
+from programa_34.m5_distribucion.reglas import _reglas_recinto, circulacion_sin_puerta, grafo_comunicacion, validar_planta
 
 
 @pytest.fixture
@@ -226,3 +226,22 @@ def test_escalera_descanso_de_todo_el_ancho(ejemplo):
     tapado = _planta(base + [("closet_blancos_1", "closet_blancos", [1.2, 3.0, 1.2, 0.6])],
                      [[0.0, 0.0, 1.2, 12.0], [1.2, 3.6, 1.2, 1.8]])
     assert "escalera" in {k for k, _ in validar_planta(tapado, ctx, pol)}
+
+
+def test_circulacion_sin_puerta(ejemplo):
+    """Criterio 2 del usuario: un fondo de saco, una isla y el hueco junto a un dormitorio que ya abre al pasillo son
+    circulación sin puerta; el pasillo y un tramo sin puertas que es el único paso a dorm_3 no lo son."""
+    dorm = E("dorm_2", "dorm", "privado", 9.0, 1, None, 3.0, "propio", ("dorm",))
+    dorm3 = E("dorm_3", "dorm", "privado", 9.0, 1, None, 3.0, "propio", ("dorm",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, dorm, dorm3])
+    planta = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), ("dorm_2", "dorm", [1.2, 3.0, 3.0, 3.0]),
+                      ("dorm_3", "dorm", [6.0, 9.0, 3.0, 3.0])],
+                     [[0.0, 0.0, 1.2, 9.0],            # #0 pasillo: da a la entrada y a dorm_2
+                      [1.2, 7.8, 4.8, 1.2],            # #1 paso sin puertas entre #0 y #2
+                      [6.0, 7.8, 3.0, 1.2],            # #2 da a dorm_3
+                      [9.0, 7.8, 2.4, 1.2],            # #3 fondo de saco sin puertas (sigue de #2)
+                      [10.8, 0.0, 1.2, 1.2],           # #4 isla
+                      [4.2, 3.0, 1.2, 3.0]])           # #5 hueco junto a dorm_2, que ya abre al pasillo
+    g = grafo_comunicacion(planta, ctx)
+    assert set(g["circulacion_p1#1"]) == {"circulacion_p1#0", "circulacion_p1#2"}    # puente, sin recintos
+    assert circulacion_sin_puerta(g, ctx) == ["circulacion_p1#3", "circulacion_p1#4", "circulacion_p1#5"]

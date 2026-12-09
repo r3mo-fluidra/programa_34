@@ -62,10 +62,7 @@ class Generador:
         self.c = round(cfg.ancho_pasillo_m / self.g)
         self.hpol = {p: _celdas(poligonos[p][1] + poligonos[p][3] - self.y0, self.g) for p in ctx.pisos}
         self.celdas = {i: ctx.area_referencia(e) / self.g ** 2 for i, e in ctx.espacios.items()}
-        self.verticales: dict = {}
-        for e in ctx.espacios.values():
-            if e.vertical:
-                self.verticales.setdefault(e.vertical, []).append(e)
+        self.verticales = ctx.verticales()
         self.items = {p: [e for e in ctx.espacios.values() if e.planta == p and not e.vertical] for p in ctx.pisos}
         self.social = self._sociales()
         self._memo: dict = {}
@@ -152,7 +149,7 @@ class Generador:
     def _escaleras(self, prof) -> list:
         """Posiciones candidatas de la escalera (la del primer vertical): forma × orientación × lado × y."""
         filas = next(iter(self.verticales.values()))
-        formas = self.ctx.formas(filas[0]) or [(1.2, 4.8)]
+        formas = self.ctx.formas(filas[0]) or list(self.ctx.config.formas_escalera.values())
         pisos = [e.planta for e in filas]
         hmin = min(prof[p][0] for p in pisos)
         salida = []
@@ -185,19 +182,18 @@ class Generador:
         return {**ordenes, p: bloques}
 
     def construir(self, combo: Combo, ordenes: dict | None = None,
-                  rng: random.Random | None = None) -> tuple[dict | None, bool]:
-        """(planta en metros, empaque sin fallas). None si la planta ni siquiera se puede dibujar."""
+                  rng: random.Random | None = None) -> dict | None:
+        """La planta en metros, o None si ni siquiera se puede dibujar."""
         ctx, g = self.ctx, self.g
         ordenes = ordenes or self.ordenes(combo)
-        pisos, previo, ok = {}, None, True
+        pisos, previo = {}, None
         for p in ctx.pisos:
             r = self._piso(p, combo, ordenes[p], rng)
             if r is None:
-                return None, False
-            rects, circ, hf, hs, ok_piso, (x0, x1) = r
-            ok = ok and ok_piso
+                return None
+            rects, circ, hf, hs, (x0, x1) = r
             if hf + hs > self.hpol[p] or (previo is not None and hf + hs > previo):
-                return None, False
+                return None
             previo = hf + hs
             recintos = [{"id": i, "tipo": ctx.espacios[i].tipo, "rect_m": self._m(rects[i]),
                          "area_m2": round(rects[i][2] * rects[i][3] * g * g, 2),
@@ -207,7 +203,7 @@ class Generador:
                         "circulacion": {"id": circulacion_id(p),
                                         "area_m2": round(sum(x[2] * x[3] for x in circ) * g * g, 2),
                                         "rects_m": [self._m(x) for x in circ]}}
-        return {"pisos": pisos}, ok
+        return {"pisos": pisos}
 
     def _m(self, r) -> list:
         g = self.g
@@ -231,16 +227,17 @@ class Generador:
             return None
         empaques = {lado: self._empacar(lado, bandas, por_banda[lado], filas_esc, combo) for lado in bandas}
         posicion = {e.id: k for k, e in enumerate(x for b in orden for x in b)}
-        for _ in range(4):     # equilibrar: pasar uno de los últimos recintos de la franja larga a la corta
+        bloque = {b[0].id: b for b in orden}     # el anfitrión se mueve con sus satélites (y la suite)
+        for _ in range(4):     # equilibrar: pasar uno de los últimos bloques de la franja larga a la corta
             largo, corto = sorted(bandas, key=lambda lado: -empaques[lado][2])
             if not por_banda[largo] or empaques[largo][2] - empaques[corto][2] <= 1:
                 break
             mejor = None
-            for e in por_banda[largo][-3:]:
-                if bandas[corto][1] * self.g < e.lado_min_m - 1e-6:
+            for b in [bloque[e.id] for e in por_banda[largo] if e.id in bloque][-3:]:
+                if any(bandas[corto][1] * self.g < x.lado_min_m - 1e-6 for x in b):
                     continue
-                queda = [x for x in por_banda[largo] if x is not e]
-                pasa = sorted(por_banda[corto] + [e], key=lambda x: posicion[x.id])
+                queda = [x for x in por_banda[largo] if x not in b]
+                pasa = sorted(por_banda[corto] + b, key=lambda x: posicion[x.id])
                 nl = self._empacar(largo, bandas, queda, filas_esc, combo)
                 nc = self._empacar(corto, bandas, pasa, filas_esc, combo)
                 if max(nl[2], nc[2]) < empaques[largo][2] and (mejor is None or max(nl[2], nc[2]) < mejor[0]):
@@ -248,19 +245,17 @@ class Generador:
             if mejor is None:
                 break
             _, por_banda[largo], por_banda[corto], empaques[largo], empaques[corto] = mejor
-        rects, circ, largos, ok = {}, [], {}, True
-        for lado, (r, ci, largo, k) in empaques.items():
+        rects, circ, largos = {}, [], {}
+        for lado, (r, ci, largo, _) in empaques.items():
             rects.update(r)
             circ += ci
             largos[lado] = largo
-            ok = ok and k
         hf = max(largos.values())
         for lado, (bx, bw) in bandas.items():
             if largos[lado] < hf:      # la franja corta se estira hasta hf; lo que no se cierra es circulación
-                r, ci, largo, k = self._empacar(lado, bandas, por_banda[lado], filas_esc, combo, hf)
+                r, ci, largo, _ = self._empacar(lado, bandas, por_banda[lado], filas_esc, combo, hf)
                 rects.update(r)
                 circ = [c for c in circ if not (bx <= c[0] < bx + bw)] + ci
-                ok = ok and k
                 if largo < hf:
                     circ.append((bx, largo, bw, hf - largo))
         circ.insert(0, (xc, 0, c, hf))
@@ -274,7 +269,7 @@ class Generador:
             circ += circ_social
         x0 = min(x for x, _ in bandas.values())
         x1 = max(x + w for x, w in bandas.values())
-        return rects, circ, hf, hs, ok, (x0, x1)
+        return rects, circ, hf, hs, (x0, x1)
 
     def _franja_social(self, sociales: list, hf: int, W: int):
         """Lo social en una franja de ancho completo al fondo: el mismo empaque en filas, traspuesto (columnas a
@@ -435,7 +430,7 @@ class Generador:
 
         def probar(i, combo, ordenes, azar):
             nonlocal mejor, validos
-            planta, _ = self.construir(combo, ordenes, azar)
+            planta = self.construir(combo, ordenes, azar)
             if planta is None:
                 fallas["reparto"] += 1
                 return None
@@ -464,7 +459,7 @@ class Generador:
             if r is not None:
                 estados.append(r)
         # 2) búsqueda local: se perturba el orden de uno de los mejores estados y se acepta si no empeora
-        i = len(estados)
+        i = len(combos)
         estados.sort(key=lambda e: e[0])
         estados = estados[:TOP_ESTADOS]
         while i < n and estados:
@@ -476,8 +471,8 @@ class Generador:
                 estados[k] = r
         estados.sort(key=lambda e: e[0])
         cerca = estados[0][0][:2] if estados else ()
-        self.planta_cerca = estados[0][3] if estados else None   # solo para diagnóstico
-        return Resultado(mejor and mejor[1], n, validos, fallas, cerca)
+        self.planta_cerca = estados[0][3] if estados else None   # el mejor intento inválido (diagnóstico)
+        return Resultado(mejor and mejor[1], i, validos, fallas, cerca)
 
 
 def distribuir(ctx: Contexto, poligonos: dict, limites: dict | None = None) -> Resultado:

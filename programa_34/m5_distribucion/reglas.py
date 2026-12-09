@@ -53,12 +53,7 @@ def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
                 v = _vinculo(ctx, a, b)
                 if v is not None:
                     g.add_edge(a, b, vinculo=v)
-    verticales: dict = {}
-    for e in ctx.espacios.values():
-        if e.vertical:
-            verticales.setdefault(e.vertical, []).append(e)
-    for filas in verticales.values():
-        filas.sort(key=lambda e: e.planta)
+    for filas in ctx.verticales().values():
         for x, y in zip(filas, filas[1:]):
             if x.id in g and y.id in g:
                 g.add_edge(x.id, y.id, vinculo="escalera")
@@ -146,11 +141,9 @@ def _propio(e, es_inicio: bool) -> bool:
     return e is not None and not es_inicio and e.paso != ATRAVESABLE and e.zona != "circulacion"
 
 
-def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict | None = None,
-                   con_conexion: bool = True) -> list[tuple[str, str]]:
+def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict | None = None) -> list[tuple[str, str]]:
     """Fallas de la planta. `poligonos` = {piso: (x, y, ancho, largo)} en metros; `limites` = el 02
-    (`huella_max_m2`, `area_construible_m2`, `pisos_max`, `reglas_computo`). `con_conexion=False` salta la regla
-    más cara (el generador la corre solo si las demás pasan)."""
+    (`huella_max_m2`, `area_construible_m2`, `pisos_max`, `reglas_computo`)."""
     fallas: list[tuple[str, str]] = []
     if limites:
         fallas += _envolvente(planta, ctx, limites)
@@ -187,8 +180,6 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
             if e is not None:
                 fallas += _reglas_recinto(ctx, e, tuple(r["rect_m"]), huella)
     fallas += _escaleras(planta, ctx)
-    if not con_conexion:
-        return fallas
     g = grafo_comunicacion(planta, ctx)
     fallas += _suite_y_descansos(ctx, g)
     alcanzados = alcanzables(g, ctx)

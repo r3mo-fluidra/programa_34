@@ -89,6 +89,14 @@ class Contexto:
     def __post_init__(self):
         self.pisos = sorted({e.planta for e in self.espacios.values()})
 
+    def verticales(self) -> dict:
+        """{vertical: [espacios de abajo hacia arriba]} (la escalera: una fila por piso)."""
+        salida: dict = {}
+        for e in sorted(self.espacios.values(), key=lambda e: e.planta):
+            if e.vertical:
+                salida.setdefault(e.vertical, []).append(e)
+        return salida
+
     def rel(self, a: str, b: str):
         return self.relaciones.get(frozenset((a, b)))
 

@@ -20,10 +20,10 @@ def test_m5_1_la_familia_tipo_tiene_plantas(corrida):
     assert plantas["resumen"]["variantes"] == len(leer("variantes")["variantes"])
 
 
-PROGRAMAS_CON_PLANTA = ["familia_tipo-p2-max", "familia_tipo-p2-opt", "familia_tipo-p1-min"]
-# Sin planta en la v1 (se reportan en sin_planta): p1-max no cabe en huella_max_m2 = 209 (recintos ~190 m² +
-# pasillo ~20 m²); p2-min pasa la construida del 04 + 25 % (escalera en U y pasillo en dos pisos chicos).
-PROGRAMAS_SIN_PLANTA = ["familia_tipo-p1-max", "familia_tipo-p2-min"]
+PROGRAMAS_CON_PLANTA = ["familia_tipo-p2-max", "familia_tipo-p2-opt", "familia_tipo-p2-min", "familia_tipo-p1-min"]
+# Sin planta en la v1 (se reporta en sin_planta): p1-max no cabe en huella_max_m2 = 209 (recintos ~190 m² +
+# pasillo ~20 m²).
+PROGRAMAS_SIN_PLANTA = ["familia_tipo-p1-max"]
 
 
 @pytest.mark.parametrize("programa", PROGRAMAS_CON_PLANTA)

@@ -4,11 +4,24 @@ Fecha: 2026-12-08. **Leer esto primero.** Los detalles están en los documentos 
 
 ## Estado en una línea
 
-Los módulos 3 y 4 están completos. El módulo 4 v3 (decisiones D12–D19) está en la rama **`meta-v1`**, **sin commit**
-hasta que el usuario lo apruebe. Notas de la segunda ronda de críticos: **arquitectura 8,6 y código 8,7** (meta 8,5
-cumplida). El ejemplo usa solo el brief `familia_tipo` con `visitas: 0`.
+Los módulos 3 y 4 están completos. El módulo 4 v3 (D12–D19) está en el commit **`2ed169e`** de la rama **`meta-v1`**
+(sin push, sin PR, sin unir a `main`). Notas de la segunda ronda de críticos: **arquitectura 8,6 y código 8,7**
+(meta 8,5 cumplida). El ejemplo usa solo el brief `familia_tipo` con `visitas: 0`.
 
-## Módulo 4 v3 (2026-12-08, rama `meta-v1`, sin commit sobre `7ce496b`)
+## Próxima tarea: elegir entre tres caminos (preguntar al usuario)
+
+1. **E1a del catálogo** (aprobada): resolutor identidad más valores por defecto en datos, revisión automática y
+   comando del resuelto, sin cambiar ninguna salida. Plan completo en **`doc/plan_catalogo.md`**. E2–E6 se dejan
+   para cuando haya un segundo perfil o arquetipo (decisión del 2026-12-08: hoy no hay fecha).
+2. **Mejorar las casas (D20–D22 de la crítica de arquitectura):**
+   - **D20:** en 1 piso el puntaje empata (la v2 iguala a la v1): afinidad por pasos y desempate de la v2.
+   - **D21:** `social_hacia: lateral` no es creíble con un retiro lateral de 1,52 m: `patio_min_m: 4.5`.
+   - **D22:** la suite en planta baja se castiga dos veces: objetivo de proporción propio y privacidad dentro del piso.
+3. **Empezar el módulo 5 (Distribución),** que consume `04_variantes.yaml` (`pisos`, `apilar`, fachadas).
+
+Antes de empezar: push de `meta-v1` solo con aprobación.
+
+## Módulo 4 v3 (2026-12-08, commit `2ed169e` en `meta-v1`)
 
 - **Ejemplo:** solo `familia_tipo`, `visitas: 0` (D12). 6 programas, 806 candidatos, 30 variantes, 3 descartes.
 - **Contratos:** `alternativas@3` y `variantes@5`.
@@ -46,42 +59,10 @@ cumplida). El ejemplo usa solo el brief `familia_tipo` con `visitas: 0`.
   5. Ordenar `apilar`.
   6. Construir los grafos una sola vez en `evaluar` (rendimiento, no urge).
 
-## Próximo tema: modularizar el catálogo (y los perfiles)
+## Catálogo: ver `doc/plan_catalogo.md`
 
-**Objetivo del usuario:** que agregar un nuevo arquetipo de familia, o un nuevo perfil, reutilice espacios ya
-definidos en otros perfiles en vez de copiar el catálogo.
-
-**Cómo está hoy** (`datos/perfiles/california/`, todo en un archivo por perfil):
-- `catalogo_espacios.yaml` (`catalogo@4`, 128 líneas) mezcla tres cosas distintas en cada espacio:
-  1. **qué es el espacio** (casi universal): `zona`, `paso`, `habitable`, `computa_util`, `grupo`,
-     `misma_planta_que`, `requiere`, `cuenta_como`, `agrupar`;
-  2. **cómo es en ese mercado** (perfil): `area_m2 [min, opt, max]`, `lado_min_m`, `planta`, `prioridad`,
-     `norma_minimos`, `parametros`;
-  3. **qué necesita ese hogar** (arquetipo): `nucleo` / `nucleo: {campo, min, max}`, `cantidad: {campo}`,
-     `activa`, `planta_si` — hoy son reglas sobre campos del brief dentro del espacio.
-- Las `relaciones` (46) también mezclan lo universal (dorm-baño directa) con lo del mercado (great room,
-  mudroom entre garaje y cocina).
-- `alternativas.yaml` (solo m4) y `factores.yaml` (muros y circulación) nombran tipos del catálogo o son del
-  perfil.
-- El código no conoce ids de espacios (todo sale del catálogo); `comun/perfil.py` resuelve
-  `datos/perfiles/<perfil>/<archivo>`; `comun/catalogo.py` valida; m3 y m4 hashean el catálogo para la
-  vigencia (`meta.entradas.catalogo.sha256_12`).
-
-**Preguntas a decidir con el usuario (formato D-n con recomendación, como D1–D11):**
-- Capas y herencia: ¿biblioteca común de espacios (`datos/espacios/`) + perfil que la extiende y sobrescribe
-  campos? ¿herencia entre perfiles (p. ej. `casa_playa` extiende `california`)? ¿cómo se quita un espacio?
-- Arquetipos: ¿archivo propio (`datos/arquetipos/familia_tipo.yaml`) con núcleo, cantidades y opcionales, o
-  siguen como reglas `{campo}` en el catálogo? ¿el brief elige arquetipo además de perfil?
-- Relaciones: ¿universales en la biblioteca + ajustes por perfil (agregar, quitar, cambiar tipo)?
-- Resolución: ¿un "catálogo resuelto" que arma `comun` antes de m3/m4 (los módulos no cambian), y qué se
-  hashea para la vigencia (el resuelto o cada archivo de origen)? ¿se escribe el resuelto para auditar?
-- Contratos: `catalogo@5` (y quizá `arquetipo@1`, `brief@4`); compatibilidad con los 03/04 existentes.
-- Restricciones que se mantienen: módulos independientes (leen YAML y escriben un YAML), Lambda stateless con
-  almacén local o S3, el código no conoce ids, salida determinista byte a byte, `fuente:` en cada valor.
-
-**Cómo arrancar:** leer el catálogo y `comun/catalogo.py` / `comun/perfil.py`, proponer las decisiones (sin
-código) y esperar aprobación; luego implementar por etapas con el dry run idéntico como regresión (el catálogo
-resuelto de `california` debe dar exactamente el mismo 03 y 04).
+El diagnóstico (tres capas mezcladas en cada espacio), los ejes del dominio, las decisiones C1–C9 y D-A a D-E,
+la forma del código y las etapas E0–E6 están allí, con las correcciones de los críticos (7,3 y 7,6).
 
 ## Verificar en 1 minuto
 
@@ -248,6 +229,8 @@ solo cambian `meta` y el campo `advertencias`.
 | Documento | Para qué |
 |---|---|
 | `doc/handoff_siguiente.md` | Este archivo: estado y siguientes pasos |
+| `doc/plan_catalogo.md` | Plan para modularizar el catálogo (E1a aprobada; E2–E6 para cuando haya un segundo perfil) |
+| `doc/meta_v1.md` | Criterios M3/M4 y decisiones D1–D19 |
 | `doc/handoff_m4_refactor.md` | Refactor del módulo 4 y bugs B1–B4 en detalle |
 | `doc/handoff_m3_refactor.md` | Refactor del módulo 3 en detalle |
 | `doc/handoff_modulo4.md` | Diseño del módulo 4 (decisiones D1–D7 y sus cambios del 2026-12-07) |

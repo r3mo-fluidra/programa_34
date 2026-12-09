@@ -568,13 +568,18 @@ def test_m4_11_diversidad_minima_entre_variantes_de_un_programa():
 
 
 def test_m4_12_puntaje_y_orden():
-    """D7: cada variante lleva su evaluación (0 a 100) y la primera de cada programa es la de mayor puntaje."""
+    """D7/D13/D16: cada variante lleva su evaluación (0 a 100); la v1 de cada programa es el programa sin cambios y
+    la v2 la alternativa de mayor puntaje."""
     for vs in _por_programa(ejemplo()[1]).values():
         pts = [v["evaluacion"]["puntaje"] for v in vs]
         assert all(0 <= x <= 100 for x in pts)
-        assert pts[0] == max(pts), [v["id"] for v in vs]
+        assert vs[0]["cambios"] == [], vs[0]["id"]
+        assert all(v["cambios"] for v in vs[1:])
+        if len(vs) > 1:
+            assert pts[1] == max(pts[1:]), [v["id"] for v in vs]
         for v in vs:
-            assert {"afinidad", "privacidad", "banda", "implantacion"} <= set(v["evaluacion"]), v["id"]
+            assert set(v["evaluacion"]) == {"puntaje", "afinidad", "privacidad", "zonificacion", "equilibrio",
+                                            "implantacion"}, v["id"]
 
 
 def test_m4_13_implantacion_en_el_grafo():
@@ -611,3 +616,102 @@ def test_m4_15_programas_casi_iguales_no_repiten_variantes():
     assert any(d["programa"] == "familia_tipo-p1-opt" and d["igual_a"] == "familia_tipo-p1-max" for d in casi), casi
     assert not [v for v in p4["variantes"] if v["programa"] in {d["programa"] for d in casi}]
 
+
+
+# --- Módulo 4 v3: D13 a D16 (oráculos propios, sin llamar a evaluacion.py) ------------------------------------
+
+@pytest.mark.lento
+def test_m4_19_area_en_rango_y_proporcion_entre_pisos():
+    """D13/D14: todo espacio de una unidad (que no ocupa varios pisos) queda en el rango del catálogo (lo fusionado,
+    contra la suma de sus partes), y en cada variante el piso de arriba se apoya en el de abajo: su huella (todos
+    sus espacios, también el garaje) no pasa la del de abajo ni baja de `pisos.proporcion_min`, salvo que el
+    programa del 03 ya rompa la regla."""
+    tipos = DATOS["catalogo"]["espacios"]
+    minimo = DATOS["alternativas"]["pisos"]["proporcion_min"]
+
+    def proporciones(espacios):
+        h: dict = {}
+        for e in espacios:
+            h[e["planta"]] = h.get(e["planta"], 0) + e["area_m2"]
+        return {p: h[p] / h[p - 1] for p in h if p - 1 in h}
+
+    for p3, p4 in _todas_las_variantes():
+        base = {p["id"]: proporciones(p["espacios"]) for p in viables(p3)}
+        for v in p4["variantes"]:
+            cubre = _cubre(v)
+            for e in v["espacios"]:
+                if e["unidades"] != 1 or e["vertical"] is not None:
+                    continue
+                lo = sum(tipos[t]["area_m2"][0] for t in cubre[e["id"]] if t in tipos)
+                hi = sum(tipos[t]["area_m2"][2] for t in cubre[e["id"]] if t in tipos)
+                assert lo - 0.05 <= e["area_m2"] <= hi + 0.05, (v["id"], e["id"], e["area_m2"], lo, hi)
+            previas = base[v["programa"]]
+            for piso, r in proporciones(v["espacios"]).items():
+                if minimo <= previas.get(piso, 1) <= 1:
+                    assert minimo - 1e-6 <= r <= 1 + 1e-6, (v["id"], piso, round(r, 3))
+
+
+def test_m4_20_el_puntaje_discrimina():
+    """D13: en el ejemplo, privacidad, zonificación y equilibrio toman más de un valor, y cada programa con 3
+    variantes o más tiene al menos 3 puntajes distintos (antes casi todo empataba en 100)."""
+    p3, p4 = ejemplo()
+    for k in ("privacidad", "zonificacion", "equilibrio"):
+        assert len({v["evaluacion"][k] for v in p4["variantes"]} - {None}) >= 2, k
+    for pid, vs in _por_programa(p4).items():
+        if len(vs) >= 3:
+            assert len({v["evaluacion"]["puntaje"] for v in vs}) >= 3, pid
+
+
+def test_m4_21_la_fusion_conserva_las_negativas():
+    """D15: si una parte de una fusión tenía `negativa` con un vecino en el 03 (y ninguna `directa`), el
+    fusionado sigue en `negativa` con él: el medio baño no abre al great room."""
+    p3, p4 = ejemplo()
+    programas = {p["id"]: p for p in viables(p3)}
+    for v in p4["variantes"]:
+        rel = {frozenset((a, b)): r for a, b, r in v["relaciones"]}
+        for c in v["cambios"]:
+            if "fusionar" not in c:
+                continue
+            originales: dict = {}
+            for a, b, r in programas[v["programa"]]["relaciones"]:
+                for parte, otro in ((a, b), (b, a)):
+                    if parte in c["fusionar"] and otro not in c["fusionar"]:
+                        originales.setdefault(otro, set()).add(r)
+            for vecino, rs in originales.items():
+                fin = _final(v, vecino)
+                if "negativa" in rs and "directa" not in rs and fin != c["en"]:
+                    assert rel.get(frozenset((c["en"], fin))) == "negativa", (v["id"], c["en"], vecino)
+
+
+@pytest.mark.lento
+def test_m4_22_privacidad_mide_lo_privado():
+    """D17: lo social se mide en el 03, así que una variante cuyos únicos cambios son fusiones sociales (great room,
+    planta abierta...) tiene la misma privacidad que la v1, el programa sin cambios."""
+    sociales = {f["id"] for f in DATOS["alternativas"]["fusiones"] if f["zona"] == "social"}
+    for _, p4 in _todas_las_variantes():
+        for vs in _por_programa(p4).values():
+            assert vs[0]["cambios"] == []
+            for v in vs[1:]:
+                if all(c["alternativa"] in sociales for c in v["cambios"]):
+                    assert v["evaluacion"]["privacidad"] == vs[0]["evaluacion"]["privacidad"], v["id"]
+
+
+def test_m4_23_datos_para_el_modulo_5():
+    """D19: cada variante trae `pisos` (útil, no útil, muros y circulación, construida) que suma lo del 03,
+    `apilar` (húmedos de un piso sobre los del de abajo) y la orientación del dormitorio principal."""
+    p3, p4 = ejemplo()
+    humedos = set(DATOS["alternativas"]["humedos"])
+    programas = {p["id"]: p for p in viables(p3)}
+    for v in p4["variantes"]:
+        p = programas[v["programa"]]
+        assert sum(x["construida_m2"] for x in v["pisos"].values()) == pytest.approx(p["construida_m2"], abs=0.3)
+        assert set(v["pisos"]) == set(range(1, p["pisos"] + 1))
+        cubre = _cubre(v)
+        planta = {e["id"]: e["planta"] for e in v["espacios"]}
+        arriba = {e["id"] for e in v["espacios"] if e["planta"] > 1 and e["vertical"] is None
+                  and cubre[e["id"]] & humedos}
+        assert {f["arriba"] for f in v["apilar"]} == arriba, v["id"]
+        for f in v["apilar"]:
+            assert f["abajo"] and all(planta[a] == planta[f["arriba"]] - 1 and cubre[a] & humedos for a in f["abajo"])
+        principal = next(e["id"] for e in v["espacios"] if e["tipo"] == "dorm_principal")
+        assert any(i == principal and f != "via" for i, f in v["fachadas"]), v["id"]

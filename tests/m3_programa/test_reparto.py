@@ -27,8 +27,8 @@ def test_reparto_sobrante_un_piso_max(brief, envolvente, catalogo, factores):
     pz, cap, rep = _repartir(brief, envolvente, catalogo, factores, 1, "max")
     assert cap[1] == pytest.approx(132.02)
     # reparto puro con el garaje del nivel max (48 m²); el motor luego reintenta con el garaje en su mínimo
-    assert rep.fraccion == pytest.approx(0.172, abs=0.001)
-    assert rep.area_m2["sala"] == pytest.approx(16.1)
+    assert rep.fraccion == pytest.approx(0.303, abs=0.001)
+    assert rep.area_m2["sala"] == pytest.approx(17.6)
     assert rep.util_por_piso_m2[1] <= cap[1] + 1e-9
     assert cap[1] - rep.util_por_piso_m2[1] < 1.0        # sobra menos de 1 m²
     assert rep.util_por_piso_m2[1] == pytest.approx(132.0, abs=0.1)

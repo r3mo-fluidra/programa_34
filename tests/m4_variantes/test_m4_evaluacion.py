@@ -161,12 +161,23 @@ class _C:
         return self.evaluacion.puntaje
 
 
-def _candidatos():
-    # a y b casi iguales (distancia 1/3 + 0.1); c y d muy distintos de a
-    return [_C(0, (), {"x": 2, "y": 1}, 80.0),
+def _candidatos(base=False):
+    # a y b casi iguales (distancia 1/3, o 1/3 + 0.1 si a es el base); c y d muy distintos de a.
+    # Sin base, la selección empieza por el de mayor puntaje; con base, por el base (D16).
+    return [_C(0, () if base else ("f",), {"x": 2, "y": 1}, 80.0),
             _C(1, ("f",), {"x": 2, "y": 1, "z": 1}, 95.0),
             _C(2, ("g",), {"p": 1, "q": 1}, 70.0),
             _C(3, ("h",), {"r": 3}, 60.0)]
+
+
+def test_mmr_empieza_por_el_base():
+    """D16: la v1 es el programa sin cambios aunque otro puntúe más; el resto sigue por MMR."""
+    cands = _candidatos(base=True)
+    elegidos = seleccionar_diversos(cands, n_max=10, umbral=0.5)
+    # b puntúa más que el base, pero queda a 1/3 + 0.1 < 0.5 de él: no entra
+    assert elegidos[0] is cands[0] and cands[1] not in elegidos and len(elegidos) == 3
+    assert all(distancia(x, y) >= 0.5 for x, y in combinations(elegidos, 2))
+    assert seleccionar_diversos(cands, n_max=1) == [cands[0]]
 
 
 def test_mmr_respeta_el_umbral():
@@ -209,15 +220,78 @@ def test_implantacion_respeta_holgura_y_frente(programa, catalogo, alternativas)
     assert opciones(p.espacios, replace(cat, ancho_util_m=2.0)) == []
 
 
-def test_privacidad_y_puntaje_renormalizado():
-    from programa_34.m4_variantes.evaluacion import privacidad, puntaje
-    sala, dorm, ent = _espacio("sala"), _espacio("dorm"), _espacio("entrada")
-    dorm = Espacio(**{**dorm.__dict__, "zona": "privado"})
-    pas = Espacio(**{**_espacio("pasillo").__dict__, "zona": "circulacion"})
-    assert privacidad([sala, ent], [("sala", "entrada", "directa")], ("entrada",)) is None   # sin privados
-    assert privacidad([sala, dorm], [("sala", "dorm", "directa")], ()) == 0.0
-    assert privacidad([sala, dorm, pas], [("sala", "pasillo", "directa"), ("pasillo", "dorm", "directa")],
-                      ()) == 1.0
+def _zona(e, zona, area=None):
+    return Espacio(**{**e.__dict__, "zona": zona, "area_m2": area or e.area_m2})
+
+
+def test_privacidad_es_gradiente_de_profundidad():
+    """D13: lo privado más profundo que lo social, en pasos desde el acceso (directa 1, indirecta 2), con los pares
+    ponderados por área; empate = medio; sin acceso, privados o sociales, None."""
+    from programa_34.m4_variantes.evaluacion import privacidad
+    sala, ent, dorm = _espacio("sala"), _espacio("entrada"), _zona(_espacio("dorm"), "privado")
+    acceso = ("entrada",)
+    assert privacidad([sala, ent], [("sala", "entrada", "directa")], acceso) is None        # sin privados
+    assert privacidad([sala, dorm, ent], [("sala", "dorm", "directa")], ()) is None          # sin acceso
+    en_fila = [("entrada", "sala", "directa"), ("sala", "dorm", "directa")]
+    assert privacidad([sala, dorm, ent], en_fila, acceso) == 1.0
+    assert privacidad([sala, dorm, ent], [("entrada", "dorm", "directa"), ("entrada", "sala", "indirecta")],
+                      acceso) == 0.0
+    assert privacidad([sala, dorm, ent], [("entrada", "dorm", "directa"), ("entrada", "sala", "directa")],
+                      acceso) == 0.5
+    # por área: sala (1 paso) antes que el dormitorio (2) y una cocina de 30 m² (3) después: la cocina pesa 3 veces más
+    cocina = _zona(_espacio("cocina"), "social", 30.0)
+    rel = [("entrada", "sala", "directa"), ("entrada", "dorm", "indirecta"), ("sala", "cocina", "indirecta")]
+    assert privacidad([sala, cocina, dorm, ent], rel, acceso) == pytest.approx((10 * 1.0 + 30 * 0.0) / 40)
+
+
+def test_zonificacion_por_area():
+    """D13: fracción del área de cada zona (por piso) en su mayor grupo conexo; la circulación no se agrupa."""
+    from programa_34.m4_variantes.evaluacion import zonificacion
+    a, b = _zona(_espacio("a"), "servicio", 6.0), _zona(_espacio("b"), "servicio", 2.0)
+    s, esc = _espacio("s"), _zona(_espacio("esc"), "circulacion")
+    assert zonificacion([a, s, esc], [("a", "s", "directa")]) is None                  # ninguna zona con 2
+    assert zonificacion([a, b, s], [("a", "b", "indirecta"), ("b", "s", "directa")]) == 1.0
+    assert zonificacion([a, b, s], [("a", "s", "directa"), ("b", "s", "directa")]) == pytest.approx(6 / 8)
+    # en otro piso, b ya no es de la misma zona-piso que a
+    b2 = Espacio(**{**b.__dict__, "planta": 2})
+    assert zonificacion([a, b2, s], [("a", "s", "directa")]) is None
+
+
+def test_equilibrio_y_regla_de_pisos():
+    """D14: huella de cada piso (con el garaje); arriba no pasa abajo ni baja de proporcion_min; equilibrio mide
+    la cercanía a la proporción objetivo."""
+    from programa_34.m4_variantes.evaluacion import equilibrio, fallas_de_pisos, proporciones
+    abajo = [_zona(_espacio("g"), "servicio", 40.0), _zona(_espacio("s"), "social", 60.0)]
+    arriba = lambda m2: [Espacio(**{**_espacio("d").__dict__, "planta": 2, "area_m2": m2})]
+    assert proporciones(abajo) == {} and equilibrio(abajo, 0.75) is None
+    assert proporciones(abajo + arriba(75.0)) == {2: pytest.approx(0.75)}
+    assert equilibrio(abajo + arriba(75.0), 0.75) == pytest.approx(1.0)
+    assert equilibrio(abajo + arriba(37.5), 0.75) == pytest.approx(0.5)
+    assert equilibrio(abajo + arriba(200.0), 0.75) == 0.0
+    assert fallas_de_pisos(abajo + arriba(75.0), 0.35) == {}
+    assert "mayor que el piso 1" in fallas_de_pisos(abajo + arriba(101.0), 0.35)["proporcion max piso 2"]
+    assert "mínimo es 0.35" in fallas_de_pisos(abajo + arriba(30.0), 0.35)["proporcion min piso 2"]
+
+
+def test_banda_es_regla_dura(catalogo, alternativas):
+    """D13: un espacio fuera del rango del catálogo (lo fusionado, contra la suma de sus partes) es una falla;
+    el garaje agrupado y la escalera no se miden."""
+    from programa_34.m4_variantes.evaluacion import fallas_de_banda
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
+    comedor = _espacio("comedor_1", tipo="comedor")                       # 10 m², rango [9, 15]
+    assert fallas_de_banda([comedor], cat) == {}
+    chico = Espacio(**{**comedor.__dict__, "area_m2": 5.0})
+    assert "fuera del rango" in fallas_de_banda([chico], cat)["banda min comedor_1"]
+    gr = Espacio(id="gr", tipo="great_room", zona="social", area_m2=30.0, planta=1, lado_min_m=5.0,
+                 paso="atravesable", computa_util=True, cubre=("cocina", "comedor"))   # [19, 35]
+    assert fallas_de_banda([gr], cat) == {}
+    garaje = Espacio(id="garaje_1", tipo="garaje", zona="servicio", area_m2=80.0, planta=1, lado_min_m=6.0,
+                     paso="atravesable", computa_util=False, unidades=2)
+    assert fallas_de_banda([garaje], cat) == {}
+
+
+def test_puntaje_renormalizado():
+    from programa_34.m4_variantes.evaluacion import puntaje
     pesos = (("afinidad", 0.5), ("privacidad", 0.5))
     assert puntaje({"afinidad": 0.8, "privacidad": None}, pesos) == pytest.approx(80.0)   # no cuenta como 1
     assert puntaje({"afinidad": 0.8, "privacidad": 0.4}, pesos) == pytest.approx(60.0)
@@ -282,3 +356,63 @@ def test_lote_no_edificable_no_rompe_el_modulo_4():
     env = {"meta": {"esquema": "envolvente@1"}, "edificable": False, "huella_max_m2": 0,
            "area_construible_m2": 0, "ancho_util_m": 0, "pisos_max": 1}
     assert [f.campo for f in validar_envolvente(env, "02.yaml")] == []
+
+
+def test_una_falla_en_el_otro_sentido_es_nueva(programa, catalogo, alternativas):
+    """Si el 03 ya tiene el piso 2 mayor que el 1, una variante que lo deja por debajo del mínimo se descarta igual:
+    las claves llevan el sentido (`proporcion max` / `proporcion min`), así que una no tapa la otra."""
+    from dataclasses import replace
+    from programa_34.m4_variantes.alternativas import grafos_de_programa
+    from programa_34.m4_variantes.evaluacion import evaluar, fallas_nuevas
+    alternativas["pisos"]["proporcion_min"] = 0.6
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
+    p = modelos.programa_desde_dict(programa_por_id(programa, "p2-min"))
+    achicar = {"garaje": 1.0, "comedor": None}                        # el piso 1 queda menor que el 2
+    esp = tuple(replace(e, area_m2=achicar[e.tipo] or e.area_m2 - 3) if e.tipo in achicar else e
+                for e in p.espacios)
+    grafos, _ = grafos_de_programa(replace(p, espacios=esp), cat)
+    base = evaluar(grafos[0].estado, cat)
+    assert "proporcion max piso 2" in base.fallas_dict
+    bajada = next(g for g in grafos if g.alternativas == ("dorm_principal@planta1",))
+    assert "proporcion min piso 2" in fallas_nuevas(evaluar(bajada.estado, cat), base)
+
+
+def test_empeorar_una_falla_del_base_es_nueva(programa, catalogo, alternativas):
+    """Si el 03 ya tiene el piso 2 mayor que el 1, subir la lavandería lo agranda más: la falla ya estaba, pero
+    empeora, así que se descarta. Bajar el dormitorio principal la achica: no es nueva."""
+    from dataclasses import replace
+    from programa_34.m4_variantes.alternativas import grafos_de_programa
+    from programa_34.m4_variantes.evaluacion import evaluar, fallas_nuevas
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
+    p = modelos.programa_desde_dict(programa_por_id(programa, "p2-min"))
+    achicar = {"garaje": 1.0, "comedor": None}                        # el piso 1 queda menor que el 2
+    esp = tuple(replace(e, area_m2=achicar[e.tipo] or e.area_m2 - 3) if e.tipo in achicar else e
+                for e in p.espacios)
+    grafos, _ = grafos_de_programa(replace(p, espacios=esp), cat)
+    base = evaluar(grafos[0].estado, cat)
+    assert "proporcion max piso 2" in base.fallas_dict
+    por_alt = {g.alternativas: evaluar(g.estado, cat) for g in grafos}
+    subida = fallas_nuevas(por_alt[("lavanderia@planta2",)], base)
+    assert "empeora" in subida["proporcion max piso 2"]
+    assert "proporcion max piso 2" not in fallas_nuevas(por_alt[("dorm_principal@planta1",)], base)
+
+
+def test_privacidad_con_lo_social_del_03(programa, catalogo, alternativas):
+    """D17: con la referencia social del 03, una fusión social no mueve la privacidad; bajar el dormitorio
+    principal sí (queda más cerca del acceso)."""
+    from programa_34.m4_variantes.alternativas import grafos_de_programa
+    from programa_34.m4_variantes.evaluacion import privacidad, referencia_social
+    cat = modelos.catalogo_desde_dict(catalogo, alternativas)
+    for sufijo in ("p1-max", "p2-min"):
+        p = modelos.programa_desde_dict(programa_por_id(programa, sufijo))
+        grafos, _ = grafos_de_programa(p, cat)
+        acceso = ("entrada",)
+        base = grafos[0].estado
+        ref = referencia_social(base.espacios, base.relaciones, acceso)
+        v0 = privacidad(base.espacios, base.relaciones, acceso, ref)
+        for g in grafos:
+            v = privacidad(g.estado.espacios, g.estado.relaciones, acceso, ref)
+            if "dorm_principal@planta1" in g.alternativas:
+                assert v < v0, (sufijo, g.alternativas)
+            elif all(a in {"great_room", "cocina_comedor", "sala_comedor", "planta_abierta"} for a in g.alternativas):
+                assert v == pytest.approx(v0), (sufijo, g.alternativas)

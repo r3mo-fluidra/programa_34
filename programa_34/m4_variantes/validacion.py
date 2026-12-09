@@ -97,6 +97,9 @@ def _validar_alternativas(c: Colector, alt, espacios: dict) -> None:
     _validar_recorridos(c, alt.get("recorridos", []), ids)
     _validar_implantacion(c, alt.get("implantacion"), espacios)
     _validar_parametros(c, alt)
+    humedos = alt.get("humedos", [])
+    if not (isinstance(humedos, list) and all(en(h, ids) for h in humedos) and len(set(humedos)) == len(humedos)):
+        c.falla("humedos", "lista de ids distintos del catálogo (tipos con agua)", humedos)
 
 
 def _textos_distintos(v) -> bool:
@@ -167,24 +170,29 @@ def _validar_implantacion(c: Colector, imp, espacios: dict) -> None:
                 c.falla(f"implantacion.ejes.{k}.{campo}", f"mapa {{valor del eje: número entre {lo} y {hi}}}", m)
 
 
-COMPONENTES_PUNTAJE = {"afinidad", "privacidad", "banda", "implantacion"}
+COMPONENTES_PUNTAJE = {"afinidad", "privacidad", "zonificacion", "equilibrio", "implantacion"}
 
-_PARAMETROS = {  # campo: (mínimo, máximo)
-    "max_cambios": (1, 10), "descuento_fusion_pct": (0, 30), "proporcion_max_fusion": (1, 10),
-    "equivalencia_util_pct": (0, 20),
+_PARAMETROS = {  # campo: (mínimo, máximo, entero)
+    "max_cambios": (1, 10, True), "descuento_fusion_pct": (0, 30, False), "proporcion_max_fusion": (1, 10, False),
+    "equivalencia_util_pct": (0, 20, False),
 }
 
 
 def _validar_parametros(c: Colector, alt) -> None:
-    for campo, (lo, hi) in _PARAMETROS.items():
-        if campo in alt and not (_num(alt[campo]) and lo <= alt[campo] <= hi):
-            c.falla(campo, f"número entre {lo} y {hi}", alt[campo])
+    for campo, (lo, hi, entero) in _PARAMETROS.items():
+        if campo in alt and not ((_ent if entero else _num)(alt[campo]) and lo <= alt[campo] <= hi):
+            c.falla(campo, f"{'entero' if entero else 'número'} entre {lo} y {hi}", alt[campo])
     div = alt.get("diversidad", {})
     if not (isinstance(div, dict) and all(_num(div.get(k, 0)) and div.get(k, 0) >= 0
                                           for k in ("umbral", "peso_rasgos"))
             and _num(div.get("peso_diversidad", 0.5)) and 0 <= div.get("peso_diversidad", 0.5) <= 1
             and _ent(div.get("iteraciones_wl", 2)) and 1 <= div.get("iteraciones_wl", 2) <= 5):
         c.falla("diversidad", "{umbral >= 0, peso_rasgos >= 0, peso_diversidad entre 0 y 1, iteraciones_wl entre 1 y 5}", div)
+    pisos = alt.get("pisos", {})
+    if not (isinstance(pisos, dict) and set(pisos) <= {"proporcion_min", "proporcion_objetivo"}
+            and _num(pisos.get("proporcion_min", 0)) and 0 <= pisos.get("proporcion_min", 0) <= 1
+            and _num(pisos.get("proporcion_objetivo", 0.75)) and 0 < pisos.get("proporcion_objetivo", 0.75) <= 1):
+        c.falla("pisos", "{proporcion_min entre 0 y 1, proporcion_objetivo entre 0 (excluido) y 1}", pisos)
     pts = alt.get("puntaje", {"afinidad": 1})
     if not (isinstance(pts, dict) and pts and set(pts) <= COMPONENTES_PUNTAJE
             and all(_num(v) and v >= 0 for v in pts.values()) and abs(sum(pts.values()) - 1) < 1e-6):
@@ -290,6 +298,8 @@ def _validar_un_programa(c: Colector, rp: str, p: dict, tipos: set, vistos: set)
     for campo in ("puntaje", "tope_util_m2", "util_m2"):
         if not _num(p.get(campo)):
             c.falla(f"{rp}.{campo}", "número", p.get(campo))
+    if not (_num(p.get("factor_util")) and 0 < p["factor_util"] <= 1):
+        c.falla(f"{rp}.factor_util", "número entre 0 (excluido) y 1", p.get("factor_util"))
     _validar_opcionales(c, rp, p, tipos)
     _validar_plantas(c, rp, p)
     ids = _validar_espacios(c, rp, p, tipos)
@@ -338,6 +348,9 @@ def validar_entradas(programa: dict, catalogo: dict, alternativas: dict, archivo
     fallas = validar_catalogo(catalogo, archivos["catalogo"])
     if envolvente is not None:
         fallas += validar_envolvente(envolvente, archivos.get("envolvente", NOMBRE_ENVOLVENTE))
+        if hashes is not None and "envolvente" not in hashes:      # sin ella no se revisa su vigencia
+            fallas.append(Falla(archivos["programa"], "entradas.envolvente",
+                                "{archivo, sha256_12} de la envolvente que se pasa", None))
     espacios = catalogo.get("espacios") if isinstance(catalogo, dict) else None
     espacios = espacios if isinstance(espacios, dict) else {}
     fallas += validar_alternativas(alternativas, archivos["alternativas"], espacios)

@@ -35,12 +35,12 @@ def test_banda_calculada(brief, envolvente, catalogo, factores):
     cat, br, _, _ = construir(brief, envolvente, catalogo, factores)
     _, b1, _ = _banda(cat, br, 1)
     _, b2, _ = _banda(cat, br, 2)
-    # núcleo con visitas: dorm_huespedes (10 / 11 m²) y vestier (3 m² en min); medio_bano solo con 2 pisos
-    assert b1["min"] == pytest.approx(103.7)
-    assert b2["min"] == pytest.approx(116.5)
-    assert b1["opt"] == pytest.approx(152.8)
-    assert b2["opt"] == pytest.approx(166.0)
-    assert b2["max"] == pytest.approx(214.9)
+    # núcleo sin visitas (D12) con vestier (3 m² en min); medio_bano solo con 2 pisos
+    assert b1["min"] == pytest.approx(93.7)
+    assert b2["min"] == pytest.approx(106.5)
+    assert b1["opt"] == pytest.approx(141.8)
+    assert b2["opt"] == pytest.approx(155.0)
+    assert b2["max"] == pytest.approx(201.9)
 
 
 def test_pisos_escalera_y_garaje(brief, envolvente, catalogo, factores):

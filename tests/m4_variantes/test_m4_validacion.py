@@ -46,7 +46,7 @@ def test_no_viables_se_ignoran(programa, archivos, catalogo, alternativas):
 
 def test_alternativas_mal_formadas(catalogo, alternativas):
     alt = alternativas
-    assert alt["meta"]["esquema"] == "alternativas@2"
+    assert alt["meta"]["esquema"] == "alternativas@3"
     alt["n_max"] = 0
     alt["fusiones"][0]["tipos"] = ["inexistente", alt["fusiones"][0]["tipos"][1]]
     alt["fusiones"][1]["id"] = alt["fusiones"][0]["id"]
@@ -194,3 +194,27 @@ def test_programa_4_rechaza_planta_en_lista(programa, catalogo, alternativas, ar
     with pytest.raises(ErrorValidacion) as e:
         validar_entradas(programa, catalogo, alternativas, archivos)
     assert any(f.campo.endswith(".planta") for f in e.value.fallas)
+
+
+@pytest.mark.parametrize("campo, valor", [("max_cambios", 2.5), ("max_cambios", 0), ("max_cambios", True),
+                                          ("pisos", {"proporcion_min": 1.5}), ("pisos", {"proporcion_objetivo": 0}),
+                                          ("pisos", {"otra": 1}), ("puntaje", {"banda": 1.0})])
+def test_parametros_invalidos(catalogo, alternativas, campo, valor):
+    """max_cambios es un entero; `pisos` (D14) y los componentes del puntaje (D13) se validan."""
+    alternativas[campo] = valor
+    fallas = validar_alternativas(alternativas, "alternativas.yaml", catalogo["espacios"])
+    assert [f.campo for f in fallas] == [campo]
+
+
+@pytest.mark.parametrize("valor", [["no_existe"], "bano", ["bano", "bano"]])
+def test_humedos_invalidos(catalogo, alternativas, valor):
+    alternativas["humedos"] = valor
+    assert [f.campo for f in validar_alternativas(alternativas, "alternativas.yaml", catalogo["espacios"])] == ["humedos"]
+
+
+@pytest.mark.parametrize("valor", [0, 1.5, "0.8", None])
+def test_factor_util_invalido(programa, catalogo, alternativas, archivos, valor):
+    programa["programas"][0]["factor_util"] = valor
+    with pytest.raises(ErrorValidacion) as e:
+        validar_entradas(programa, catalogo, alternativas, archivos)
+    assert [f.campo for f in e.value.fallas] == ["programas[0].factor_util"]

@@ -20,11 +20,11 @@ def _rels(estado, nodo):
 
 @pytest.mark.parametrize("sufijo, n", [("p1-min", 2), ("p1-opt", 4), ("p1-max", 4),
                                        ("p2-min", 2), ("p2-opt", 4), ("p2-max", 4)])
-def test_grafos_del_ejemplo(programa, catalogo, alternativas_simples, sufijo, n):
+def test_grafos_del_ejemplo(programa_visitas, catalogo, alternativas_simples, sufijo, n):
     """min: sin sala (con hijos es opcional) solo aplica great_room; opt y max: también sala_comedor.
 
-    El cuarto de huéspedes lo pide el brief (visitas): su intercambio se descarta por núcleo."""
-    p, cat = _modelos(programa, catalogo, alternativas_simples, sufijo)
+    Con visitas, el cuarto de huéspedes lo pide el brief: su intercambio se descarta por núcleo."""
+    p, cat = _modelos(programa_visitas, catalogo, alternativas_simples, sufijo)
     grafos, descartadas = grafos_de_programa(p, cat)
     i1 = cat.alternativas.intercambios[1]
     assert len(grafos) == n
@@ -38,10 +38,10 @@ def test_grafos_del_ejemplo(programa, catalogo, alternativas_simples, sufijo, n)
 
 @pytest.mark.parametrize("sufijo, n", [("p1-min", 4), ("p1-opt", 8), ("p1-max", 8),
                                        ("p2-min", 4), ("p2-opt", 8), ("p2-max", 8)])
-def test_grafos_del_ejemplo_con_huespedes_opcional(programa, catalogo, alternativas_simples, sufijo, n):
+def test_grafos_del_ejemplo_con_huespedes_opcional(programa_huespedes_opcional, catalogo, alternativas_simples,
+                                                    sufijo, n):
     """Con el cuarto de huéspedes opcional, su intercambio se combina con las fusiones."""
-    marcar_opcionales(programa, "dorm_huespedes")
-    p, cat = _modelos(programa, catalogo, alternativas_simples, sufijo)
+    p, cat = _modelos(programa_huespedes_opcional, catalogo, alternativas_simples, sufijo)
     grafos, descartadas = grafos_de_programa(p, cat)
     assert len(grafos) == n and descartadas == []
     f0, f1 = (f.id for f in cat.alternativas.fusiones)
@@ -75,7 +75,7 @@ def test_fusion_conserva_area_y_relaciones_externas(programa, catalogo, alternat
         for v, rel in _rels(ini, x.id).items():
             if v not in {y.id for y in partes}:
                 por_vecino.setdefault(v, set()).add(rel)
-    esperadas = {v: next(r for r in ("directa", "indirecta", "negativa") if r in rels) for v, rels in por_vecino.items()}
+    esperadas = {v: next(r for r in ("directa", "negativa", "indirecta") if r in rels) for v, rels in por_vecino.items()}
     assert _rels(est, nuevo.id) == esperadas
     ids = {e.id for e in est.espacios}
     assert all(a in ids and b in ids for a, b, _ in est.relaciones)
@@ -96,8 +96,8 @@ def test_dos_fusiones_juntas(programa, catalogo, alternativas_simples):
     assert _rels(ambas.estado, nuevos[0]).get(nuevos[1]) == "directa"
 
 
-def test_d1_pisos_distintos(programa, catalogo, alternativas_simples):
-    d = marcar_opcionales(programa_por_id(programa, "p2-opt"), "dorm_huespedes")   # solo se descarta la fusión
+def test_d1_pisos_distintos(programa_visitas, catalogo, alternativas_simples):
+    d = marcar_opcionales(programa_por_id(programa_visitas, "p2-opt"), "dorm_huespedes")   # solo se descarta la fusión
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
     f = _fusion(cat, 0)
     next(e for e in d["espacios"] if e["tipo"] == f.tipos[1])["planta"] = 2
@@ -154,5 +154,5 @@ def test_d3_precedencias(programa, catalogo, alternativas_simples):
     r = aplicar_fusion(estado_inicial(modelos.programa_desde_dict(d)), f)
     assert isinstance(r, Aplicada)
     rels = _rels(r.estado, f"{f.en}_1")
-    # D3: directa > indirecta > negativa (indirecta, «cercano con un recinto de por medio», ya cumple negativa)
-    assert rels[v1] == "directa" and rels[v2] == "indirecta"
+    # D3/D15: directa > negativa > indirecta (negativa es una restricción; indirecta, una preferencia)
+    assert rels[v1] == "directa" and rels[v2] == "negativa"

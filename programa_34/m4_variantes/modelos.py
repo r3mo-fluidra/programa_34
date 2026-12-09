@@ -11,6 +11,7 @@ from programa_34.comun.numeros import INDICE_NIVEL as _INDICE_NIVEL
 from programa_34.comun.numeros import r1
 
 EPS = 1e-6   # tolerancia para comparar áreas calculadas con coma flotante
+TOL = 1e-9   # tolerancia para comparar proporciones, distancias y anchos (cantidades sin redondear)
 
 
 def pisos_de(planta) -> tuple:
@@ -21,11 +22,6 @@ def pisos_de(planta) -> tuple:
 def texto_planta(planta) -> str:
     """"1-2" para varios pisos; "1" para uno."""
     return "-".join(str(p) for p in pisos_de(planta))
-
-
-def planta_yaml(planta):
-    """Lista para varios pisos (como en 03_programa.yaml); el número para uno."""
-    return list(planta) if isinstance(planta, tuple) else planta
 
 
 @dataclass(frozen=True)
@@ -74,6 +70,7 @@ class Programa:
     pisos: int
     nivel: str
     puntaje: float
+    factor_util: float            # útil / (útil + muros + circulación) de su número de pisos (del 03)
     tope_util_m2: float
     util_m2: float
     plantas: dict                 # piso -> Planta
@@ -185,7 +182,11 @@ class Alternativas:
     peso_rasgos: float = 0.1
     peso_diversidad: float = 0.5
     iteraciones_wl: int = 2
-    pesos_puntaje: tuple = (("afinidad", 0.35), ("privacidad", 0.2), ("banda", 0.3), ("implantacion", 0.15))
+    humedos: tuple = ()                      # tipos con agua: `apilar` en la salida (D19)
+    proporcion_min_pisos: float = 0.0       # huella del piso de arriba / la del de abajo, como mínimo (D14)
+    proporcion_objetivo_pisos: float = 0.75  # término `equilibrio` del puntaje (D14)
+    pesos_puntaje: tuple = (("afinidad", 0.3), ("privacidad", 0.2), ("zonificacion", 0.2), ("equilibrio", 0.15),
+                            ("implantacion", 0.15))
 
 
 @dataclass(frozen=True)
@@ -217,6 +218,7 @@ def programa_desde_dict(d: dict) -> Programa:
                for k, v in sorted(d["plantas"].items())}
     relaciones = tuple((a, b, rel) for a, b, rel in d.get("relaciones") or [] if rel != "nula")
     return Programa(id=d["id"], pisos=int(d["pisos"]), nivel=d["nivel"], puntaje=float(d["puntaje"]),
+                    factor_util=float(d["factor_util"]),
                     tope_util_m2=float(d["tope_util_m2"]), util_m2=float(d["util_m2"]), plantas=plantas,
                     espacios=tuple(espacio_desde_dict(e) for e in d["espacios"]), relaciones=relaciones,
                     opcionales=frozenset(d["opcionales_elegidos"]))
@@ -258,6 +260,9 @@ def catalogo_desde_dict(d: dict, alt: dict) -> Catalogo:
         peso_rasgos=float((alt.get("diversidad") or {}).get("peso_rasgos", 0.1)),
         peso_diversidad=float((alt.get("diversidad") or {}).get("peso_diversidad", 0.5)),
         iteraciones_wl=int((alt.get("diversidad") or {}).get("iteraciones_wl", 2)),
+        humedos=tuple(alt.get("humedos") or ()),
+        proporcion_min_pisos=float((alt.get("pisos") or {}).get("proporcion_min", 0)),
+        proporcion_objetivo_pisos=float((alt.get("pisos") or {}).get("proporcion_objetivo", 0.75)),
         pesos_puntaje=tuple((k, float(v)) for k, v in (alt.get("puntaje") or {}).items())
         or Alternativas.pesos_puntaje,
     )

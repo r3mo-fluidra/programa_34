@@ -156,9 +156,9 @@ def test_sin_el_tipo_de_origen_no_aplica(programa, catalogo, alternativas_simple
 
 # --- Regla del núcleo y grupos ------------------------------------------------------------
 
-def test_intercambio_del_nucleo_se_descarta(programa, catalogo, alternativas_simples):
+def test_intercambio_del_nucleo_se_descarta(programa_visitas, catalogo, alternativas_simples):
     """Un intercambio solo quita opcionales: lo que no está en opcionales_elegidos lo pide el brief."""
-    d = programa_por_id(programa, "p2-opt")                 # dorm_huespedes es núcleo (visitas)
+    d = programa_por_id(programa_visitas, "p2-opt")         # dorm_huespedes es núcleo (visitas)
     inter = alternativas_simples["intercambios"][1]
     assert inter["de"] in {e["tipo"] for e in d["espacios"]} and inter["de"] not in d["opcionales_elegidos"]
     _, cat, r = _aplicar(d, catalogo, alternativas_simples, i=1)

@@ -97,9 +97,9 @@ def test_ejemplo_cuentas_y_diversidad(programa_huespedes_opcional, catalogo, alt
     assert sum(len(e) for _, e in candidatos_elegidos(res)) == 24                           # 6 programas × n_max 4
     for p, elegidos in candidatos_elegidos(res):
         assert len(elegidos) == cat.alternativas.n_max
-        # MMR: empieza por el de mayor puntaje (empate: el primero en orden canónico)
-        mejor = max(c.puntaje for c in elegidos)
-        assert elegidos[0].puntaje == pytest.approx(mejor)
+        # D16: empieza por el programa base (sin cambios) en su implantación de mayor puntaje
+        assert elegidos[0].alternativas == ()
+        assert elegidos[0].puntaje == pytest.approx(max(c.puntaje for c in elegidos if not c.alternativas))
         assert len({c.alternativas for c in elegidos}) == len(elegidos)          # con umbral 0, grafos distintos
         assert len({c.firma_implantacion() for c in elegidos}) >= 2
 
@@ -220,3 +220,19 @@ def test_determinista(programa, catalogo, alternativas_simples):
     a = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in candidatos_elegidos(generar(progs, cat))]
     b = [(p.id, [(c.orden, c.clave) for c in e]) for p, e in candidatos_elegidos(generar(list(reversed(progs)), cat))]
     assert a == b
+
+
+def test_grafo_sin_implantacion_que_quepa_va_a_descartadas(programa, catalogo, alternativas_simples):
+    """Un grafo válido al que no le cabe ninguna implantación en el lote deja una fila en `descartadas`: el great
+    room de p1-min (26 m², lado √(26/2) ≈ 3,6 m) no cabe al frente de un lote de 3,5 m donde la sala familiar
+    (3,4 m) sí."""
+    from dataclasses import replace
+    from programa_34.m4_variantes.candidatos import candidatos_de_programa
+    alternativas_simples["implantacion"] = {"fachadas": ["via"], "frente": "via", "fijas": {"estar": "via"},
+                                            "ejes": {}}
+    cat = replace(modelos.catalogo_desde_dict(catalogo, alternativas_simples), ancho_util_m=3.5)
+    p = modelos.programa_desde_dict(programa_por_id(programa, "p1-min"))
+    cands, descartadas, advertencias = candidatos_de_programa(p, cat, 0.5)
+    assert {c.alternativas for c in cands} == {()} and advertencias == []
+    assert descartadas == [{"programa": p.id, "alternativa": "great_room",
+                            "motivo": "ninguna implantación cabe en el ancho útil del lote"}]

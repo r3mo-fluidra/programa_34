@@ -2,8 +2,10 @@
 
 `alternativas.implantacion` declara las uniones fijas (`entrada: via`), la fachada de `frente` y los ejes que
 varían (`social_hacia: {une: estar, valores: [fondo, via]}`). `une` es un tipo del catálogo o un grupo
-(`estar`): se une el mayor espacio del piso 1 que lo cubre (un great room cubre la sala familiar). Un eje sin
-espacio que unir vale `None` (p. ej. el garaje sin vehículos), así que no multiplica las variantes.
+(`estar`): se une el mayor espacio que lo cubre en el piso más bajo donde haya uno (un great room cubre la sala
+familiar; el dormitorio principal puede estar arriba: su ventana también mira a una fachada). Un eje sin espacio
+que unir vale `None` (p. ej. el garaje sin vehículos), así que no multiplica las variantes. Lo de un piso alto no
+cuenta para el frente ni para la planaridad del piso 1.
 
 Con el ancho útil del lote (`02_envolvente.yaml`) se descartan las implantaciones que no caben (H2):
 - la suma de los lados mínimos de lo que da al `frente` no puede pasar el ancho útil;
@@ -13,6 +15,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import product
+
+from programa_34.m4_variantes.modelos import TOL, Catalogo
 
 
 @dataclass(frozen=True)
@@ -24,24 +28,25 @@ class Opcion:
     preferencia: float | None    # término `implantacion` del puntaje (0 a 1); None si ningún eje aplica
 
 
-def _espacio_de(espacios, une: str, catalogo):
-    """El mayor espacio del piso 1 que cubre el tipo `une` o un tipo del grupo `une`."""
+def _espacio_de(espacios, une: str, catalogo: Catalogo):
+    """El mayor espacio que cubre el tipo `une` o un tipo del grupo `une`, en el piso más bajo donde haya uno
+    (el estar, en el 1; el dormitorio principal, donde esté: su ventana también mira a una fachada, D19)."""
     def cubre(e) -> bool:
         return any(t == une or (t in catalogo.tipos and catalogo.tipos[t].grupo == une) for t in e.tipos_cubiertos)
-    candidatos = [e for e in espacios if e.planta == 1 and cubre(e)]
-    return max(candidatos, key=lambda e: (e.area_m2, e.id), default=None)
+    candidatos = [e for e in espacios if cubre(e)]
+    return max(candidatos, key=lambda e: (-e.planta, e.area_m2, e.id), default=None)
 
 
 def _cabe(uniones: list, holguras: list, por_id: dict, imp, ancho: float | None) -> bool:
     if ancho is None:
         return True
-    if any(por_id[i].lado_min_m + h > ancho + 1e-9 for i, h in holguras):
+    if any(por_id[i].lado_min_m + h > ancho + TOL for i, h in holguras):
         return False
-    al_frente = {i for i, f in uniones if f == imp.frente}
-    return sum(por_id[i].lado_min_m for i in al_frente) <= ancho + 1e-9
+    al_frente = {i for i, f in uniones if f == imp.frente and por_id[i].planta == 1}   # lo de arriba vuela
+    return sum(por_id[i].lado_min_m for i in al_frente) <= ancho + TOL
 
 
-def opciones(espacios, catalogo) -> list[Opcion]:
+def opciones(espacios, catalogo: Catalogo) -> list[Opcion]:
     """Las implantaciones que caben en el lote, en el orden del catálogo (el primer eje varía más lento)."""
     imp = catalogo.alternativas.implantacion
     por_id = {e.id: e for e in espacios}

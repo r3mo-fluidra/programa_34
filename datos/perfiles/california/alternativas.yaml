@@ -3,7 +3,7 @@
 # exige que el catálogo sea el mismo con el que corrió el módulo 3, pero estas reglas solo las usa el 4.
 # Los tipos nombrados aquí son ids de espacios de catalogo_espacios.yaml del mismo perfil.
 meta:
-  esquema: alternativas@2
+  esquema: alternativas@3
   modulo: null            # dato editable, no lo genera un módulo
   generado: 2026-12-08
   entradas: {}
@@ -49,15 +49,25 @@ implantacion:
   frente: via
   fijas: {entrada: via}
   ejes:
-    social_hacia: {une: estar, valores: [fondo, via], preferencia: {fondo: 1.0, via: 0.5}}   # patio trasero
+    social_hacia: {une: estar, valores: [fondo, lateral, via], preferencia: {fondo: 1.0, lateral: 0.8, via: 0.5}}   # patio trasero; lateral: side yard
     garaje: {une: garaje, valores: [via, lateral], preferencia: {via: 1.0, lateral: 0.8}, holgura_m: {lateral: 7.3}}   # lateral: ~24 ft de maniobra
+    principal_hacia: {une: dorm_principal, valores: [fondo, lateral], preferencia: {fondo: 1.0, lateral: 0.8}}   # ventana del dormitorio principal (en su piso), lejos de la vía
+# Húmedos (D19): tipos con instalaciones de agua. En cada variante de 2 pisos o más, `apilar` le dice al módulo 5
+# qué húmedos del piso de abajo puede tener debajo cada húmedo de arriba (montante compartido).
+humedos: [cocina, lavanderia, bano, bano_principal, medio_bano]
 # Diversidad (D6): distancia = 1 - Jaccard de los subárboles Weisfeiler-Lehman + peso_rasgos × rasgos distintos.
 # Selección (MMR): (1 - peso_diversidad) × puntaje/100 + peso_diversidad × distancia mínima a las ya elegidas.
 diversidad: {umbral: 0.3, peso_rasgos: 0.05, peso_diversidad: 0.5, iteraciones_wl: 2}
-# Puntaje de la variante (D7), 0 a 100: pesos de cada componente (suman 1).
+# Pisos (D14), con la huella de cada piso (todos sus espacios, también el garaje que sostiene el de arriba):
+#   regla dura: el piso de arriba no pasa al de abajo ni ocupa menos de proporcion_min de él (un cuarto suelto);
+#   puntaje: `equilibrio` premia acercarse a proporcion_objetivo.
+pisos: {proporcion_min: 0.25, proporcion_objetivo: 0.75}   # 0,25: la suite principal abajo con 2 dormitorios arriba (D18)
+# Puntaje de la variante (D7, D13), 0 a 100: pesos de cada componente (suman 1). Lo que no se puede medir
+# (equilibrio con un piso) no cuenta y el resto se renormaliza. El área fuera del rango del catálogo es regla dura.
 #   afinidad: relaciones del catálogo entre espacios distintos que se cumplen como distancia (sobre todo entre pisos)
-#   privacidad: espacios privados sin puerta directa a lo social ni al acceso
-#   banda: espacios con el área dentro del rango del catálogo (lo fusionado, contra la suma de sus partes)
+#   privacidad: gradiente de profundidad desde el acceso: lo privado más profundo que lo social
+#   zonificacion: cada zona (social, servicio, privado) de un piso queda agrupada
+#   equilibrio: proporción entre pisos cerca de pisos.proporcion_objetivo
 #   implantacion: preferencia de los valores de los ejes
-puntaje: {afinidad: 0.35, privacidad: 0.2, banda: 0.3, implantacion: 0.15}
+puntaje: {afinidad: 0.3, privacidad: 0.2, zonificacion: 0.2, equilibrio: 0.15, implantacion: 0.15}
 fuente: supuesto

@@ -100,8 +100,8 @@ def test_editar_alternativas_no_deja_viejo_el_03():
     almacen = _almacen()
     almacen.archivos[ALTERNATIVAS] = almacen.archivos[ALTERNATIVAS].replace(b"n_max: 6", b"n_max: 2", 1)
     r = aplicacion.ejecutar(almacen, "proyectos/ejemplo", GENERADO)
-    # 12 programas, uno casi igual a otro: 11 × n_max 2
-    assert r.variantes["resumen"]["variantes"] == 22 and r.advertencias == []
+    # 6 programas, uno casi igual a otro: 5 × n_max 2
+    assert r.variantes["resumen"]["variantes"] == 10 and r.advertencias == []
 
 
 def test_caso_de_uso_catalogo_cambiado():
@@ -201,3 +201,15 @@ def test_opcionales_elegidos_coherentes_con_catalogo_y_programa(programa, catalo
     p["opcionales_elegidos"] = [*p["opcionales_elegidos"], tipo]
     with pytest.raises(ErrorValidacion, match=tipo):
         _generar(programa, catalogo, alternativas, aceptar_desactualizado=True)
+
+
+def test_envolvente_sin_entrada_registrada(programa, catalogo, alternativas):
+    """Con `envolvente`, `entradas.envolvente` es obligatoria: sin ella no se revisa que sea la del módulo 3."""
+    from programa_34.comun.yaml_io import cargar
+    env = cargar((RAIZ / ENVOLVENTE).read_bytes())
+    with pytest.raises(ErrorValidacion) as e:
+        _generar(programa, catalogo, alternativas, envolvente=env)
+    assert [f.campo for f in e.value.fallas] == ["entradas.envolvente"]
+    hash_env = sha256_12((RAIZ / ENVOLVENTE).read_bytes())
+    entradas = {**_entradas(), "envolvente": {"archivo": ENVOLVENTE, "sha256_12": hash_env}}
+    assert _generar(programa, catalogo, alternativas, entradas, envolvente=env)["resumen"]["variantes"] > 0

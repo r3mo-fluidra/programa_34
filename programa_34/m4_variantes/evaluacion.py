@@ -8,6 +8,11 @@ Dos lecturas del mismo programa:
   piso y las distancias (afinidad). La escalera une los pisos (sus filas comparten `vertical`).
 
 Las fachadas del lote (implantación, D2) se agregan como un nodo exterior en el piso 1 para la planaridad.
+
+Puntaje (D7, D13): afinidad (relaciones del catálogo cumplidas como distancia), privacidad (gradiente de
+profundidad desde el acceso), zonificación (cada zona de un piso agrupada), equilibrio (proporción entre pisos,
+D14) e implantación. El área dentro del rango del catálogo (`banda`) y la proporción mínima y máxima entre pisos
+son reglas duras.
 """
 from __future__ import annotations
 
@@ -17,8 +22,10 @@ from dataclasses import dataclass
 import networkx as nx
 
 from programa_34.m4_variantes.grafo import topologia
+from programa_34.m4_variantes.modelos import TOL, Catalogo
 
 EXTERIOR = "__exterior__"
+TOL_AREA_M2 = 0.05                       # las áreas de salida van a 0,1 m²: media décima de margen
 PASOS = {"directa": 1, "indirecta": 2}   # peso de cada relación positiva; también la distancia que la cumple
 _INALCANZABLE = 10**6
 
@@ -30,6 +37,7 @@ class Evaluacion:
     fallas: tuple                # ((regla, motivo), ...): vacío = cumple
     componentes: tuple           # ((componente, 0 a 1 o None si no se puede medir), ...) sin la implantación
     huella_wl: Counter           # multiconjunto de subárboles Weisfeiler-Lehman (sin áreas)
+    excesos: tuple = ()          # ((regla, cuánto se pasa), ...) de las fallas medibles (banda y pisos)
 
     @property
     def fallas_dict(self) -> dict:
@@ -65,11 +73,11 @@ def _cubren(espacios, tipo: str) -> list:
 
 # --------------------------------------------------------------------------- reglas duras
 
-def _es_habitable(e, catalogo) -> bool:
+def _es_habitable(e, catalogo: Catalogo) -> bool:
     return any(catalogo.tipos[t].habitable for t in e.tipos_cubiertos if t in catalogo.tipos)
 
 
-def fallas_estructurales(espacios, relaciones, catalogo=None) -> dict:
+def fallas_estructurales(espacios, relaciones, catalogo: Catalogo | None = None) -> dict:
     """Reglas que no dependen de la implantación: planaridad, conexidad y (con catálogo) un habitable por piso.
 
     La clave lleva el piso (`planaridad piso 2`): que el 03 ya rompa una regla en un piso no tapa que una
@@ -87,6 +95,74 @@ def fallas_estructurales(espacios, relaciones, catalogo=None) -> dict:
         if catalogo is not None and not any(_es_habitable(e, catalogo) for e in espacios if e.planta == piso):
             fallas[f"piso habitable {piso}"] = f"el piso {piso} queda sin ningún espacio habitable"
     return fallas
+
+
+def huella_por_piso(espacios) -> dict:
+    """m² que ocupa cada piso: todos sus espacios, útiles o no (el garaje sostiene el piso de arriba)."""
+    huella: dict = {}
+    for e in espacios:
+        huella[e.planta] = huella.get(e.planta, 0.0) + e.area_m2
+    return huella
+
+
+def proporciones(espacios) -> dict:
+    """piso -> huella del piso / huella del piso de abajo, desde el piso 2 (D14)."""
+    h = huella_por_piso(espacios)
+    return {p: h[p] / h[p - 1] for p in sorted(h) if p - 1 in h and h[p - 1] > 0}
+
+
+def excesos_de_pisos(espacios, proporcion_min: float) -> dict:
+    """regla -> cuánto se pasa la proporción del límite (redondeado a milésimas), de las reglas de pisos rotas."""
+    excesos = {}
+    for piso, r in proporciones(espacios).items():
+        if r > 1 + TOL:
+            excesos[f"proporcion max piso {piso}"] = round(r - 1, 3)
+        elif r < proporcion_min - TOL:
+            excesos[f"proporcion min piso {piso}"] = round(proporcion_min - r, 3)
+    return excesos
+
+
+def fallas_de_pisos(espacios, proporcion_min: float) -> dict:
+    """D14: el piso de arriba se apoya en el de abajo (no lo pasa) y no queda como un cuarto suelto encima
+    (ocupa al menos `proporcion_min` del de abajo). La clave lleva el sentido (`max` o `min`): un 03 que ya rompe
+    una regla en un sentido no tapa una variante que la rompe en el otro."""
+    fallas = {}
+    h = huella_por_piso(espacios)
+    for piso, r in proporciones(espacios).items():
+        if r > 1 + TOL:
+            fallas[f"proporcion max piso {piso}"] = (f"el piso {piso} ({h[piso]:.1f} m²) es mayor que el piso "
+                                                     f"{piso - 1} ({h[piso - 1]:.1f} m²)")
+        elif r < proporcion_min - TOL:
+            fallas[f"proporcion min piso {piso}"] = (f"el piso {piso} ocupa {r:.2f} del piso {piso - 1}; "
+                                                     f"el mínimo es {proporcion_min:.2f}")
+    return fallas
+
+
+def _fuera_de_banda(espacios, catalogo: Catalogo):
+    """(espacio, sentido, m² fuera, mínimo, máximo) de cada espacio fuera del rango del catálogo."""
+    for e in espacios:
+        tipos = [t for t in e.tipos_cubiertos if t in catalogo.tipos]
+        if e.unidades != 1 or e.varios_pisos or not tipos:
+            continue
+        lo = sum(catalogo.tipos[t].area_min_m2 for t in tipos)
+        hi = sum(catalogo.tipos[t].area_max_m2 for t in tipos)
+        if e.area_m2 < lo - TOL_AREA_M2:
+            yield e, "min", lo - e.area_m2, lo, hi
+        elif e.area_m2 > hi + TOL_AREA_M2:
+            yield e, "max", e.area_m2 - hi, lo, hi
+
+
+def fallas_de_banda(espacios, catalogo: Catalogo) -> dict:
+    """D13: cada espacio de una unidad (que no ocupa varios pisos) con el área dentro del rango del catálogo;
+    un espacio fusionado, contra la suma de los rangos de sus partes. La clave lleva el sentido (`min` o `max`)."""
+    return {f"banda {sentido} {e.id}": (f"{e.id} tiene {e.area_m2:.1f} m², fuera del rango del catálogo "
+                                        f"[{lo:.1f}, {hi:.1f}]")
+            for e, sentido, _, lo, hi in _fuera_de_banda(espacios, catalogo)}
+
+
+def excesos_de_banda(espacios, catalogo: Catalogo) -> dict:
+    """regla -> m² fuera del rango (redondeado a 0,1 m², la precisión de la salida)."""
+    return {f"banda {sentido} {e.id}": round(fuera, 1) for e, sentido, fuera, _, _ in _fuera_de_banda(espacios, catalogo)}
 
 
 def planar_con_fachadas(espacios, relaciones, en_fachada: frozenset) -> bool:
@@ -125,7 +201,7 @@ def distancias(espacios, relaciones) -> dict:
     return dict(nx.all_pairs_dijkstra_path_length(grafo_ponderado(espacios, relaciones), weight="pasos"))
 
 
-def afinidad(espacios, relaciones, catalogo, largos: dict | None = None) -> float | None:
+def afinidad(espacios, relaciones, catalogo: Catalogo, largos: dict | None = None) -> float | None:
     """Fracción ponderada (por |valor_relacion|) de las relaciones del catálogo entre espacios distintos que se
     cumplen como distancia en el grafo ponderado: directa a 1 paso, indirecta a 2 o menos, negativa a 2 o más.
 
@@ -154,33 +230,72 @@ def afinidad(espacios, relaciones, catalogo, largos: dict | None = None) -> floa
     return cumple / total if total else None
 
 
-def privacidad(espacios, relaciones, accesos: tuple) -> float | None:
-    """Fracción de los espacios privados sin puerta directa a un espacio social ni al acceso. Un dormitorio
-    principal en planta baja que sale del vestíbulo por un pasillo cumple (no se castiga bajarlo).
-    `accesos` = tipos que la implantación fija a una fachada (el código no conoce el id del vestíbulo).
-    None si no hay espacios privados."""
-    privados = [e.id for e in espacios if e.zona == "privado"]
-    if not privados:
+def _profundidades(espacios, relaciones, accesos: tuple) -> dict:
+    """Pasos desde el acceso por el grafo de requisitos (directa 1, indirecta 2), entre pisos por la escalera."""
+    origen = {i for t in accesos for i in _cubren(espacios, t)}
+    if not origen:
+        return {}
+    return nx.multi_source_dijkstra_path_length(grafo_ponderado(espacios, relaciones), origen, weight="pasos")
+
+
+def referencia_social(espacios, relaciones, accesos: tuple) -> tuple:
+    """((pasos desde el acceso, área), ...) de los espacios sociales (sin el acceso): la vara contra la que se mide
+    lo privado. Se toma del programa del 03 (D17), así una fusión social no mueve la privacidad."""
+    prof = _profundidades(espacios, relaciones, accesos)
+    origen = {i for i, d in prof.items() if d == 0}
+    return tuple((prof.get(e.id, _INALCANZABLE), e.area_m2) for e in espacios
+                 if e.zona == "social" and e.id not in origen)
+
+
+def privacidad(espacios, relaciones, accesos: tuple, sociales: tuple | None = None) -> float | None:
+    """Gradiente de profundidad (sintaxis espacial, D13): fracción de los pares (social, privado), ponderados por
+    el área de los dos, en que el privado queda más profundo que el social, medido en pasos desde el acceso
+    (empate = medio). Un dormitorio principal que baja al piso 1 queda más cerca del acceso y baja el puntaje.
+    `sociales` = `referencia_social` del programa del 03 (D17): lo social se mide una vez, antes de las
+    alternativas, para que fusionar la cocina con el estar no cambie la privacidad de los dormitorios; sin ella,
+    la del propio grafo. `accesos` = tipos que la implantación fija a una fachada (el código no conoce el id del
+    vestíbulo). None si no hay acceso, espacios privados o espacios sociales (además del acceso)."""
+    prof = _profundidades(espacios, relaciones, accesos)
+    if not prof:
         return None
-    publicos = {e.id for e in espacios if e.zona == "social"} | {i for t in accesos for i in _cubren(espacios, t)}
-    puertas = grafo_puertas(espacios, relaciones)
-    expuestos = sum(1 for p in privados if set(puertas[p]) & publicos)
-    return 1 - expuestos / len(privados)
+    if sociales is None:
+        sociales = referencia_social(espacios, relaciones, accesos)
+    privados = [(prof.get(e.id, _INALCANZABLE), e.area_m2) for e in espacios if e.zona == "privado"]
+    total = sum(a for _, a in sociales) * sum(a for _, a in privados)
+    if not total:
+        return None
+    gana = sum(a_s * a_p * (1.0 if p > s else 0.5 if p == s else 0.0) for s, a_s in sociales for p, a_p in privados)
+    return gana / total
 
 
-def banda(espacios, catalogo) -> float | None:
-    """Fracción de los espacios (de una unidad, que no ocupan varios pisos) con el área dentro del rango del
-    catálogo; un espacio fusionado, contra la suma de los rangos de sus partes. None si no hay ninguno."""
-    medidos = dentro = 0
-    for e in espacios:
-        tipos = [t for t in e.tipos_cubiertos if t in catalogo.tipos]
-        if e.unidades != 1 or e.varios_pisos or not tipos:
-            continue
-        lo = sum(catalogo.tipos[t].area_min_m2 for t in tipos)
-        hi = sum(catalogo.tipos[t].area_max_m2 for t in tipos)
-        medidos += 1
-        dentro += lo - 0.05 <= e.area_m2 <= hi + 0.05
-    return dentro / medidos if medidos else None
+ZONAS_AGRUPADAS = ("social", "servicio", "privado")   # circulación une las zonas, no se agrupa
+
+
+def zonificacion(espacios, relaciones) -> float | None:
+    """Zonas claras (D13): en cada piso y zona con 2 espacios o más, la fracción de su área que queda en el mayor
+    grupo conexo de la zona (por relaciones directa o indirecta entre espacios de la misma zona); suma de todas
+    las zonas. Una lavandería que sube sola a los dormitorios queda suelta del servicio. Por área, una fusión
+    (que conserva el área) no cambia el valor por sí misma. None si no hay ninguna zona medible."""
+    g = grafo_ponderado(espacios, relaciones)
+    area = {e.id: e.area_m2 for e in espacios}
+    medida = agrupada = 0.0
+    for piso in sorted({e.planta for e in espacios}):
+        for zona in ZONAS_AGRUPADAS:
+            ids = [e.id for e in espacios if e.planta == piso and e.zona == zona]
+            if len(ids) < 2:
+                continue
+            medida += sum(area[i] for i in ids)
+            agrupada += max(sum(area[i] for i in c) for c in nx.connected_components(g.subgraph(ids)))
+    return agrupada / medida if medida else None
+
+
+def equilibrio(espacios, objetivo: float) -> float | None:
+    """D14: cercanía de la proporción entre pisos (huella de arriba / huella de abajo) a `objetivo`:
+    1 - |proporción - objetivo| / objetivo, sin bajar de 0; promedio de los pisos. None con un piso."""
+    rs = proporciones(espacios)
+    if not rs:
+        return None
+    return sum(max(0.0, 1 - abs(r - objetivo) / objetivo) for r in rs.values()) / len(rs)
 
 
 def puntaje(componentes: dict, pesos: tuple) -> float:
@@ -211,22 +326,35 @@ def distancia_wl(a: Counter, b: Counter) -> float:
 
 # --------------------------------------------------------------------------- todo junto
 
-def evaluar(estado, catalogo) -> Evaluacion:
-    """Reglas duras sin implantación, componentes del puntaje y huella WL de un grafo candidato."""
+def evaluar(estado, catalogo: Catalogo, sociales: tuple | None = None) -> Evaluacion:
+    """Reglas duras sin implantación, componentes del puntaje y huella WL de un grafo candidato.
+    `sociales`: `referencia_social` del programa del 03 (D17); sin ella, la del propio grafo."""
     alt = catalogo.alternativas
     espacios, relaciones = estado.espacios, estado.relaciones
     fallas = fallas_estructurales(espacios, relaciones, catalogo)
     fallas.update(fallas_de_recorridos(espacios, relaciones, alt.recorridos))
+    fallas.update(fallas_de_banda(espacios, catalogo))
+    fallas.update(fallas_de_pisos(espacios, alt.proporcion_min_pisos))
     accesos = tuple(t for t, _ in alt.implantacion.fijas)
     componentes = {"afinidad": afinidad(espacios, relaciones, catalogo),
-                   "privacidad": privacidad(espacios, relaciones, accesos),
-                   "banda": banda(espacios, catalogo)}
+                   "privacidad": privacidad(espacios, relaciones, accesos, sociales),
+                   "zonificacion": zonificacion(espacios, relaciones),
+                   "equilibrio": equilibrio(espacios, alt.proporcion_objetivo_pisos)}
+    excesos = {**excesos_de_banda(espacios, catalogo), **excesos_de_pisos(espacios, alt.proporcion_min_pisos)}
     return Evaluacion(tuple(fallas.items()), tuple(componentes.items()),
-                      huella_wl(espacios, relaciones, alt.iteraciones_wl))
+                      huella_wl(espacios, relaciones, alt.iteraciones_wl), tuple(sorted(excesos.items())))
 
 
 def fallas_nuevas(ev: Evaluacion, base: Evaluacion) -> dict:
-    """Las reglas que el candidato rompe y el programa base cumplía (una regla que el 03 ya rompe no
-    descarta sus variantes: se avisa una vez en `advertencias`)."""
+    """Las reglas que el candidato rompe y el programa base cumplía, y las medibles (banda y pisos) que el base
+    ya rompía y el candidato empeora. Una regla que el 03 ya rompe, sin empeorar, no descarta sus variantes:
+    se avisa una vez en `advertencias`."""
     previas = base.fallas_dict
-    return {k: v for k, v in ev.fallas if k not in previas}
+    exceso, exceso_base = dict(ev.excesos), dict(base.excesos)
+    nuevas = {}
+    for k, v in ev.fallas:
+        if k not in previas:
+            nuevas[k] = v
+        elif k in exceso and k in exceso_base and exceso[k] > exceso_base[k] + TOL:
+            nuevas[k] = f"{v}; empeora la falla que ya tenía el programa base"
+    return nuevas

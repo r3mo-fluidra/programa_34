@@ -11,6 +11,7 @@ import networkx as nx
 from programa_34.m4_variantes.candidatos import Candidato
 from programa_34.m4_variantes.evaluacion import distancia_wl
 from programa_34.m4_variantes.grafo import FuncionClave, clave_grafo, grafo_de_programa, isomorfos, topologia
+from programa_34.m4_variantes.modelos import TOL
 
 
 def deduplicar_programas(programas: list, paso_m2: float, clave: FuncionClave = clave_grafo,
@@ -93,7 +94,10 @@ def seleccionar_diversos(candidatos: list[Candidato], n_max: int, umbral: float 
                          peso_rasgos: float = 0.1, peso_diversidad: float = 0.5) -> list[Candidato]:
     """Selección de calidad con diversidad mínima (D6, D7, D11): relevancia marginal máxima (MMR).
 
-    Se empieza por el de mayor puntaje. En cada paso solo pueden entrar los candidatos a distancia
+    Se empieza por el programa base (sin cambios, D16) en su implantación de mayor puntaje: la v1 es siempre lo
+    que diseñó el módulo 3, como referencia, y la v2 la alternativa (con cambios) de mayor puntaje entre las que
+    superan el umbral; si el base no tiene candidatos, se empieza por el de mayor puntaje. Desde ahí, en cada
+    paso solo pueden entrar los candidatos a distancia
     >= `umbral` de todos los elegidos; entre ellos gana el mayor
     `(1 - peso_diversidad) × puntaje/100 + peso_diversidad × distancia mínima a los elegidos`
     (empates: mayor puntaje, luego el primero en orden canónico).
@@ -102,31 +106,47 @@ def seleccionar_diversos(candidatos: list[Candidato], n_max: int, umbral: float 
     if not candidatos or n_max <= 0:
         return []
     resto = sorted(candidatos, key=lambda c: (-round(c.puntaje, 6), c.orden))
-    elegidos = [resto.pop(0)]
-    wl: dict = {}       # (grafo, grafo) -> distancia WL; un grafo (sus alternativas) comparte evaluación entre
-                        # sus implantaciones, y aquí todos los candidatos son de un mismo programa
-
-    def d(c: Candidato, e: Candidato) -> float:
-        par = (c.programa.id, c.alternativas, e.programa.id, e.alternativas)
-        if par not in wl:
-            wl[par] = distancia_wl(c.evaluacion.huella_wl, e.evaluacion.huella_wl)
-        return wl[par] + peso_rasgos * rasgos_distintos(c, e)
-
-    dmin = {c.id: d(c, elegidos[0]) for c in resto}    # distancia mínima a los elegidos, al día
-    while resto and len(elegidos) < n_max:
-        mejor, clave_mejor = None, None
-        for c in resto:
-            dm = dmin[c.id]
-            if dm < umbral - 1e-9 or dm <= 1e-9:
-                continue
-            valor = (1 - peso_diversidad) * c.puntaje / 100 + peso_diversidad * dm
-            k = (round(valor, 6), round(c.puntaje, 6), -c.orden)
-            if clave_mejor is None or k > clave_mejor:
-                mejor, clave_mejor = c, k
-        if mejor is None:
+    elegidos = [resto.pop(next((i for i, c in enumerate(resto) if not c.alternativas), 0))]
+    sel = _Seleccion(resto, elegidos, umbral, peso_rasgos)
+    if not elegidos[0].alternativas and len(elegidos) < n_max:          # tras el base, la mejor alternativa (D16)
+        sel.agregar(sel.mejor(lambda c, dm: c.puntaje / 100, solo_con_cambios=True))
+    while sel.resto and len(elegidos) < n_max:                         # MMR
+        if not sel.agregar(sel.mejor(lambda c, dm: (1 - peso_diversidad) * c.puntaje / 100 + peso_diversidad * dm)):
             break
-        elegidos.append(mejor)
-        resto.remove(mejor)
-        for c in resto:
-            dmin[c.id] = min(dmin[c.id], d(c, mejor))
     return elegidos
+
+
+class _Seleccion:
+    """Estado de la selección: candidatos que quedan, elegidos y distancia mínima de cada uno a los elegidos."""
+
+    def __init__(self, resto: list, elegidos: list, umbral: float, peso_rasgos: float):
+        self.resto, self.elegidos, self.umbral, self.peso_rasgos = resto, elegidos, umbral, peso_rasgos
+        self._wl: dict = {}   # (grafo, grafo) -> distancia WL: un grafo comparte evaluación entre sus implantaciones
+        self.dmin = {c.id: self._d(c, elegidos[0]) for c in resto}
+
+    def _d(self, c: Candidato, e: Candidato) -> float:
+        par = (c.programa.id, c.alternativas, e.programa.id, e.alternativas)
+        if par not in self._wl:
+            self._wl[par] = distancia_wl(c.evaluacion.huella_wl, e.evaluacion.huella_wl)
+        return self._wl[par] + self.peso_rasgos * rasgos_distintos(c, e)
+
+    def _elegible(self, c: Candidato) -> bool:
+        return self.dmin[c.id] >= self.umbral - TOL and self.dmin[c.id] > TOL
+
+    def mejor(self, valor, solo_con_cambios: bool = False) -> Candidato | None:
+        """El elegible de mayor `valor(c, distancia mínima)` (empates: mayor puntaje, luego orden canónico).
+        Con `solo_con_cambios`, entre los que llevan alternativas; si no hay ninguno, entre todos."""
+        elegibles = [c for c in self.resto if self._elegible(c)]
+        if solo_con_cambios:
+            elegibles = [c for c in elegibles if c.alternativas] or elegibles
+        return max(elegibles, key=lambda c: (round(valor(c, self.dmin[c.id]), 6), round(c.puntaje, 6), -c.orden),
+                   default=None)
+
+    def agregar(self, c: Candidato | None) -> bool:
+        if c is None:
+            return False
+        self.elegidos.append(c)
+        self.resto.remove(c)
+        for x in self.resto:
+            self.dmin[x.id] = min(self.dmin[x.id], self._d(x, c))
+        return True

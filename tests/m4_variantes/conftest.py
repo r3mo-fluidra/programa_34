@@ -2,13 +2,16 @@
 
 - `programa`: el 03 del ejemplo con solo el brief familia_tipo (6 programas: 2 pisos × 3 niveles).
 - `alternativas`: alternativas.yaml del perfil, tal cual (las que usa el motor de verdad).
-- `alternativas_simples`: alternativas@2 fijas para probar mecanismos (dos fusiones disjuntas que se pueden
+- `alternativas_simples`: alternativas@3 fijas para probar mecanismos (dos fusiones disjuntas que se pueden
   combinar, un par de intercambios, sin reubicaciones ni recorridos, umbral de diversidad 0 y dos ejes de
   implantación: social_hacia × 2 y escalera × 3, que solo une algo con 2 pisos); no cambian cuando se
   recalibra el perfil. Se usan con `catalogo_desde_dict`, sin validar: no tienen una fusión universal (M4-6).
-- `programa_huespedes_opcional`: `programa` con dorm_huespedes en `opcionales_elegidos` de cada programa. En el
-  ejemplo el cuarto de huéspedes es núcleo (visitas) y un intercambio no quita el núcleo; así el intercambio
-  dorm_huespedes->estudio de `alternativas_simples` aplica y se combina con las fusiones.
+- `programa_visitas`: caso de prueba, no el ejemplo. El 03 de familia_tipo con `visitas: 1`, generado en memoria con el
+  módulo 3 sobre las mismas entradas: el cuarto de huéspedes es núcleo. Lo usan las pruebas de mecanismo que
+  necesitan un dorm_huespedes (el ejemplo acordado no tiene visitas, D12).
+- `programa_huespedes_opcional`: `programa_visitas` con dorm_huespedes en `opcionales_elegidos` de cada programa:
+  un intercambio no quita el núcleo; así el intercambio dorm_huespedes->estudio de `alternativas_simples` aplica
+  y se combina con las fusiones.
 """
 import copy
 from pathlib import Path
@@ -33,6 +36,23 @@ _PROGRAMA["factibilidad"] = [f for f in _PROGRAMA["factibilidad"] if f["brief"] 
 _CATALOGO = _leer(RAIZ / "datos" / "perfiles" / _PROGRAMA["perfil"] / "catalogo_espacios.yaml")
 _ALTERNATIVAS = _leer(RAIZ / "datos" / "perfiles" / _PROGRAMA["perfil"] / "alternativas.yaml")
 
+
+
+def _programa_con_visitas() -> dict:
+    """El 03 del ejemplo regenerado con `visitas: 1` (solo para pruebas)."""
+    from programa_34.m3_programa.motor import generar_programa
+    brief = _leer(PROYECTO / "00_brief.yaml")
+    brief["briefs"] = [b for b in brief["briefs"] if b["id"] == "familia_tipo"]
+    brief["briefs"][0]["campos"]["visitas"] = 1
+    perfil = RAIZ / "datos" / "perfiles" / brief["perfil"]
+    entradas = {k: {"archivo": k, "sha256_12": "0" * 12} for k in ("brief", "envolvente", "catalogo", "factores")}
+    d = generar_programa(brief, _leer(PROYECTO / "02_envolvente.yaml"), _leer(perfil / "catalogo_espacios.yaml"),
+                         _leer(perfil / "factores.yaml"), "2026-12-08T00:00:00Z", entradas)
+    return cargar(__import__("programa_34.m3_programa.salida", fromlist=["a_yaml"]).a_yaml(d).encode())
+
+
+_PROGRAMA_VISITAS = _programa_con_visitas()
+
 ARCHIVOS = {
     "programa": "proyectos/ejemplo/03_programa.yaml",
     "catalogo": f"datos/perfiles/{_PROGRAMA['perfil']}/catalogo_espacios.yaml",
@@ -46,8 +66,13 @@ def programa():
 
 
 @pytest.fixture
+def programa_visitas():
+    return copy.deepcopy(_PROGRAMA_VISITAS)
+
+
+@pytest.fixture
 def programa_huespedes_opcional():
-    return marcar_opcionales(copy.deepcopy(_PROGRAMA), "dorm_huespedes")
+    return marcar_opcionales(copy.deepcopy(_PROGRAMA_VISITAS), "dorm_huespedes")
 
 
 @pytest.fixture
@@ -61,7 +86,7 @@ def alternativas():
 
 
 _SIMPLES = {
-    "meta": {"esquema": "alternativas@2", "modulo": None, "generado": "2026-12-08", "entradas": {}},
+    "meta": {"esquema": "alternativas@3", "modulo": None, "generado": "2026-12-08", "entradas": {}},
     "perfil": _PROGRAMA["perfil"],
     "n_max": 4,
     "max_cambios": 3,

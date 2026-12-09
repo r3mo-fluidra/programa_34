@@ -17,5 +17,5 @@ def marcar_opcionales(d: dict, *tipos: str) -> dict:
 
 
 def candidatos_elegidos(res) -> list:
-    """[(programa, [Candidato, ...])] de un motor.Resultado: los candidatos de cada motor.Elegida."""
+    """[(programa, [Candidato, ...])] de un motor.Generacion: los candidatos de cada motor.Elegida."""
     return [(p, [e.candidato for e in filas]) for p, filas in res.elegidas]

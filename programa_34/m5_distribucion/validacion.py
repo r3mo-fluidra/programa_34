@@ -16,7 +16,7 @@ from programa_34.comun.validacion import es_numero as _num
 from programa_34.comun.validacion import es_texto as _texto
 
 PESOS = ("directas", "negativas", "circulacion", "compacidad", "fachadas", "apilar")
-PESOS_OPCIONALES = ("cruces", "puertas_privadas")   # etapa 3: un distribucion.yaml sin ellos sigue siendo válido
+PESOS_OPCIONALES = ("cruces", "puertas_privadas", "mobiliario")   # etapa 3: un distribucion.yaml sin ellos sigue siendo válido
 VINCULOS = ("puerta", "vano", "abierto")
 FACHADAS = ("via", "fondo", "lateral")
 # Entradas del 04 que el 05 también lee: deben ser las mismas con las que se generó el 04 (D-M5-10).
@@ -98,6 +98,8 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
             c.falla(f"{r}.exige_fachada", "true o false", v.get("exige_fachada"))
         if "proporcion_max" in v and not (_num(v["proporcion_max"]) and v["proporcion_max"] >= 1):
             c.falla(f"{r}.proporcion_max", "número >= 1", v["proporcion_max"])
+        if "lado_min_m" in v and not (_num(v["lado_min_m"]) and v["lado_min_m"] > 0):
+            c.falla(f"{r}.lado_min_m", "número > 0 (opcional)", v["lado_min_m"])
         if not isinstance(v.get("fachada_04", False), bool):
             c.falla(f"{r}.fachada_04", "true o false", v.get("fachada_04"))
         if "en_suite" in v and not (en(v["en_suite"], ids) and v["en_suite"] != tipo):

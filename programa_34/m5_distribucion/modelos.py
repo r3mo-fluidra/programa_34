@@ -15,6 +15,7 @@ class TipoDist:
     formas: tuple = ()                       # solo la escalera
     en_suite: str | None = None              # tipo dueño: solo se comunica con él (baño y vestier del principal)
     fachada_04: bool = False                 # la fachada que le asignó el 04 (implantación) es regla dura
+    lado_min_m: float | None = None          # lado mínimo por mobiliario (aviso en `medido`; tope por área)
 
 
 @dataclass(frozen=True)
@@ -41,7 +42,8 @@ class Config:
 def config_desde_dict(d: dict) -> Config:
     a = d["algoritmo"]
     tipos = {t: TipoDist(bool(v.get("exige_fachada", False)), v.get("proporcion_max"), tuple(v.get("formas") or ()),
-                         v.get("en_suite"), bool(v.get("fachada_04", False)))
+                         v.get("en_suite"), bool(v.get("fachada_04", False)),
+                         None if v.get("lado_min_m") is None else float(v["lado_min_m"]))
              for t, v in (d.get("espacios") or {}).items()}
     return Config(
         grilla_m=float(a["grilla_m"]), tolerancia_area_pct=float(a["tolerancia_area_pct"]),
@@ -156,6 +158,21 @@ class Contexto:
         g = self.config.grilla_m
         lado = math.ceil(e.lado_min_m / g - 1e-9) * g
         return max(e.area_m2, lado * lado) if not e.vertical else e.area_m2
+
+
+def lado_min_mobiliario(config: Config, e) -> float | None:
+    """El lado mínimo por mobiliario de un espacio (`espacios.<tipo>.lado_min_m` del perfil, el mayor de sus tipos)
+    con un tope automático por área: el mayor múltiplo de la grilla cuyo cuadrado cabe en el área más su tolerancia
+    (un dormitorio de 10 m² no puede pedir 3,6 m de lado; uno de 12, sí). None si el perfil no lo da o si no pasa
+    del lado del 04. Es aviso (`medido.bajo_lado_mobiliario`), no regla: como regla perdía plantas (etapa 3)."""
+    datos = [config.tipos[t].lado_min_m for t in e.tipos if t in config.tipos and config.tipos[t].lado_min_m]
+    if not datos or e.vertical:
+        return None
+    g = config.grilla_m
+    tol = max(e.area_m2 * config.tolerancia_area_pct / 100, config.tolerancia_area_min_m2)
+    tope = math.floor(math.sqrt(e.area_m2 + tol) / g + 1e-9) * g
+    lado = round(min(max(datos), tope), 3)
+    return lado if lado > math.ceil(e.lado_min_m / g - 1e-9) * g + 1e-9 else None   # más que el del 04 en celdas
 
 
 def contexto_desde_variante(v: dict, config: Config) -> Contexto:

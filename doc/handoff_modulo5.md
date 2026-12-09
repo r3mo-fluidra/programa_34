@@ -235,6 +235,9 @@ Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 
   la puerta del baño compartido y las de sus dormitorios.
 - `apoyo_muros_altos_pct` y `arriostramiento_max_m` (`metricas_estructura.py`, crítica estructural): muros de arriba
   sobre muro de abajo (meta ≥ 90 %) y mayor separación entre líneas de muro (CRC R602.10, SDC D: ≤ 7,6 m). Sin peso.
+- `bajo_lado_mobiliario` (etapa 3): recintos cuyo lado corto no llega al `lado_min_m` por mobiliario del perfil
+  (con tope automático por área). Aviso, no regla; peso opcional `mobiliario` (fracción que cumple). Pesos opcionales
+  activos: `cruces` 0,15 y `mobiliario` 0,1.
 
 ## 7 bis. Decisiones del usuario (2026-12-09)
 

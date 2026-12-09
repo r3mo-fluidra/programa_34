@@ -37,6 +37,10 @@ circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anex
   circulación. Casa en L (`vacios_m`, adelantada): 17 plantas, directas 57,0, cruces 2 pisos 2 y 1 piso 1; la
   circulación media no baja (27,5) y las plantas con construida > 15 % suben de 8 a 10.
   Recorte del pasillo junto al vacío (B1): circulación 27,1, construida +13,5 %, arriostramiento 10,8 → 9,6 m.
+  Lado mínimo por mobiliario (`espacios.<tipo>.lado_min_m`, tope automático por área): como regla dejaba sin planta
+  3–4 variantes y la p1-max (también solo con el principal); queda como aviso `medido.bajo_lado_mobiliario` y peso
+  opcional `mobiliario: 0.1`: dormitorios bajo su lado 20 → 11, circulación 26,4, construida +13,0 %, cruces 2 pisos 1;
+  directas 57,0 → 54,2.
 - **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
   meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
   que no entra se revierte sin commit y va al informe con números.

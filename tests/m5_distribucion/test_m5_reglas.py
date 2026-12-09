@@ -314,3 +314,16 @@ def test_el_vacio_no_es_huella(base):
     h = q["huella_m"]
     q["vacios_m"] = [[h[0], h[1], 1.8, 2.4]]
     assert abs(area_neta(q) - (h[2] * h[3] - 1.8 * 2.4)) < 1e-9
+
+
+# --- lado mínimo por mobiliario (dato del perfil, aviso) ---
+
+@pytest.mark.parametrize("tipo, area, esperado", [("dorm", 10.0, None), ("dorm", 12.0, 3.6),
+                                                  ("dorm_principal", 14.0, None), ("dorm_principal", 16.8, 4.2)])
+def test_lado_min_mobiliario_tope_por_area(ejemplo, tipo, area, esperado):
+    """El dato rige hasta el mayor cuadrado de la grilla que cabe en el área: así pesa en opt y max y no en min
+    (en min, el tope no pasa del lado del 04)."""
+    from programa_34.m5_distribucion.modelos import lado_min_mobiliario
+    e = E(f"{tipo}_1", tipo, "privado", area, 1, None, 3.4 if tipo == "dorm_principal" else 3.0, "propio", (tipo,))
+    lado = lado_min_mobiliario(ejemplo["config"], e)
+    assert (lado is None and esperado is None) or abs(lado - esperado) < 1e-9

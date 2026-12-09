@@ -2,6 +2,56 @@
 
 Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos de la tabla final.
 
+## Corrida en la nube 2026-12-09 (decisiones a, d, e, g)
+
+Rama **`m5-etapa3-decisiones`** (desde `m5-distribucion`, con push, sin PR ni unir). Tarea programada sin
+supervisión. Un commit por paso; el 05 del ejemplo regenerado en cada uno; **492 pruebas** pasan.
+
+| Paso | Commit | Resultado |
+|---|---|---|
+| a) lado mínimo de dormitorios | `1c11031` | **Entró.** `lado_min_m` dorm/huéspedes 3,0 y principal 3,6; `largo_min_m` (nuevo, opcional) 3,6 y 4,2, con tope por área (`modelos.minimos_mobiliario`). Avisos de mobiliario 14 → 5: se van los falsos (principal 4,8×3,6 y 6,0×3,6; dorm 4,8×3,0 y 4,2×3,0), aparece p1-min-v6 dorm_1 3,0×3,0 (y los principales 3,6×3,6 de p2-min-v1/v2 y p1-min-v5/v6). |
+| d) escalera por el muro del descanso | `e3ebb3b` | **Entró.** `reglas.descansos` da el lado corto con descanso; el grafo y la regla `escalera` lo usan; en `adyacencias` el par con vínculo publica solo ese muro y el resto va en otra fila con `null`. Solo cambian filas de `adyacencias`. |
+| e1) vacíos de arriba abajo + `apoyo_carga_pct` | `d8a6820` | **Entró, 05 idéntico** (más el campo nuevo). `casa_en_l.py` con funciones puras; sin reversión. `apoyo_carga_pct` media 2 pisos 60,7 %. |
+| e2) recorte ≤ 1,2 m y nunca sobre el garaje | `00941bc` | **Regla dura revertida** (17 → 11 plantas; solo el tope de 1,2 m pierde 4, solo el garaje pierde 9). **Entró como peso** `apoyo: 0.1` (en `PESOS_OPCIONALES`): apoyo_carga 60,7 → 61,5, efecto chico. |
+| g) `reserva_huella_pct` 6–8 % en 1 piso | — | **No se aplica** (copias en /tmp/r6 y /tmp/r8, módulos 3–5). p1-max útil 136,1 → 133,3 (6 %) → 130,5 m² (8 %); plantas 17 / 17 / 17, p1-max **1 / 1 / 1** de 6 (con 8 % sale v3 en vez de v2), ninguna de 1 piso perdida. Las otras 5 p1-max siguen fallando por `reparto` y `envolvente`. |
+
+Arnés (`herramientas/ruido_etapa3.py`, mediana de 270/300/330 intentos; rango de la línea base entre paréntesis):
+
+| Meta | Línea base | Final |
+|---|---|---|
+| plantas (p1-max) | 17 (1) | 17 (1) |
+| puntaje | 61,5 (0,6) | 63,5 |
+| circulación % | 27,2 (0,2) | 26,5 |
+| circulación 1 piso % | 29,4 | 29,4 |
+| sin puerta % | 5,1 (0,2) | 4,5 |
+| sobrante % | 0,7 (0,1) | 0,9 |
+| directas % | 57,4 (0,4) | 56,3 |
+| construida exceso % (> 15 %) | 13,8 (10) | 13,4 (9) |
+| cruces 2 pisos / 1 piso | 21 / 6 | 21 / 6 |
+| puertas_privadas_m | 2,6 (0,1) | 3,0 |
+| circulación privada extra % | 7,3 | 7,2 |
+| apoyo_muros_altos % | 51,2 (2,7) | 54,1 |
+| apoyo_carga % | — | 61,5 |
+| arriostramiento máx. m | 7,2 | 7,2 |
+| una corrida sola (esta máquina) | 14,0 s | 14,0 s |
+
+Notas:
+- **Tiempo:** la máquina de la nube es ~2,2 veces más lenta que la Mac (14,0 s contra el tope de 6,45 s); se usó
+  como regla «no subir más de ~10 % sobre la base local». Ningún paso la subió.
+- **El paso a empeora directas (−1,1), puertas_privadas_m (+0,4, sigue en la meta ≤ 3) y sobrante (+0,2)** más que
+  el rango; entró porque circulación, sin puerta, construida > 15 % y apoyo ganan claramente y quita los avisos
+  falsos. Casi toda la caída de directas es p2-opt-v4 (circulación 32,9 → 21,3, directas 60 → 30): revisar.
+- Ninguna planta sube su circulación > 3 puntos ni gana un cruce de servicio en ningún paso.
+
+**Pendiente:**
+1. Apoyo del piso alto: con peso 0,1 la búsqueda casi no lo mueve (61,5 %, meta 100). Probar peso mayor o resolverlo
+   en la generación (recorte que coincida con un muro de abajo, garaje bajo la franja con escalera) antes de volver a
+   intentarlo como regla.
+2. p1-max: la reserva del 03 no es la palanca (6–8 % no suma plantas); el cuello es `reparto`/`envolvente` en el 5.
+3. p2-opt-v4: directas 30 % tras el paso a.
+4. Lo que seguía de la etapa 3 (circulación 27 %, definición de cruces, baño compartido como regla, carpintería,
+   normativa) sin cambios.
+
 ## Empezar aquí (nuevo chat, escrito al cierre del 2026-12-09)
 
 **Dónde estamos.** Rama `m5-distribucion`, con push y **PR #1** hacia `meta-v1` sin unir. Lo último:

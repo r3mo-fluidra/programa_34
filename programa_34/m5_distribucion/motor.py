@@ -1,0 +1,29 @@
+"""Núcleo del módulo 5: de las entradas ya leídas (dicts) a 05_plantas.yaml (dict). Sin I/O."""
+from __future__ import annotations
+
+from programa_34.m5_distribucion import salida
+from programa_34.m5_distribucion.generador import distribuir
+from programa_34.m5_distribucion.modelos import config_desde_dict, contexto_desde_variante
+from programa_34.m5_distribucion.reglas import CLAVES
+from programa_34.m5_distribucion.validacion import validar_entradas
+
+
+def generar_plantas(datos: dict, archivos: dict, generado: str, entradas: dict,
+                    aceptar_desactualizado: bool = False) -> dict:
+    """`datos` = {variantes, catalogo, envolvente, distribucion} ya cargados; `entradas` = {nombre: {archivo,
+    sha256_12}} de lo leído (también `programa`, el 03, solo por su hash). Lanza ErrorValidacion."""
+    poligonos, advertencias = validar_entradas(datos, archivos, entradas, aceptar_desactualizado)
+    config = config_desde_dict(datos["distribucion"])
+    filas, sin_planta = [], []
+    for v in datos["variantes"]["variantes"]:
+        ctx = contexto_desde_variante(v, config)
+        r = distribuir(ctx, poligonos, datos["envolvente"])
+        if r.planta is not None:
+            filas.append(salida.planta(v["id"], config.grilla_m, r.planta))
+        else:
+            orden = {k: i for i, k in enumerate(CLAVES + ("reparto",))}
+            sin_planta.append({"variante": v["id"], "intentos": r.intentos,
+                               "fallas": dict(sorted(r.fallas.items(), key=lambda kv: (-kv[1], orden.get(kv[0], 99))))})
+    if not filas:
+        advertencias.append("ninguna variante tiene una planta que cumpla las reglas (ver sin_planta)")
+    return salida.construir(datos["variantes"].get("perfil"), filas, sin_planta, generado, entradas, advertencias)

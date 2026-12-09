@@ -1,0 +1,206 @@
+"""Reglas duras de una planta (diseño §5), sobre la planta en metros tal como sale en 05_plantas.yaml.
+
+Son independientes del generador: una planta editada a mano (o por una LLM) se vuelve a validar igual.
+Cada falla es (clave, detalle); la clave es estable (dentro, solape, conexion, area, lado_min, proporcion,
+fachada, escalera, completa) y es la que cuentan `sin_planta.fallas` y las pruebas.
+"""
+from __future__ import annotations
+
+import networkx as nx
+
+from programa_34.m5_distribucion.geometria import EPS, bordes, dentro, muro, solape
+from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
+
+DURAS = frozenset({"completa", "dentro", "envolvente", "solape", "escalera", "conexion"})   # PDF, paso 8
+CLAVES = ("completa", "dentro", "envolvente", "solape", "area", "lado_min", "proporcion", "fachada", "escalera", "conexion")
+
+
+def circulacion_id(piso) -> str:
+    return f"circulacion_p{piso}"
+
+
+def piezas(planta: dict, piso) -> list:
+    """[(id, rect)] de un piso: recintos y rectángulos de circulación (todos con el id circulacion_p<N>)."""
+    p = planta["pisos"][piso]
+    salida = [(r["id"], tuple(r["rect_m"])) for r in p["recintos"]]
+    salida += [(circulacion_id(piso), tuple(x)) for x in p["circulacion"]["rects_m"]]
+    return salida
+
+
+def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
+    """Recintos y circulación; arista donde comparten >= puerta_min_m y pueden comunicarse (D-M5-5).
+
+    La escalera une los pisos (sus filas de un mismo `vertical`). Atributo `vinculo` en cada arista.
+    """
+    g = nx.Graph()
+    minimo = ctx.config.puerta_min_m - EPS
+    for piso in planta["pisos"]:
+        ps = piezas(planta, piso)
+        g.add_nodes_from(i for i, _ in ps)
+        for i, (a, ra) in enumerate(ps):
+            for b, rb in ps[i + 1:]:
+                if a == b or muro(ra, rb) < minimo:
+                    continue
+                v = _vinculo(ctx, a, b)
+                if v is not None:
+                    g.add_edge(a, b, vinculo=v)
+    verticales: dict = {}
+    for e in ctx.espacios.values():
+        if e.vertical:
+            verticales.setdefault(e.vertical, []).append(e)
+    for filas in verticales.values():
+        filas.sort(key=lambda e: e.planta)
+        for x, y in zip(filas, filas[1:]):
+            if x.id in g and y.id in g:
+                g.add_edge(x.id, y.id, vinculo="escalera")
+    return g
+
+
+def _es_circulacion(ctx: Contexto, nodo: str) -> bool:
+    e = ctx.espacios.get(nodo)
+    return e is None or e.zona == "circulacion"
+
+
+def _vinculo(ctx: Contexto, a: str, b: str):
+    ea, eb = ctx.espacios.get(a), ctx.espacios.get(b)
+    if ea is None or eb is None or ea.zona == "circulacion" or eb.zona == "circulacion":
+        return "abierto" if (ea is None and eb is None) else "puerta"
+    return ctx.vinculo(ea, eb)
+
+
+def alcanzables(g: nx.Graph, ctx: Contexto) -> set:
+    """Lo que se alcanza desde la entrada (o la circulación del piso más bajo si no hay entrada).
+
+    Se pasa libremente por la circulación y por los recintos atravesables, salvo el garaje, que nunca es
+    intermedio. Al entrar a un recinto propio solo se sigue por relaciones directa hacia recintos que no son
+    propios (suite: dormitorio -> baño -> vestier): un dormitorio nunca es de paso hacia otro (D-M5-5).
+    """
+    inicio = [i for i, e in ctx.espacios.items() if e.tipo == "entrada" and i in g]
+    if not inicio and ctx.pisos and circulacion_id(ctx.pisos[0]) in g:
+        inicio = [circulacion_id(ctx.pisos[0])]
+    estados = {(i, False) for i in inicio}        # (nodo, ya dentro de un recinto propio)
+    pila = list(estados)
+    while pila:
+        u, en_suite = pila.pop()
+        eu = ctx.espacios.get(u)
+        if eu is not None and eu.tipo == "garaje" and u not in inicio:
+            continue
+        restringido = en_suite or _propio(eu, u in inicio)
+        for v in g[u]:
+            ev = ctx.espacios.get(v)
+            if restringido and ctx.rel(u, v) != "directa":
+                continue
+            estado = (v, restringido)
+            if estado in estados:
+                continue
+            estados.add(estado)
+            if not (restringido and _propio(ev, False)):   # un propio alcanzado desde otro es final
+                pila.append(estado)
+    return {n for n, _ in estados}
+
+
+def _propio(e, es_inicio: bool) -> bool:
+    return e is not None and not es_inicio and e.paso != ATRAVESABLE and e.zona != "circulacion"
+
+
+def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict | None = None,
+                   con_conexion: bool = True) -> list[tuple[str, str]]:
+    """Fallas de la planta. `poligonos` = {piso: (x, y, ancho, largo)} en metros; `limites` = el 02
+    (`huella_max_m2`, `area_construible_m2`, `pisos_max`, `reglas_computo`). `con_conexion=False` salta la regla
+    más cara (el generador la corre solo si las demás pasan)."""
+    fallas: list[tuple[str, str]] = []
+    if limites:
+        fallas += _envolvente(planta, ctx, limites)
+    vistos: dict = {}
+    for piso, p in planta["pisos"].items():
+        for r in p["recintos"]:
+            e = ctx.espacios.get(r["id"])
+            if e is None or e.planta != piso or r["id"] in vistos:
+                fallas.append(("completa", f"{r['id']} en el piso {piso} no es un espacio del 04 en ese piso"))
+            vistos[r["id"]] = piso
+    faltan = [i for i in ctx.espacios if i not in vistos]
+    if faltan:
+        fallas.append(("completa", f"faltan {faltan}"))
+
+    huella_previa = None
+    for piso in sorted(planta["pisos"]):
+        p = planta["pisos"][piso]
+        huella = tuple(p["huella_m"])
+        pol = poligonos.get(piso)
+        if pol is None or not dentro(huella, pol):
+            fallas.append(("dentro", f"huella del piso {piso} fuera de su polígono"))
+        if huella_previa is not None and not dentro(huella, huella_previa):
+            fallas.append(("dentro", f"huella del piso {piso} fuera de la del piso de abajo"))
+        huella_previa = huella
+        ps = piezas(planta, piso)
+        for i, (a, ra) in enumerate(ps):
+            if not dentro(ra, huella) or (pol is not None and not dentro(ra, pol)):
+                fallas.append(("dentro", f"{a} fuera de la huella del piso {piso}"))
+            for b, rb in ps[i + 1:]:
+                if solape(ra, rb):
+                    fallas.append(("solape", f"{a} y {b} en el piso {piso}"))
+        for r in p["recintos"]:
+            e = ctx.espacios.get(r["id"])
+            if e is not None:
+                fallas += _reglas_recinto(ctx, e, tuple(r["rect_m"]), huella)
+    fallas += _escaleras(planta, ctx)
+    if not con_conexion:
+        return fallas
+    g = grafo_comunicacion(planta, ctx)
+    sueltos = sorted(i for i in ctx.espacios if i in g and i not in alcanzables(g, ctx))
+    if sueltos:
+        fallas.append(("conexion", f"no se alcanzan desde la entrada: {sueltos}"))
+    return fallas
+
+
+def _reglas_recinto(ctx: Contexto, e, r, huella) -> list:
+    fallas = []
+    w, h = r[2], r[3]
+    a = w * h
+    if e.zona == "circulacion":
+        return fallas            # la escalera: su forma manda (regla `escalera`), no el área del 04
+    ref = ctx.area_referencia(e)
+    if abs(a - ref) > ctx.tolerancia(ref) + EPS:
+        fallas.append(("area", f"{e.id}: {a:.2f} m² contra {ref:.2f} m²"))
+    if min(w, h) < e.lado_min_m - EPS:
+        fallas.append(("lado_min", f"{e.id}: lado {min(w, h):.2f} m contra {e.lado_min_m} m"))
+    if min(w, h) <= EPS or max(w, h) / min(w, h) > ctx.proporcion_max(e) + EPS:
+        fallas.append(("proporcion", f"{e.id}: {w:.2f} × {h:.2f} m"))
+    if ctx.exige_fachada(e) and not bordes(r, huella):
+        fallas.append(("fachada", f"{e.id} no toca el borde de la huella"))
+    return fallas
+
+
+def _escaleras(planta: dict, ctx: Contexto) -> list:
+    fallas = []
+    rects = {r["id"]: tuple(r["rect_m"]) for p in planta["pisos"].values() for r in p["recintos"]}
+    por_vertical: dict = {}
+    for e in ctx.espacios.values():
+        if e.vertical and e.id in rects:
+            por_vertical.setdefault(e.vertical, []).append(e)
+    for vertical, filas in por_vertical.items():
+        if len({tuple(round(v, 3) for v in rects[e.id]) for e in filas}) > 1:
+            fallas.append(("escalera", f"{vertical}: no está en la misma posición en todos los pisos"))
+        formas = ctx.formas(filas[0])
+        w, h = rects[filas[0].id][2], rects[filas[0].id][3]
+        if formas and not any({round(w, 3), round(h, 3)} == {round(a, 3), round(b, 3)} for a, b in formas):
+            fallas.append(("escalera", f"{vertical}: {w:.2f} × {h:.2f} m no es una forma admitida"))
+    return fallas
+
+
+def _envolvente(planta: dict, ctx: Contexto, lim: dict) -> list:
+    fallas = []
+    huellas = {p: q["huella_m"][2] * q["huella_m"][3] for p, q in planta["pisos"].items()}
+    primero = min(huellas) if huellas else None
+    if primero is not None and huellas[primero] > lim.get("huella_max_m2", float("inf")) + EPS:
+        fallas.append(("envolvente", f"huella {huellas[primero]:.1f} m² > huella_max_m2 {lim['huella_max_m2']}"))
+    garaje = 0.0
+    if not (lim.get("reglas_computo") or {}).get("parqueadero_cuenta_ic", True):
+        garaje = sum(r["rect_m"][2] * r["rect_m"][3] for q in planta["pisos"].values() for r in q["recintos"]
+                     if r["tipo"] == "garaje")
+    computable = sum(huellas.values()) - garaje
+    if computable > lim.get("area_construible_m2", float("inf")) + EPS:
+        fallas.append(("envolvente", f"construida {computable:.1f} m² > area_construible_m2 {lim['area_construible_m2']}"))
+    if len(huellas) > lim.get("pisos_max", len(huellas)):
+        fallas.append(("envolvente", f"{len(huellas)} pisos > pisos_max {lim['pisos_max']}"))
+    return fallas

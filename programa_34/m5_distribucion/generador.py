@@ -1,0 +1,457 @@
+"""Generador de plantas (diseño §4): huella, pasillo y franjas, escalera fija, zonificación y subdivisión.
+
+Trabaja en celdas de la grilla (enteros) desde la esquina mínima del polígono del piso más bajo y entrega la
+planta en metros. Es determinista: el azar sale de `random.Random(semilla)` con la semilla tomada del id de la
+variante (D-M5-11).
+"""
+from __future__ import annotations
+
+import hashlib
+import math
+import random
+from collections import Counter
+from dataclasses import dataclass
+
+from programa_34.m5_distribucion.geometria import empacar, subdividir
+from programa_34.m5_distribucion.metricas import evaluar
+from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
+from programa_34.m5_distribucion.reglas import DURAS, circulacion_id, grafo_comunicacion, validar_planta
+
+_TOL = 1e-9
+TOP_ESTADOS = 8       # estados de los que parte la búsqueda local
+HOLGURA_FRANJA = 6    # celdas que una franja puede ir adelante de la otra para recibir un recinto que cabe solo
+SATELITE_M2 = 5.0     # recintos más chicos que esto, sin fachada, van junto a su anfitrión
+
+
+@dataclass(frozen=True)
+class Combo:
+    xc: int                 # columna donde empieza el pasillo
+    franja_social: bool     # lo social en una franja de ancho completo al fondo del piso más bajo
+    escalera: tuple | None  # (lado izq|der, ancho, largo, y) en celdas
+    por_zonas: bool = False # reparto por zonas (servicio con el garaje; entrada y privado en la otra franja)
+
+
+@dataclass
+class Resultado:
+    planta: dict | None
+    intentos: int
+    validos: int
+    fallas: Counter
+    mas_cerca: tuple = ()    # (reglas duras, reglas de forma) que rompe el mejor intento, para el diagnóstico
+
+
+def semilla(texto: str) -> int:
+    return int(hashlib.sha256(texto.encode("utf-8")).hexdigest()[:8], 16)
+
+
+def _celdas(m: float, g: float) -> int:
+    return math.floor(m / g + _TOL)
+
+
+def objetivo(e, ctx: Contexto, piso_bajo: bool) -> float:
+    """Zonificación (PDF, paso 2): de 0 (vía) a 1 (fondo)."""
+    fachada = dict(ctx.fachadas).get(e.id)
+    if fachada == "via" or e.tipo in ("entrada", "garaje"):
+        return 0.0
+    if fachada == "fondo":
+        return 1.0
+    social = {"fondo": 0.85, "via": 0.15}.get(ctx.implantacion.get("social_hacia"), 0.5)
+    if e.zona == "social":
+        return social
+    if e.zona == "servicio":
+        return 0.3 if social >= 0.5 else 0.7
+    if e.zona == "privado" and piso_bajo:
+        return 0.6 if social >= 0.5 else 0.9
+    return 0.5
+
+
+def orden_inicial(items: list, ctx: Contexto, piso_bajo: bool) -> list:
+    """Bloques (anfitrión y sus satélites) en orden de la vía al fondo (el grafo guía la subdivisión).
+
+    1. Por objetivo `t`, suavizado dos veces con el baricentro de los vecinos por `directa` (lo que el 04 une a
+       una fachada no se mueve).
+    2. Cada satélite (recinto chico que no exige fachada: closet, despensa, cuarto de máquinas) va justo después
+       de su recinto anfitrión: el vecino comunicable (vínculo) más grande, primero uno atravesable. Así comparten
+       fila y el satélite se alcanza por él.
+    """
+    t = {e.id: objetivo(e, ctx, piso_bajo) for e in items}
+    fijos = {i for i, _ in ctx.fachadas}
+    pos = dict(t)
+    vecinos = {e.id: [o.id for o in items if o is not e and ctx.rel(e.id, o.id) == "directa"] for e in items}
+    for _ in range(2):
+        pos = {i: t[i] if (i in fijos or not vecinos[i]) else 0.5 * t[i] + 0.5 * sum(pos[v] for v in vecinos[i]) / len(vecinos[i])
+               for i in pos}
+    indice = {e.id: k for k, e in enumerate(items)}
+    orden = sorted(items, key=lambda e: (pos[e.id], indice[e.id]))
+    anfitrion = {}
+    for e in orden:
+        if e.area_m2 >= SATELITE_M2 or ctx.exige_fachada(e):
+            continue
+        cand = [o for o in orden if o is not e and o.area_m2 >= SATELITE_M2 and ctx.vinculo(e, o) is not None]
+        if cand:
+            anfitrion[e.id] = max(cand, key=lambda o: (o.paso == ATRAVESABLE, o.area_m2, -indice[o.id]))
+    bloques = [[e] for e in orden if e.id not in anfitrion]
+    for e in orden:
+        if e.id in anfitrion:
+            next(b for b in bloques if b[0] is anfitrion[e.id]).append(e)
+    return bloques
+
+
+def _perturbar(orden: list, rng: random.Random) -> list:
+    """De 1 a 3 intercambios entre recintos a menos de 4 puestos."""
+    orden = list(orden)
+    for _ in range(rng.randint(1, 3)):
+        if len(orden) > 1:
+            k = rng.randrange(len(orden) - 1)
+            j = min(len(orden) - 1, k + rng.randint(1, 3))
+            orden[k], orden[j] = orden[j], orden[k]
+    return orden
+
+
+class Generador:
+    def __init__(self, ctx: Contexto, poligonos: dict, limites: dict | None = None):
+        self.ctx, self.poligonos, self.limites = ctx, poligonos, limites
+        cfg = ctx.config
+        self.g = cfg.grilla_m
+        bajo = ctx.pisos[0]
+        pol = poligonos[bajo]
+        self.x0, self.y0 = pol[0], pol[1]
+        self.W = _celdas(pol[2], self.g)
+        self.c = round(cfg.ancho_pasillo_m / self.g)
+        self.hpol = {p: _celdas(poligonos[p][1] + poligonos[p][3] - self.y0, self.g) for p in ctx.pisos}
+        self.celdas = {i: ctx.area_referencia(e) / self.g ** 2 for i, e in ctx.espacios.items()}
+        self.verticales: dict = {}
+        for e in ctx.espacios.values():
+            if e.vertical:
+                self.verticales.setdefault(e.vertical, []).append(e)
+        self.items = {p: [e for e in ctx.espacios.values() if e.planta == p and not e.vertical] for p in ctx.pisos}
+        self.social = self._sociales()
+
+    # --- franja social (crítica de arquitectura, cambio 1) ---
+    def _sociales(self) -> list:
+        """Recintos sociales del piso más bajo unidos por vínculo `abierto` (el great room), si lo social va al
+        fondo."""
+        if self.ctx.implantacion.get("social_hacia", "fondo") != "fondo":
+            return []
+        cand = [e for e in self.items[self.ctx.pisos[0]] if e.zona == "social" and e.tipo != "entrada"]
+        abiertos = [e for e in cand if any(o is not e and self.ctx.vinculo(e, o) == "abierto" for o in cand)]
+        return abiertos if len(abiertos) >= 2 else []
+
+    def _profundidades(self, franja_social: bool):
+        """(largo del frente con pasillo, largo de la franja social) por piso, en celdas."""
+        ancho_franjas = self.W - self.c
+        prof = {}
+        for p in self.ctx.pisos:
+            esc = sum(self.celdas[e.id] for v in self.verticales.values() for e in v if e.planta == p)
+            sociales = self.social if (franja_social and p == self.ctx.pisos[0]) else []
+            resto = sum(self.celdas[e.id] for e in self.items[p] if e not in sociales) + esc
+            hs = math.ceil(sum(self.celdas[e.id] for e in sociales) / self.W - _TOL) if sociales else 0
+            prof[p] = (max(1, math.ceil(resto / ancho_franjas - _TOL)), hs)
+        return prof
+
+    def combos(self) -> list:
+        ancho = self.W - self.c
+        minimo = max(1, ancho // 3)
+        xcs = [x for x in range(minimo, ancho - minimo + 1)]
+        sociales = [False, True] if self.social else [False]
+        salida = []
+        for fs in sociales:
+            prof = self._profundidades(fs)
+            escaleras = self._escaleras(prof) if self.verticales else [None]
+            for xc in xcs:
+                for esc in escaleras:
+                    if esc is not None:
+                        lado, w, h, _ = esc
+                        banda = xc if lado == "izq" else ancho - xc
+                        if w > banda:
+                            continue
+                    salida.append(Combo(xc, fs, esc))
+        return [Combo(c.xc, c.franja_social, c.escalera, z) for z in (True, False) for c in salida]
+
+    def _escaleras(self, prof) -> list:
+        """Posiciones candidatas de la escalera (la del primer vertical): forma × orientación × lado × y."""
+        filas = next(iter(self.verticales.values()))
+        formas = self.ctx.formas(filas[0]) or [(1.2, 4.8)]
+        pisos = [e.planta for e in filas]
+        hmin = min(prof[p][0] for p in pisos)
+        salida = []
+        for a, b in formas:
+            for w, h in {(round(a / self.g), round(b / self.g)), (round(b / self.g), round(a / self.g))}:
+                if h > hmin:
+                    continue
+                for y in sorted({0, (hmin - h) // 2, hmin - h}):
+                    for lado in ("izq", "der"):
+                        salida.append((lado, w, h, y))
+        return sorted(salida)
+
+    # --- un intento ---
+    def ordenes(self, combo: Combo) -> dict:
+        """{piso: bloques} en el orden inicial (sin los recintos de la franja social)."""
+        salida = {}
+        for p in self.ctx.pisos:
+            sociales = self.social if (combo.franja_social and p == self.ctx.pisos[0]) else []
+            salida[p] = orden_inicial([e for e in self.items[p] if e not in sociales], self.ctx, p == self.ctx.pisos[0])
+        return salida
+
+    def perturbar(self, ordenes: dict, rng: random.Random) -> dict:
+        """Mueve bloques de un piso (los que dan a una fachada no se mueven)."""
+        p = rng.choice(self.ctx.pisos)
+        fijos = {i for i, _ in self.ctx.fachadas}
+        bloques = list(ordenes[p])
+        libres = [k for k, b in enumerate(bloques) if b[0].id not in fijos]
+        for k, b in zip(libres, _perturbar([bloques[k] for k in libres], rng)):
+            bloques[k] = b
+        return {**ordenes, p: bloques}
+
+    def construir(self, combo: Combo, ordenes: dict | None = None,
+                  rng: random.Random | None = None) -> tuple[dict | None, bool]:
+        """(planta en metros, empaque sin fallas). None si la planta ni siquiera se puede dibujar."""
+        ctx, g = self.ctx, self.g
+        ordenes = ordenes or self.ordenes(combo)
+        pisos, previo, ok = {}, None, True
+        for p in ctx.pisos:
+            r = self._piso(p, combo, ordenes[p], rng)
+            if r is None:
+                return None, False
+            rects, circ, hf, hs, ok_piso = r
+            ok = ok and ok_piso
+            if hf + hs > self.hpol[p] or (previo is not None and hf + hs > previo):
+                return None, False
+            previo = hf + hs
+            recintos = [{"id": i, "tipo": ctx.espacios[i].tipo, "rect_m": self._m(rects[i]),
+                         "area_m2": round(rects[i][2] * rects[i][3] * g * g, 2),
+                         "area_objetivo_m2": ctx.espacios[i].area_m2}
+                        for i in ctx.espacios if i in rects]
+            pisos[p] = {"huella_m": self._m((0, 0, self.W, hf + hs)), "recintos": recintos,
+                        "circulacion": {"id": circulacion_id(p),
+                                        "area_m2": round(sum(x[2] * x[3] for x in circ) * g * g, 2),
+                                        "rects_m": [self._m(x) for x in circ]}}
+        return {"pisos": pisos}, ok
+
+    def _m(self, r) -> list:
+        g = self.g
+        return [round(self.x0 + r[0] * g, 3), round(self.y0 + r[1] * g, 3), round(r[2] * g, 3), round(r[3] * g, 3)]
+
+    def _piso(self, p, combo: Combo, orden: list, rng):
+        ctx = self.ctx
+        xc, c, W = combo.xc, self.c, self.W
+        bandas = {"izq": (0, xc), "der": (xc + c, W - xc - c)}     # (x, ancho) en celdas
+        sociales = self.social if (combo.franja_social and p == ctx.pisos[0]) else []
+        por_banda = (self._por_zonas(orden, bandas) if combo.por_zonas and p == ctx.pisos[0]
+                     else self._repartir(orden, bandas, rng))
+        if por_banda is None:
+            return None
+        filas_esc = [e for v in self.verticales.values() for e in v if e.planta == p]
+        if filas_esc and combo.escalera is None:
+            return None
+        empaques = {lado: self._empacar(lado, bandas, por_banda[lado], filas_esc, combo) for lado in bandas}
+        for _ in range(4):     # equilibrar: pasar el último recinto de la franja larga a la corta si acorta la planta
+            largo, corto = sorted(bandas, key=lambda lado: -empaques[lado][2])
+            if not por_banda[largo] or empaques[largo][2] - empaques[corto][2] <= 1:
+                break
+            e = por_banda[largo][-1]
+            if bandas[corto][1] * self.g < e.lado_min_m - 1e-6:
+                break
+            nuevo_largo = self._empacar(largo, bandas, por_banda[largo][:-1], filas_esc, combo)
+            nuevo_corto = self._empacar(corto, bandas, por_banda[corto] + [e], filas_esc, combo)
+            if max(nuevo_largo[2], nuevo_corto[2]) >= empaques[largo][2]:
+                break
+            por_banda[largo], por_banda[corto] = por_banda[largo][:-1], por_banda[corto] + [e]
+            empaques[largo], empaques[corto] = nuevo_largo, nuevo_corto
+        rects, circ, largos, ok = {}, [], {}, True
+        for lado, (r, ci, largo, k) in empaques.items():
+            rects.update(r)
+            circ += ci
+            largos[lado] = largo
+            ok = ok and k
+        hf = max(largos.values())
+        for lado, (bx, bw) in bandas.items():
+            if largos[lado] < hf:      # el final de la franja corta toca el pasillo: es circulación
+                circ.append((bx, largos[lado], bw, hf - largos[lado]))
+        circ.insert(0, (xc, 0, c, hf))
+        hs = 0
+        if sociales:
+            hs = max(1, math.ceil(sum(self.celdas[e.id] for e in sociales) / W - _TOL))
+            social = [e for b in orden_inicial(sociales, ctx, True) for e in b]
+            sub = subdividir((0, hf, W, hs), [(e.id, self.celdas[e.id]) for e in social], True, self._necesita,
+                             self._cabe, self._afinidad)
+            if sub is None:
+                return None
+            rects.update(sub)
+        return rects, circ, hf, hs, ok
+
+    def _empacar(self, lado, bandas, espacios, filas_esc, combo):
+        bx, bw = bandas[lado]
+        esc = None
+        if filas_esc and combo.escalera[0] == lado:
+            _, we, he, ye = combo.escalera
+            esc = (filas_esc[0].id, ye, we, he)
+        return empacar(bx, bw, [(e.id, self.celdas[e.id]) for e in espacios], lado == "der",
+                       self._necesita, self._cabe_celdas, self._afinidad, esc, apila=self._apila)
+
+    def _apila(self, anfitrion: str, i: str) -> bool:
+        """`i` puede ir en la pila de satélites de `anfitrion`: chico, sin fachada y comunicable con él; el
+        anfitrión no exige fachada (la pila va del lado exterior)."""
+        ctx = self.ctx
+        a, e = ctx.espacios[anfitrion], ctx.espacios[i]
+        return (e.area_m2 < SATELITE_M2 and not ctx.exige_fachada(e) and not ctx.exige_fachada(a)
+                and ctx.vinculo(a, e) is not None)
+
+    def _necesita(self, i: str) -> int:
+        """Prioridad por el borde del pasillo dentro de una fila: la entrada; luego lo que no exige fachada y se
+        puede atravesar (da paso al recinto de afuera); lo que exige fachada va hacia el muro exterior."""
+        e = self.ctx.espacios[i]
+        if e.tipo == "entrada":
+            return 3
+        if self.ctx.exige_fachada(e):
+            return 0
+        return 2 if e.paso == ATRAVESABLE else 1
+
+    def _afinidad(self, fila: list, i: str) -> int:
+        """Qué tan buen compañero de fila es `i`: comunicable con alguno (vínculo) y no dos que exigen fachada."""
+        ctx = self.ctx
+        e = ctx.espacios[i]
+        vinculo = any(ctx.vinculo(ctx.espacios[j], e) is not None for j, _ in fila)
+        fachadas = ctx.exige_fachada(e) and any(ctx.exige_fachada(ctx.espacios[j]) for j, _ in fila)
+        # dos propios sin vínculo en una fila: el de afuera queda sin paso
+        encerrado = not vinculo and e.paso != ATRAVESABLE and any(ctx.espacios[j].paso != ATRAVESABLE for j, _ in fila)
+        return 4 * vinculo - 3 * fachadas - 5 * encerrado
+
+    def _cabe(self, i: str, ancho: float, largo: float) -> bool:
+        """Lado mínimo y proporción del recinto `i` con medidas en celdas (sin redondear)."""
+        e = self.ctx.espacios[i]
+        corto, lar = min(ancho, largo) * self.g, max(ancho, largo) * self.g
+        return corto >= e.lado_min_m - 1e-6 and lar <= corto * self.ctx.proporcion_max(e) + 1e-6
+
+    def _cabe_celdas(self, i: str, ancho: int, largo: int) -> bool:
+        """Las reglas `area`, `lado_min` y `proporcion` con medidas enteras en celdas."""
+        e = self.ctx.espacios[i]
+        ref = self.ctx.area_referencia(e)
+        return (abs(ancho * largo * self.g ** 2 - ref) <= self.ctx.tolerancia(ref) + 1e-6
+                and self._cabe(i, ancho, largo))
+
+    def _por_zonas(self, bloques: list, bandas: dict):
+        """Planta baja por zonas: el garaje y el servicio en la franja donde el garaje cabe mejor; la entrada y lo
+        privado en la otra; lo social (si no tiene franja propia) en la que vaya menos avanzada."""
+        def cabe_en(e, lado):
+            w = bandas[lado][1]
+            return w > 0 and w * self.g >= e.lado_min_m - 1e-6
+        garaje = next((b for b in bloques if b[0].tipo == "garaje"), None)
+        lados = list(bandas)
+        if garaje is not None:
+            servicio = max(lados, key=lambda lado: (cabe_en(garaje[0], lado), self._cabe(
+                garaje[0].id, bandas[lado][1], self.celdas[garaje[0].id] / max(bandas[lado][1], 1)), -bandas[lado][1]))
+        else:
+            servicio = max(lados, key=lambda lado: bandas[lado][1])
+        otra = next(lado for lado in lados if lado != servicio)
+        salida = {lado: [] for lado in bandas}
+        avance = {lado: 0.0 for lado in bandas}
+        for b in bloques:
+            zona = b[0].zona
+            if zona == "servicio":
+                lado = servicio
+            elif zona in ("privado", "circulacion") or b[0].tipo == "entrada":
+                lado = otra
+            else:
+                lado = min(lados, key=lambda x: avance[x])
+            if not all(cabe_en(e, lado) for e in b):
+                lado = servicio if lado == otra else otra
+                if not all(cabe_en(e, lado) for e in b):
+                    return None
+            salida[lado] += b
+            avance[lado] += sum(self.celdas[e.id] for e in b) / bandas[lado][1]
+        return salida
+
+    def _repartir(self, bloques: list, bandas: dict, rng):
+        """Cada bloque (anfitrión y satélites) a la franja menos avanzada (área / ancho), prefiriendo una donde el
+        anfitrión quepa solo a lo ancho."""
+        avance = {lado: 0.0 for lado in bandas}
+        salida = {lado: [] for lado in bandas}
+        garaje_en = None
+        lateral = self.ctx.implantacion.get("social_hacia") == "lateral"
+        for bloque in bloques:
+            e = bloque[0]
+            area = sum(self.celdas[x.id] for x in bloque)
+            posibles = [lado for lado, (_, w) in bandas.items()
+                        if w > 0 and all(w * self.g >= x.lado_min_m - 1e-6 for x in bloque)]
+            if not posibles:
+                return None
+            if lateral and e.zona == "social" and garaje_en in posibles and len(posibles) > 1:
+                posibles.remove(garaje_en)
+            solos = [lado for lado in posibles
+                     if self._cabe(e.id, bandas[lado][1], self.celdas[e.id] / bandas[lado][1])]
+            minimo = min(avance[lado] for lado in posibles)
+            # la que cabe solo, salvo que vaya demasiado adelante de la menos avanzada
+            cerca = [lado for lado in solos if avance[lado] - minimo <= HOLGURA_FRANJA]
+            candidatos = cerca or [lado for lado in posibles if avance[lado] - minimo < 1e-9]
+            lado = rng.choice(candidatos) if (rng is not None and len(candidatos) > 1) else candidatos[0]
+            if e.tipo == "garaje":
+                garaje_en = lado
+            avance[lado] += area / bandas[lado][1]
+            salida[lado] += bloque
+        return salida
+
+    # --- búsqueda ---
+    def buscar(self) -> Resultado:
+        ctx = self.ctx
+        fallas: Counter = Counter()
+        if len(self.verticales) > 1:
+            fallas["escalera"] += 1      # v1: un solo vertical
+            return Resultado(None, 0, 0, fallas)
+        combos = self.combos()
+        if not combos:
+            fallas["dentro"] += 1
+            return Resultado(None, 0, 0, fallas)
+        rng = random.Random(semilla(ctx.id))
+        mejor, validos, n = None, 0, ctx.config.intentos
+        estados = []          # (clave, i, combo, ordenes, planta): clave = (duras, forma, -puntaje), menor es mejor
+
+        def probar(i, combo, ordenes, azar):
+            nonlocal mejor, validos
+            planta, _ = self.construir(combo, ordenes, azar)
+            if planta is None:
+                fallas["reparto"] += 1
+                return None
+            f = validar_planta(planta, ctx, self.poligonos, self.limites)
+            for clave in {k for k, _ in f}:
+                fallas[clave] += 1
+            duras = sum(k in DURAS for k, _ in f)
+            puntaje = 0.0
+            if not f:
+                validos += 1
+                evaluacion, medido, ady = evaluar(planta, ctx, grafo_comunicacion(planta, ctx))
+                planta.update({"evaluacion": evaluacion, "adyacencias": ady, "medido": medido})
+                puntaje = evaluacion["puntaje"] - medido["circulacion_pct"] / 1000   # desempate: menos circulación
+                if mejor is None or puntaje > mejor[0]:
+                    mejor = (puntaje, planta)
+            return (duras, len(f) - duras, -puntaje, i), combo, ordenes, planta
+
+        # 1) cada posición de pasillo, franja social y escalera con el orden inicial
+        for i, combo in enumerate(self.combos()[:n]):
+            r = probar(i, combo, self.ordenes(combo), None)
+            if r is not None:
+                estados.append(r)
+        # 2) búsqueda local: se perturba el orden de uno de los mejores estados y se acepta si no empeora
+        i = len(estados)
+        estados.sort(key=lambda e: e[0])
+        estados = estados[:TOP_ESTADOS]
+        while i < n and estados:
+            k = rng.randrange(len(estados))
+            clave, combo, ordenes, _ = estados[k]
+            r = probar(i, combo, self.perturbar(ordenes, rng), rng)
+            i += 1
+            if r is not None and r[0][:3] <= clave[:3]:
+                estados[k] = r
+        estados.sort(key=lambda e: e[0])
+        cerca = estados[0][0][:2] if estados else ()
+        self.planta_cerca = estados[0][3] if estados else None   # solo para diagnóstico
+        return Resultado(mejor and mejor[1], n, validos, fallas, cerca)
+
+
+def _toca_pasillo(r, xc: int, c: int) -> bool:
+    return r[0] + r[2] == xc or r[0] == xc + c
+
+
+def distribuir(ctx: Contexto, poligonos: dict, limites: dict | None = None) -> Resultado:
+    """La mejor planta válida de la variante (o None) con el conteo de fallas de los intentos."""
+    return Generador(ctx, poligonos, limites).buscar()

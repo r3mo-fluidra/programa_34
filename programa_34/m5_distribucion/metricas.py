@@ -1,0 +1,87 @@
+"""Puntaje y medidas de una planta (diseño §6), sobre la planta en metros."""
+from __future__ import annotations
+
+from programa_34.comun.numeros import r1, r3
+from programa_34.m5_distribucion.geometria import EPS, area, bordes, muro, solape
+from programa_34.m5_distribucion.modelos import Contexto
+from programa_34.m5_distribucion.reglas import grafo_comunicacion, piezas
+
+
+def adyacencias(planta: dict, ctx: Contexto, g=None) -> list:
+    """[a, b, muro_m, vínculo|None] de cada par del mismo piso que comparte borde (la circulación como una pieza)."""
+    g = g if g is not None else grafo_comunicacion(planta, ctx)
+    filas = []
+    for piso in sorted(planta["pisos"]):
+        largos: dict = {}
+        ps = piezas(planta, piso)
+        for i, (a, ra) in enumerate(ps):
+            for b, rb in ps[i + 1:]:
+                m = muro(ra, rb)
+                if a != b and m > EPS:
+                    largos[(a, b)] = largos.get((a, b), 0.0) + m
+        for (a, b), m in largos.items():
+            v = g.edges[a, b]["vinculo"] if g.has_edge(a, b) else None
+            filas.append([a, b, round(m, 2), v])
+    return filas
+
+
+def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
+    """(evaluacion, medido, adyacencias)."""
+    cfg = ctx.config
+    ady = adyacencias(planta, ctx, g)
+    largo = {frozenset((a, b)): m for a, b, m, _ in ady}
+    rects = {r["id"]: tuple(r["rect_m"]) for p in planta["pisos"].values() for r in p["recintos"]}
+    huellas = {p: tuple(q["huella_m"]) for p, q in planta["pisos"].items()}
+    total = sum(area(h) for h in huellas.values())
+
+    mismo_piso = [(par, rel) for par, rel in ctx.relaciones.items()
+                  if len({ctx.espacios[i].planta for i in par if i in ctx.espacios}) == 1]
+    directas = [par for par, rel in mismo_piso if rel == "directa"]
+    negativas = [par for par, rel in mismo_piso if rel == "negativa"]
+    c_directas = (sum(largo.get(p, 0.0) >= cfg.puerta_min_m - EPS for p in directas) / len(directas)
+                  if directas else None)
+    n_neg = sum(largo.get(p, 0.0) > EPS for p in negativas)
+    c_negativas = 1 - n_neg / len(negativas) if negativas else None
+
+    circ = sum(area(tuple(x)) for q in planta["pisos"].values() for x in q["circulacion"]["rects_m"])
+    circ_pct = 100 * circ / total if total else 0.0
+    c_circ = max(0.0, min(1.0, 1 - circ_pct / cfg.circulacion_max_pct))
+
+    pesos_area = sum(area(r) for r in rects.values())
+    c_comp = sum(area(r) * min(r[2], r[3]) / max(r[2], r[3]) for r in rects.values()) / pesos_area
+
+    garaje = [rects[i] for i, e in ctx.espacios.items() if e.tipo == "garaje" and i in rects]
+    lados_garaje = set().union(*(bordes(r, huellas[ctx.espacios[i].planta]) for i, r in
+                                 ((i, rects[i]) for i, e in ctx.espacios.items() if e.tipo == "garaje" and i in rects))) \
+        if garaje else set()
+    cumplidas = []
+    for eid, fachada in ctx.fachadas:
+        if eid not in rects:
+            continue
+        b = bordes(rects[eid], huellas[ctx.espacios[eid].planta])
+        if fachada == "lateral":
+            cumplidas.append(bool(b & ({"izquierda", "derecha"} - lados_garaje)))
+        else:
+            cumplidas.append(fachada in b)
+    c_fach = sum(cumplidas) / len(cumplidas) if cumplidas else None
+
+    filas_apilar = [(a, ab) for a, ab in ctx.apilar if a in rects]
+    c_apilar = (sum(any(solape(rects[a], rects[x]) for x in ab if x in rects) for a, ab in filas_apilar)
+                / len(filas_apilar) if filas_apilar else None)
+
+    interior = sum(m for a, b, m, v in ady if v != "abierto")
+    perimetro = sum(2 * (h[2] + h[3]) for h in huellas.values())
+    muros_pct = 100 * (perimetro * cfg.muro_exterior_m + interior * cfg.muro_interior_m) / total if total else 0.0
+
+    comp = {"directas": c_directas, "negativas": c_negativas, "circulacion": c_circ, "compacidad": c_comp,
+            "fachadas": c_fach, "apilar": c_apilar}
+    usados = {k: v for k, v in comp.items() if v is not None and cfg.pesos.get(k, 0) > 0}
+    suma = sum(cfg.pesos[k] for k in usados)
+    puntaje = 100 * sum(cfg.pesos[k] * v for k, v in usados.items()) / suma if suma else 0.0
+    evaluacion = {"puntaje": r1(puntaje), "compacidad": r3(c_comp)}
+    medido = {"muros_pct": r1(muros_pct), "circulacion_pct": r1(circ_pct),
+              "relaciones_directas_cumplidas_pct": None if c_directas is None else r1(100 * c_directas),
+              "negativas_adyacentes": n_neg,
+              "fachadas_cumplidas_pct": None if c_fach is None else r1(100 * c_fach),
+              "apilados_pct": None if c_apilar is None else r1(100 * c_apilar)}
+    return evaluacion, medido, ady

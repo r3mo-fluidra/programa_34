@@ -33,6 +33,9 @@ circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anex
 - **Avance de la fase 3:** zonificación tract probada y **revertida** (sin peso de cruces no cambia ninguna planta de
   1 piso: la franja social manda lo social al fondo; con peso, no baja cruces y cuesta 1,7 de directas). Se adelanta
   el peso `cruces: 0.15` (commit propio): cruces nuevos 1 piso 4 → 2, 2 pisos 6 → 5, directas 54,4 → 53,8.
+  Tolerancia de construida 20 % pierde 4 plantas y 15 % pierde 8 (y la p1-max): queda en 25 hasta bajar la
+  circulación. Casa en L (`vacios_m`, adelantada): 17 plantas, directas 57,0, cruces 2 pisos 2 y 1 piso 1; la
+  circulación media no baja (27,5) y las plantas con construida > 15 % suben de 8 a 10.
 - **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
   meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
   que no entra se revierte sin commit y va al informe con números.

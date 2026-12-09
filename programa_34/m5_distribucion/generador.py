@@ -12,6 +12,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from programa_34.m5_distribucion.empaque import absorber, empacar
+from programa_34.m5_distribucion.geometria import area_neta, solape
 from programa_34.m5_distribucion.zonificacion import orden_inicial, perturbar, semilla
 from programa_34.m5_distribucion.metricas import evaluar
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
@@ -24,6 +25,8 @@ TOP_ESTADOS = 8       # estados de los que parte la búsqueda local
 MIN_FRANJA = 6        # celdas mínimas de una franja (3,6 m: un dormitorio de lado 3,4)
 RECORTES = (0, 2, 4)  # celdas que puede perder arriba la franja sin escalera
 ANCHOS_MENOS = 8      # la huella prueba anchos de hasta 8 celdas (4,8 m) menos que el polígono, de 2 en 2
+VACIO_LADO_MIN = 3     # celdas (1,8 m): lado mínimo de un vacío de la casa en L
+VACIO_AREA_MIN_M2 = 4.0
 HOLGURA_FRANJA = 6    # celdas que una franja puede ir adelante de la otra para recibir un recinto que cabe solo
 COMBOS_FASE1 = 150    # combinaciones de la fase 1 de la búsqueda (con 300 intentos, la mitad, como antes)
 
@@ -195,7 +198,7 @@ class Generador:
         """La planta en metros, o None si ni siquiera se puede dibujar."""
         ctx, g = self.ctx, self.g
         ordenes = ordenes or self.ordenes(combo)
-        pisos, previo = {}, None
+        pisos, previo, celdas = {}, None, {}
         for p in ctx.pisos:
             r = self._piso(p, combo, ordenes[p], rng)
             if r is None:
@@ -204,6 +207,7 @@ class Generador:
             if hf + hs > self.hpol[p] or (previo is not None and hf + hs > previo):
                 return None
             previo = hf + hs
+            vacios = self._vacios(circ, rects, (x0, x1), hf + hs)
             recintos = [{"id": i, "tipo": ctx.espacios[i].tipo, "rect_m": self._m(rects[i]),
                          "area_m2": round(rects[i][2] * rects[i][3] * g * g, 2),
                          "area_objetivo_m2": ctx.espacios[i].area_m2}
@@ -214,7 +218,37 @@ class Generador:
                                         "rects_m": [self._m(x) for x in circ]},
                         "sobrante": {"area_m2": round(sum(x[2] * x[3] for x in sobrante) * g * g, 2),
                                      "rects_m": [self._m(x) for x in sobrante]}}
+            if vacios:
+                pisos[p]["vacios_m"] = [self._m(v) for v in vacios]
+                pisos[p]["circulacion"]["rects_m"] = [self._m(x) for x in circ]
+                pisos[p]["circulacion"]["area_m2"] = round(sum(x[2] * x[3] for x in circ) * g * g, 2)
+            celdas[p] = [rects[i] for i in rects] + circ + sobrante
+        # casa en L: un vacío de abajo no puede quedar bajo el piso de arriba (sin voladizos); si queda, vuelve a ser
+        # circulación, como antes
+        for k, p in enumerate(ctx.pisos[:-1]):
+            arriba = ctx.pisos[k + 1]
+            q = pisos[p]
+            for v in list(q.get("vacios_m", [])):
+                if any(solape(self._m(c), v) for c in celdas[arriba]):
+                    q["vacios_m"].remove(v)
+                    q["circulacion"]["rects_m"].append(v)
+                    q["circulacion"]["area_m2"] = round(q["circulacion"]["area_m2"] + v[2] * v[3], 2)
+            if "vacios_m" in q and not q["vacios_m"]:
+                del q["vacios_m"]
         return {"pisos": pisos}
+
+    def _vacios(self, circ: list, rects: dict, xs: tuple, fondo: int) -> list:
+        """Casa en L (etapa 3, aprobada por el usuario): el final de franja vacío que llega a una esquina del fondo
+        de la huella (toca el borde lateral y el del fondo) deja de ser huella. Lado >= 1,8 m y área >= 4 m²; a lo
+        más uno por piso. Saca el rectángulo de `circ` y lo devuelve en la lista."""
+        g = self.g
+        for c in sorted(circ, key=lambda c: -c[2] * c[3]):
+            x, y, w, h = c
+            esquina = (x == xs[0] or x + w == xs[1]) and y + h == fondo and y > 0
+            if esquina and min(w, h) >= VACIO_LADO_MIN and w * h * g * g >= VACIO_AREA_MIN_M2 - _TOL:
+                circ.remove(c)
+                return [c]
+        return []
 
     def _m(self, r) -> list:
         g = self.g
@@ -515,7 +549,7 @@ class Generador:
                 if mejor is None or puntaje > mejor[0]:
                     mejor = (puntaje, planta)
             # mientras rompe reglas, una huella menor (menos desperdicio) acerca a la envolvente
-            huella = sum(q["huella_m"][2] * q["huella_m"][3] for q in planta["pisos"].values()) if f else 0.0
+            huella = sum(area_neta(q) for q in planta["pisos"].values()) if f else 0.0
             return (duras, len(f) - duras, round(huella, 2), -puntaje, i), combo, ordenes, planta
 
         # Búsqueda monótona (etapa 3.7). 1) Combinaciones con el orden inicial: las primeras `COMBOS_FASE1` de las

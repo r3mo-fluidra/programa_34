@@ -12,6 +12,11 @@ def area(r) -> float:
     return r[2] * r[3]
 
 
+def area_neta(piso: dict) -> float:
+    """Área de la huella de un piso menos sus vacíos (`vacios_m`, casa en L; plantas@2)."""
+    return area(piso["huella_m"]) - sum(area(v) for v in piso.get("vacios_m", []))
+
+
 def solape(a, b) -> bool:
     """Se solapan con área > 0 (tocarse por un borde no es solape)."""
     return (min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]) > EPS

@@ -122,6 +122,13 @@ vía hacia el fondo (D-M5-16: `envolvente@1` no declara el lado de la vía; la v
 en `rect_m` y `huella_m`, `ancho` es Δx y `largo` es Δy (en `formas_escalera` los números son lado corto y largo); `rect_m` va a **ejes de muro** (D-M5-2); la escalera aparece en cada piso con su id del 04
 (`escalera_1_p1`, `escalera_1_p2`) y el mismo `rect_m`. `circulacion_p<N>` solo existe en `adyacencias`.
 
+`vacios_m` (opcional, `plantas@2`; casa en L, etapa 3): lista de rectángulos de un piso que están dentro de su
+`huella_m` pero **no son huella**: ningún recinto, circulación ni sobrante los toca, y nada del piso de arriba queda
+sobre ellos (sin voladizos). La huella del piso es `huella_m` menos sus vacíos: así la miden `envolvente`,
+`construida`, `construida_exceso_pct` y `circulacion_pct`. El 5 vacía a lo más una esquina del fondo por piso (el final
+de una franja que quedó sin recintos, lado ≥ 1,8 m y área ≥ 4 m²); si el piso de arriba la cubre, vuelve a ser
+circulación.
+
 ## 4. Algoritmo v1
 
 Núcleo puro (sin I/O), entero en celdas de la grilla; a metros solo al final. Por variante:

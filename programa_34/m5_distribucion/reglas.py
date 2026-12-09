@@ -12,7 +12,7 @@ from itertools import combinations
 
 import networkx as nx
 
-from programa_34.m5_distribucion.geometria import EPS, area, bordes, dentro, muro, solape
+from programa_34.m5_distribucion.geometria import EPS, area, area_neta, bordes, dentro, muro, solape
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
 
 DURAS = frozenset({"completa", "dentro", "envolvente", "construida", "solape", "escalera", "conexion", "suite"})
@@ -248,7 +248,7 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
     if faltan:
         fallas.append(("completa", f"faltan {faltan}"))
 
-    huella_previa = None
+    huella_previa, vacios_abajo = None, []
     for piso in sorted(planta["pisos"]):
         p = planta["pisos"][piso]
         huella = tuple(p["huella_m"])
@@ -259,9 +259,16 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
             fallas.append(("dentro", f"huella del piso {piso} fuera de la del piso de abajo"))
         huella_previa = huella
         ps = piezas(planta, piso)
+        vacios = [tuple(v) for v in p.get("vacios_m", [])]
+        for v in vacios:
+            if not dentro(v, huella):
+                fallas.append(("dentro", f"vacío {v} fuera de la huella del piso {piso}"))
         for i, (a, ra) in enumerate(ps):
             if not dentro(ra, huella) or (pol is not None and not dentro(ra, pol)):
                 fallas.append(("dentro", f"{a} fuera de la huella del piso {piso}"))
+            # nada en un vacío (casa en L) ni sobre el vacío del piso de abajo (sin voladizos)
+            if any(solape(ra, v) for v in vacios + vacios_abajo):
+                fallas.append(("dentro", f"{a} en un vacío (piso {piso} o el de abajo)"))
             for b, rb in ps[i + 1:]:
                 if solape(ra, rb):
                     fallas.append(("solape", f"{a} y {b} en el piso {piso}"))
@@ -269,6 +276,7 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
             e = ctx.espacios.get(r["id"])
             if e is not None:
                 fallas += _reglas_recinto(ctx, e, tuple(r["rect_m"]), huella)
+        vacios_abajo = vacios
     fallas += _escaleras(planta, ctx)
     g = g if g is not None else grafo_comunicacion(planta, ctx)   # el generador lo arma una vez por intento
     fallas += _suite_y_descansos(ctx, g) + _descansos(planta, ctx)
@@ -320,7 +328,7 @@ def _escaleras(planta: dict, ctx: Contexto) -> list:
 
 def _envolvente(planta: dict, ctx: Contexto, lim: dict) -> list:
     fallas = []
-    huellas = {p: q["huella_m"][2] * q["huella_m"][3] for p, q in planta["pisos"].items()}
+    huellas = {p: area_neta(q) for p, q in planta["pisos"].items()}
     primero = min(huellas) if huellas else None
     if primero is not None and huellas[primero] > lim.get("huella_max_m2", float("inf")) + EPS:
         fallas.append(("envolvente", f"huella {huellas[primero]:.1f} m² > huella_max_m2 {lim['huella_max_m2']}"))

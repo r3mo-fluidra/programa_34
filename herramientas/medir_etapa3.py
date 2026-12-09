@@ -52,7 +52,8 @@ def medir(p, var):
     circ_celdas, sin_garaje, priv_extra = set(), 0.0, 0
     for piso, q in p["pisos"].items():
         hu = q["huella_m"]
-        sin_garaje += hu[2] * hu[3] - sum(r["area_m2"] for r in q["recintos"] if r["tipo"] == "garaje")
+        sin_garaje += (hu[2] * hu[3] - sum(v[2] * v[3] for v in q.get("vacios_m", []))
+                       - sum(r["area_m2"] for r in q["recintos"] if r["tipo"] == "garaje"))
         for r in q["recintos"]:
             for c in celdas(r["rect_m"], x0, y0):
                 duenio[(piso, c)] = r["id"]
@@ -168,7 +169,8 @@ def resumen(plantas: dict, var: dict) -> dict:
     p2 = [f for f in filas if f[3] == 2]
     pts = [x for f in filas for x in f[2]["puertas"]]
     ok = [x for x in pts if x is not None]
-    huella = sum(q["huella_m"][2] * q["huella_m"][3] - sum(r["area_m2"] for r in q["recintos"] if r["tipo"] == "garaje")
+    huella = sum(q["huella_m"][2] * q["huella_m"][3] - sum(v[2] * v[3] for v in q.get("vacios_m", []))
+                 - sum(r["area_m2"] for r in q["recintos"] if r["tipo"] == "garaje")
                  for f in filas for q in f[0]["pisos"].values())
     m = lambda k: mean(f[1][k] for f in filas) if filas else 0.0
     return {

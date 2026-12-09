@@ -19,7 +19,8 @@ def planta(variante_id: str, grilla_m: float, p: dict) -> dict:
         "grilla_m": grilla_m,
         "evaluacion": dict(p["evaluacion"]),
         "pisos": {piso: {"huella_m": list(q["huella_m"]), "recintos": [dict(r) for r in q["recintos"]],
-                         "circulacion": dict(q["circulacion"]), "sobrante": dict(q["sobrante"])}
+                         "circulacion": dict(q["circulacion"]), "sobrante": dict(q["sobrante"]),
+                         **({"vacios_m": [list(v) for v in q["vacios_m"]]} if q.get("vacios_m") else {})}
                   for piso, q in sorted(p["pisos"].items())},
         "adyacencias": [list(a) for a in p["adyacencias"]],
         "medido": dict(p["medido"]),

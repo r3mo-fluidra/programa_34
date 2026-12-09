@@ -263,8 +263,11 @@ def test_circulacion_sin_puerta_no_marca_recorridos_necesarios(corrida, ejemplo,
 
 
 def test_circulacion_sin_puerta_satelite_por_su_anfitrion(corrida, ejemplo):
-    """La despensa se alcanza por la cocina (planta abierta): el tramo que solo le sirve a ella sobra."""
-    assert "circulacion_p1#1" in _marcados(corrida, ejemplo, "p2-opt-v3")[2]
+    """Un satélite (aquí el closet de blancos) se alcanza por su anfitrión: el tramo que solo le sirve a él sobra."""
+    p, ctx, marcados = _marcados(corrida, ejemplo, "p2-max-v6")
+    assert "circulacion_p2#2" in marcados
+    g = grafo_comunicacion(p, ctx)
+    assert [v for v in g["circulacion_p2#2"] if "#" not in v] == ["closet_blancos_1"]
 
 
 def test_circulacion_sin_puerta_no_depende_del_orden_y_respeta_el_descanso(corrida, ejemplo):
@@ -283,3 +286,23 @@ def test_circulacion_sin_puerta_no_depende_del_orden_y_respeta_el_descanso(corri
                               for n in circulacion_sin_puerta(h, ctx))) < 1e-6, p["id"]
         escaleras = {i for i, e in ctx.espacios.items() if e.vertical}
         assert not any(v in escaleras for n in marcados for v in g[n]), p["id"]
+
+
+# --- casa en L (vacios_m, plantas@2) ---
+
+def test_nada_en_un_vacio(base):
+    """Un recinto sobre un vacío de su piso o sobre el del piso de abajo es una falla `dentro`."""
+    p, ctx, ej = base
+    r = _recinto(p, "garaje")
+    p["pisos"][1]["vacios_m"] = [list(r["rect_m"])]
+    assert any("vacío" in t for k, t in validar_planta(p, ctx, ej["poligonos"], ej["envolvente"]) if k == "dentro")
+
+
+def test_el_vacio_no_es_huella(base):
+    """La construida y el exceso se miden sin los vacíos."""
+    from programa_34.m5_distribucion.geometria import area_neta
+    p, ctx, ej = base
+    q = p["pisos"][2]
+    h = q["huella_m"]
+    q["vacios_m"] = [[h[0], h[1], 1.8, 2.4]]
+    assert abs(area_neta(q) - (h[2] * h[3] - 1.8 * 2.4)) < 1e-9

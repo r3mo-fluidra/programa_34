@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from programa_34.comun.numeros import r1, r3
-from programa_34.m5_distribucion.geometria import EPS, area, bordes, muro, solape
+from programa_34.m5_distribucion.geometria import EPS, area, area_neta, bordes, muro, solape
 from programa_34.m5_distribucion import metricas_estructura
 from programa_34.m5_distribucion.modelos import Contexto
 from programa_34.m5_distribucion.recorridos import Recorridos
@@ -38,7 +38,7 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     largo = {frozenset((a, b)): m for a, b, m, _ in ady}
     rects = {r["id"]: tuple(r["rect_m"]) for p in planta["pisos"].values() for r in p["recintos"]}
     huellas = {p: tuple(q["huella_m"]) for p, q in planta["pisos"].items()}
-    total = sum(area(h) for h in huellas.values())
+    total = sum(area_neta(q) for q in planta["pisos"].values())     # sin los vacíos (casa en L)
 
     mismo_piso = [(par, rel) for par, rel in ctx.relaciones.items()
                   if len({ctx.espacios[i].planta for i in par if i in ctx.espacios}) == 1]

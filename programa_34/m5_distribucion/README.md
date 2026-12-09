@@ -22,22 +22,24 @@ python -m pytest tests/m5_distribucion
 
 Por variante, en celdas de `grilla_m` desde la esquina del polígono del piso 1 (la vía es el lado de `y` mínima):
 
-1. **Huella:** todo el ancho de la grilla; el largo sale del empaque. El piso `k` va dentro del `k-1`.
+1. **Huella:** del ancho del polígono hasta 4,8 m menos (se prueban); el largo sale del empaque. El piso `k` va
+   dentro del `k-1`; la planta alta puede perder hasta 2,4 m en la franja sin escalera.
 2. **Pasillo longitudinal** (`ancho_pasillo_m`) que parte el piso en dos franjas; misma posición en todos los pisos.
-   Con lo social hacia el fondo se prueba además una **franja social** de ancho completo al fondo del piso 1 (el
-   pasillo llega hasta ella).
-3. **Escalera** fija en el piso 1 y copiada arriba: contra el muro exterior de una franja, con un descanso de
-   circulación hacia el pasillo; formas de `formas_escalera`.
+   Con lo social hacia el fondo o un lateral se prueba además una **franja social** de ancho completo al fondo del
+   piso 1 (el pasillo llega hasta ella).
+3. **Escalera** (U) fija en el piso 1 y copiada arriba, nunca en la fila de la vía: contra el muro exterior de una
+   franja, con su lado corto (descanso) hacia el pasillo.
 4. **Orden guiado por el grafo:** objetivo de 0 (vía) a 1 (fondo) por fachada, zona e implantación, suavizado con
-   los vecinos por `directa`; los satélites (closets, despensa, cuarto de máquinas) van con su anfitrión.
+   los vecinos por `directa`; los satélites (closets, despensa, cuarto de máquinas) van con su anfitrión
+   atravesable, la suite con su dormitorio y el baño compartido entre sus dormitorios.
 5. **Reparto en franjas:** por avance o por zonas (servicio con el garaje; entrada y privado en la otra) y
-   equilibrio de largos.
+   equilibrio de largos (moviendo bloques enteros).
 6. **Empaque en filas** (árbol de cortes de dos niveles): recinto solo, anfitrión con pila de satélites, varios
    lado a lado, o fila parcial (lo que sobra, hacia el pasillo, es circulación); las filas se estiran para cerrar
    huecos.
 7. **Búsqueda:** cada combinación (pasillo × franja social × escalera × reparto) con el orden inicial y después
    búsqueda local sobre los mejores (perturbar el orden de un piso; se acepta si no empeora reglas duras, de forma,
-   huella y puntaje). Presupuesto: `algoritmo.intentos` por variante. Determinista (semilla = sha256 del id).
+   huella y puntaje). Presupuesto: `algoritmo.intentos` por variante (300: ~20 s el ejemplo). Determinista (semilla = sha256 del id).
 
 Reglas duras y métricas: `reglas.py` (validador independiente del generador, sobre la planta en metros) y
 `metricas.py`. Una variante sin planta válida va a `sin_planta` con el conteo de fallas.
@@ -49,8 +51,10 @@ Reglas duras y métricas: `reglas.py` (validador independiente del generador, so
 | `motor.py` | `generar_plantas(datos, archivos, generado, entradas)`: núcleo sin I/O |
 | `validacion.py` | `distribucion.yaml`, variantes del 04, polígonos rectangulares y vigencia |
 | `modelos.py` | `Config`, `Espacio`, `Contexto` (vínculos, fachada, proporción, área de referencia) |
-| `geometria.py` | Rectángulos (solape, contención, muro compartido, bordes), `repartir` y `empacar` |
-| `generador.py` | Huella, pasillo, escalera, orden, reparto, empaque y búsqueda |
+| `geometria.py` | Rectángulos (solape, contención, muro compartido, bordes) |
+| `empaque.py` | `repartir` y `empacar` (filas de una franja) |
+| `zonificacion.py` | Objetivo vía–fondo, orden guiado por el grafo, satélites y suite, perturbación, semilla |
+| `generador.py` | Huella, pasillo, escalera, reparto, franja social, equilibrio y búsqueda |
 | `reglas.py` | Reglas duras y grafo de comunicación (networkx) |
 | `metricas.py` | Puntaje, `medido` y `adyacencias` |
 | `salida.py` | `plantas@1` |

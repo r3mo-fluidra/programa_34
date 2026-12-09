@@ -207,7 +207,7 @@ class Generador:
             if hf + hs > self.hpol[p] or (previo is not None and hf + hs > previo):
                 return None
             previo = hf + hs
-            vacios = self._vacios(circ, rects, (x0, x1), hf + hs)
+            vacios = self._vacios(circ, rects, (x0, x1), hf + hs, combo.xc)
             recintos = [{"id": i, "tipo": ctx.espacios[i].tipo, "rect_m": self._m(rects[i]),
                          "area_m2": round(rects[i][2] * rects[i][3] * g * g, 2),
                          "area_objetivo_m2": ctx.espacios[i].area_m2}
@@ -228,27 +228,55 @@ class Generador:
         for k, p in enumerate(ctx.pisos[:-1]):
             arriba = ctx.pisos[k + 1]
             q = pisos[p]
-            for v in list(q.get("vacios_m", [])):
-                if any(solape(self._m(c), v) for c in celdas[arriba]):
-                    q["vacios_m"].remove(v)
-                    q["circulacion"]["rects_m"].append(v)
-                    q["circulacion"]["area_m2"] = round(q["circulacion"]["area_m2"] + v[2] * v[3], 2)
-            if "vacios_m" in q and not q["vacios_m"]:
+            vacios = q.get("vacios_m", [])
+            if any(solape(self._m(c), v) for v in vacios for c in celdas[arriba]):
+                q["circulacion"]["rects_m"] += vacios       # todos: el vacío y el tramo de pasillo recortado
+                q["circulacion"]["area_m2"] = round(q["circulacion"]["area_m2"] + sum(v[2] * v[3] for v in vacios), 2)
                 del q["vacios_m"]
         return {"pisos": pisos}
 
-    def _vacios(self, circ: list, rects: dict, xs: tuple, fondo: int) -> list:
+    def _vacios(self, circ: list, rects: dict, xs: tuple, fondo: int, xc: int) -> list:
         """Casa en L (etapa 3, aprobada por el usuario): el final de franja vacío que llega a una esquina del fondo
         de la huella (toca el borde lateral y el del fondo) deja de ser huella. Lado >= 1,8 m y área >= 4 m²; a lo
-        más uno por piso. Saca el rectángulo de `circ` y lo devuelve en la lista."""
+        más uno por piso. Si el vacío da al pasillo, el pasillo se recorta (etapa 3.2, B1): su tramo final junto al
+        vacío también es vacío, desde donde ya no le sirve a nadie de la otra franja. Saca los rectángulos de `circ`
+        y los devuelve."""
         g = self.g
         for c in sorted(circ, key=lambda c: -c[2] * c[3]):
             x, y, w, h = c
             esquina = (x == xs[0] or x + w == xs[1]) and y + h == fondo and y > 0
             if esquina and min(w, h) >= VACIO_LADO_MIN and w * h * g * g >= VACIO_AREA_MIN_M2 - _TOL:
                 circ.remove(c)
-                return [c]
+                return [c] + self._recorte_pasillo(c, circ, rects, fondo, xc)
         return []
+
+    def _recorte_pasillo(self, vacio, circ: list, rects: dict, fondo: int, xc: int) -> list:
+        """El tramo del pasillo junto al vacío, desde la altura `yt` hasta el fondo, si nadie de la otra franja lo
+        necesita: todo lo que toca el pasillo conserva al menos `puerta` celdas de contacto debajo de `yt` (la
+        escalera, todo su lado). Modifica `circ`; devuelve [tramo] o []."""
+        x, y, w, _ = vacio
+        c = self.c
+        if x + w != xc and x != xc + c:
+            return []
+        pasillo = next((r for r in circ if r[0] == xc and r[1] == 0 and r[2] == c and r[3] == fondo), None)
+        if pasillo is None:
+            return []
+        puerta = math.ceil(self.ctx.config.puerta_min_m / self.g - _TOL)
+        a_la_derecha = x + w == xc                          # el vacío a la izquierda: la otra franja, a la derecha
+        verticales = {e.id for e in self.ctx.espacios.values() if e.vertical}
+        yt = y
+        piezas = [(i, r) for i, r in rects.items()] + [(None, r) for r in circ if r is not pasillo]
+        for i, (rx, ry, rw, rh) in piezas:
+            if not (rx == xc + c if a_la_derecha else rx + rw == xc):
+                continue
+            if ry + rh <= y:
+                continue                                    # toca el pasillo solo debajo del vacío
+            yt = max(yt, ry + rh if i in verticales else min(ry + rh, ry + puerta))
+        if yt >= fondo or fondo - yt < VACIO_LADO_MIN:
+            return []
+        circ.remove(pasillo)
+        circ.insert(0, (xc, 0, c, yt))
+        return [(xc, yt, c, fondo - yt)]
 
     def _m(self, r) -> list:
         g = self.g

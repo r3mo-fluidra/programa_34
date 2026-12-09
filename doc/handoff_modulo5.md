@@ -126,8 +126,9 @@ en `rect_m` y `huella_m`, `ancho` es Δx y `largo` es Δy (en `formas_escalera` 
 `huella_m` pero **no son huella**: ningún recinto, circulación ni sobrante los toca, y nada del piso de arriba queda
 sobre ellos (sin voladizos). La huella del piso es `huella_m` menos sus vacíos: así la miden `envolvente`,
 `construida`, `construida_exceso_pct` y `circulacion_pct`. El 5 vacía a lo más una esquina del fondo por piso (el final
-de una franja que quedó sin recintos, lado ≥ 1,8 m y área ≥ 4 m²); si el piso de arriba la cubre, vuelve a ser
-circulación.
+de una franja que quedó sin recintos, lado ≥ 1,8 m y área ≥ 4 m²) y, si el vacío da al pasillo, el tramo final del
+pasillo junto a él (desde donde ya no le sirve a nadie de la otra franja: cada recinto conserva una puerta de contacto,
+la escalera todo su lado); si el piso de arriba cubre algo de eso, todo vuelve a ser circulación.
 
 ## 4. Algoritmo v1
 

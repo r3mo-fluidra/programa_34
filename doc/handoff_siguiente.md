@@ -36,6 +36,7 @@ circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anex
   Tolerancia de construida 20 % pierde 4 plantas y 15 % pierde 8 (y la p1-max): queda en 25 hasta bajar la
   circulación. Casa en L (`vacios_m`, adelantada): 17 plantas, directas 57,0, cruces 2 pisos 2 y 1 piso 1; la
   circulación media no baja (27,5) y las plantas con construida > 15 % suben de 8 a 10.
+  Recorte del pasillo junto al vacío (B1): circulación 27,1, construida +13,5 %, arriostramiento 10,8 → 9,6 m.
 - **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
   meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
   que no entra se revierte sin commit y va al informe con números.

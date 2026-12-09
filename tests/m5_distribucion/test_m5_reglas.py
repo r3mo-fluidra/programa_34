@@ -262,12 +262,20 @@ def test_circulacion_sin_puerta_no_marca_recorridos_necesarios(corrida, ejemplo,
     assert tramo not in _marcados(corrida, ejemplo, pid)[2]
 
 
-def test_circulacion_sin_puerta_satelite_por_su_anfitrion(corrida, ejemplo):
-    """Un satélite (aquí el closet de blancos) se alcanza por su anfitrión: el tramo que solo le sirve a él sobra."""
-    p, ctx, marcados = _marcados(corrida, ejemplo, "p2-max-v6")
-    assert "circulacion_p2#2" in marcados
-    g = grafo_comunicacion(p, ctx)
-    assert [v for v in g["circulacion_p2#2"] if "#" not in v] == ["closet_blancos_1"]
+@pytest.mark.parametrize("area, sobra", [(1.44, True), (4.0, False)])
+def test_circulacion_sin_puerta_satelite_por_su_anfitrion(ejemplo, area, sobra):
+    """Un satélite (< 3 m², aquí la despensa) se alcanza por su anfitrión (la cocina): el tramo que solo le sirve a él
+    sobra. Si no es satélite, llegar por la cocina es atravesarla y el tramo se queda."""
+    cocina = E("cocina_1", "cocina", "social", 9.0, 1, None, 2.4, "atravesable", ("cocina",))
+    despensa = E("despensa_1", "despensa", "servicio", area, 1, None, 0.9, "propio", ("despensa",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, cocina, despensa], {frozenset(("cocina_1", "despensa_1")): "directa"})
+    planta = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), ("cocina_1", "cocina", [1.2, 3.0, 3.0, 3.0]),
+                      ("despensa_1", "despensa", [3.0, 6.0, 1.2, 1.2])],
+                     [[0.0, 0.0, 1.2, 12.0],           # #0 pasillo
+                      [1.2, 7.2, 3.0, 1.2]])           # #1 solo da a la despensa (y al pasillo)
+    g = grafo_comunicacion(planta, ctx)
+    assert [v for v in g["circulacion_p1#1"] if "#" not in v] == ["despensa_1"]
+    assert ("circulacion_p1#1" in circulacion_sin_puerta(g, ctx)) == sobra
 
 
 def test_circulacion_sin_puerta_no_depende_del_orden_y_respeta_el_descanso(corrida, ejemplo):

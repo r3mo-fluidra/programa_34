@@ -229,7 +229,8 @@ class Generador:
             x, w = bandas[otra]
             bandas[otra] = (x + combo.recorte, w - combo.recorte) if otra == "izq" else (x, w - combo.recorte)
         sociales = self.social if (combo.franja_social and p == ctx.pisos[0]) else []
-        por_banda = (self._por_zonas(orden, bandas) if combo.por_zonas and p == ctx.pisos[0]
+        por_banda = (self._por_zonas(orden, bandas, combo.escalera and combo.escalera[0])
+                     if combo.por_zonas and p == ctx.pisos[0]
                      else self._repartir(orden, bandas, rng))
         if por_banda is None:
             return None
@@ -251,8 +252,12 @@ class Generador:
                 pasa = sorted(por_banda[corto] + b, key=lambda x: posicion[x.id])
                 nl = self._empacar(largo, bandas, queda, filas_esc, combo)
                 nc = self._empacar(corto, bandas, pasa, filas_esc, combo)
-                if max(nl[2], nc[2]) < empaques[largo][2] and (mejor is None or max(nl[2], nc[2]) < mejor[0]):
-                    mejor = (max(nl[2], nc[2]), queda, pasa, nl, nc)
+                # cada relación directa que el movimiento corta (mudroom lejos del garaje) cuesta 2 celdas de largo
+                cortes = sum(ctx.rel(x.id, y.id) == "directa" for x in b for y in queda)
+                costo = max(nl[2], nc[2]) + 2 * cortes
+                if max(nl[2], nc[2]) < empaques[largo][2] and costo < empaques[largo][2] and (
+                        mejor is None or costo < mejor[0]):
+                    mejor = (costo, queda, pasa, nl, nc)
             if mejor is None:
                 break
             _, por_banda[largo], por_banda[corto], empaques[largo], empaques[corto] = mejor
@@ -382,9 +387,10 @@ class Generador:
         return (abs(ancho * largo * self.g ** 2 - ref) <= self.ctx.tolerancia(ref) + 1e-6
                 and self._cabe(i, ancho, largo))
 
-    def _por_zonas(self, bloques: list, bandas: dict):
-        """Planta baja por zonas: el garaje y el servicio en la franja donde el garaje cabe mejor; la entrada y lo
-        privado en la otra; lo social (si no tiene franja propia) en la que vaya menos avanzada."""
+    def _por_zonas(self, bloques: list, bandas: dict, lado_escalera=None):
+        """Planta baja por zonas: el garaje y el servicio en la franja donde el garaje cabe mejor (y, si se puede,
+        sin la escalera: que no corte garaje -> mudroom); la entrada y lo privado en la otra; lo social (si no tiene
+        franja propia) en la que vaya menos avanzada."""
         def cabe_en(e, lado):
             w = bandas[lado][1]
             return w > 0 and w * self.g >= e.lado_min_m - 1e-6
@@ -392,7 +398,8 @@ class Generador:
         lados = list(bandas)
         if garaje is not None:
             servicio = max(lados, key=lambda lado: (cabe_en(garaje[0], lado), self._cabe(
-                garaje[0].id, bandas[lado][1], self.celdas[garaje[0].id] / max(bandas[lado][1], 1)), -bandas[lado][1]))
+                garaje[0].id, bandas[lado][1], self.celdas[garaje[0].id] / max(bandas[lado][1], 1)),
+                lado != lado_escalera, -bandas[lado][1]))
         else:
             servicio = max(lados, key=lambda lado: bandas[lado][1])
         otra = next(lado for lado in lados if lado != servicio)
@@ -435,7 +442,11 @@ class Generador:
             # la franja de un vecino por directa ya ubicado (suite, baño compartido), si no va muy adelante
             vecina = [lado for lado in posibles if any(self.ctx.rel(e.id, x.id) == "directa" for x in salida[lado])]
             minimo = min(avance[lado] for lado in posibles)
-            cerca_vecina = [lado for lado in vecina if avance[lado] - minimo <= HOLGURA_FRANJA]
+            # el servicio sigue siempre a su vecino directo (mudroom detrás del garaje, aunque el garaje sea largo)
+            acceso = [lado for lado in posibles if any(self.ctx.rel(e.id, x.id) == "directa"
+                                                       and (x.id, "via") in self.ctx.fachadas for x in salida[lado])]
+            cerca_vecina = acceso or [lado for lado in vecina
+                                      if avance[lado] - minimo <= HOLGURA_FRANJA or e.zona == "servicio"]
             if len(cerca_vecina) == 1:
                 posibles = cerca_vecina
             solos = [lado for lado in posibles

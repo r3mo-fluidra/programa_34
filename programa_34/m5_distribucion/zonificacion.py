@@ -63,7 +63,7 @@ def orden_inicial(items: list, ctx: Contexto, piso_bajo: bool) -> list:
                     and o.paso == ATRAVESABLE and o.tipo != "garaje"]
         if cand:
             anfitrion[e.id] = max(cand, key=lambda o: (o.paso == ATRAVESABLE, o.area_m2, -indice[o.id]))
-    orden = _entre_sus_vecinos(orden, ctx, fijos)
+    orden = _detras_del_acceso(_entre_sus_vecinos(orden, ctx, fijos), ctx)
     bloques = [[e] for e in orden if e.id not in anfitrion]
     for e in orden:
         if e.id in anfitrion:
@@ -101,10 +101,13 @@ def _entre_sus_vecinos(orden: list, ctx: Contexto, fijos: set) -> list:
 
 
 def _detras_del_acceso(orden: list, ctx: Contexto) -> list:
-    """El servicio unido por directa al garaje (el mudroom) va justo detrás de él: garaje -> mudroom -> cocina."""
+    """Lo unido por directa a un acceso que el 04 pone en la vía (garaje, entrada) va justo detrás de él:
+    garaje -> mudroom, entrada -> sala."""
     orden = list(orden)
-    for g in [e for e in orden if e.tipo == "garaje"]:
-        detras = [e for e in orden if e.zona == "servicio" and e is not g and ctx.rel(g.id, e.id) == "directa"]
+    accesos = [e for e in orden if (e.id, "via") in ctx.fachadas]
+    fijos = {i for i, _ in ctx.fachadas}
+    for g in accesos:
+        detras = [e for e in orden if e is not g and e.id not in fijos and ctx.rel(g.id, e.id) == "directa"]
         for e in reversed(detras):
             orden.remove(e)
             orden.insert(orden.index(g) + 1, e)

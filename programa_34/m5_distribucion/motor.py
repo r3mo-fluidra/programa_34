@@ -7,6 +7,8 @@ from programa_34.m5_distribucion.modelos import con_catalogo, config_desde_dict,
 from programa_34.m5_distribucion.reglas import CLAVES
 from programa_34.m5_distribucion.validacion import validar_entradas
 
+AVISO_EXCESO_PCT = 15   # criterio: más que esto sobre el 04 es circulación que encarece la casa
+
 
 def generar_plantas(datos: dict, archivos: dict, generado: str, entradas: dict,
                     aceptar_desactualizado: bool = False) -> dict:
@@ -29,4 +31,8 @@ def generar_plantas(datos: dict, archivos: dict, generado: str, entradas: dict,
             sin_planta.append(fila)
     if not filas:
         advertencias.append("ninguna variante tiene una planta que cumpla las reglas (ver sin_planta)")
+    grandes = [f["id"] for f in filas if (f["medido"].get("construida_exceso_pct") or 0) > AVISO_EXCESO_PCT]
+    if grandes:
+        advertencias.append(f"{len(grandes)} plantas construyen más de {AVISO_EXCESO_PCT} % sobre la construida del "
+                            f"04 (medido.construida_exceso_pct): {', '.join(grandes)}")
     return salida.construir(datos["variantes"].get("perfil"), filas, sin_planta, generado, entradas, advertencias)

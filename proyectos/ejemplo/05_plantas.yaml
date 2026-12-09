@@ -11,7 +11,7 @@ meta:
     distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: 1f1e6ccc40c3}
 perfil: california
 resumen: {variantes: 30, plantas: 16, sin_planta: 14}
-advertencias: []
+advertencias: ['9 plantas construyen más de 15 % sobre la construida del 04 (medido.construida_exceso_pct): familia_tipo-p2-opt-v4-d1, familia_tipo-p2-opt-v5-d1, familia_tipo-p2-opt-v6-d1, familia_tipo-p2-min-v1-d1, familia_tipo-p2-min-v2-d1, familia_tipo-p2-min-v3-d1, familia_tipo-p1-min-v3-d1, familia_tipo-p1-min-v5-d1, familia_tipo-p1-min-v6-d1']
 plantas:
 - id: familia_tipo-p2-max-v1-d1
   variante: familia_tipo-p2-max-v1

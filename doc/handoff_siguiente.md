@@ -35,9 +35,48 @@ Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos 
    sin xfail. **Regla de retiro:** bajar la reserva a 0 cuando `circulacion_pct` de 1 piso llegue a 13,7 % o el 5
    recorte el pasillo (D-M5-14). Pendiente opcional (crítico de arquitectura): que el 03 marque p1-max como
    «colapsado en opt» en vez de emitir un gemelo; no se hizo (amplía el alcance).
-3. **Ronda de calidad del 5** (abajo), críticos con meta 8, probar construida a 15 % y unir el PR. Incluye: partir
-   la suite fusionada por dentro (vestier contra el dormitorio, baño al fondo con `puerta`) y dar el sobrante primero
-   al vestier (hasta el máximo del catálogo).
+3. **Etapa 3: ronda de calidad del 5. Plan aprobado el 2026-12-09** (tras críticos: arquitectura 6,5, código 6;
+   con tres criterios nuevos del usuario). Un commit por paso con tabla de medidas antes/después; si un paso empeora
+   una meta, mostrarlo antes de dejarlo entrar.
+   - **3.0** Refactor de `generador._piso` por tareas (equilibrar, estirar franjas, pasillo) con salida idéntica;
+     medición fuera del repo (scratch) con línea base, incluidas `cruces`, `puertas_privadas_m` y
+     `circulacion_privada_pct`.
+   - **3.1** Franjas a medida: ancho según el contenido, final de franja sin relleno (hoy 6,6 % de la huella sin
+     garaje), escalera pegada al pasillo (el pasillo hace de descanso).
+   - **3.2** Recorte del pasillo, decidido antes de estirar las franjas; llega al menos al descanso; no se recorta si
+     une la franja social. **Criterio 2 del usuario:** en lo privado la circulación llega solo hasta la entrada de los
+     dormitorios; lo sobrante lo absorbe el dormitorio como **anexo** (campo aditivo `anexos` en `plantas@1`: `closet`
+     con 0,6 m de fondo, `vestibulo` con ≥ 0,9 m; tope 3 m² o 25 % del dormitorio; `area` y `lado_min` solo sobre el
+     rectángulo principal; cuenta en la construida, no en la circulación). Aprobado.
+   - **Control:** circulación ≤ 20 % por componente; si los huecos siguen > 6 %, proponer reabrir D-M5-1.
+   - **3.3** Zonificación tract: sala formal hacia la vía por defecto (aprobado), franja social obligatoria con cocina
+     y familiar, bloque garaje + mudroom (+ lavandería–mudroom), ala privada sin paso de visitas ni de servicio.
+     **Criterio 3 del usuario (sin circulaciones cruzadas):** pasillo partido en tramos por puerta; caminos visitas
+     (entrada → sala), servicio (garaje → cocina) y familia (dormitorios → cocina/estar); cruce = un recorrido pisa un
+     tramo que da a otra zona; métrica `cruces` + puntaje; regla dura solo para el recorrido de servicio. Ya hay cruces
+     en `p1-min-v5`, `p1-min-v6` y (leve) `p2-opt-v5`. Después, `obligatorio: true` en `vinculos` solo para los pares
+     que ya cumplen en todas las plantas (garaje–mudroom, cocina–familiar, cocina–comedor, cocina–despensa).
+   - **3.4** **Criterio 1 del usuario:** bloque dorm–baño–dorm en la misma franja; métrica `puertas_privadas_m`
+     (distancia máxima entre los tramos de muro con la circulación: 1 con ≤ 1,2 m, 0 con ≥ 3 m); el baño compartido
+     cuenta como cumplido si abre a la misma circulación a ≤ 3 m (aprobado). Puntaje, no regla dura.
+   - **3.5** Suite: campo aditivo `partes` en el recinto fusionado (vestier contra el dormitorio, baño al fondo con
+     puerta), validado como aviso; vestier de paso ≥ 1,8 m de ancho; sobrante primero al vestier.
+   - **3.6** `tolerancia_construida_pct` 15 si no se pierden plantas (D-M5-20).
+   - **3.7** Búsqueda monótona (al menos la fase 1; hoy con más intentos baja el puntaje), commit aparte.
+   - **3.8** Barrido de la reserva del 03 (0–4 %), críticos (meta 8), cierre; recordar el mobiliario.
+   - **Metas:** circulación 16–20 % (12 % no es alcanzable con D-M5-1; aprobado), directas ≥ 70 %, construida ≤ +15 %,
+     `cruces` 0 en 2 pisos y ≤ 1 en 1 piso, no perder ninguna de las 16 plantas, cobertura ≥ 20 de 30, p1-max ≥ 2,
+     tiempo ≤ 1,5 × línea base (4,3 s en esta Mac).
+   - **Línea base (3.0, commit del refactor; medir con `python -I herramientas/medir_etapa3.py
+     proyectos/ejemplo/05_plantas.yaml proyectos/ejemplo/04_variantes.yaml --detalle`):** 16 plantas de 30
+     (p1-max 1), puntaje medio 48,9; circulación 28,2 % (pasillo 11,2, de ello cola recortable 2,6; huecos y
+     final de franja 16,4; sobrante 0,8); directas 54,4 %; construida +15,1 % (9 plantas > 15 %); **cruces:** 2 pisos
+     18 en 6 de 12 plantas (todos del recorrido familia que atraviesa la sala formal: revisar en 3.3 si un estar
+     abierto al comedor cuenta), 1 piso 8 en 4 de 4 (visitas y servicio cruzan lo privado; máximo 3 por planta);
+     **puertas_privadas_m** media 5,5 m en 13 baños, 3 sin circulación común; **circulación privada extra** 7,9 %;
+     tiempo 4,5 s (300 intentos, esta Mac).
+   - **Fuera de esta etapa:** la U mide 8,64 m² contra 5,5 del catálogo (~2,5 puntos de construida en 2 pisos);
+     se arregla en el catálogo (congelado).
 4. **Después de unir el PR #1 (recordárselo al usuario): composiciones de mobiliario.** Propuesta anotada el
    2026-12-09, sin diseño aún. Por tipo y nivel (min, opt, max), una composición de muebles con holguras, por ejemplo
    `dorm_principal`: queen + 2 mesas (min), king + cómoda (opt), + zona de estar (max); `bano_principal`: inodoro,

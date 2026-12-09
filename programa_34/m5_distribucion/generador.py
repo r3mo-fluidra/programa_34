@@ -221,14 +221,9 @@ class Generador:
         return [round(self.x0 + r[0] * g, 3), round(self.y0 + r[1] * g, 3), round(r[2] * g, 3), round(r[3] * g, 3)]
 
     def _piso(self, p, combo: Combo, orden: list, rng):
+        """Un piso: franjas, reparto, empaque, equilibrio, franjas estiradas, pasillo y franja social."""
         ctx = self.ctx
-        xc, c, W = combo.xc, self.c, combo.ancho
-        bandas = {"izq": (0, xc), "der": (xc + c, W - xc - c)}     # (x, ancho) en celdas
-        if combo.recorte and p != ctx.pisos[0] and combo.escalera is not None:   # planta alta más angosta
-            otra = "der" if combo.escalera[0] == "izq" else "izq"
-            x, w = bandas[otra]
-            bandas[otra] = (x + combo.recorte, w - combo.recorte) if otra == "izq" else (x, w - combo.recorte)
-        sociales = self.social if (combo.franja_social and p == ctx.pisos[0]) else []
+        bandas = self._bandas(p, combo)
         por_banda = (self._por_zonas(orden, bandas, combo.escalera and combo.escalera[0])
                      if combo.por_zonas and p == ctx.pisos[0]
                      else self._repartir(orden, bandas, rng))
@@ -238,9 +233,41 @@ class Generador:
         if filas_esc and combo.escalera is None:
             return None
         empaques = {lado: self._empacar(lado, bandas, por_banda[lado], filas_esc, combo) for lado in bandas}
+        self._equilibrar(orden, bandas, por_banda, empaques, filas_esc, combo)
+        rects, circ, hf = self._estirar_franjas(bandas, por_banda, empaques, filas_esc, combo)
+        circ.insert(0, self._pasillo(combo, hf))
+        hs = 0
+        if combo.franja_social and p == ctx.pisos[0] and self.social:
+            r = self._franja_social(self.social, hf, combo.ancho)
+            if r is None:
+                return None
+            sub, circ_social, hs = r
+            rects.update(sub)
+            circ += circ_social
+        x0 = min(x for x, _ in bandas.values())
+        x1 = max(x + w for x, w in bandas.values())
+        circ, sobrante = self._absorber(rects, circ)
+        return rects, circ, sobrante, hf, hs, (x0, x1)
+
+    def _bandas(self, p, combo: Combo) -> dict:
+        """{lado: (x, ancho)} en celdas de las dos franjas a los lados del pasillo; en planta alta, la franja sin
+        escalera puede perder `combo.recorte` celdas por su lado exterior."""
+        xc, c, W = combo.xc, self.c, combo.ancho
+        bandas = {"izq": (0, xc), "der": (xc + c, W - xc - c)}
+        if combo.recorte and p != self.ctx.pisos[0] and combo.escalera is not None:
+            otra = "der" if combo.escalera[0] == "izq" else "izq"
+            x, w = bandas[otra]
+            bandas[otra] = (x + combo.recorte, w - combo.recorte) if otra == "izq" else (x, w - combo.recorte)
+        return bandas
+
+    def _equilibrar(self, orden: list, bandas: dict, por_banda: dict, empaques: dict, filas_esc: list,
+                    combo: Combo) -> None:
+        """Pasa uno de los últimos bloques de la franja larga a la corta (hasta 4 veces) si acorta el piso.
+        Modifica `por_banda` y `empaques`. Cada relación directa que el movimiento corta cuesta 2 celdas."""
+        ctx = self.ctx
         posicion = {e.id: k for k, e in enumerate(x for b in orden for x in b)}
         bloque = {b[0].id: b for b in orden}     # el anfitrión se mueve con sus satélites (y la suite)
-        for _ in range(4):     # equilibrar: pasar uno de los últimos bloques de la franja larga a la corta
+        for _ in range(4):
             largo, corto = sorted(bandas, key=lambda lado: -empaques[lado][2])
             if not por_banda[largo] or empaques[largo][2] - empaques[corto][2] <= 1:
                 break
@@ -261,6 +288,11 @@ class Generador:
             if mejor is None:
                 break
             _, por_banda[largo], por_banda[corto], empaques[largo], empaques[corto] = mejor
+
+    def _estirar_franjas(self, bandas: dict, por_banda: dict, empaques: dict, filas_esc: list,
+                         combo: Combo) -> tuple[dict, list, int]:
+        """(rects, circulación, hf): la franja corta se vuelve a empacar estirada hasta el largo `hf` de la larga;
+        lo que no se cierra al fondo queda como circulación."""
         rects, circ, largos = {}, [], {}
         for lado, (r, ci, largo, _) in empaques.items():
             rects.update(r)
@@ -268,25 +300,17 @@ class Generador:
             largos[lado] = largo
         hf = max(largos.values())
         for lado, (bx, bw) in bandas.items():
-            if largos[lado] < hf:      # la franja corta se estira hasta hf; lo que no se cierra es circulación
+            if largos[lado] < hf:
                 r, ci, largo, _ = self._empacar(lado, bandas, por_banda[lado], filas_esc, combo, hf)
                 rects.update(r)
                 circ = [c for c in circ if not (bx <= c[0] < bx + bw)] + ci
                 if largo < hf:
                     circ.append((bx, largo, bw, hf - largo))
-        circ.insert(0, (xc, 0, c, hf))
-        hs = 0
-        if sociales:
-            r = self._franja_social(sociales, hf, W)
-            if r is None:
-                return None
-            sub, circ_social, hs = r
-            rects.update(sub)
-            circ += circ_social
-        x0 = min(x for x, _ in bandas.values())
-        x1 = max(x + w for x, w in bandas.values())
-        circ, sobrante = self._absorber(rects, circ)
-        return rects, circ, sobrante, hf, hs, (x0, x1)
+        return rects, circ, hf
+
+    def _pasillo(self, combo: Combo, hf: int) -> tuple:
+        """El pasillo longitudinal: de la vía al fondo de las franjas (D-M5-14: recortarlo es la etapa 3.2)."""
+        return (combo.xc, 0, self.c, hf)
 
     def _absorber(self, rects: dict, circ: list):
         """Lo más angosto que `ancho_circulacion_m` no es circulación: ver `empaque.absorber`. La escalera y los

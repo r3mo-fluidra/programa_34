@@ -408,3 +408,29 @@ Aplicado después de la segunda ronda (commits `be3294a` y `6a23e40`):
 No aplicado (pendiente): pasillos dobles (bolsillos de circulación junto al pasillo), `obligatorio: true` en
 `vinculos` (garaje–mudroom, cocina–comedor como regla), precalcular `_afinidad` y `exige_fachada` en el `Contexto`
 (~10 % del tiempo), prueba de que más intentos no bajan el puntaje, `generador.py` aún grande (`_piso` ~75 líneas).
+
+## 14. Tercera ronda (commit `c22f9c6`) y lo último aplicado
+
+**Notas: arquitectura 6/10, código 7/10.**
+
+- **Arquitectura (6):** acierta el descanso (lado corto cubierto entero), la entrada–escalera y la escalera por
+  `vertical`. Lo que sigue pesando:
+  - la casa sale 15–25 % más grande que la construida del 04 y el excedente es pasillo (circulación 28 % de media);
+  - el núcleo social se parte cuando no hay franja social;
+  - `apilar` y la fachada del dormitorio principal se cumplen poco;
+  - la tolerancia absoluta de 0,72 m² deja recintos chicos a −20 % o +44 % (la D-M5-6, por aprobar).
+  Para 8 pide: construida ≤ 04 + 10 %, directas obligatorias (cocina–comedor–familiar, garaje–mudroom, despensa–cocina,
+  con 2,4 m de contacto si el vínculo es `abierto`), penalizar más `apilar` y `fachadas`, y planta para 24 de 30
+  variantes.
+- **Código (7):** pide pruebas de `_absorber`, absorción por tramos, fondo mínimo del descanso, bajar de 10 s y
+  documentar la monotonía de la búsqueda.
+
+Aplicado después (commits `8c68647` y `1acb84c`):
+- advertencia en `advertencias` cuando una planta construye más de 15 % sobre el 04 (hoy 9 de 16);
+- `empaque.absorber`: el sobrante se parte en los tramos que comparte entero cada vecino y cada tramo se suma a ese
+  vecino si cabe; la escalera y los húmedos de `apilar` no crecen; con prueba;
+- el descanso que hace un recinto (la entrada) necesita fondo ≥ 0,91 m; la recta queda como `shortcut:` (no se admite
+  en la v1);
+- memoria de franjas, de `_afinidad` y de `exige_fachada`: el ejemplo pasa de ~22 s a **14,5 s** con 300 intentos
+  (150 intentos dan 10,7 s pero 13 plantas en vez de 16; se dejó 300);
+- la monotonía en el presupuesto cubre solo la fase 1 de la búsqueda (documentado en el código).

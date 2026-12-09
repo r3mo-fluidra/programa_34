@@ -7,7 +7,7 @@ Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos 
 **Módulo 5 (Distribución) v1 en la rama `m5-distribucion`** (desde `meta-v1`), con PR hacia `meta-v1` sin unir.
 Diseño y decisiones en **`doc/handoff_modulo5.md`** (D-M5-1 a 23, **todas pendientes de aprobación**). El ejemplo
 da **16 plantas válidas de 30 variantes**, con al menos una en 4 de los 5 programas (p2-max, p2-opt, p2-min y p1-min);
-**p1-max no tiene ninguna**. Pruebas: **446 pasan y 1 es xfail** (p1-max), en ~1,7 min. Las 398 previas no cambian.
+**p1-max no tiene ninguna**. Pruebas: **448 pasan y 1 es xfail** (p1-max), en ~1,5 min. Las 398 previas no cambian.
 Tampoco cambian el 03, el 04 ni `catalogo_espacios.yaml`.
 
 Notas de los críticos (meta ≥ 8, **no alcanzada**):
@@ -17,9 +17,11 @@ Notas de los críticos (meta ≥ 8, **no alcanzada**):
 | 1 | diseño | 7 | 7 |
 | 2 | v1 (`146e1f8`) | 5 | 6 |
 | 3 | v1 corregida (`e996f7d`) | 6 | 7 |
-| 4 | v1 final (`c22f9c6`) | NOTA_ARQ | NOTA_COD |
+| 4 | v1 tras la 2.ª corrección (`c22f9c6`) | 6 | 7 |
+| 5 | v1 final (`1acb84c`), solo código | — | NOTA_COD |
 
 **Por qué no llega a 8:**
+- **La casa sale 15–25 % más grande que la construida del 04** en 9 de 16 plantas (queda en `advertencias`).
 - **Circulación media del 28 %** sobre la huella sin garaje (la meta de criterio es 12–18 %). Las causas son el
   pasillo de punta a punta (~11 %) y los huecos de las filas parciales: un dormitorio en una franja demasiado ancha
   deja un hueco al lado del pasillo.
@@ -76,7 +78,7 @@ D-M5-1 a 23. Las que más pesan:
 2. **Directas:** `obligatorio: true` en `vinculos` (garaje–mudroom, cocina–comedor) y el baño compartido entre sus
    dos dormitorios.
 3. **p1-max:** decidir aguas arriba (margen de circulación en el 03 para 1 piso) o permitir pasillo transversal.
-4. **Rendimiento:** precalcular `_afinidad` y `exige_fachada` (~10 %). `generador._piso` sigue grande.
+4. **Rendimiento:** 14,5 s el ejemplo (meta del crítico: 10 s). `grafo_comunicacion` se rehace en cada intento; `generador._piso` sigue grande.
 5. Prueba de que más intentos no bajan el puntaje.
 6. **Fuera de alcance de la v1:**
    - `01_sitio.yaml` y plataformas;
@@ -90,8 +92,8 @@ D-M5-1 a 23. Las que más pesan:
 ```bash
 git switch m5-distribucion
 source .venv/bin/activate
-python -m pytest -q tests/m5_distribucion          # 47 pruebas (1 xfail: p1-max), ~1,5 min
-python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # ~20 s, 16 plantas
+python -m pytest -q tests/m5_distribucion          # 51 pruebas (1 xfail: p1-max), ~1 min
+python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # ~15 s, 16 plantas
 git diff --exit-code proyectos/ejemplo/05_plantas.yaml   # sale igual byte a byte
 ```
 

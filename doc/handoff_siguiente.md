@@ -2,6 +2,37 @@
 
 Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos de la tabla final.
 
+## Próximo chat: por dónde seguir (escrito el 2026-12-09)
+
+**Dónde está todo:**
+- `meta-v1` (en GitHub): m4 v3, la revisión del plan del catálogo, el README con los "Cambios al plan general" y
+  **E1a hecha** (`revisar_catalogo()` con 5 avisos y `python -m programa_34.comun.catalogo_cli revisar <perfil>`;
+  único aviso de California: `closet_blancos` sin acceso a un atravesable).
+- `m5-distribucion` (en GitHub, **PR #1** hacia `meta-v1`, sin unir): el módulo 5 v1. Lo hizo una tarea en la nube la
+  noche del 2026-12-08 ([tarea](https://claude.ai/code/routines/trig_014D65vN5D9YP3NMvywdwr9X), ya corrió). Esa
+  sesión sigue suscrita al PR: un comentario en el PR la despierta.
+- Nada sin push. No hay CI en el repo. `gh` no está instalado en esta Mac.
+
+**Primero, preguntar al usuario qué hacer con el PR #1.** Las decisiones abiertas son:
+1. **Aprobar o cambiar las D-M5-1 a 23** (`doc/handoff_modulo5.md` §7, §9 bis, §12). Pesan más: D-M5-1 (pasillo
+   longitudinal y dos franjas), D-M5-20 (construida +25 % o +15 %), D-M5-22 (solo escalera en U), D-M5-21
+   (`fachada_04`) y D-M5-23 (`en_suite`). Ojo: `en_suite` y `fachada_04` no estaban en la opción A aprobada.
+2. **p1-max sin planta:** margen de circulación en el 03 para 1 piso, o pasillo transversal en el 5.
+3. **Unir el PR a `meta-v1`** o pedir otra ronda antes (los críticos quedaron en arquitectura 6 y código 7,5;
+   meta 8).
+
+**Caminos después (elige el usuario):**
+1. **Subir la calidad del módulo 5** (pendientes abajo, por impacto): circulación del 28 % → 12–18 %, directas del
+   56 % → 70 % (`obligatorio` en `vinculos`), menos de 10 s.
+2. **Mejorar las casas del 04 (D20–D22), aún sin empezar.** Hoy son propuestas de una línea. Hay que diseñarlas
+   primero (en `programa_34/m4_variantes/evaluacion.py`: `afinidad`, `privacidad`, `equilibrio`; selección en
+   `seleccion.py`) y mostrar el diseño antes de programar:
+   - **D20:** en 1 piso el puntaje empata (la v2 iguala a la v1): afinidad por pasos y desempate de la v2.
+   - **D21:** `social_hacia: lateral` no es creíble con un retiro lateral de 1,52 m: `patio_min_m: 4.5`.
+   - **D22:** la suite en planta baja se castiga dos veces: objetivo de proporción propio y privacidad dentro del piso.
+   Cambian el 04 y por tanto el 05: hacerlas después de decidir el PR #1.
+3. **Catálogo E1b–E6:** siguen en espera de un segundo perfil o arquetipo (`doc/plan_catalogo.md`).
+
 ## Estado en una línea (2026-12-09)
 
 **Módulo 5 (Distribución) v1 en la rama `m5-distribucion`** (desde `meta-v1`), con PR hacia `meta-v1` sin unir.

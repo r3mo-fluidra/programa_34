@@ -49,6 +49,28 @@ circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anex
   Cierre: barrido de `reserva_huella_pct` del 03 (copias, módulos 3–5): 0 % y 2 % pierden la p1-max-v2 (16
   plantas); queda en 4 % (no se cumple la regla de retiro). No se hicieron en esta corrida: bolsillos, huecos con
   tipo, anexos, escalera pegada, suite partida (`partes`).
+- **Críticos de cierre (2026-12-09), nota del módulo 5: 6,5** (arquitectura 6,5; circulaciones 6; estructura 5,5;
+  carpintería 5,5; mobiliario 6,5; normativa 7; código 7). Corregido en el cierre: medición del arriostramiento
+  (máx. 9,6 → 7,2 m, todas ≤ 7,6) y vacíos solapados. Pendiente, por impacto:
+  1. Circulación 27 % (meta 16–20): pasada de cierre sobre la circulación sin puerta (callejones, pasillos dobles);
+     en planta baja de 2 pisos, pasillo hasta la franja social. Sin esto no llega la construida al 15 %.
+  2. Definición de cruces: la cláusula «todas las celdas de puerta» premia más pasillo (Goodhart; vieja 2 pisos 21).
+     Circulaciones propone `tramo_privado_m` ≤ 0,6 para visitas/servicio y familia sin pasar por la sala formal.
+  3. Baño compartido como regla: puerta a la circulación o a cada dormitorio (p2-max-v1, v3, p1-max-v2 dejan un
+     dormitorio sin baño); ≤ 2 puertas en baño < 6 m²; `puertas_privadas_m` ≤ 3 en todas (hoy 7,2 en p2-min-v1/v2).
+  4. Estructura: bordes del piso alto sobre muro de abajo (recortes de 2,4 m caen dentro del garaje); separar
+     `apoyo_carga_pct` (exteriores + pasillo, meta 100) de tabiques; apilados ≥ 67 %.
+  5. Código: vacíos decididos de arriba abajo sin mutar ni revertir (`casa_en_l.py`), servicio por dato y no por texto,
+     pruebas de `_recorte_pasillo` y monotonía con la tupla (servicio, puntaje); dibujar `vacios_m`.
+  6. Carpintería: closets para colgar ≥ 0,72 m a ejes; closet que solo abre por la punta (p2-opt-v6).
+  7. Normativa: citas a CRC 2025 (R310→R319, R311→R318, R304→R312, R303→R325); vacío interior no es fachada de egreso;
+     medidas `puertas_separacion_garaje` y `habitable_sobre_garaje`.
+  **Decisiones para el usuario:** (a) mobiliario dice que el lado mínimo 3,6/4,2 da 13 avisos falsos y empuja a
+  cuadrados: propone dorm 3,0 y principal 3,6 más un `largo_min_m` (dorm 3,6); (b) negativas sala–dorm_principal y
+  sala_familiar–dorm_principal (catálogo congelado); (c) posición de cada puerta en el 05 (etapa 4); (d) escalera con
+  vínculo solo en el muro del descanso (contrato); (e) recorte del piso alto: regla de apoyo (estructura recomienda);
+  (f) `norte_deg` en el 02 cuando exista el módulo 6; (g) `reserva_huella_pct` 6–8 % para 1 piso (p1-max por
+  envolvente).
 - **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
   meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
   que no entra se revierte sin commit y va al informe con números.

@@ -260,9 +260,11 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
         huella_previa = huella
         ps = piezas(planta, piso)
         vacios = [tuple(v) for v in p.get("vacios_m", [])]
-        for v in vacios:
+        for k, v in enumerate(vacios):
             if not dentro(v, huella):
                 fallas.append(("dentro", f"vacío {v} fuera de la huella del piso {piso}"))
+            if any(solape(v, w) for w in vacios[k + 1:]):   # si no, area_neta los resta dos veces
+                fallas.append(("dentro", f"vacíos que se solapan en el piso {piso}"))
         for i, (a, ra) in enumerate(ps):
             if not dentro(ra, huella) or (pol is not None and not dentro(ra, pol)):
                 fallas.append(("dentro", f"{a} fuera de la huella del piso {piso}"))

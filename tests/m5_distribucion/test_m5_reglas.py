@@ -350,3 +350,11 @@ def test_arriostramiento_no_borra_cadenas_de_lineas(ejemplo):
                                          {"id": "c", "rect_m": [1.2, 0.0, 4.2, 3.0]}],
                             "circulacion": {"rects_m": []}, "sobrante": {"rects_m": []}}}}
     assert metricas_estructura.medir(planta, ctx, [])["arriostramiento_max_m"] == 4.2
+
+
+def test_vacios_que_se_solapan(base):
+    """Crítica de normativa de cierre: dos vacíos solapados restarían su área dos veces de la huella."""
+    p, ctx, ej = base
+    h = p["pisos"][2]["huella_m"]
+    p["pisos"][2]["vacios_m"] = [[h[0], h[1], 0.6, 0.6], [h[0], h[1], 0.6, 0.6]]
+    assert any("solapan" in t for k, t in validar_planta(p, ctx, ej["poligonos"], ej["envolvente"]) if k == "dentro")

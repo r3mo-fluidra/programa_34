@@ -32,7 +32,7 @@ class Config:
     formas_escalera: dict                    # nombre -> (ancho_m, largo_m)
     tipos: dict                              # tipo del catálogo -> TipoDist
     vinculos: dict                           # frozenset({tipo_a, tipo_b}) -> puerta | vano | abierto
-    tolerancia_construida_pct: float = 15.0
+    tolerancia_construida_pct: float
     habitables: frozenset = frozenset()      # tipos con habitable: true en el catálogo
     ancho_circulacion_m: float = 0.91        # norma_minimos.ancho_pasillo_m del catálogo
 
@@ -146,7 +146,7 @@ class Contexto:
         2,5 m² con lado 1,5 m no tiene rectángulo en celdas de 0,6 m más chico que 1,8 × 1,8."""
         g = self.config.grilla_m
         lado = math.ceil(e.lado_min_m / g - 1e-9) * g
-        return max(e.area_m2, lado * lado) if e.zona != "circulacion" else e.area_m2
+        return max(e.area_m2, lado * lado) if not e.vertical else e.area_m2
 
 
 def contexto_desde_variante(v: dict, config: Config) -> Contexto:

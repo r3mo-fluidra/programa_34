@@ -199,7 +199,7 @@ def test_escalera_descanso_en_el_lado_corto(ejemplo, rect, falla):
     """La U arranca y llega por un lado corto: tocar el pasillo por el lado largo no es un descanso."""
     esc = E("escalera_1_p1", "escalera", "circulacion", 5.5, 1, "escalera_1", 0.91, "atravesable", ("escalera",))
     ctx = _ctx(ejemplo["config"], [ENTRADA, esc])
-    planta = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), (esc.id, "escalera", rect)],
+    planta = _planta([("entrada_1", "entrada", [1.2, 8.4, 3.0, 3.0]), (esc.id, "escalera", rect)],
                      [[0.0, 0.0, 1.2, 12.0]])
     claves = {k for k, _ in validar_planta(planta, ctx, {1: (0.0, 0.0, 20.0, 20.0)})}
     assert ("escalera" in claves) == falla
@@ -211,3 +211,18 @@ def test_fachada_04_entrada_a_la_via(ejemplo):
     huella = (0.0, 0.0, 12.0, 12.0)
     assert _reglas_recinto(ctx, ENTRADA, (0.0, 0.0, 3.0, 3.0), huella) == []
     assert {k for k, _ in _reglas_recinto(ctx, ENTRADA, (0.0, 4.0, 3.0, 3.0), huella)} == {"fachada"}
+
+
+def test_escalera_descanso_de_todo_el_ancho(ejemplo):
+    """IRC R311.7.6: un closet que tapa parte del lado corto deja el descanso más angosto que la escalera."""
+    esc = E("escalera_1_p1", "escalera", "circulacion", 5.5, 1, "escalera_1", 0.91, "atravesable", ("escalera",))
+    clo = E("closet_blancos_1", "closet_blancos", "servicio", 0.8, 1, None, 0.6, "propio", ("closet_blancos",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, esc, clo])
+    pol = {1: (0.0, 0.0, 20.0, 20.0)}
+    base = [("entrada_1", "entrada", [1.2, 8.4, 3.0, 3.0]), (esc.id, "escalera", [2.4, 3.0, 3.6, 2.4])]
+    bien = _planta(base + [("closet_blancos_1", "closet_blancos", [1.2, 0.0, 1.2, 0.6])],
+                   [[0.0, 0.0, 1.2, 12.0], [1.2, 3.0, 1.2, 2.4]])
+    assert "escalera" not in {k for k, _ in validar_planta(bien, ctx, pol)}
+    tapado = _planta(base + [("closet_blancos_1", "closet_blancos", [1.2, 3.0, 1.2, 0.6])],
+                     [[0.0, 0.0, 1.2, 12.0], [1.2, 3.6, 1.2, 1.8]])
+    assert "escalera" in {k for k, _ in validar_planta(tapado, ctx, pol)}

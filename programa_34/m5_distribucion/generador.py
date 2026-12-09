@@ -94,10 +94,10 @@ class Generador:
             extra = (con_pasillo - total) * (len(self.ctx.pisos) - 1)   # un pasillo por piso
             if con_pasillo + extra > tope:
                 k = min(k, (tope - (con_pasillo - total) - extra) / total)
-        k = max(1 - AJUSTE_MAX, k)
+        k = max(1 - min(AJUSTE_MAX, self.ctx.config.tolerancia_area_pct / 100), k)   # dentro de la tolerancia
         if k < 1:
             for e in self.ctx.espacios.values():
-                if e.zona != "circulacion":
+                if not e.vertical:
                     self.celdas[e.id] *= k
 
     # --- franja social (crítica de arquitectura, cambio 1) ---
@@ -108,7 +108,13 @@ class Generador:
             return []
         cand = [e for e in self.items[self.ctx.pisos[0]] if e.zona == "social" and e.tipo != "entrada"]
         abiertos = [e for e in cand if any(o is not e and self.ctx.vinculo(e, o) == "abierto" for o in cand)]
-        return abiertos if len(abiertos) >= 2 else []
+        if len(abiertos) < 2:
+            return []
+        # sus satélites (la despensa de la cocina) van con ellos
+        satelites = [e for e in self.items[self.ctx.pisos[0]] if e not in abiertos and e.area_m2 < SATELITE_M2
+                     and not self.ctx.exige_fachada(e)
+                     and any(self.ctx.vinculo(e, o) is not None and o.paso == ATRAVESABLE for o in abiertos)]
+        return abiertos + satelites
 
     def _profundidades(self, franja_social: bool, W: int):
         """(largo del frente con pasillo, largo de la franja social) por piso, en celdas."""
@@ -126,8 +132,10 @@ class Generador:
         """Ancho de huella × posición del pasillo × franja social × escalera × reparto (crítica de arquitectura:
         la huella no tiene que ocupar todo el ancho del polígono)."""
         sociales = [False, True] if self.social else [False]
+        minimo_w = max(self.c + 2 * MIN_FRANJA, self.W - ANCHOS_MENOS)
+        recortes = RECORTES if self.verticales else (0,)
         salida = []
-        for W in range(self.W, max(self.c + 2 * MIN_FRANJA, self.W - ANCHOS_MENOS) - 1, -2):
+        for W in range(self.W, minimo_w - 1, -2):
             ancho = W - self.c
             minimo = max(MIN_FRANJA, ancho // 3)
             for fs in sociales:
@@ -140,7 +148,7 @@ class Generador:
                             if w > (xc if lado == "izq" else ancho - xc):
                                 continue
                         for z in (True, False):
-                            for rec in (RECORTES if self.verticales else (0,)):
+                            for rec in recortes:
                                 otra = (ancho - xc) if (esc is None or esc[0] == "izq") else xc
                                 if rec == 0 or otra - rec >= MIN_FRANJA:
                                     salida.append(Combo(xc, fs, esc, z, W, rec))
@@ -192,7 +200,7 @@ class Generador:
             r = self._piso(p, combo, ordenes[p], rng)
             if r is None:
                 return None
-            rects, circ, hf, hs, (x0, x1) = r
+            rects, circ, sobrante, hf, hs, (x0, x1) = r
             if hf + hs > self.hpol[p] or (previo is not None and hf + hs > previo):
                 return None
             previo = hf + hs
@@ -203,7 +211,9 @@ class Generador:
             pisos[p] = {"huella_m": self._m((x0, 0, x1 - x0, hf + hs)), "recintos": recintos,
                         "circulacion": {"id": circulacion_id(p),
                                         "area_m2": round(sum(x[2] * x[3] for x in circ) * g * g, 2),
-                                        "rects_m": [self._m(x) for x in circ]}}
+                                        "rects_m": [self._m(x) for x in circ]},
+                        "sobrante": {"area_m2": round(sum(x[2] * x[3] for x in sobrante) * g * g, 2),
+                                     "rects_m": [self._m(x) for x in sobrante]}}
         return {"pisos": pisos}
 
     def _m(self, r) -> list:
@@ -270,7 +280,33 @@ class Generador:
             circ += circ_social
         x0 = min(x for x, _ in bandas.values())
         x1 = max(x + w for x, w in bandas.values())
-        return rects, circ, hf, hs, (x0, x1)
+        circ, sobrante = self._absorber(rects, circ)
+        return rects, circ, sobrante, hf, hs, (x0, x1)
+
+    def _absorber(self, rects: dict, circ: list):
+        """Lo más angosto que `ancho_circulacion_m` no es circulación: se suma al recinto que comparte su lado
+        entero si sigue cumpliendo área y proporción; lo demás es `sobrante` (crítica de arquitectura)."""
+        quedan, sobrante = [], []
+        for c in circ:
+            if min(c[2], c[3]) >= self.min_circ:
+                quedan.append(c)
+                continue
+            for i, r in rects.items():
+                e = self.ctx.espacios[i]
+                if e.vertical:
+                    continue
+                if r[1] == c[1] and r[3] == c[3] and (r[0] + r[2] == c[0] or c[0] + c[2] == r[0]):
+                    nuevo = (min(r[0], c[0]), r[1], r[2] + c[2], r[3])
+                elif r[0] == c[0] and r[2] == c[2] and (r[1] + r[3] == c[1] or c[1] + c[3] == r[1]):
+                    nuevo = (r[0], min(r[1], c[1]), r[2], r[3] + c[3])
+                else:
+                    continue
+                if self._cabe_celdas(i, nuevo[2], nuevo[3]):
+                    rects[i] = nuevo
+                    break
+            else:
+                sobrante.append(c)
+        return quedan, sobrante
 
     def _franja_social(self, sociales: list, hf: int, W: int):
         """Lo social en una franja de ancho completo al fondo: el mismo empaque en filas, traspuesto (columnas a
@@ -280,7 +316,8 @@ class Generador:
         minimo = max(math.ceil(total / W - _TOL), *(math.ceil(e.lado_min_m / self.g - _TOL) for e in social))
         for hs in range(minimo, minimo + 4):
             r, ci, largo, ok = empacar(0, hs, [(e.id, self.celdas[e.id]) for e in social], True, self._necesita,
-                                       self._cabe_celdas, self._afinidad, largo_objetivo=W)
+                                       self._cabe_celdas, self._afinidad, largo_objetivo=W, apila=self._apila,
+                                       minimo_circulacion=self.min_circ)
             if ok and largo <= W:
                 rects = {i: (ty, hf + tx, th, tw) for i, (tx, ty, tw, th) in r.items()}
                 circ = [(ty, hf + tx, th, tw) for tx, ty, tw, th in ci]
@@ -451,10 +488,10 @@ class Generador:
             huella = sum(q["huella_m"][2] * q["huella_m"][3] for q in planta["pisos"].values()) if f else 0.0
             return (duras, len(f) - duras, round(huella, 2), -puntaje, i), combo, ordenes, planta
 
-        # 1) cada posición de pasillo, franja social y escalera con el orden inicial
-        combos = self.combos()
-        if len(combos) > n // 2:      # una muestra repartida; el resto del presupuesto es búsqueda local
-            combos = rng.sample(combos, n // 2)
+        # 1) combinaciones con el orden inicial: un prefijo de las combinaciones barajadas una vez (con más
+        #    presupuesto se exploran las mismas y algunas más); el resto del presupuesto es búsqueda local
+        rng.shuffle(combos)
+        combos = combos[:max(1, n // 2)]
         for i, combo in enumerate(combos):
             r = probar(i, combo, self.ordenes(combo), None)
             if r is not None:
@@ -472,7 +509,6 @@ class Generador:
                 estados[k] = r
         estados.sort(key=lambda e: e[0])
         cerca = estados[0][0][:2] if estados else ()
-        self.planta_cerca = estados[0][3] if estados else None   # el mejor intento inválido (diagnóstico)
         return Resultado(mejor and mejor[1], i, validos, fallas, cerca)
 
 

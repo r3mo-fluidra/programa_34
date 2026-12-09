@@ -168,6 +168,10 @@ def validar_variantes(d, archivo: str) -> list[Falla]:
             if not (isinstance(f, dict) and en(f.get("arriba"), ids) and isinstance(f.get("abajo"), list)
                     and all(en(x, ids) for x in f["abajo"])):
                 c.falla(f"{r}.apilar[{j}]", "{arriba: id, abajo: [ids]}", f)
+        pisos = v.get("pisos")
+        if pisos is not None and not (isinstance(pisos, dict) and all(
+                isinstance(x, dict) and _num(x.get("construida_m2")) and x["construida_m2"] >= 0 for x in pisos.values())):
+            c.falla(f"{r}.pisos", "{piso: {construida_m2: número >= 0, ...}}", pisos)
         if not isinstance(v.get("implantacion") or {}, dict):
             c.falla(f"{r}.implantacion", "un mapa", v.get("implantacion"))
         for j, cm in enumerate(v.get("cambios") or []):

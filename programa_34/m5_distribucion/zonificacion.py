@@ -87,8 +87,7 @@ def _entre_sus_vecinos(orden: list, ctx: Contexto, fijos: set) -> list:
     dormitorios) va entre ellos: A, baño, B. Así toca a los dos en la misma franja."""
     orden = list(orden)
     for x in [e for e in orden if e.id not in fijos and e.zona != "circulacion"]:
-        vecinos = [o for o in orden if o is not x and ctx.rel(x.id, o.id) == "directa"
-                   and ctx.rel(o.id, o.id) is None and o.id not in fijos]
+        vecinos = [o for o in orden if o is not x and ctx.rel(x.id, o.id) == "directa" and o.id not in fijos]
         pares = [(a, b) for a in vecinos for b in vecinos
                  if orden.index(a) < orden.index(b) and ctx.rel(a.id, b.id) is None]
         if not pares:
@@ -98,4 +97,15 @@ def _entre_sus_vecinos(orden: list, ctx: Contexto, fijos: set) -> list:
         orden.remove(b)
         k = orden.index(a)
         orden[k + 1:k + 1] = [x, b]
+    return orden
+
+
+def _detras_del_acceso(orden: list, ctx: Contexto) -> list:
+    """El servicio unido por directa al garaje (el mudroom) va justo detrás de él: garaje -> mudroom -> cocina."""
+    orden = list(orden)
+    for g in [e for e in orden if e.tipo == "garaje"]:
+        detras = [e for e in orden if e.zona == "servicio" and e is not g and ctx.rel(g.id, e.id) == "directa"]
+        for e in reversed(detras):
+            orden.remove(e)
+            orden.insert(orden.index(g) + 1, e)
     return orden

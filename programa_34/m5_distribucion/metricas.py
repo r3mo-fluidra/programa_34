@@ -21,6 +21,8 @@ def adyacencias(planta: dict, ctx: Contexto, g=None) -> list:
                 if a != b and m > EPS:
                     largos[(a, b)] = largos.get((a, b), 0.0) + m
         for (a, b), m in largos.items():
+            if a.startswith("sobrante_p") or b.startswith("sobrante_p"):
+                continue
             v = vinculos.get(frozenset((a, b)))
             filas.append([a, b, round(m, 2), v])
     return filas
@@ -37,7 +39,7 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
 
     mismo_piso = [(par, rel) for par, rel in ctx.relaciones.items()
                   if len({ctx.espacios[i].planta for i in par if i in ctx.espacios}) == 1]
-    directas = [par for par, rel in mismo_piso if rel == "directa"]
+    directas = [par for par, rel in mismo_piso if rel == "directa"]   # cumplida = muro compartido, con o sin puerta
     negativas = [par for par, rel in mismo_piso if rel == "negativa"]
     c_directas = (sum(largo.get(p, 0.0) >= cfg.puerta_min_m - EPS for p in directas) / len(directas)
                   if directas else None)
@@ -45,14 +47,12 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     c_negativas = 1 - n_neg / len(negativas) if negativas else None
 
     # circulación honesta: sobre la huella sin el garaje; lo más angosto que la norma es sobrante (no comunica)
-    rects_circ = [tuple(x) for q in planta["pisos"].values() for x in q["circulacion"]["rects_m"]]
-    angosto = cfg.ancho_circulacion_m - EPS
-    sobrante = sum(area(x) for x in rects_circ if min(x[2], x[3]) < angosto)
-    circ = sum(area(x) for x in rects_circ) - sobrante
+    circ = sum(area(tuple(x)) for q in planta["pisos"].values() for x in q["circulacion"]["rects_m"])
+    sobrante = sum(area(tuple(x)) for q in planta["pisos"].values() for x in (q.get("sobrante") or {}).get("rects_m", []))
     garajes = sum(area(rects[i]) for i, e in ctx.espacios.items() if e.tipo == "garaje" and i in rects)
-    base = total - garajes
-    circ_pct = 100 * circ / base if base else 0.0
-    sobrante_pct = 100 * sobrante / base if base else 0.0
+    sin_garaje = total - garajes
+    circ_pct = 100 * circ / sin_garaje if sin_garaje else 0.0
+    sobrante_pct = 100 * sobrante / sin_garaje if sin_garaje else 0.0
     c_circ = max(0.0, min(1.0, 1 - (circ_pct + sobrante_pct) / cfg.circulacion_max_pct))
 
     pesos_area = sum(area(r) for r in rects.values())
@@ -90,6 +90,7 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     medido = {"muros_pct": r1(muros_pct), "circulacion_pct": r1(circ_pct), "sobrante_pct": r1(sobrante_pct),
               "relaciones_directas_cumplidas_pct": None if c_directas is None else r1(100 * c_directas),
               "negativas_adyacentes": n_neg,
+              "construida_exceso_pct": None if not ctx.construida_m2 else r1(100 * (total / ctx.construida_m2 - 1)),
               "fachadas_cumplidas_pct": None if c_fach is None else r1(100 * c_fach),
               "apilados_pct": None if c_apilar is None else r1(100 * c_apilar)}
     return evaluacion, medido, ady

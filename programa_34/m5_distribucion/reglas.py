@@ -19,11 +19,16 @@ def circulacion_id(piso) -> str:
     return f"circulacion_p{piso}"
 
 
+def sobrante_id(piso) -> str:
+    return f"sobrante_p{piso}"
+
+
 def piezas(planta: dict, piso) -> list:
     """[(id, rect)] de un piso: recintos y rectángulos de circulación (todos con el id circulacion_p<N>)."""
     p = planta["pisos"][piso]
     salida = [(r["id"], tuple(r["rect_m"])) for r in p["recintos"]]
     salida += [(circulacion_id(piso), tuple(x)) for x in p["circulacion"]["rects_m"]]
+    salida += [(sobrante_id(piso), tuple(x)) for x in (p.get("sobrante") or {}).get("rects_m", [])]
     return salida
 
 
@@ -36,7 +41,8 @@ def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
     angosto = ctx.config.ancho_circulacion_m - EPS
     for piso in planta["pisos"]:
         # la circulación más angosta que la norma (sobrante) no comunica
-        ps = [(i, r) for i, r in piezas(planta, piso) if i in ctx.espacios or min(r[2], r[3]) >= angosto]
+        ps = [(i, r) for i, r in piezas(planta, piso)
+              if i in ctx.espacios or (i == circulacion_id(piso) and min(r[2], r[3]) >= angosto)]
         # cada rectángulo de circulación es un nodo (circulacion_pN#k): una isla no conecta nada
         k = 0
         for j, (i, r) in enumerate(ps):
@@ -67,30 +73,50 @@ def puerta_minima(ctx: Contexto, a: str, ra, b: str, rb) -> float:
     return min([ctx.config.puerta_min_m] + lados)
 
 
-def _es_circulacion(ctx: Contexto, nodo: str) -> bool:
-    e = ctx.espacios.get(nodo)
-    return e is None or e.zona == "circulacion"
-
-
 def base(nodo: str) -> str:
     """El id de salida de un nodo del grafo (los rectángulos de circulación son circulacion_pN#k)."""
     return nodo.split("#")[0]
 
 
+def _lado_corto(r, ro) -> bool:
+    """`ro` toca a `r` por uno de los lados cortos de `r`."""
+    lateral = abs(r[0] + r[2] - ro[0]) < EPS or abs(ro[0] + ro[2] - r[0]) < EPS   # se tocan en x
+    return lateral == (r[3] <= r[2])        # los lados izquierdo y derecho miden r[3]
+
+
 def _por_el_descanso(ctx: Contexto, a: str, ra, b: str, rb) -> bool:
-    """La escalera solo se comunica con la circulación y por un lado corto (el del descanso: la U arranca y llega
-    por el mismo extremo)."""
-    for i, r, otro in ((a, ra, b), (b, rb, a)):
+    """La escalera solo se comunica por un lado corto (el del descanso: la U arranca y llega por el mismo extremo),
+    con la circulación o con un recinto que tiene vínculo con ella (la entrada como vestíbulo, el loft)."""
+    for i, r, otro, ro in ((a, ra, b, rb), (b, rb, a, ra)):
         e = ctx.espacios.get(i)
-        if e is not None and e.zona == "circulacion":
-            if otro in ctx.espacios:
+        if e is not None and e.vertical:          # la escalera (una fila por piso de un vertical)
+            eo = ctx.espacios.get(otro)
+            if eo is not None and ctx.vinculo(e, eo) is None:
                 return False
-            ro = rb if r is ra else ra
-            lateral = abs(r[0] + r[2] - ro[0]) < EPS or abs(ro[0] + ro[2] - r[0]) < EPS   # se tocan en x
-            corto_vertical = r[3] <= r[2]          # los lados izquierdo y derecho miden r[3]
-            if lateral != corto_vertical:
-                return False
+            return _lado_corto(r, ro)
     return True
+
+
+def _descansos(planta: dict, ctx: Contexto) -> list:
+    """IRC R311.7.6: en cada piso, un lado corto de la escalera queda cubierto entero por un descanso (circulación
+    de al menos `ancho_circulacion_m`, o un recinto con vínculo con la escalera, como la entrada)."""
+    fallas = []
+    angosto = ctx.config.ancho_circulacion_m - EPS
+    for piso in planta["pisos"]:
+        ps = piezas(planta, piso)
+        for i, r in ps:
+            e = ctx.espacios.get(i)
+            if e is None or not e.vertical:
+                continue
+            lados = ((r[0], r[1], 0.0, r[3]), (r[0] + r[2], r[1], 0.0, r[3])) if r[3] <= r[2] else \
+                    ((r[0], r[1], r[2], 0.0), (r[0], r[1] + r[3], r[2], 0.0))
+            largo = min(r[2], r[3])
+            descansan = [ro for j, ro in ps if j != i and (
+                (j == circulacion_id(piso) and min(ro[2], ro[3]) >= angosto)
+                or (j in ctx.espacios and ctx.vinculo(e, ctx.espacios[j]) is not None))]
+            if not any(sum(muro(lado, ro) for ro in descansan) >= largo - EPS for lado in lados):
+                fallas.append(("escalera", f"{i}: ningún lado corto tiene un descanso de todo su ancho"))
+    return fallas
 
 
 def _vinculo(ctx: Contexto, a: str, b: str):
@@ -108,8 +134,9 @@ def alcanzables(g: nx.Graph, ctx: Contexto) -> set:
     """Lo que se alcanza desde la entrada (o la circulación del piso más bajo si no hay entrada).
 
     Se pasa libremente por la circulación y por los recintos atravesables, salvo el garaje, que nunca es
-    intermedio. Al entrar a un recinto propio solo se sigue por relaciones directa hacia recintos que no son
-    propios (suite: dormitorio -> baño -> vestier): un dormitorio nunca es de paso hacia otro (D-M5-5).
+    intermedio. Al entrar a un recinto propio solo se sigue por sus puertas a otros recintos (no a la
+    circulación), un propio alcanzado así es final y un habitable propio no se alcanza así: un dormitorio
+    nunca es de paso hacia otro, ni por el baño compartido (D-M5-5).
     """
     inicio = [i for i, e in ctx.espacios.items() if e.tipo == "entrada" and i in g]
     if not inicio and ctx.pisos:
@@ -181,7 +208,7 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
                 fallas += _reglas_recinto(ctx, e, tuple(r["rect_m"]), huella)
     fallas += _escaleras(planta, ctx)
     g = grafo_comunicacion(planta, ctx)
-    fallas += _suite_y_descansos(ctx, g)
+    fallas += _suite_y_descansos(ctx, g) + _descansos(planta, ctx)
     alcanzados = alcanzables(g, ctx)
     sueltos = sorted(i for i in ctx.espacios if i in g and i not in alcanzados)
     if sueltos:
@@ -193,7 +220,7 @@ def _reglas_recinto(ctx: Contexto, e, r, huella) -> list:
     fallas = []
     w, h = r[2], r[3]
     a = w * h
-    if e.zona == "circulacion":
+    if e.vertical:
         return fallas            # la escalera: su forma manda (regla `escalera`), no el área del 04
     ref = ctx.area_referencia(e)
     if abs(a - ref) > ctx.tolerancia(ref) + EPS:
@@ -251,8 +278,7 @@ def _envolvente(planta: dict, ctx: Contexto, lim: dict) -> list:
 
 
 def _suite_y_descansos(ctx: Contexto, g) -> list:
-    """`suite`: cada recinto en suite llega a su dueño por la suite; `escalera`: cada fila de la escalera toca la
-    circulación por su descanso."""
+    """`suite`: cada recinto en suite llega a su dueño por la suite."""
     fallas = []
     for i, e in ctx.espacios.items():
         dueno = ctx.dueno_suite(e)
@@ -269,6 +295,4 @@ def _suite_y_descansos(ctx: Contexto, g) -> list:
                         pila.append(v)
             if not ok:
                 fallas.append(("suite", f"{i} no se comunica con su {dueno}"))
-        if e.zona == "circulacion" and i in g and not any(v not in ctx.espacios for v in g[i]):
-            fallas.append(("escalera", f"{i}: sin descanso de circulación en su lado corto"))
     return fallas

@@ -158,9 +158,7 @@ def empacar(x: int, ancho: int, items: list, pasillo_al_inicio: bool, necesita, 
 
     def estirar(segmento, hueco):
         while hueco > 0:
-            puede = [f for f in segmento if "piezas" in f
-                     and all(cabe(i, an, f["largo"] + 1) for i, an_dx in [(p[0], p) for p in f["piezas"]]
-                             for an in [an_dx[2]])]
+            puede = [f for f in segmento if "piezas" in f and all(cabe(p[0], p[2], f["largo"] + 1) for p in f["piezas"])]
             if not puede:
                 break
             f = max(puede, key=lambda f: sum(p[2] for p in f["piezas"]) * f["largo"])

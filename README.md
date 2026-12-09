@@ -33,6 +33,29 @@ Están hechos para usarse solos y para copiarse después al workflow completo (m
 - Cualquier entrada inválida (falta, YAML roto, otro esquema, tipos inesperados, rutas fuera de la raíz) termina
   con código 2 y la lista completa de errores, sin escribir nada.
 
+## Cambios al plan general del workflow (2026-12-08)
+
+El PDF de `doc/` es el plan general. Estas decisiones lo actualizan (detalle en `doc/plan_catalogo.md`):
+
+- **El catálogo no es un módulo.** Los módulos 0–7 corren por lote y escriben `proyectos/<id>/NN_*.yaml`; el
+  catálogo corre por perfil y lo leen varios módulos (3, 4 y luego 6). No lleva número: su código vive en
+  `programa_34/comun/`. Para ver sus avisos: `python -m programa_34.comun.catalogo_cli revisar <perfil>` (E1a).
+- **Nada generado vive en `datos/`.** Refuerza la convención 1 del PDF.
+- **`datos/` va por perfil:** `datos/perfiles/<perfil>/` (catálogo, factores, alternativas y, con el módulo 5,
+  distribución), no archivos sueltos en `datos/`.
+- **Módulos 5 y 6:** `datos/perfiles/<perfil>/distribucion.yaml` lleva, por tipo de espacio, `exige_fachada`,
+  `proporcion_max` y forma de escalera; por par de espacios, el tipo de vínculo (puerta, vano o abierto); y los
+  parámetros del algoritmo (grilla, tolerancia, pesos). Va aparte para no cambiar el hash del catálogo, que el
+  módulo 4 compara con el del 03.
+- **Cada capa del catálogo entra con el módulo que la usa:**
+
+  | Capa | Llega por | Cuándo |
+  |---|---|---|
+  | Norma | `normativa/` → `02_envolvente.yaml` → m3, m4, m5 (`norma_minimos` sale del catálogo) | Con los módulos 1–2 |
+  | Arquetipo de hogar | preset → m0; cambios al catálogo → m3 y m4 | Con el módulo 0 |
+  | Sistema constructivo | `factores.yaml` por perfil | Con el segundo perfil |
+  | `fuente` y calibración | `referencias/` | Con el módulo 7 |
+
 ## Instalar y exportar a otro proyecto
 
 El código es un paquete Python instalable (`pyproject.toml`, Python 3.12 o más; probado también con 3.14):

@@ -4,9 +4,9 @@ meta:
   modulo: 4
   generado: '2026-12-08T00:00:00Z'
   entradas:
-    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: b419646976d9}
+    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: f789283fd139}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: f1a7c01b7647}
-    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 574e5619dcf8}
+    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
     alternativas: {archivo: datos/perfiles/california/alternativas.yaml, sha256_12: af02f913b27c}
 perfil: california
 resumen: {programas: 6, candidatos: 806, variantes: 30, duplicados: 1, descartadas: 3}
@@ -14,10 +14,10 @@ advertencias: []
 variantes:
 - id: familia_tipo-p2-max-v1
   programa: familia_tipo-p2-max
-  clave_grafo: be5ea76e091a
-  clave_topologia: 232482d17cc0
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 91.224, afinidad: 0.912, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.636, implantacion: 1.0}
+  clave_grafo: accad8e3aafa
+  clave_topologia: bddb1947cb3b
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 91.157, afinidad: 0.91, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.636, implantacion: 1.0}
   cambios: []
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
   fachadas:
@@ -75,7 +75,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -92,10 +92,10 @@ variantes:
   - [medio_bano_1, sala_familiar_1, indirecta]
 - id: familia_tipo-p2-max-v2
   programa: familia_tipo-p2-max
-  clave_grafo: eb0b9ca87e2f
-  clave_topologia: da7a0a110705
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 91.463, afinidad: 0.887, privacidad: 1.0, zonificacion: 0.961, equilibrio: 0.708, implantacion: 1.0}
+  clave_grafo: 536cc1847fa8
+  clave_topologia: 555187cdca32
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 91.377, afinidad: 0.885, privacidad: 1.0, zonificacion: 0.961, equilibrio: 0.708, implantacion: 1.0}
   cambios:
   - {alternativa: lavanderia@planta2, reubicar: [lavanderia_1], a_planta: 2}
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
@@ -152,7 +152,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -175,8 +175,8 @@ variantes:
   programa: familia_tipo-p2-max
   clave_grafo: aa8835a59d53
   clave_topologia: 87bd41a50e85
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 88.761, afinidad: 0.897, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.636, implantacion: 0.867}
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 88.667, afinidad: 0.894, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.636, implantacion: 0.867}
   cambios:
   - {alternativa: planta_abierta, fusionar: [cocina_1, comedor_1, sala_1], en: planta_abierta_1, area_m2: 61.0, planta: 1, cubre: [cocina, comedor, sala]}
   - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 12.0, planta: 1, cubre: [lavanderia, mudroom]}
@@ -243,8 +243,8 @@ variantes:
   programa: familia_tipo-p2-max
   clave_grafo: cf9738176dbc
   clave_topologia: e4377641664e
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 89.189, afinidad: 0.878, privacidad: 1.0, zonificacion: 0.961, equilibrio: 0.708, implantacion: 0.867}
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 89.088, afinidad: 0.875, privacidad: 1.0, zonificacion: 0.961, equilibrio: 0.708, implantacion: 0.867}
   cambios:
   - {alternativa: lavanderia@planta2, reubicar: [lavanderia_1], a_planta: 2}
   - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 35.0, planta: 1, cubre: [cocina, comedor]}
@@ -319,8 +319,8 @@ variantes:
   programa: familia_tipo-p2-max
   clave_grafo: 078eddb619c9
   clave_topologia: fdc48bc2d6c2
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 89.32, afinidad: 0.882, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.636, implantacion: 0.933}
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 89.213, afinidad: 0.879, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.636, implantacion: 0.933}
   cambios:
   - {alternativa: great_room, fusionar: [cocina_1, comedor_1, sala_familiar_1], en: great_room_1, area_m2: 61.0, planta: 1, cubre: [cocina, comedor, sala_familiar]}
   - {alternativa: suite, fusionar: [bano_principal_1, vestier_1], en: bano_vestier_1, area_m2: 18.0, planta: 2, cubre: [bano_principal, vestier]}
@@ -386,10 +386,10 @@ variantes:
   - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p2-max-v6
   programa: familia_tipo-p2-max
-  clave_grafo: 5ee7dc643c2b
-  clave_topologia: 8c86d8862ca3
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 89.011, afinidad: 0.905, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.636, implantacion: 0.867}
+  clave_grafo: 57913c2c7785
+  clave_topologia: fe2b1fb2d0dc
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 88.932, afinidad: 0.903, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.636, implantacion: 0.867}
   cambios:
   - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 35.0, planta: 1, cubre: [cocina, comedor]}
   - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 12.0, planta: 1, cubre: [lavanderia, mudroom]}
@@ -432,7 +432,7 @@ variantes:
   - [entrada_1, sala_familiar_1, indirecta]
   - [entrada_1, closet_abrigos_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -459,10 +459,10 @@ variantes:
   - [lavanderia_mudroom_1, cocina_comedor_1, directa]
 - id: familia_tipo-p2-opt-v1
   programa: familia_tipo-p2-opt
-  clave_grafo: c39d0dfc3cc5
-  clave_topologia: 232482d17cc0
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 91.972, afinidad: 0.912, privacidad: 1.0, zonificacion: 0.969, equilibrio: 0.681, implantacion: 1.0}
+  clave_grafo: cca809eeb41c
+  clave_topologia: bddb1947cb3b
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 91.905, afinidad: 0.91, privacidad: 1.0, zonificacion: 0.969, equilibrio: 0.681, implantacion: 1.0}
   cambios: []
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
   fachadas:
@@ -520,7 +520,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -537,10 +537,10 @@ variantes:
   - [medio_bano_1, sala_familiar_1, indirecta]
 - id: familia_tipo-p2-opt-v2
   programa: familia_tipo-p2-opt
-  clave_grafo: edb2e8a7b851
-  clave_topologia: da7a0a110705
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 92.219, afinidad: 0.887, privacidad: 1.0, zonificacion: 0.965, equilibrio: 0.753, implantacion: 1.0}
+  clave_grafo: a9e3e9e5c780
+  clave_topologia: 555187cdca32
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 92.132, afinidad: 0.885, privacidad: 1.0, zonificacion: 0.965, equilibrio: 0.753, implantacion: 1.0}
   cambios:
   - {alternativa: lavanderia@planta2, reubicar: [lavanderia_1], a_planta: 2}
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
@@ -597,7 +597,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -620,8 +620,8 @@ variantes:
   programa: familia_tipo-p2-opt
   clave_grafo: 8f0ff49f7142
   clave_topologia: 87bd41a50e85
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 89.509, afinidad: 0.897, privacidad: 1.0, zonificacion: 0.969, equilibrio: 0.681, implantacion: 0.867}
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 89.416, afinidad: 0.894, privacidad: 1.0, zonificacion: 0.969, equilibrio: 0.681, implantacion: 0.867}
   cambios:
   - {alternativa: planta_abierta, fusionar: [cocina_1, comedor_1, sala_1], en: planta_abierta_1, area_m2: 43.0, planta: 1, cubre: [cocina, comedor, sala]}
   - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 8.5, planta: 1, cubre: [lavanderia, mudroom]}
@@ -688,8 +688,8 @@ variantes:
   programa: familia_tipo-p2-opt
   clave_grafo: bdec612f2d0f
   clave_topologia: 6686f70bbbcc
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 88.81, afinidad: 0.89, privacidad: 1.0, zonificacion: 0.969, equilibrio: 0.681, implantacion: 0.833}
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 88.717, afinidad: 0.887, privacidad: 1.0, zonificacion: 0.969, equilibrio: 0.681, implantacion: 0.833}
   cambios:
   - alternativa: sala->estudio
     intercambiar: sala_1
@@ -770,8 +770,8 @@ variantes:
   programa: familia_tipo-p2-opt
   clave_grafo: d1b95ea1be52
   clave_topologia: e4377641664e
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 89.945, afinidad: 0.878, privacidad: 1.0, zonificacion: 0.965, equilibrio: 0.753, implantacion: 0.867}
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 89.844, afinidad: 0.875, privacidad: 1.0, zonificacion: 0.965, equilibrio: 0.753, implantacion: 0.867}
   cambios:
   - {alternativa: lavanderia@planta2, reubicar: [lavanderia_1], a_planta: 2}
   - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 25.0, planta: 1, cubre: [cocina, comedor]}
@@ -844,10 +844,10 @@ variantes:
   - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p2-opt-v6
   programa: familia_tipo-p2-opt
-  clave_grafo: 55c704502848
-  clave_topologia: d036d5439dcb
-  puntaje_programa: 195.5
-  evaluacion: {puntaje: 88.568, afinidad: 0.866, privacidad: 1.0, zonificacion: 0.969, equilibrio: 0.681, implantacion: 0.867}
+  clave_grafo: c99179d6b343
+  clave_topologia: 7b4ea8f5cf1b
+  puntaje_programa: 194.5
+  evaluacion: {puntaje: 88.444, afinidad: 0.862, privacidad: 1.0, zonificacion: 0.969, equilibrio: 0.681, implantacion: 0.867}
   cambios:
   - alternativa: sala->estudio
     intercambiar: sala_1
@@ -895,7 +895,7 @@ variantes:
   - [entrada_1, medio_bano_1, indirecta]
   - [entrada_1, closet_abrigos_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -922,10 +922,10 @@ variantes:
   - [lavanderia_mudroom_1, great_room_1, directa]
 - id: familia_tipo-p2-min-v1
   programa: familia_tipo-p2-min
-  clave_grafo: 148bd6ed084e
-  clave_topologia: 9d44a5180641
-  puntaje_programa: 187.5
-  evaluacion: {puntaje: 93.445, afinidad: 0.905, privacidad: 1.0, zonificacion: 0.97, equilibrio: 0.792, implantacion: 1.0}
+  clave_grafo: 13673216c874
+  clave_topologia: 2511fb49a307
+  puntaje_programa: 186.5
+  evaluacion: {puntaje: 93.367, afinidad: 0.903, privacidad: 1.0, zonificacion: 0.97, equilibrio: 0.792, implantacion: 1.0}
   cambios: []
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
   fachadas:
@@ -980,7 +980,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -997,10 +997,10 @@ variantes:
   - [medio_bano_1, sala_familiar_1, indirecta]
 - id: familia_tipo-p2-min-v2
   programa: familia_tipo-p2-min
-  clave_grafo: 663cc04b4cef
-  clave_topologia: 072dcb60e890
-  puntaje_programa: 187.5
-  evaluacion: {puntaje: 93.653, afinidad: 0.878, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.866, implantacion: 1.0}
+  clave_grafo: 02be84d36510
+  clave_topologia: 39771288178f
+  puntaje_programa: 186.5
+  evaluacion: {puntaje: 93.552, afinidad: 0.875, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.866, implantacion: 1.0}
   cambios:
   - {alternativa: lavanderia@planta2, reubicar: [lavanderia_1], a_planta: 2}
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
@@ -1054,7 +1054,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -1077,8 +1077,8 @@ variantes:
   programa: familia_tipo-p2-min
   clave_grafo: 6d6b9c23f959
   clave_topologia: 43db3f352946
-  puntaje_programa: 187.5
-  evaluacion: {puntaje: 91.053, afinidad: 0.892, privacidad: 1.0, zonificacion: 0.97, equilibrio: 0.792, implantacion: 0.867}
+  puntaje_programa: 186.5
+  evaluacion: {puntaje: 90.95, afinidad: 0.889, privacidad: 1.0, zonificacion: 0.97, equilibrio: 0.792, implantacion: 0.867}
   cambios:
   - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 19.0, planta: 1, cubre: [cocina, comedor]}
   - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 5.5, planta: 1, cubre: [lavanderia, mudroom]}
@@ -1143,10 +1143,10 @@ variantes:
   - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p2-min-v4
   programa: familia_tipo-p2-min
-  clave_grafo: 283efaf5332f
-  clave_topologia: e187bd3b6c0b
-  puntaje_programa: 187.5
-  evaluacion: {puntaje: 80.512, afinidad: 0.871, privacidad: 0.781, zonificacion: 0.97, equilibrio: 0.357, implantacion: 0.933}
+  clave_grafo: 9357bb2e8a11
+  clave_topologia: a6045f0bb6de
+  puntaje_programa: 186.5
+  evaluacion: {puntaje: 80.748, afinidad: 0.867, privacidad: 0.799, zonificacion: 0.97, equilibrio: 0.357, implantacion: 0.933}
   cambios:
   - {alternativa: dorm_principal@planta1, reubicar: [dorm_principal_1, bano_principal_1, vestier_1], a_planta: 1}
   - {alternativa: great_room, fusionar: [cocina_1, comedor_1, sala_familiar_1], en: great_room_1, area_m2: 35.0, planta: 1, cubre: [cocina, comedor, sala_familiar]}
@@ -1194,7 +1194,7 @@ variantes:
   - [escalera_1_p1, escalera_1_p2, directa]
   - [dorm_principal_1, entrada_1, indirecta]
   - [dorm_principal_1, escalera_1_p1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, vestier_1, directa]
   - [dorm_principal_1, garaje_1, negativa]
   - [bano_principal_1, vestier_1, directa]
@@ -1212,8 +1212,8 @@ variantes:
   programa: familia_tipo-p2-min
   clave_grafo: 7d524ab7a053
   clave_topologia: 29a0ae989c51
-  puntaje_programa: 187.5
-  evaluacion: {puntaje: 90.463, afinidad: 0.839, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.866, implantacion: 0.867}
+  puntaje_programa: 186.5
+  evaluacion: {puntaje: 90.302, afinidad: 0.833, privacidad: 1.0, zonificacion: 0.966, equilibrio: 0.866, implantacion: 0.867}
   cambios:
   - {alternativa: lavanderia@planta2, reubicar: [lavanderia_1], a_planta: 2}
   - {alternativa: great_room, fusionar: [cocina_1, comedor_1, sala_familiar_1], en: great_room_1, area_m2: 35.0, planta: 1, cubre: [cocina, comedor, sala_familiar]}
@@ -1281,8 +1281,8 @@ variantes:
   programa: familia_tipo-p2-min
   clave_grafo: db772f0a20d2
   clave_topologia: 207dbf6515fb
-  puntaje_programa: 187.5
-  evaluacion: {puntaje: 82.295, afinidad: 0.897, privacidad: 0.781, zonificacion: 0.97, equilibrio: 0.357, implantacion: 1.0}
+  puntaje_programa: 186.5
+  evaluacion: {puntaje: 82.201, afinidad: 0.894, privacidad: 0.781, zonificacion: 0.97, equilibrio: 0.357, implantacion: 1.0}
   cambios:
   - {alternativa: dorm_principal@planta1, reubicar: [dorm_principal_1, bano_principal_1, vestier_1], a_planta: 1}
   - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 19.0, planta: 1, cubre: [cocina, comedor]}
@@ -1350,10 +1350,10 @@ variantes:
   - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p1-max-v1
   programa: familia_tipo-p1-max
-  clave_grafo: 003c65fe2cdf
-  clave_topologia: 19a771f2c695
-  puntaje_programa: 175.0
-  evaluacion: {puntaje: 95.632, afinidad: 1.0, privacidad: 0.838, zonificacion: 0.976, equilibrio: null, implantacion: 1.0}
+  clave_grafo: 1e87750c4522
+  clave_topologia: 309206a0e588
+  puntaje_programa: 174.0
+  evaluacion: {puntaje: 95.989, afinidad: 1.0, privacidad: 0.853, zonificacion: 0.976, equilibrio: null, implantacion: 1.0}
   cambios: []
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
   fachadas:
@@ -1405,7 +1405,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -1419,10 +1419,10 @@ variantes:
   - [bano_1, closet_blancos_1, indirecta]
 - id: familia_tipo-p1-max-v2
   programa: familia_tipo-p1-max
-  clave_grafo: 5299a138a608
-  clave_topologia: 0011ae9e8b68
-  puntaje_programa: 175.0
-  evaluacion: {puntaje: 95.632, afinidad: 1.0, privacidad: 0.838, zonificacion: 0.976, equilibrio: null, implantacion: 1.0}
+  clave_grafo: 0af1e7b49615
+  clave_topologia: dfe4ec994385
+  puntaje_programa: 174.0
+  evaluacion: {puntaje: 95.989, afinidad: 1.0, privacidad: 0.853, zonificacion: 0.976, equilibrio: null, implantacion: 1.0}
   cambios:
   - {alternativa: great_room, fusionar: [cocina_1, comedor_1, sala_familiar_1], en: great_room_1, area_m2: 46.2, planta: 1, cubre: [cocina, comedor, sala_familiar]}
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
@@ -1463,7 +1463,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -1485,7 +1485,7 @@ variantes:
   programa: familia_tipo-p1-max
   clave_grafo: 3eb8610e55e7
   clave_topologia: 57c434ce6185
-  puntaje_programa: 175.0
+  puntaje_programa: 174.0
   evaluacion: {puntaje: 93.279, afinidad: 1.0, privacidad: 0.838, zonificacion: 0.976, equilibrio: null, implantacion: 0.867}
   cambios:
   - {alternativa: planta_abierta, fusionar: [cocina_1, comedor_1, sala_1], en: planta_abierta_1, area_m2: 45.0, planta: 1, cubre: [cocina, comedor, sala]}
@@ -1543,10 +1543,10 @@ variantes:
   - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p1-max-v4
   programa: familia_tipo-p1-max
-  clave_grafo: 4c4880a43529
-  clave_topologia: 77ca8ffae2d3
-  puntaje_programa: 175.0
-  evaluacion: {puntaje: 94.455, afinidad: 1.0, privacidad: 0.838, zonificacion: 0.976, equilibrio: null, implantacion: 0.933}
+  clave_grafo: fe1afbbe1a07
+  clave_topologia: 255b84453173
+  puntaje_programa: 174.0
+  evaluacion: {puntaje: 94.813, afinidad: 1.0, privacidad: 0.853, zonificacion: 0.976, equilibrio: null, implantacion: 0.933}
   cambios:
   - alternativa: sala->estudio
     intercambiar: sala_1
@@ -1589,7 +1589,7 @@ variantes:
   - [entrada_1, sala_familiar_1, indirecta]
   - [entrada_1, closet_abrigos_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -1618,7 +1618,7 @@ variantes:
   programa: familia_tipo-p1-max
   clave_grafo: 73e1d44f6009
   clave_topologia: b1f783e0515a
-  puntaje_programa: 175.0
+  puntaje_programa: 174.0
   evaluacion: {puntaje: 93.279, afinidad: 1.0, privacidad: 0.838, zonificacion: 0.976, equilibrio: null, implantacion: 0.867}
   cambios:
   - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 25.9, planta: 1, cubre: [cocina, comedor]}
@@ -1681,20 +1681,19 @@ variantes:
   - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p1-max-v6
   programa: familia_tipo-p1-max
-  clave_grafo: e35d0dbe2fa1
-  clave_topologia: bd1abe23b30e
-  puntaje_programa: 175.0
-  evaluacion: {puntaje: 95.632, afinidad: 1.0, privacidad: 0.838, zonificacion: 0.976, equilibrio: null, implantacion: 1.0}
+  clave_grafo: 37eb430b848b
+  clave_topologia: 67a6644ce7a4
+  puntaje_programa: 174.0
+  evaluacion: {puntaje: 94.813, afinidad: 1.0, privacidad: 0.853, zonificacion: 0.976, equilibrio: null, implantacion: 0.933}
   cambios:
   - {alternativa: sala_comedor, fusionar: [sala_1, comedor_1], en: sala_comedor_1, area_m2: 30.7, planta: 1, cubre: [sala, comedor]}
   - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 8.3, planta: 1, cubre: [lavanderia, mudroom]}
-  - {alternativa: suite, fusionar: [bano_principal_1, vestier_1], en: bano_vestier_1, area_m2: 12.8, planta: 1, cubre: [bano_principal, vestier]}
-  implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
+  implantacion: {social_hacia: lateral, garaje: via, principal_hacia: fondo}
   fachadas:
   - [dorm_principal_1, fondo]
   - [entrada_1, via]
   - [garaje_1, via]
-  - [sala_comedor_1, fondo]
+  - [sala_comedor_1, lateral]
   pisos:
     1: {util_m2: 141.8, no_util_m2: 36.0, muros_y_circulacion_m2: 31.1, construida_m2: 208.9}
   apilar: []
@@ -1705,11 +1704,12 @@ variantes:
   - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, zona: servicio, area_m2: 8.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.0, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, zona: servicio, area_m2: 1.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: dorm_principal_1, tipo: dorm_principal, zona: privado, area_m2: 17.4, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: propio, computa_util: true, cuenta_como: null}
-  - {id: bano_vestier_1, tipo: bano_vestier, zona: privado, area_m2: 12.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 2.5, paso: atravesable, computa_util: true, cuenta_como: null}
+  - {id: bano_principal_1, tipo: bano_principal, zona: privado, area_m2: 8.1, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.8, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: dorm_1, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
   - {id: dorm_2, tipo: dorm, zona: privado, area_m2: 11.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.0, paso: propio, computa_util: true, cuenta_como: null}
   - {id: bano_1, tipo: bano, zona: privado, area_m2: 4.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: propio, computa_util: true, cuenta_como: null}
   - {id: garaje_1, tipo: garaje, zona: servicio, area_m2: 36.0, planta: 1, vertical: null, unidades: 2, lado_min_m: 6.0, paso: atravesable, computa_util: false, cuenta_como: parqueadero}
+  - {id: vestier_1, tipo: vestier, zona: privado, area_m2: 4.7, planta: 1, vertical: null, unidades: 1, lado_min_m: 1.5, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: sala_familiar_1, tipo: sala_familiar, zona: social, area_m2: 20.3, planta: 1, vertical: null, unidades: 1, lado_min_m: 3.4, paso: atravesable, computa_util: true, cuenta_como: null}
   - {id: despensa_1, tipo: despensa, zona: servicio, area_m2: 2.6, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.9, paso: propio, computa_util: true, cuenta_como: null}
   - {id: closet_abrigos_1, tipo: closet_abrigos, zona: servicio, area_m2: 0.8, planta: 1, vertical: null, unidades: 1, lado_min_m: 0.6, paso: propio, computa_util: true, cuenta_como: null}
@@ -1723,10 +1723,13 @@ variantes:
   - [cocina_1, sala_familiar_1, directa]
   - [cocina_1, despensa_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
   - [dorm_principal_1, garaje_1, negativa]
+  - [dorm_principal_1, vestier_1, directa]
+  - [bano_principal_1, vestier_1, directa]
   - [dorm_1, bano_1, directa]
   - [dorm_1, garaje_1, negativa]
   - [dorm_2, bano_1, directa]
@@ -1741,13 +1744,12 @@ variantes:
   - [lavanderia_mudroom_1, dorm_1, indirecta]
   - [lavanderia_mudroom_1, dorm_2, indirecta]
   - [lavanderia_mudroom_1, garaje_1, directa]
-  - [bano_vestier_1, dorm_principal_1, directa]
 - id: familia_tipo-p1-min-v1
   programa: familia_tipo-p1-min
-  clave_grafo: d59e4ac0a4f3
-  clave_topologia: 5beffdec97b7
-  puntaje_programa: 167.0
-  evaluacion: {puntaje: 94.361, afinidad: 1.0, privacidad: 0.781, zonificacion: 0.979, equilibrio: null, implantacion: 1.0}
+  clave_grafo: dfd1c7e3b6c2
+  clave_topologia: ccc6288c2ac2
+  puntaje_programa: 166.0
+  evaluacion: {puntaje: 94.79, afinidad: 1.0, privacidad: 0.799, zonificacion: 0.979, equilibrio: null, implantacion: 1.0}
   cambios: []
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
   fachadas:
@@ -1796,7 +1798,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -1810,10 +1812,10 @@ variantes:
   - [bano_1, closet_blancos_1, indirecta]
 - id: familia_tipo-p1-min-v2
   programa: familia_tipo-p1-min
-  clave_grafo: eddc35f50b7e
-  clave_topologia: 4bd6c639d2ab
-  puntaje_programa: 167.0
-  evaluacion: {puntaje: 94.361, afinidad: 1.0, privacidad: 0.781, zonificacion: 0.979, equilibrio: null, implantacion: 1.0}
+  clave_grafo: 09d75a4534fe
+  clave_topologia: 7bb5334854cd
+  puntaje_programa: 166.0
+  evaluacion: {puntaje: 94.79, afinidad: 1.0, privacidad: 0.799, zonificacion: 0.979, equilibrio: null, implantacion: 1.0}
   cambios:
   - {alternativa: great_room, fusionar: [cocina_1, comedor_1, sala_familiar_1], en: great_room_1, area_m2: 35.0, planta: 1, cubre: [cocina, comedor, sala_familiar]}
   implantacion: {social_hacia: fondo, garaje: via, principal_hacia: fondo}
@@ -1852,7 +1854,7 @@ variantes:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -1873,7 +1875,7 @@ variantes:
   programa: familia_tipo-p1-min
   clave_grafo: 5379b20dd4d2
   clave_topologia: 9aa94b6e5696
-  puntaje_programa: 167.0
+  puntaje_programa: 166.0
   evaluacion: {puntaje: 92.008, afinidad: 1.0, privacidad: 0.781, zonificacion: 0.979, equilibrio: null, implantacion: 0.867}
   cambios:
   - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 19.0, planta: 1, cubre: [cocina, comedor]}
@@ -1933,7 +1935,7 @@ variantes:
   programa: familia_tipo-p1-min
   clave_grafo: 87e71ff259b4
   clave_topologia: 996f1937ac12
-  puntaje_programa: 167.0
+  puntaje_programa: 166.0
   evaluacion: {puntaje: 91.42, afinidad: 1.0, privacidad: 0.781, zonificacion: 0.979, equilibrio: null, implantacion: 0.833}
   cambios:
   - {alternativa: great_room, fusionar: [cocina_1, comedor_1, sala_familiar_1], en: great_room_1, area_m2: 35.0, planta: 1, cubre: [cocina, comedor, sala_familiar]}
@@ -1990,7 +1992,7 @@ variantes:
   programa: familia_tipo-p1-min
   clave_grafo: 1d46314bad67
   clave_topologia: c74145fcc568
-  puntaje_programa: 167.0
+  puntaje_programa: 166.0
   evaluacion: {puntaje: 94.361, afinidad: 1.0, privacidad: 0.781, zonificacion: 0.979, equilibrio: null, implantacion: 1.0}
   cambios:
   - {alternativa: cocina_comedor, fusionar: [cocina_1, comedor_1], en: cocina_comedor_1, area_m2: 19.0, planta: 1, cubre: [cocina, comedor]}
@@ -2052,7 +2054,7 @@ variantes:
   programa: familia_tipo-p1-min
   clave_grafo: c4dff7fde4dc
   clave_topologia: a61f2249c812
-  puntaje_programa: 167.0
+  puntaje_programa: 166.0
   evaluacion: {puntaje: 94.361, afinidad: 1.0, privacidad: 0.781, zonificacion: 0.979, equilibrio: null, implantacion: 1.0}
   cambios:
   - {alternativa: lavanderia_mudroom, fusionar: [lavanderia_1, mudroom_1], en: lavanderia_mudroom_1, area_m2: 5.5, planta: 1, cubre: [lavanderia, mudroom]}

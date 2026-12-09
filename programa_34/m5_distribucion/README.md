@@ -1,7 +1,7 @@
 # Módulo 5 — Distribución → `05_plantas.yaml`
 
 Convierte el grafo de cada variante del `04_variantes.yaml` en recintos rectangulares dentro del polígono de cada
-piso. Diseño, decisiones D-M5-n (pendientes de aprobación) y criterios M5-n: `doc/handoff_modulo5.md`.
+piso. Diseño, decisiones D-M5-n (revisadas el 2026-12-09, §7 bis) y criterios M5-n: `doc/handoff_modulo5.md`.
 
 **Entradas:** `proyectos/<id>/04_variantes.yaml` (`variantes@5`), `proyectos/<id>/03_programa.yaml` (solo su hash:
 vigencia del 04), `proyectos/<id>/02_envolvente.yaml` (`envolvente@1`: polígonos por piso, rectangulares en la v1;

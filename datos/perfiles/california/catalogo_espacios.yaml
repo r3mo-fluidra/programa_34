@@ -108,7 +108,7 @@ relaciones:
   - [escalera, estudio, indirecta]
   - [escalera, dorm_huespedes, indirecta]
   - [escalera, lavanderia, indirecta]
-  - [dorm_principal, bano_principal, directa]
+  - [dorm_principal, bano_principal, indirecta]   # se llega por el vestier (D-M5-23)
   - [dorm_principal, vestier, directa]
   - [vestier, bano_principal, directa]
   - [dorm_principal, dorm, indirecta]      # los hijos cerca de los padres

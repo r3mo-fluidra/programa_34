@@ -1,8 +1,8 @@
 # Módulo 5 — Distribución → `05_plantas.yaml` (diseño v1)
 
 Fecha: 2026-12-09 (sesión nocturna sin supervisión). Rama `m5-distribucion`, sobre `meta-v1`.
-**Estado:** diseño propuesto. Las decisiones D-M5-n están **pendientes de aprobación del usuario**; la v1 las
-implementa tal como se recomiendan aquí para poder probarlas, y cambiarlas no toca el 03 ni el 04.
+**Estado:** decisiones D-M5-1 a 23 **revisadas por el usuario el 2026-12-09** (ver §7 bis): todas aprobadas salvo
+D-M5-23, que cambia (cadena de la suite).
 
 ## 1. Objetivo
 
@@ -208,7 +208,25 @@ Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 
 - `relaciones_directas_cumplidas_pct` = `directas` × 100; `negativas_adyacentes` (entero);
   `fachadas_cumplidas_pct`; `apilados_pct`.
 
-## 7. Decisiones D-M5-n (todas **pendientes de aprobación del usuario**)
+## 7 bis. Decisiones del usuario (2026-12-09)
+
+Revisadas una por una las que más pesan; el resto, en bloque.
+
+| Id | Decisión del usuario |
+|---|---|
+| D-M5-1 | Aprobada (pasillo longitudinal y dos franjas, con franja social transversal). Pasillo transversal: no en esta ronda. |
+| D-M5-6 | Aprobada como está: max(10 %, 0,72 m²). |
+| D-M5-20 | `tolerancia_construida_pct: 25` hoy; **meta: poder bajarla a 15 % sin perder plantas** al terminar la ronda de calidad. |
+| D-M5-21 | Aprobada (`fachada_04` regla dura: entrada y garaje). |
+| D-M5-22 | Aprobada: solo la U en la v1; la recta, en la v2. |
+| D-M5-23 | **Cambia.** Suite en cadena: `vestier` con comunicación directa al `dorm_principal` y al `bano_principal`; `bano_principal` con relación **indirecta** al `dorm_principal` (se llega por el vestier). **Implementada** (etapa 1, sin commit): catálogo `dorm_principal–bano_principal: indirecta`; en `vinculos` sale `dorm_principal–bano_principal` y `vestier–bano_principal` pasa a `puerta`. Ejemplo: 15 plantas (pierde `p2-max-v1-d1`: su mejor intento falla solo una regla de forma); las 6 suites sin fusionar salen en cadena. El fusionado `bano_vestier` abre al dormitorio con `vano` (antes `puerta`): **aceptado (opción A)**. Para la etapa 3: partir el fusionado por dentro (vestier contra el dormitorio, baño al fondo con `puerta`) y dar el sobrante primero al vestier. |
+| D-M5-2 a 5, 7 a 19 | Aprobadas en bloque. |
+
+Otras decisiones del mismo día:
+- **p1-max sin planta:** se resuelve aguas arriba, en el 03 (margen de circulación para un piso).
+- **PR #1:** otra ronda de calidad (circulación 12–18 %, directas ≥ 70 %, < 10 s) y después unir a `meta-v1`.
+
+## 7. Decisiones D-M5-n (propuestas originales; ver §7 bis)
 
 | Id | Decisión | Recomendación | Alternativa descartada |
 |---|---|---|---|

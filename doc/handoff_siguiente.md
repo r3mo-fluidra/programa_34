@@ -13,16 +13,32 @@ Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos 
   sesión sigue suscrita al PR: un comentario en el PR la despierta.
 - Nada sin push. No hay CI en el repo. `gh` no está instalado en esta Mac.
 
-**Primero, preguntar al usuario qué hacer con el PR #1.** Las decisiones abiertas son:
-1. **Aprobar o cambiar las D-M5-1 a 23** (`doc/handoff_modulo5.md` §7, §9 bis, §12). Pesan más: D-M5-1 (pasillo
-   longitudinal y dos franjas), D-M5-20 (construida +25 % o +15 %), D-M5-22 (solo escalera en U), D-M5-21
-   (`fachada_04`) y D-M5-23 (`en_suite`). Ojo: `en_suite` y `fachada_04` no estaban en la opción A aprobada.
-2. **p1-max sin planta:** margen de circulación en el 03 para 1 piso, o pasillo transversal en el 5.
-3. **Unir el PR a `meta-v1`** o pedir otra ronda antes (los críticos quedaron en arquitectura 6 y código 7,5;
-   meta 8).
+**Decidido el 2026-12-09** (detalle en `doc/handoff_modulo5.md` §7 bis; no volver a preguntar):
+- D-M5-1 a 23 aprobadas, salvo **D-M5-23, que cambia**: suite en cadena `dorm_principal` ↔ `vestier` ↔
+  `bano_principal` (directas) y `bano_principal`–`dorm_principal` **indirecta**. D-M5-20: 25 % hoy, meta 15 %.
+- **p1-max:** se resuelve aguas arriba, en el 03 (margen de circulación para un piso).
+- **PR #1:** otra ronda de calidad y después unir a `meta-v1`.
 
-**Caminos después (elige el usuario):**
-1. **Subir la calidad del módulo 5** (pendientes abajo, por impacto): circulación del 28 % → 12–18 %, directas del
+**Etapas siguientes, en orden** (mostrar el plan o el diseño antes de programar cada una):
+1. **Suite en cadena (D-M5-23): hecha, sin commit.** Solo datos: catálogo `dorm_principal–bano_principal:
+   indirecta`; en `distribucion.yaml` sale el vínculo dormitorio–baño y `vestier–bano_principal` pasa a `puerta`.
+   03, 04 y 05 regenerados; 448 pruebas pasan (1 xfail), sin tocar código. El ejemplo da **15 plantas** (pierde
+   `p2-max-v1-d1`). El fusionado `bano_vestier` abre al dormitorio con `vano` (opción A, aceptada).
+   Commit en `m5-distribucion`.
+2. **p1-max en el 03:** revisar cómo reparte lo no útil en 1 piso y proponer el diseño del margen de circulación.
+3. **Ronda de calidad del 5** (abajo), críticos con meta 8, probar construida a 15 % y unir el PR. Incluye: partir
+   la suite fusionada por dentro (vestier contra el dormitorio, baño al fondo con `puerta`) y dar el sobrante primero
+   al vestier (hasta el máximo del catálogo).
+4. **Después de unir el PR #1 (recordárselo al usuario): composiciones de mobiliario.** Propuesta anotada el
+   2026-12-09, sin diseño aún. Por tipo y nivel (min, opt, max), una composición de muebles con holguras, por ejemplo
+   `dorm_principal`: queen + 2 mesas (min), king + cómoda (opt), + zona de estar (max); `bano_principal`: inodoro,
+   lavabo y ducha (min) … + tina (max). Sirve para derivar o validar `area_m2` y `lado_min_m` (hoy `fuente: supuesto`,
+   sin mobiliario) y para que el 5 compruebe que la composición cabe en el rectángulo, no solo el área. Amplía el
+   alcance (catálogo de muebles, empaque chico, cambia el 03, el 04 y el 05) y toca el catálogo congelado por
+   `doc/plan_catalogo.md`: mostrar el diseño antes de programar.
+
+**Otros caminos (después):**
+1. **Subir la calidad del módulo 5** (es la etapa 3) (pendientes abajo, por impacto): circulación del 28 % → 12–18 %, directas del
    56 % → 70 % (`obligatorio` en `vinculos`), menos de 10 s.
 2. **Mejorar las casas del 04 (D20–D22), aún sin empezar.** Hoy son propuestas de una línea. Hay que diseñarlas
    primero (en `programa_34/m4_variantes/evaluacion.py`: `afinidad`, `privacidad`, `equilibrio`; selección en
@@ -36,7 +52,7 @@ Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos 
 ## Estado en una línea (2026-12-09)
 
 **Módulo 5 (Distribución) v1 en la rama `m5-distribucion`** (desde `meta-v1`), con PR hacia `meta-v1` sin unir.
-Diseño y decisiones en **`doc/handoff_modulo5.md`** (D-M5-1 a 23, **todas pendientes de aprobación**). El ejemplo
+Diseño y decisiones en **`doc/handoff_modulo5.md`** (D-M5-1 a 23, **revisadas el 2026-12-09**, §7 bis). El ejemplo
 da **16 plantas válidas de 30 variantes**, con al menos una en 4 de los 5 programas (p2-max, p2-opt, p2-min y p1-min);
 **p1-max no tiene ninguna**. Pruebas: **448 pasan y 1 es xfail** (p1-max), en ~1,5 min. Las 398 previas no cambian.
 Tampoco cambian el 03, el 04 ni `catalogo_espacios.yaml`.
@@ -83,7 +99,7 @@ Notas de los críticos (meta ≥ 8, **no alcanzada**):
 - **`medido`:** `muros_pct`, `circulacion_pct` (sin garaje), `sobrante_pct`, `relaciones_directas_cumplidas_pct`,
   `negativas_adyacentes`, `construida_exceso_pct`, `fachadas_cumplidas_pct` y `apilados_pct`.
 
-## Decisiones por aprobar (detalle en `doc/handoff_modulo5.md` §7, §9 bis, §12)
+## Decisiones D-M5 (aprobadas el 2026-12-09 salvo D-M5-23; ver `doc/handoff_modulo5.md` §7 bis)
 
 D-M5-1 a 23. Las que más pesan:
 
@@ -95,10 +111,10 @@ D-M5-1 a 23. Las que más pesan:
 | D-M5-6 y D-M5-18 | Tolerancia y área mínima de la grilla |
 | D-M5-16 | La vía en `y` mínima |
 | D-M5-17 | Puerta de closet del ancho del closet |
-| D-M5-20 | `construida` +25 %; el crítico pide 15 %. Con 15 % hoy salen muchas menos plantas |
+| D-M5-20 | `construida` +25 % hoy; meta: bajar a 15 % sin perder plantas |
 | D-M5-21 | `fachada_04` |
 | D-M5-22 | Solo escalera en U |
-| D-M5-23 | `en_suite` |
+| D-M5-23 | **Cambia:** suite en cadena (dormitorio ↔ vestier ↔ baño); por implementar |
 
 ## Pendientes del módulo 5 (por impacto)
 
@@ -345,7 +361,7 @@ solo cambian `meta` y el campo `advertencias`.
 | Documento | Para qué |
 |---|---|
 | `doc/handoff_siguiente.md` | Este archivo: estado y siguientes pasos |
-| `doc/handoff_modulo5.md` | Diseño del módulo 5, decisiones D-M5-1 a 23 (por aprobar), criterios M5-n y críticas |
+| `doc/handoff_modulo5.md` | Diseño del módulo 5, decisiones D-M5-1 a 23 (revisadas, §7 bis), criterios M5-n y críticas |
 | `doc/plan_catalogo.md` | Plan para modularizar el catálogo (E1a aprobada; E2–E6 para cuando haya un segundo perfil) |
 | `doc/meta_v1.md` | Criterios M3/M4 y decisiones D1–D19 |
 | `doc/handoff_m4_refactor.md` | Refactor del módulo 4 y bugs B1–B4 en detalle |

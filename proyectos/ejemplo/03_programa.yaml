@@ -6,7 +6,7 @@ meta:
   entradas:
     brief: {archivo: proyectos/ejemplo/00_brief.yaml, sha256_12: 13b101cb4dba}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: f1a7c01b7647}
-    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 574e5619dcf8}
+    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
     factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: f645349eba9f}
 perfil: california
 factibilidad:
@@ -25,7 +25,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: []
-  puntaje: 167.0
+  puntaje: 166.0
   factor_util: 0.82
   fraccion_reparto: 1.0
   banda_util_m2: {min: 93.7, opt: 141.8, max: 187.9}
@@ -75,7 +75,7 @@ programas:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -96,7 +96,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: [sala]
-  puntaje: 175.0
+  puntaje: 174.0
   factor_util: 0.82
   fraccion_reparto: 1.0
   banda_util_m2: {min: 93.7, opt: 141.8, max: 187.9}
@@ -149,7 +149,7 @@ programas:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -170,7 +170,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: [sala]
-  puntaje: 175.0
+  puntaje: 174.0
   factor_util: 0.82
   fraccion_reparto: 0.426
   banda_util_m2: {min: 93.7, opt: 141.8, max: 187.9}
@@ -223,7 +223,7 @@ programas:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -244,7 +244,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: []
-  puntaje: 187.5
+  puntaje: 186.5
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 106.5, opt: 155.0, max: 201.9}
@@ -298,7 +298,7 @@ programas:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -322,7 +322,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: [sala]
-  puntaje: 195.5
+  puntaje: 194.5
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 106.5, opt: 155.0, max: 201.9}
@@ -379,7 +379,7 @@ programas:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]
@@ -403,7 +403,7 @@ programas:
   motivo: null
   metodo_seleccion: completa
   opcionales_elegidos: [sala]
-  puntaje: 195.5
+  puntaje: 194.5
   factor_util: 0.795
   fraccion_reparto: 1.0
   banda_util_m2: {min: 106.5, opt: 155.0, max: 201.9}
@@ -460,7 +460,7 @@ programas:
   - [mudroom_1, cuarto_maquinas_1, indirecta]
   - [mudroom_1, garaje_1, directa]
   - [cuarto_maquinas_1, garaje_1, indirecta]
-  - [dorm_principal_1, bano_principal_1, directa]
+  - [dorm_principal_1, bano_principal_1, indirecta]
   - [dorm_principal_1, dorm_1, indirecta]
   - [dorm_principal_1, dorm_2, indirecta]
   - [dorm_principal_1, bano_1, indirecta]

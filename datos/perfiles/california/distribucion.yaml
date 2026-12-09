@@ -55,7 +55,7 @@ espacios:
   dorm_principal:  {exige_fachada: true, proporcion_max: 2.0}
   dorm:            {exige_fachada: true, proporcion_max: 2.0}
   dorm_huespedes:  {exige_fachada: true, proporcion_max: 2.0}
-  bano_principal:  {exige_fachada: false, proporcion_max: 2.5, en_suite: dorm_principal}   # ventilación mecánica (IRC R303.3); solo se entra por el dormitorio
+  bano_principal:  {exige_fachada: false, proporcion_max: 2.5, en_suite: dorm_principal}   # ventilación mecánica (IRC R303.3); se entra por el vestier (D-M5-23)
   bano:            {exige_fachada: false, proporcion_max: 2.5}
   medio_bano:      {exige_fachada: false, proporcion_max: 2.5}
   vestier:         {exige_fachada: false, proporcion_max: 3.0, en_suite: dorm_principal}
@@ -88,9 +88,8 @@ vinculos:
   - [mudroom, cocina, vano]
   - [mudroom, lavanderia, vano]
   - [mudroom, cuarto_maquinas, puerta]
-  - [dorm_principal, bano_principal, puerta]
   - [dorm_principal, vestier, vano]
-  - [vestier, bano_principal, vano]
+  - [vestier, bano_principal, puerta]      # suite en cadena: al baño se llega por el vestier (D-M5-23)
   - [dorm, bano, puerta]                    # baño compartido (jack and jill)
   - [bano, closet_blancos, puerta]
   - [escalera, loft, abierto]

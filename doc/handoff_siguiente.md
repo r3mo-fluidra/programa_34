@@ -1,30 +1,106 @@
 # Handoff para el próximo chat (programa_34)
 
-Fecha: 2026-12-08. **Leer esto primero.** Los detalles están en los documentos de la tabla final.
+Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos de la tabla final.
 
-## Estado en una línea
+## Estado en una línea (2026-12-09)
 
-Los módulos 3 y 4 están completos. El módulo 4 v3 (D12–D19) está en el commit **`2ed169e`** de la rama **`meta-v1`**
-(sin push, sin PR, sin unir a `main`). Notas de la segunda ronda de críticos: **arquitectura 8,6 y código 8,7**
-(meta 8,5 cumplida). El ejemplo usa solo el brief `familia_tipo` con `visitas: 0`.
+**Módulo 5 (Distribución) v1 en la rama `m5-distribucion`** (desde `meta-v1`), con PR hacia `meta-v1` sin unir.
+Diseño y decisiones en **`doc/handoff_modulo5.md`** (D-M5-1 a 23, **todas pendientes de aprobación**). El ejemplo
+da **16 plantas válidas de 30 variantes**, con al menos una en 4 de los 5 programas (p2-max, p2-opt, p2-min y p1-min);
+**p1-max no tiene ninguna**. Pruebas: **446 pasan y 1 es xfail** (p1-max), en ~1,7 min. Las 398 previas no cambian.
+Tampoco cambian el 03, el 04 ni `catalogo_espacios.yaml`.
 
-## Próxima tarea: elegir entre tres caminos (preguntar al usuario)
+Notas de los críticos (meta ≥ 8, **no alcanzada**):
 
-1. ~~**E1a del catálogo, reducida**~~ **hecha** (2026-12-08; único aviso de California: `closet_blancos` sin acceso a un atravesable; el par repetido ya lo rechaza `validar_catalogo`): `NOMBRE` y `revisar_catalogo()` (6 avisos) en
-   `comun/catalogo.py`, `POR_DEFECTO_ESPACIO` en `m4_variantes/modelos.py`, prueba contra lista esperada y
-   `python -m programa_34.comun.catalogo_cli revisar <perfil>`. Sin cambiar ninguna salida. Ver "Revisión del
-   2026-12-08" en **`doc/plan_catalogo.md`**. Valores por defecto en YAML y `resolver` pasan a E3. E2–E6 se dejan
-   para cuando haya un segundo perfil o arquetipo (hoy no hay fecha). El catálogo no es un módulo; nada generado
-   vive en `datos/`.
-2. **Mejorar las casas (D20–D22 de la crítica de arquitectura):**
-   - **D20:** en 1 piso el puntaje empata (la v2 iguala a la v1): afinidad por pasos y desempate de la v2.
-   - **D21:** `social_hacia: lateral` no es creíble con un retiro lateral de 1,52 m: `patio_min_m: 4.5`.
-   - **D22:** la suite en planta baja se castiga dos veces: objetivo de proporción propio y privacidad dentro del piso.
-3. **Empezar el módulo 5 (Distribución),** que consume `04_variantes.yaml` (`pisos`, `apilar`, fachadas). Sus
-   datos nuevos por espacio y por par (fachada, proporción, escalera, tipo de vínculo) y los del algoritmo van en
-   `datos/perfiles/<perfil>/distribucion.yaml` (opción A, decidida el 2026-12-08), no en el catálogo.
+| Ronda | Sobre | Arquitectura | Código |
+|---|---|---|---|
+| 1 | diseño | 7 | 7 |
+| 2 | v1 (`146e1f8`) | 5 | 6 |
+| 3 | v1 corregida (`e996f7d`) | 6 | 7 |
+| 4 | v1 final (`c22f9c6`) | NOTA_ARQ | NOTA_COD |
 
-Antes de empezar: push de `meta-v1` solo con aprobación.
+**Por qué no llega a 8:**
+- **Circulación media del 28 %** sobre la huella sin garaje (la meta de criterio es 12–18 %). Las causas son el
+  pasillo de punta a punta (~11 %) y los huecos de las filas parciales: un dormitorio en una franja demasiado ancha
+  deja un hueco al lado del pasillo.
+- **Relaciones directas cumplidas: 56 % de media** (meta 70 %). Fallan sobre todo el baño compartido con los dos
+  dormitorios, entrada–sala (lo social va a la franja del fondo) y garaje–mudroom.
+- **p1-max sin planta.** El 04 la dimensiona en 208,9 de los 209 m² de `huella_max_m2`. Los recintos (~190 m²) más el
+  pasillo no dejan margen: es un problema aguas arriba (el 03/04 no deja lugar a la circulación de una planta de un
+  piso).
+
+## Módulo 5 v1: qué hay
+
+- **`programa_34/m5_distribucion/`:**
+  - CLI, `aplicacion.ejecutar` y núcleo puro, como m3 y m4.
+  - `validacion`, `modelos`, `geometria`, `empaque` (filas de una franja), `zonificacion` (orden guiado por el grafo),
+    `generador` (huella, pasillo, escalera, franjas, franja social, búsqueda), `reglas` (validador independiente,
+    networkx), `metricas`, `salida`.
+- **Datos:** `datos/perfiles/california/distribucion.yaml` (`distribucion@1`, `fuente: supuesto`). Lleva, por tipo,
+  `exige_fachada`, `proporcion_max`, `formas`, `en_suite` y `fachada_04`; por par, `vinculos`; y los parámetros del
+  algoritmo (grilla 0,6, tolerancia, pesos, `intentos: 300`, `tolerancia_construida_pct: 25`).
+- **Salida:** `proyectos/ejemplo/05_plantas.yaml` (`plantas@1`), una planta por variante (`<variante>-d1`), y
+  `sin_planta` con el conteo de fallas y `mejor_intento`.
+- **Reglas duras:**
+  - `completa`, `dentro`, `envolvente`, `construida`, `solape`;
+  - `area`, `lado_min`, `proporcion`, `fachada` (con `fachada_04`);
+  - `escalera` (misma posición, forma U y descanso de todo el ancho);
+  - `conexion` (sin dormitorios de paso, el garaje nunca intermedio, la circulación de menos de 0,91 m no comunica);
+  - `suite`.
+- **`medido`:** `muros_pct`, `circulacion_pct` (sin garaje), `sobrante_pct`, `relaciones_directas_cumplidas_pct`,
+  `negativas_adyacentes`, `construida_exceso_pct`, `fachadas_cumplidas_pct` y `apilados_pct`.
+
+## Decisiones por aprobar (detalle en `doc/handoff_modulo5.md` §7, §9 bis, §12)
+
+D-M5-1 a 23. Las que más pesan:
+
+| Decisión | Qué fija |
+|---|---|
+| D-M5-1 | Pasillo longitudinal y dos franjas |
+| D-M5-2 | `rect_m` a ejes |
+| D-M5-5 | Comunicación por vínculos |
+| D-M5-6 y D-M5-18 | Tolerancia y área mínima de la grilla |
+| D-M5-16 | La vía en `y` mínima |
+| D-M5-17 | Puerta de closet del ancho del closet |
+| D-M5-20 | `construida` +25 %; el crítico pide 15 %. Con 15 % hoy salen muchas menos plantas |
+| D-M5-21 | `fachada_04` |
+| D-M5-22 | Solo escalera en U |
+| D-M5-23 | `en_suite` |
+
+## Pendientes del módulo 5 (por impacto)
+
+1. **Circulación:**
+   - bolsillos y pasillos dobles;
+   - recortar el pasillo a los caminos que se usan (D-M5-14);
+   - una franja más angosta para los dormitorios en la planta alta.
+2. **Directas:** `obligatorio: true` en `vinculos` (garaje–mudroom, cocina–comedor) y el baño compartido entre sus
+   dos dormitorios.
+3. **p1-max:** decidir aguas arriba (margen de circulación en el 03 para 1 piso) o permitir pasillo transversal.
+4. **Rendimiento:** precalcular `_afinidad` y `exige_fachada` (~10 %). `generador._piso` sigue grande.
+5. Prueba de que más intentos no bajan el puntaje.
+6. **Fuera de alcance de la v1:**
+   - `01_sitio.yaml` y plataformas;
+   - SVG;
+   - polígonos no rectangulares (shapely);
+   - recocido;
+   - escalera recta (necesita descansos en los dos extremos).
+
+## Verificar en 1 minuto
+
+```bash
+git switch m5-distribucion
+source .venv/bin/activate
+python -m pytest -q tests/m5_distribucion          # 47 pruebas (1 xfail: p1-max), ~1,5 min
+python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # ~20 s, 16 plantas
+git diff --exit-code proyectos/ejemplo/05_plantas.yaml   # sale igual byte a byte
+```
+
+## Antes (2026-12-08)
+
+Los módulos 3 y 4 están completos. El módulo 4 v3 (D12–D19) está en el commit **`2ed169e`** de la rama **`meta-v1`**.
+Notas de la segunda ronda de críticos: **arquitectura 8,6 y código 8,7**. El ejemplo usa solo el brief `familia_tipo`
+con `visitas: 0`. Los caminos que se ofrecían entonces (E1a del catálogo, ya hecha; mejorar las casas, D20–D22;
+empezar el módulo 5, hecho en esta rama) siguen abajo como historia.
 
 ## Módulo 4 v3 (2026-12-08, commit `2ed169e` en `meta-v1`)
 
@@ -234,6 +310,7 @@ solo cambian `meta` y el campo `advertencias`.
 | Documento | Para qué |
 |---|---|
 | `doc/handoff_siguiente.md` | Este archivo: estado y siguientes pasos |
+| `doc/handoff_modulo5.md` | Diseño del módulo 5, decisiones D-M5-1 a 23 (por aprobar), criterios M5-n y críticas |
 | `doc/plan_catalogo.md` | Plan para modularizar el catálogo (E1a aprobada; E2–E6 para cuando haya un segundo perfil) |
 | `doc/meta_v1.md` | Criterios M3/M4 y decisiones D1–D19 |
 | `doc/handoff_m4_refactor.md` | Refactor del módulo 4 y bugs B1–B4 en detalle |

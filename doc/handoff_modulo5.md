@@ -1,0 +1,277 @@
+# Módulo 5 — Distribución → `05_plantas.yaml` (diseño v1)
+
+Fecha: 2026-12-09 (sesión nocturna sin supervisión). Rama `m5-distribucion`, sobre `meta-v1`.
+**Estado:** diseño propuesto. Las decisiones D-M5-n están **pendientes de aprobación del usuario**; la v1 las
+implementa tal como se recomiendan aquí para poder probarlas, y cambiarlas no toca el 03 ni el 04.
+
+## 1. Objetivo
+
+Convertir el grafo de cada variante del `04_variantes.yaml` en recintos rectangulares ubicados dentro del polígono
+de cada piso, sin solapes y con todos los recintos conectados al acceso, y medir lo que el módulo 7 necesita
+(muros, circulación, relaciones directas cumplidas). Primera versión: **subdivisión recursiva guiada por el grafo**
+(PDF, paso 5) con una búsqueda acotada y determinista; el recocido simulado queda para después.
+
+Fuera de alcance de la v1 (ver D-M5-8): plataformas por desnivel (necesitan `01_sitio.yaml`, que aún no existe),
+polígonos no rectangulares, planos SVG/DXF y el adaptador de Lambda.
+
+## 2. Entradas y su validación
+
+| Entrada | Esquema | Para qué | Validación |
+|---|---|---|---|
+| `proyectos/<id>/04_variantes.yaml` | `variantes@5`, `meta.modulo: 4` | `variantes[]`: `espacios`, `relaciones`, `fachadas`, `implantacion`, `pisos`, `apilar`, `cambios` (`cubre` de los fusionados) | esquema; cada variante con ids únicos, plantas enteras ≥ 1, áreas > 0, relaciones entre ids conocidos |
+| `proyectos/<id>/03_programa.yaml` | `programa@4`, `meta.modulo: 3` | solo vigencia (el 04 se hizo con este 03) | esquema y hash |
+| `proyectos/<id>/02_envolvente.yaml` | `envolvente@1` | `poligonos_por_piso_m` (o `poligono_edificable_m`) | `comun/envolvente.validar_envolvente`; además, en la v1, cada polígono usado es un rectángulo alineado a los ejes (D-M5-9) |
+| `datos/perfiles/<perfil>/catalogo_espacios.yaml` | `catalogo@4` | ids de tipos para validar `distribucion.yaml` y pares negativa | `comun/catalogo.validar_catalogo` y hash |
+| `datos/perfiles/<perfil>/distribucion.yaml` | `distribucion@1` (nuevo) | tipos (fachada, proporción, formas de escalera), vínculos por par y parámetros del algoritmo | ver §3.1 |
+| `proyectos/<id>/01_sitio.yaml` | — | **no se lee en la v1** (D-M5-8) | — |
+
+`<perfil>` sale del campo `perfil` del 04 (`comun/perfil.perfil_de`). Todas las fallas se juntan en un solo
+`ErrorValidacion` (código 2 en el CLI), como en los módulos 3 y 4.
+
+**Vigencia (D-M5-10).** Como el 04 con el 03:
+- el 04 debe haberse hecho con el 03, el 02 y el catálogo actuales (`meta.entradas.programa|envolvente|catalogo`
+  del 04 contra el `sha256_12` de esos archivos);
+- el 03 debe haberse hecho con el 02 y el catálogo actuales (`meta.entradas.envolvente|catalogo` del 03).
+- Se reutiliza `comun/meta.fallas_de_vigencia`. Con `--aceptar-desactualizado` las fallas pasan a `advertencias`.
+- No se revisan `brief`, `factores` ni `alternativas` (el 05 no los lee; dejan viejo al 03 o al 04, y eso lo
+  detectan esos módulos).
+
+## 3. Esquemas
+
+### 3.1 `distribucion@1` (`datos/perfiles/<perfil>/distribucion.yaml`, dato editable)
+
+Archivo completo, con un comentario por campo: `datos/perfiles/california/distribucion.yaml`. Forma:
+
+```yaml
+meta: {esquema: distribucion@1, modulo: null, generado: 2026-12-09, entradas: {}}
+perfil: california
+fuente: supuesto
+algoritmo:
+  grilla_m: 0.6
+  tolerancia_area_pct: 10
+  tolerancia_area_min_m2: 0.72
+  proporcion_max: 2.5
+  ancho_pasillo_m: 1.2
+  puerta_min_m: 0.9
+  muro_exterior_m: 0.2
+  muro_interior_m: 0.12
+  circulacion_max_pct: 25
+  intentos: 40
+  pesos: {directas: 0.3, negativas: 0.15, circulacion: 0.15, compacidad: 0.1, fachadas: 0.2, apilar: 0.1}
+formas_escalera: {recta: [1.2, 4.8], u: [2.4, 2.4]}
+espacios:
+  sala: {exige_fachada: true, proporcion_max: 2.0}
+  escalera: {exige_fachada: false, formas: [recta, u]}
+vinculos:
+  - [sala, comedor, abierto]
+  - [garaje, cuarto_maquinas, puerta]
+```
+
+Reglas de validación (`m5_distribucion/validacion.py`, una falla por campo, todas juntas):
+- `meta.esquema == distribucion@1`; `perfil` igual al del 04; `fuente` texto.
+- `algoritmo`: números > 0 (`grilla_m`, `puerta_min_m`, espesores, `intentos` entero ≥ 1); `tolerancia_area_pct`
+  en (0, 50]; `proporcion_max` ≥ 1; `ancho_pasillo_m` múltiplo de `grilla_m` y ≥ `norma_minimos.ancho_pasillo_m`
+  del catálogo; `circulacion_max_pct` en (0, 100]; `pesos` con las seis claves, ≥ 0 y suma > 0.
+- `formas_escalera`: mapa nombre → `[ancho, largo]`, múltiplos de `grilla_m`, > 0.
+- `espacios`: claves = ids del catálogo; `exige_fachada` booleano; `proporcion_max` ≥ 1; `formas` ⊆ claves de
+  `formas_escalera`, solo en tipos con `zona: circulacion` y con al menos una forma.
+- `vinculos`: filas `[a, b, puerta|vano|abierto]`, `a` y `b` ids distintos del catálogo, sin pares repetidos (en
+  cualquier orden) y sin pares que el catálogo marque `negativa`.
+
+### 3.2 `plantas@1` (`proyectos/<id>/05_plantas.yaml`, salida)
+
+```yaml
+# Salida del módulo 5. No editar a mano: editar 04_variantes.yaml o datos/perfiles/<perfil>/distribucion.yaml y volver a correr.
+meta:
+  esquema: plantas@1
+  modulo: 5
+  generado: '2026-12-08T00:00:00Z'
+  entradas: {variantes: {...}, programa: {...}, envolvente: {...}, catalogo: {...}, distribucion: {...}}
+perfil: california
+resumen: {variantes: 30, plantas: 27, sin_planta: 3}
+advertencias: []
+plantas:
+  - id: familia_tipo-p2-max-v1-d1          # <variante>-d<n>; la v1 entrega una por variante (D-M5-7)
+    variante: familia_tipo-p2-max-v1
+    grilla_m: 0.6
+    pasillo: {x_m: 7.52, ancho_m: 1.2}     # posición del pasillo longitudinal (igual en todos los pisos)
+    evaluacion: {puntaje: 74.2, directas: 0.8, negativas: 1.0, circulacion: 0.6, compacidad: 0.7, fachadas: 1.0, apilar: 0.5}
+    pisos:
+      1:
+        huella_m: [1.52, 6.1, 12.0, 16.8]  # [x, y, ancho, largo] desde la esquina del lote
+        recintos:                          # rect_m = [x, y, ancho, largo]; area_m2 del rectángulo
+          - {id: garaje_1, tipo: garaje, rect_m: [1.52, 6.1, 6.0, 7.8], area_m2: 46.8, area_objetivo_m2: 48.0}
+          - {id: escalera_1_p1, tipo: escalera, rect_m: [8.72, 9.7, 4.8, 1.2], area_m2: 5.76, area_objetivo_m2: 5.5}
+        circulacion: {area_m2: 20.2, rects_m: [[7.52, 6.1, 1.2, 16.8]]}
+      2: {...}
+    adyacencias:                           # [a, b, muro compartido en m]; misma planta; circulacion_p<N> es el pasillo
+      - [sala_1, comedor_1, 3.6]
+      - [garaje_1, circulacion_p1, 7.8]
+    medido: {muros_pct: 9.8, circulacion_pct: 11.2, relaciones_directas_cumplidas_pct: 82.0,
+             negativas_adyacentes: 0, fachadas_cumplidas_pct: 100.0, apilados_pct: 50.0}
+sin_planta:                                # variantes sin ninguna planta que cumpla las reglas duras
+  - {variante: familia_tipo-p1-min-v4, intentos: 480, fallas: {conexion: 300, proporcion: 180}}
+```
+
+Convenciones: coordenadas en metros desde el origen del lote (las mismas de `02_envolvente.yaml`), `y` crece de la
+vía hacia el fondo; `rect_m` va a **ejes de muro** (D-M5-2); la escalera aparece en cada piso con su id del 04
+(`escalera_1_p1`, `escalera_1_p2`) y el mismo `rect_m`. `circulacion_p<N>` solo existe en `adyacencias`.
+
+## 4. Algoritmo v1
+
+Núcleo puro (sin I/O), entero en celdas de la grilla; a metros solo al final. Por variante:
+
+1. **Polígono → grilla.** El rectángulo de cada piso se discretiza desde su esquina mínima en `floor(lado/grilla)`
+   celdas (el sobrante, menos de una celda, queda sin usar: 0,2 m de ancho en el ejemplo; D-M5-12). En la v1 la
+   «matriz booleana» del PDF es implícita: un rectángulo de celdas (D-M5-9).
+2. **Huella por piso (D-M5-3).** Ancho = todo el ancho de la grilla; largo = las filas mínimas para el área de los
+   recintos del piso más el pasillo, sin pasar el polígono; anclada a la vía. El piso `k` va dentro de la huella del
+   piso `k-1` (no hay voladizos).
+3. **Pasillo y franjas (D-M5-1).** Primer corte de la subdivisión: un pasillo longitudinal de `ancho_pasillo_m`
+   (de la vía al fondo de la huella) parte cada piso en dos franjas. Se prueban todas las posiciones del pasillo
+   que dejan las dos franjas al menos tan anchas como el mayor `lado_min_m` que tendrá cada una (el garaje de 6 m
+   fija una). La posición es la misma en todos los pisos.
+4. **Escalera primero (PDF, paso 3; D-M5-4).** Se fija en el piso 1 y se copia en todos los pisos: un rectángulo
+   de una forma admitida (`espacios.escalera.formas`), pegado al pasillo, en una de las dos franjas y en una de
+   pocas posiciones a lo largo (que quepan en la huella del piso más alto). La franja que la contiene se parte en
+   regiones (antes, al lado y después de la escalera).
+5. **Zonificación (PDF, paso 2).** Cada recinto recibe un objetivo `t` de 0 (vía) a 1 (fondo): 0 si el 04 lo une
+   a la fachada `via`, 1 si a `fondo`; si no, por zona e `implantacion` (lo social hacia `social_hacia`, el
+   servicio cerca del garaje, lo privado hacia el fondo en planta baja). El orden inicial ordena por `t` y lo
+   suaviza dos veces con el baricentro de las posiciones de sus vecinos por `directa` (el grafo guía el orden).
+6. **Reparto en franjas.** En ese orden, cada recinto va a la franja (o región) cuyo frente de llenado está más
+   atrás, salvo que su `lado_min_m` exija la franja ancha. Así los dos lados avanzan juntos de la vía al fondo y la
+   posición de un recinto sigue su `t`. Una región sin recintos que toca el pasillo se vuelve circulación; si no,
+   el intento falla.
+7. **Subdivisión recursiva (PDF, paso 5).** Cada región se corta en dos grupos contiguos del orden, con área lo
+   más parecida posible, perpendicular a su lado más largo y en la línea de grilla más cercana a la proporción de
+   áreas; se repite hasta un recinto por región. Cuando el corte es paralelo al pasillo, el lado del pasillo es
+   para el grupo que más lo necesita (recintos de paso propio sin vínculo con su vecino). Las áreas se escalan
+   por igual dentro de cada región, así que la desviación queda acotada por la grilla.
+8. **Búsqueda.** Posiciones del pasillo × posiciones de la escalera × `intentos` órdenes (el inicial y
+   perturbaciones: intercambios de vecinos y lado de arranque, con `random.Random(semilla)` y la semilla tomada de
+   `sha256(id de la variante)`; determinista; D-M5-11). Cada intento se valida (§5); de los válidos gana el de
+   mayor puntaje (desempate: menor circulación, luego el primero).
+9. **Circulación (PDF, paso 6).** La circulación es el pasillo (más las regiones sin recintos que lo tocan). Con
+   networkx se arma el grafo de comunicación (recintos y pasillo; aristas donde hay muro compartido ≥
+   `puerta_min_m` y vínculo, §5) y se recorre desde la entrada con `shortest_path_length`: sirve para la regla de
+   conexión y para medir. Recortar el pasillo a los caminos más cortos de la grilla queda para la v2 (D-M5-14).
+10. **Medición (PDF, paso 9).** Ver §6.
+
+**Por qué sin numpy ni shapely (D-M5-9).** Con polígonos rectangulares y recintos rectangulares en una grilla, la
+geometría es aritmética de enteros: intersección y muro compartido de dos rectángulos son cuatro comparaciones.
+numpy solo aceleraría una matriz que la v1 no necesita y shapely solo hace falta con polígonos no rectangulares
+(lotes irregulares, retiros escalonados). Ninguno es imprescindible para la v1; se proponen para la v2 si llega
+un `01_sitio.yaml` con polígonos generales (shapely sí sería justificable: recorte y contención robustos).
+
+## 5. Reglas duras
+
+Un validador independiente del generador (`reglas.py`) revisa una planta en metros (la de la salida). Así una
+planta editada a mano o por una LLM se puede volver a validar (PDF). Cada regla da fallas con clave estable:
+
+| Clave | Regla |
+|---|---|
+| `dentro` | Todo recinto y todo rectángulo de circulación queda dentro del polígono de su piso y de su huella; la huella del piso `k` dentro de la del `k-1`. |
+| `solape` | Ningún par de rectángulos del mismo piso (recintos y circulación) se solapa con área > 0. |
+| `conexion` | Todo recinto se alcanza desde la entrada (o desde la escalera en pisos altos) por el grafo de comunicación: arista entre dos piezas adyacentes con muro compartido ≥ `puerta_min_m` si una es circulación (pasillo o escalera) o si el par es `directa` en el 04 o tiene fila en `vinculos`; nunca si el par es `negativa`. Un recinto de `paso: propio` solo se atraviesa hacia uno con el que tiene relación `directa` (baño en suite, jack and jill). La escalera une los pisos. |
+| `area` | \|área − área del 04\| ≤ max(`tolerancia_area_pct` %, `tolerancia_area_min_m2`). |
+| `lado_min` | Lado corto ≥ `lado_min_m` del 04 (menos media celda de tolerancia numérica). |
+| `proporcion` | Lado largo / lado corto ≤ `proporcion_max` del tipo (la escalera no: la fija su forma). |
+| `fachada` | Un tipo con `exige_fachada` toca el borde de la huella de su piso (muro exterior). |
+| `escalera` | Las filas de un mismo `vertical` tienen el mismo `rect_m` en todos los pisos y ese rectángulo es de una forma admitida (en cualquier orientación). |
+| `completa` | Cada espacio del 04 aparece una vez, en su piso. |
+
+Lo que el PDF marca como optimización (directas, negativas, circulación, compacidad) es puntaje, no regla.
+
+## 6. Puntaje y métricas
+
+Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 0 a 100):
+- `directas`: fracción de las relaciones `directa` del 04 (mismo piso) con muro compartido ≥ `puerta_min_m`.
+- `negativas`: 1 − fracción de los pares `negativa` del 04 que comparten muro (> 0).
+- `circulacion`: 1 − `circulacion_pct` / `circulacion_max_pct`, acotado a [0, 1].
+- `compacidad`: media de lado corto / lado largo de los recintos, ponderada por área.
+- `fachadas`: fracción de los pares `[espacio, fachada]` del 04 cumplidos (`via` = borde de la vía de la huella,
+  `fondo` = borde del fondo, `lateral` = cualquiera de los dos laterales).
+- `apilar`: fracción de las filas de `apilar` cuyo recinto de arriba se solapa en planta con alguno de `abajo`;
+  `null` sin filas (se renormaliza, como en el módulo 4).
+
+`medido` (lo usa el módulo 7):
+- `muros_pct` = (perímetro de las huellas × `muro_exterior_m` + longitud de muros interiores × `muro_interior_m`)
+  / área de las huellas × 100. Muro interior = muro compartido entre recintos, y entre un recinto y la circulación,
+  salvo los pares con vínculo `abierto`.
+- `circulacion_pct` = área de circulación (sin la escalera, que es útil en el 03) / área de las huellas × 100.
+- `relaciones_directas_cumplidas_pct` = `directas` × 100; `negativas_adyacentes` (entero);
+  `fachadas_cumplidas_pct`; `apilados_pct`.
+
+## 7. Decisiones D-M5-n (todas **pendientes de aprobación del usuario**)
+
+| Id | Decisión | Recomendación | Alternativa descartada |
+|---|---|---|---|
+| D-M5-1 | Forma del primer corte | Pasillo longitudinal (vía → fondo) que parte el piso en dos franjas, misma posición en todos los pisos; después subdivisión recursiva. Garantiza que casi todo recinto toque circulación. | Subdivisión libre del piso con el pasillo como un recinto más: rara vez conecta los dormitorios. Pasillo transversal: se prueba en la v2 para lotes anchos. |
+| D-M5-2 | Medida de `rect_m` | A ejes de muro; `area_m2` es el área del rectángulo y se compara con el área del 04 (que es útil). Los muros se miden aparte (`muros_pct`). | Rectángulos a cara interior con muros explícitos: obliga a resolver juntas y espesores en la v1. |
+| D-M5-3 | Huella por piso | Ancho completo del polígono, largo mínimo, anclada a la vía; el piso `k` dentro del `k-1`. | Huella centrada o anclada al fondo: retrasa el garaje y la entrada respecto de la vía. |
+| D-M5-4 | Escalera | Fija en el piso 1 en pocas posiciones candidatas junto al pasillo, copiada en todos los pisos; formas de `formas_escalera`. | Resolver cada piso por separado y alinear después: no garantiza la misma posición. |
+| D-M5-5 | Comunicación | Muro compartido ≥ `puerta_min_m` con circulación, o con relación `directa`, o con fila en `vinculos`; un propio solo se atraviesa hacia su `directa`; nunca por `negativa`. | Comunicar cualquier par adyacente: daría dormitorios de paso. |
+| D-M5-6 | Tolerancia de área | max(10 %, 0,72 m²): con celdas de 0,6 m un closet de 1,2 m² no tiene rectángulo a ±10 %. | Solo 10 %: obliga a una grilla más fina para los closets. |
+| D-M5-7 | Plantas por variante | Una (`-d1`, la de mayor puntaje). Variantes sin planta válida van a `sin_planta` con el conteo de fallas; la corrida no falla. Si ninguna variante tiene planta, advertencia. | Varias por variante: multiplica la salida antes de tener evaluación (módulo 7). |
+| D-M5-8 | Alcance v1 | Sin `01_sitio.yaml` (una sola plataforma), sin SVG, solo polígonos rectangulares. | Esperar el módulo 1. |
+| D-M5-9 | Dependencias | Ni numpy ni shapely (justificado en §4); networkx (ya está) para conexión y recorridos. | numpy para la matriz booleana del PDF. |
+| D-M5-10 | Vigencia | El 04 contra el 03, el 02 y el catálogo actuales; el 03 contra el 02 y el catálogo. `--aceptar-desactualizado`. | Revisar también brief, factores y alternativas: el 05 no los lee. |
+| D-M5-11 | Determinismo | Semilla = primeros 8 hex de `sha256(id de la variante)`; nada de azar global. Salida byte a byte igual con `--generado`. | Semilla global: una variante nueva cambiaría las demás. |
+| D-M5-12 | Sobrante de grilla | Menos de una celda por lado queda sin usar. | Celdas de borde de otro tamaño. |
+| D-M5-13 | Fusionados | Toman `exige_fachada` de cualquiera de sus partes (`cubre` del cambio) y la mayor `proporcion_max` de ellas; un vínculo de una parte vale para el fusionado. | Exigir filas propias en `distribucion.yaml` para cada fusión: duplicaría `alternativas.yaml`. |
+| D-M5-14 | Circulación | v1: el pasillo entero de la vía al fondo de la huella; networkx mide caminos y conexión. v2: recortarlo a los caminos más cortos sobre la grilla y ceder lo que sobra. | Tallar el pasillo celda a celda dentro de los recintos: rompe los rectángulos. |
+| D-M5-15 | Negativas | Penalización en el puntaje (PDF), no regla dura. | Regla dura: vaciaría plantas por un medio baño junto al comedor. |
+
+## 8. Criterios verificables M5-n (estilo `doc/meta_v1.md`)
+
+| Id | Criterio |
+|---|---|
+| M5-1 | Con el ejemplo (`familia_tipo`, lote de 12,2 × 19,8 m edificables), cada programa del 04 tiene al menos una planta válida (PDF: «al menos una planta sin solapes, dentro del polígono y con todos los recintos conectados»). |
+| M5-2 | `dentro`: todo rectángulo de toda planta del 05 está dentro del polígono de su piso, y la huella del piso `k` dentro de la del `k-1`. |
+| M5-3 | `solape`: ningún par de rectángulos del mismo piso se solapa. |
+| M5-4 | `conexion`: todo recinto se alcanza desde la entrada sin atravesar un recinto propio salvo hacia su `directa`. |
+| M5-5 | `area`, `lado_min`, `proporcion` y `fachada` se cumplen en todos los recintos de toda planta del 05. |
+| M5-6 | `escalera`: mismo `rect_m` en todos los pisos y de una forma admitida. |
+| M5-7 | `medido` se puede recalcular desde la planta y coincide (muros, circulación y directas). |
+| M5-8 | Una entrada vieja (04 o 03) da código 2 con la clave `meta.entradas.<nombre>.sha256_12`; con `--aceptar-desactualizado` sale y lo deja en `advertencias`. |
+| M5-9 | `distribucion.yaml` inválido (id desconocido, vínculo en un par `negativa`, pesos sin suma, forma inexistente) da todas las fallas juntas. |
+| M5-10 | Dos corridas con el mismo `--generado` dan el mismo archivo byte a byte. |
+| M5-11 | El 03, el 04 y `catalogo_espacios.yaml` no cambian; las 398 pruebas anteriores pasan. |
+| M5-12 | Cada regla dura tiene una prueba que la rompe a propósito sobre una planta válida y obtiene su clave. |
+
+## 9. Plan de pruebas (`tests/m5_distribucion/`)
+
+- `test_m5_reglas.py`: una prueba por regla dura (§5): se toma una planta válida del ejemplo y se la rompe
+  (mover un recinto fuera, solapar dos, quitar el pasillo, achicar un recinto, estirarlo, alejarlo de la fachada,
+  mover la escalera de un piso, borrar un recinto); cada una espera su clave y la planta original no tiene fallas.
+- `test_m5_ejemplo.py`: M5-1 (familia tipo en el lote del ejemplo: al menos una planta por programa), M5-2 a M5-7
+  sobre todas las plantas del 05 generado, M5-10 (byte a byte).
+- `test_m5_validacion.py`: M5-9 (`distribucion.yaml` roto) y polígono no rectangular.
+- `test_m5_aplicacion.py`: CLI y caso de uso con `AlmacenLocal` en una carpeta temporal, M5-8 (vigencia), código
+  2 sin escribir nada cuando falla.
+- `test_m5_geometria.py`: muro compartido, solape y subdivisión (áreas proporcionales y en la grilla).
+
+## 10. Arquitectura y archivos
+
+Igual que m3 y m4: adaptador CLI (`__main__.py`), caso de uso `aplicacion.ejecutar(almacen, proyecto, generado,
+aceptar_desactualizado=False)` y núcleo puro. Reutiliza `comun/` (`Almacen`, `leer_archivos`, `perfil_de`,
+`ruta_perfil`, `entradas_desde`, `fallas_de_vigencia`, `envolvente.validar_envolvente`, `catalogo.validar_catalogo`,
+`esquemas`, `yaml_io`).
+
+| Archivo | Qué hace |
+|---|---|
+| `__main__.py` | CLI: `python -m programa_34.m5_distribucion proyectos/<id> [--raiz] [--generado] [--aceptar-desactualizado]` |
+| `aplicacion.py` | Lee las 5 entradas por el almacén, valida, llama al núcleo y escribe `05_plantas.yaml` |
+| `validacion.py` | `distribucion.yaml`, variantes del 04, polígonos rectangulares y vigencia |
+| `geometria.py` | `Rect` en celdas: solape, contención, muro compartido; subdivisión recursiva |
+| `generador.py` | Pasos 2 a 8: huella, pasillo, escalera, zonificación, reparto, subdivisión y búsqueda |
+| `reglas.py` | Reglas duras (§5) sobre una planta en metros |
+| `metricas.py` | Puntaje y `medido` (§6) |
+| `salida.py` | Arma `plantas@1` |
+
+`comun/esquemas.py` suma `DISTRIBUCION = "distribucion@1"` y `PLANTAS = "plantas@1"`.
+
+## 11. Crítica del diseño
+
+(Se completa en la etapa 2.)

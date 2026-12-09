@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from programa_34.comun.numeros import r1, r3
 from programa_34.m5_distribucion.geometria import EPS, area, bordes, muro, solape
+from programa_34.m5_distribucion import metricas_estructura
 from programa_34.m5_distribucion.modelos import Contexto
+from programa_34.m5_distribucion.recorridos import Recorridos
 from programa_34.m5_distribucion.reglas import base, circulacion_sin_puerta, grafo_comunicacion, piezas
 
 
@@ -54,7 +56,14 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     sin_garaje = total - garajes
     circ_pct = 100 * circ / sin_garaje if sin_garaje else 0.0
     sobrante_pct = 100 * sobrante / sin_garaje if sin_garaje else 0.0
-    sin_puerta = sum(area(g.nodes[n]["rect"]) for n in circulacion_sin_puerta(g, ctx))
+    marcados = circulacion_sin_puerta(g, ctx)
+    sin_puerta = sum(area(g.nodes[n]["rect"]) for n in marcados)
+    # sobreancho de los tramos que se quedan: lo que pasa del ancho del pasillo a lo largo del tramo
+    exceso = sum(max(0.0, area(d["rect"]) - cfg.ancho_pasillo_m * max(d["rect"][2], d["rect"][3]))
+                 for n, d in g.nodes(data=True) if "#" in n and n not in marcados)
+    rec = Recorridos(planta, ctx, g)
+    n_cruces, detalle_cruces = rec.cruces()
+    puertas = rec.puertas_privadas_m()
     c_circ = max(0.0, min(1.0, 1 - (circ_pct + sobrante_pct) / cfg.circulacion_max_pct))
 
     pesos_area = sum(area(r) for r in rects.values())
@@ -83,17 +92,25 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     perimetro = sum(2 * (h[2] + h[3]) for h in huellas.values())
     muros_pct = 100 * (perimetro * cfg.muro_exterior_m + interior * cfg.muro_interior_m) / total if total else 0.0
 
+    n_recorridos = 2 + sum(e.tipo in ("dorm", "dorm_principal", "dorm_huespedes") for e in ctx.espacios.values())
+    c_puertas = None if puertas is None else max(0.0, min(1.0, (3.0 - puertas) / 1.8))   # 1 con <= 1,2 m; 0 con >= 3
     comp = {"directas": c_directas, "negativas": c_negativas, "circulacion": c_circ, "compacidad": c_comp,
-            "fachadas": c_fach, "apilar": c_apilar}
+            "fachadas": c_fach, "apilar": c_apilar, "cruces": 1 - min(1.0, n_cruces / n_recorridos),
+            "puertas_privadas": c_puertas}
     usados = {k: v for k, v in comp.items() if v is not None and cfg.pesos.get(k, 0) > 0}
     suma = sum(cfg.pesos[k] for k in usados)
     puntaje = 100 * sum(cfg.pesos[k] * v for k, v in usados.items()) / suma if suma else 0.0
     evaluacion = {"puntaje": r1(puntaje), "compacidad": r3(c_comp)}
     medido = {"muros_pct": r1(muros_pct), "circulacion_pct": r1(circ_pct), "sobrante_pct": r1(sobrante_pct),
               "circulacion_sin_puerta_m2": round(sin_puerta, 2),
+              "circulacion_exceso_m2": round(exceso, 2),
               "relaciones_directas_cumplidas_pct": None if c_directas is None else r1(100 * c_directas),
               "negativas_adyacentes": n_neg,
               "construida_exceso_pct": None if not ctx.construida_m2 else r1(100 * (total / ctx.construida_m2 - 1)),
               "fachadas_cumplidas_pct": None if c_fach is None else r1(100 * c_fach),
-              "apilados_pct": None if c_apilar is None else r1(100 * c_apilar)}
+              "apilados_pct": None if c_apilar is None else r1(100 * c_apilar),
+              "cruces": n_cruces, "cruces_detalle": detalle_cruces,
+              "puertas_privadas_m": None if puertas is None or puertas == float("inf") else r1(puertas),
+              "bano_compartido_sin_circulacion": puertas == float("inf"),
+              **metricas_estructura.medir(planta, ctx, ady)}
     return evaluacion, medido, ady

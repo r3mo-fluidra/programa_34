@@ -216,8 +216,17 @@ Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 
   `conexion`), ni desde la entrada ni desde el garaje. Así se conservan el hub del baño compartido y el paso garaje →
   cocina; un satélite (despensa, cuarto de máquinas) se alcanza por su anfitrión sin contar. Los tramos que tocan la
   escalera (descanso) no se quitan. Por piso, de abajo arriba, el conjunto exacto de mayor área (no depende del orden).
-  Meta: 0; control de la 3.1. Pendiente (3.2): `circulacion_exceso_m2` (cola del pasillo y sobreancho de un tramo
-  necesario) y que la longitud de los recorridos no crezca más de 1,2 m.
+  Meta: 0; control de la 3.1.
+- `circulacion_exceso_m2` (etapa 3, fase 1): sobreancho de los tramos que se quedan (área − `ancho_pasillo_m` × su
+  lado largo).
+- `cruces` y `cruces_detalle` (etapa 3, fase 1; `recorridos.py`): recorridos de visitas (entrada → sala), servicio
+  (garaje → cocina) y familia (cada dormitorio → cocina) sobre la grilla; cruza si no tiene camino por lo permitido,
+  si el permitido es > 1,3 × el libre + 3 m, o (visitas y servicio) si pasa por todas las celdas de puerta posibles
+  de un recinto privado. El detalle dice la causa. La definición vieja sigue en `herramientas/medir_etapa3.py`.
+- `puertas_privadas_m` y `bano_compartido_sin_circulacion` (criterio 1): peor distancia por la circulación entre
+  la puerta del baño compartido y las de sus dormitorios.
+- `apoyo_muros_altos_pct` y `arriostramiento_max_m` (`metricas_estructura.py`, crítica estructural): muros de arriba
+  sobre muro de abajo (meta ≥ 90 %) y mayor separación entre líneas de muro (CRC R602.10, SDC D: ≤ 7,6 m). Sin peso.
 
 ## 7 bis. Decisiones del usuario (2026-12-09)
 

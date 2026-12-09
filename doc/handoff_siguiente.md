@@ -30,6 +30,9 @@ circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anex
   planta baja en la esquina de la vía, arriba solo sobre vacío) → baño compartido → construida 15 % → escalera pegada y
   suite partida (al final, más riesgo) → servicio como regla dura (si deja una variante sin planta, aviso) →
   cobertura (las 14 sin planta).
+- **Avance de la fase 3:** zonificación tract probada y **revertida** (sin peso de cruces no cambia ninguna planta de
+  1 piso: la franja social manda lo social al fondo; con peso, no baja cruces y cuesta 1,7 de directas). Se adelanta
+  el peso `cruces: 0.15` (commit propio): cruces nuevos 1 piso 4 → 2, 2 pisos 6 → 5, directas 54,4 → 53,8.
 - **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
   meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
   que no entra se revierte sin commit y va al informe con números.

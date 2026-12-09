@@ -43,6 +43,9 @@ circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anex
   directas 57,0 → 54,2.
   Peso `puertas_privadas: 0.1`: baño compartido 4,0 → 2,6 m (meta ≤ 3), directas 57,4; circulación 27,2, construida
   +13,8 %, dormitorios bajo su lado 13.
+  Servicio como regla: entre las válidas gana la que no cruza garaje → cocina; si ninguna, aviso (p2-max-v6). Fachada
+  contra un vacío cuenta como exterior. Cobertura: p2-opt-v1/v2 a una falla de fachada (dorm_2 junto al principal),
+  p1-min-v4 a la del garaje a la vía; las p1-max por envolvente; p2-min-v5 y p1-min-v1/v2 por construida.
 - **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
   meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
   que no entra se revierte sin commit y va al informe con números.

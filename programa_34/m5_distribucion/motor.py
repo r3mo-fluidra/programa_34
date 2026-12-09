@@ -31,6 +31,10 @@ def generar_plantas(datos: dict, archivos: dict, generado: str, entradas: dict,
             sin_planta.append(fila)
     if not filas:
         advertencias.append("ninguna variante tiene una planta que cumpla las reglas (ver sin_planta)")
+    servicio = [f["id"] for f in filas if any(d.startswith("servicio") for d in f["medido"].get("cruces_detalle", []))]
+    if servicio:
+        advertencias.append(f"{len(servicio)} plantas sin recorrido de servicio limpio (garaje -> cocina cruza; "
+                            f"ninguna planta de la variante lo logra): {', '.join(servicio)}")
     grandes = [f["id"] for f in filas if (f["medido"].get("construida_exceso_pct") or 0) > AVISO_EXCESO_PCT]
     if grandes:
         advertencias.append(f"{len(grandes)} plantas construyen más de {AVISO_EXCESO_PCT} % sobre la construida del "

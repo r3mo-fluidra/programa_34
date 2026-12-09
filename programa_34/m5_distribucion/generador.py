@@ -568,17 +568,20 @@ class Generador:
             for clave in {k for k, _ in f}:
                 fallas[clave] += 1
             duras = sum(k in DURAS for k, _ in f)
-            puntaje = 0.0
+            puntaje, servicio = 0.0, 0
             if not f:
                 validos += 1
                 evaluacion, medido, ady = evaluar(planta, ctx, g)
                 planta.update({"evaluacion": evaluacion, "adyacencias": ady, "medido": medido})
                 puntaje = evaluacion["puntaje"] - medido["circulacion_pct"] / 1000   # desempate: menos circulación
-                if mejor is None or puntaje > mejor[0]:
-                    mejor = (puntaje, planta)
+                # servicio como regla (etapa 3): garaje -> cocina sin cruzar gana siempre; si ninguna planta lo
+                # logra, se entrega la mejor con aviso (motor)
+                servicio = int(any(d.startswith("servicio") for d in medido["cruces_detalle"]))
+                if mejor is None or (-servicio, puntaje) > mejor[0]:
+                    mejor = ((-servicio, puntaje), planta)
             # mientras rompe reglas, una huella menor (menos desperdicio) acerca a la envolvente
             huella = sum(area_neta(q) for q in planta["pisos"].values()) if f else 0.0
-            return (duras, len(f) - duras, round(huella, 2), -puntaje, i), combo, ordenes, planta
+            return (duras, len(f) - duras + servicio, round(huella, 2), -puntaje, i), combo, ordenes, planta
 
         # Búsqueda monótona (etapa 3.7). 1) Combinaciones con el orden inicial: las primeras `COMBOS_FASE1` de las
         # barajadas una vez (un número fijo, no una fracción de `intentos`). 2) El resto es búsqueda local. Cada

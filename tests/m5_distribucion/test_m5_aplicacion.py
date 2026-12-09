@@ -75,3 +75,13 @@ def test_mas_intentos_nunca_bajan_el_puntaje(ejemplo, vid):
         r = distribuir(ctx, ejemplo["poligonos"], ejemplo["envolvente"])
         puntajes.append(r.planta["evaluacion"]["puntaje"] if r.planta else -1)
     assert puntajes == sorted(puntajes), puntajes
+
+
+def test_servicio_cruzado_solo_con_aviso(corrida):
+    """Servicio como regla (etapa 3): una planta cuyo garaje -> cocina cruza solo sale si la variante no tiene
+    ninguna sin cruce, y entonces con aviso."""
+    _, r = corrida
+    cruzan = [p["id"] for p in r.plantas["plantas"]
+              if any(d.startswith("servicio") for d in p["medido"]["cruces_detalle"])]
+    aviso = next((a for a in r.plantas["advertencias"] if "servicio" in a), "")
+    assert all(i in aviso for i in cruzan)

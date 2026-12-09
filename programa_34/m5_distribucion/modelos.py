@@ -16,6 +16,7 @@ class TipoDist:
     en_suite: str | None = None              # tipo dueño: solo se comunica con él (baño y vestier del principal)
     fachada_04: bool = False                 # la fachada que le asignó el 04 (implantación) es regla dura
     lado_min_m: float | None = None          # lado mínimo por mobiliario (aviso en `medido`; tope por área)
+    largo_min_m: float | None = None         # lado largo mínimo por mobiliario (aviso; tope por área)
 
 
 @dataclass(frozen=True)
@@ -43,7 +44,8 @@ def config_desde_dict(d: dict) -> Config:
     a = d["algoritmo"]
     tipos = {t: TipoDist(bool(v.get("exige_fachada", False)), v.get("proporcion_max"), tuple(v.get("formas") or ()),
                          v.get("en_suite"), bool(v.get("fachada_04", False)),
-                         None if v.get("lado_min_m") is None else float(v["lado_min_m"]))
+                         None if v.get("lado_min_m") is None else float(v["lado_min_m"]),
+                         None if v.get("largo_min_m") is None else float(v["largo_min_m"]))
              for t, v in (d.get("espacios") or {}).items()}
     return Config(
         grilla_m=float(a["grilla_m"]), tolerancia_area_pct=float(a["tolerancia_area_pct"]),
@@ -160,19 +162,25 @@ class Contexto:
         return max(e.area_m2, lado * lado) if not e.vertical else e.area_m2
 
 
-def lado_min_mobiliario(config: Config, e) -> float | None:
-    """El lado mínimo por mobiliario de un espacio (`espacios.<tipo>.lado_min_m` del perfil, el mayor de sus tipos)
-    con un tope automático por área: el mayor múltiplo de la grilla cuyo cuadrado cabe en el área más su tolerancia
-    (un dormitorio de 10 m² no puede pedir 3,6 m de lado; uno de 12, sí). None si el perfil no lo da o si no pasa
-    del lado del 04. Es aviso (`medido.bajo_lado_mobiliario`), no regla: como regla perdía plantas (etapa 3)."""
-    datos = [config.tipos[t].lado_min_m for t in e.tipos if t in config.tipos and config.tipos[t].lado_min_m]
-    if not datos or e.vertical:
+def minimos_mobiliario(config: Config, e) -> tuple[float, float] | None:
+    """(lado corto, lado largo) mínimos por mobiliario de un espacio (`espacios.<tipo>.lado_min_m` y `largo_min_m` del
+    perfil, el mayor de sus tipos), con tope automático por área: el corto, el mayor múltiplo de la grilla cuyo
+    cuadrado cabe en el área más su tolerancia (un dormitorio de 10 m² no puede pedir 3,6 m de lado; uno de 12, sí);
+    el largo, el mayor múltiplo de la grilla que con ese corto cabe en el área más su tolerancia. El corto nunca baja
+    del lado del 04 (en celdas). None si el perfil no da nada o no pide más que lo que ya garantiza el 04. Es aviso
+    (`medido.bajo_lado_mobiliario`), no regla: como regla perdía plantas (etapa 3)."""
+    tipos = [config.tipos[t] for t in e.tipos if t in config.tipos]
+    cortos = [t.lado_min_m for t in tipos if t.lado_min_m]
+    largos = [t.largo_min_m for t in tipos if t.largo_min_m]
+    if not (cortos or largos) or e.vertical:
         return None
     g = config.grilla_m
-    tol = max(e.area_m2 * config.tolerancia_area_pct / 100, config.tolerancia_area_min_m2)
-    tope = math.floor(math.sqrt(e.area_m2 + tol) / g + 1e-9) * g
-    lado = round(min(max(datos), tope), 3)
-    return lado if lado > math.ceil(e.lado_min_m / g - 1e-9) * g + 1e-9 else None   # más que el del 04 en celdas
+    disponible = e.area_m2 + max(e.area_m2 * config.tolerancia_area_pct / 100, config.tolerancia_area_min_m2)
+    base = math.ceil(e.lado_min_m / g - 1e-9) * g
+    tope = math.floor(math.sqrt(disponible) / g + 1e-9) * g
+    corto = round(max(base, min(max(cortos, default=0.0), tope)), 3)
+    largo = round(min(max(largos, default=0.0), math.floor(disponible / corto / g + 1e-9) * g), 3)
+    return (corto, largo) if corto > base + 1e-9 or largo > corto + 1e-9 else None
 
 
 def contexto_desde_variante(v: dict, config: Config) -> Contexto:

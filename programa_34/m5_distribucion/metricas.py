@@ -4,7 +4,7 @@ from __future__ import annotations
 from programa_34.comun.numeros import r1, r3
 from programa_34.m5_distribucion.geometria import EPS, area, area_neta, bordes, muro, solape
 from programa_34.m5_distribucion import metricas_estructura
-from programa_34.m5_distribucion.modelos import Contexto, lado_min_mobiliario
+from programa_34.m5_distribucion.modelos import Contexto, minimos_mobiliario
 from programa_34.m5_distribucion.recorridos import Recorridos
 from programa_34.m5_distribucion.reglas import base, circulacion_sin_puerta, grafo_comunicacion, piezas
 
@@ -92,9 +92,10 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     perimetro = sum(2 * (h[2] + h[3]) for h in huellas.values())
     muros_pct = 100 * (perimetro * cfg.muro_exterior_m + interior * cfg.muro_interior_m) / total if total else 0.0
 
-    con_mobiliario = {i: lado for i in rects if i in ctx.espacios
-                      and (lado := lado_min_mobiliario(cfg, ctx.espacios[i])) is not None}
-    bajo_mobiliario = [i for i, lado in con_mobiliario.items() if min(rects[i][2], rects[i][3]) < lado - EPS]
+    con_mobiliario = {i: m for i in rects if i in ctx.espacios
+                      and (m := minimos_mobiliario(cfg, ctx.espacios[i])) is not None}
+    bajo_mobiliario = [i for i, (corto, largo) in con_mobiliario.items()
+                       if min(rects[i][2], rects[i][3]) < corto - EPS or max(rects[i][2], rects[i][3]) < largo - EPS]
     c_mobiliario = 1 - len(bajo_mobiliario) / len(con_mobiliario) if con_mobiliario else None
     n_recorridos = 2 + sum(e.tipo in ("dorm", "dorm_principal", "dorm_huespedes") for e in ctx.espacios.values())
     c_puertas = None if puertas is None else max(0.0, min(1.0, (3.0 - puertas) / 1.8))   # 1 con <= 1,2 m; 0 con >= 3

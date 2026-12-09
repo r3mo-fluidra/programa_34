@@ -47,9 +47,12 @@ formas_escalera:                # [lado_corto_m, lado_largo_m] del rectángulo d
 # en_suite: tipo dueño; el recinto se comunica con él y nunca con la circulación (regla `suite`).
 # fachada_04: la fachada que el 04 le asignó a este espacio (implantación) es regla dura, no solo puntaje.
 # lado_min_m (opcional): lado mínimo por mobiliario (crítica de mobiliario, etapa 3), con un tope automático: el mayor
-#   múltiplo de grilla_m cuyo cuadrado cabe en el área (con su tolerancia). Así pesa en los niveles opt y max y no en
-#   min (dorm de 10 m²: 3,0; de 12: 3,6; principal de 14: 3,6; de 16,8: 4,2). Es aviso (`medido.bajo_lado_mobiliario`),
+#   múltiplo de grilla_m cuyo cuadrado cabe en el área (con su tolerancia), y nunca menos que el lado del 04 (dorm
+#   3,0; principal 3,6, aun en min). Es aviso (`medido.bajo_lado_mobiliario`),
 #   no regla: como regla dejaba sin planta 3 o 4 variantes (y la p1-max).
+# largo_min_m (opcional, >= lado_min_m): lado largo mínimo por mobiliario (decisión del usuario del 2026-12-09: el
+#   lado de 3,6/4,2 daba avisos falsos y empujaba a cuadrados). Tope automático: el mayor múltiplo de grilla_m que con
+#   el lado corto cabe en el área con su tolerancia (dorm de 10 m²: 3,0 × 3,6; principal de 14: 3,6 × 4,2). Mismo aviso.
 # Un fusionado del 04 (great_room, bano_vestier, ...) toma exige_fachada de cualquiera de sus partes y la mayor
 # proporcion_max de ellas (D-M5-13).
 espacios:
@@ -60,9 +63,9 @@ espacios:
   sala_familiar:   {exige_fachada: true, proporcion_max: 2.0}
   estudio:         {exige_fachada: true, proporcion_max: 2.0}
   loft:            {exige_fachada: true, proporcion_max: 2.0}
-  dorm_principal:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 4.2}   # cama king con pasos a los dos lados
-  dorm:            {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.6}   # cama queen y paso al closet
-  dorm_huespedes:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.6}
+  dorm_principal:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.6, largo_min_m: 4.2}   # cama king con pasos a los dos lados
+  dorm:            {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}   # cama queen y paso al closet
+  dorm_huespedes:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}
   bano_principal:  {exige_fachada: false, proporcion_max: 2.5, en_suite: dorm_principal}   # ventilación mecánica (IRC R303.3); se entra por el vestier (D-M5-23)
   bano:            {exige_fachada: false, proporcion_max: 2.5}
   medio_bano:      {exige_fachada: false, proporcion_max: 2.5}

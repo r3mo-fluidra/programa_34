@@ -100,6 +100,9 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
             c.falla(f"{r}.proporcion_max", "número >= 1", v["proporcion_max"])
         if "lado_min_m" in v and not (_num(v["lado_min_m"]) and v["lado_min_m"] > 0):
             c.falla(f"{r}.lado_min_m", "número > 0 (opcional)", v["lado_min_m"])
+        if "largo_min_m" in v and not (_num(v["largo_min_m"]) and v["largo_min_m"] > 0
+                                       and v["largo_min_m"] >= (v.get("lado_min_m") if _num(v.get("lado_min_m")) else 0)):
+            c.falla(f"{r}.largo_min_m", "número > 0 y >= lado_min_m (opcional)", v["largo_min_m"])
         if not isinstance(v.get("fachada_04", False), bool):
             c.falla(f"{r}.fachada_04", "true o false", v.get("fachada_04"))
         if "en_suite" in v and not (en(v["en_suite"], ids) and v["en_suite"] != tipo):

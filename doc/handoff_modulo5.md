@@ -235,8 +235,11 @@ Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 
   la puerta del baño compartido y las de sus dormitorios.
 - `apoyo_muros_altos_pct` y `arriostramiento_max_m` (`metricas_estructura.py`, crítica estructural): muros de arriba
   sobre muro de abajo (meta ≥ 90 %) y mayor separación entre líneas de muro (CRC R602.10, SDC D: ≤ 7,6 m). Sin peso.
-- `bajo_lado_mobiliario` (etapa 3): recintos cuyo lado corto no llega al `lado_min_m` por mobiliario del perfil
-  (con tope automático por área). Aviso, no regla; peso opcional `mobiliario` (fracción que cumple). Pesos opcionales
+- `bajo_lado_mobiliario` (etapa 3): recintos cuyo lado corto no llega al `lado_min_m` por mobiliario del perfil, o
+  cuyo lado largo no llega al `largo_min_m` (campo opcional, decisión (a) del usuario del 2026-12-09: dorm y
+  dorm_huespedes 3,0 × 3,6, dorm_principal 3,6 × 4,2), los dos con tope automático por área
+  (`modelos.minimos_mobiliario`: el corto, el mayor cuadrado de la grilla que cabe en el área más su tolerancia y nunca
+  menos que el lado del 04; el largo, lo que con ese corto cabe en el área más su tolerancia). Aviso, no regla; peso opcional `mobiliario` (fracción que cumple). Pesos opcionales
   activos: `cruces` 0,15, `mobiliario` 0,1 y `puertas_privadas` 0,1.
 
 ## 7 bis. Decisiones del usuario (2026-12-09)
@@ -257,6 +260,9 @@ Otras decisiones del mismo día:
 - **p1-max sin planta:** se resuelve aguas arriba, en el 03 (margen de circulación para un piso). **Hecho:**
   `reserva_huella_pct: 4.0` para 1 piso en `factores.yaml`; p1-max tiene 1 planta de 6 (`p1-max-v2-d1`).
 - **PR #1:** otra ronda de calidad (circulación 12–18 %, directas ≥ 70 %, < 10 s) y después unir a `meta-v1`.
+- **Lado mínimo de dormitorios (decisión a):** `lado_min_m` dorm y dorm_huespedes 3,0, dorm_principal 3,6, y
+  `largo_min_m` (opcional) 3,6 y 4,2, con tope por área; sigue siendo aviso (`medido.bajo_lado_mobiliario`, §6) con
+  peso `mobiliario: 0.1`. **Hecho** (rama `m5-etapa3-decisiones`).
 
 ## 7. Decisiones D-M5-n (propuestas originales; ver §7 bis)
 

@@ -318,15 +318,26 @@ def test_el_vacio_no_es_huella(base):
 
 # --- lado mínimo por mobiliario (dato del perfil, aviso) ---
 
-@pytest.mark.parametrize("tipo, area, esperado", [("dorm", 10.0, None), ("dorm", 12.0, 3.6),
-                                                  ("dorm_principal", 14.0, None), ("dorm_principal", 16.8, 4.2)])
+@pytest.mark.parametrize("tipo, area, esperado", [("dorm", 9.0, None), ("dorm", 10.0, (3.0, 3.6)),
+                                                  ("dorm", 12.0, (3.0, 3.6)), ("dorm_principal", 12.0, None),
+                                                  ("dorm_principal", 14.0, (3.6, 4.2)),
+                                                  ("dorm_principal", 16.8, (3.6, 4.2))])
 def test_lado_min_mobiliario_tope_por_area(ejemplo, tipo, area, esperado):
-    """El dato rige hasta el mayor cuadrado de la grilla que cabe en el área: así pesa en opt y max y no en min
-    (en min, el tope no pasa del lado del 04)."""
-    from programa_34.m5_distribucion.modelos import lado_min_mobiliario
+    """Lado corto y largo por mobiliario con tope por área: no se pide más de lo que el área con su tolerancia
+    permite (dorm de 9 m²: 9,9 / 3,0 = 3,3 → largo 3,0, nada que avisar; principal de 12: 13,2 / 3,6 → 3,6)."""
+    from programa_34.m5_distribucion.modelos import minimos_mobiliario
     e = E(f"{tipo}_1", tipo, "privado", area, 1, None, 3.4 if tipo == "dorm_principal" else 3.0, "propio", (tipo,))
-    lado = lado_min_mobiliario(ejemplo["config"], e)
-    assert (lado is None and esperado is None) or abs(lado - esperado) < 1e-9
+    assert minimos_mobiliario(ejemplo["config"], e) == esperado
+
+
+def test_aviso_de_mobiliario_por_el_lado_largo(ejemplo):
+    """Un dormitorio de 10 m² en 3,0 × 3,0 cumple el lado corto pero no el largo (3,6): aviso; en 3,0 × 3,6, no."""
+    from programa_34.m5_distribucion.modelos import minimos_mobiliario
+    e = E("dorm_1", "dorm", "privado", 10.0, 1, None, 3.0, "propio", ("dorm",))
+    corto, largo = minimos_mobiliario(ejemplo["config"], e)
+    def bajo(w, h):
+        return min(w, h) < corto - 1e-9 or max(w, h) < largo - 1e-9
+    assert bajo(3.0, 3.0) and not bajo(3.0, 3.6) and not bajo(3.6, 3.0)
 
 
 def test_fachada_contra_un_vacio(ejemplo):

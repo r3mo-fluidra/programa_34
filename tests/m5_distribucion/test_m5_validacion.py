@@ -27,6 +27,16 @@ def test_m5_9_todas_las_fallas_juntas():
     assert any(c.startswith("vinculos[") for c in campos)
 
 
+def test_largo_min_m_opcional_y_no_menor_que_el_lado():
+    d = copy.deepcopy(leer("distribucion"))
+    d["espacios"]["dorm"]["largo_min_m"] = 2.4                   # menor que lado_min_m 3,0
+    d["espacios"]["sala"]["largo_min_m"] = "x"
+    campos = {f.campo for f in validar_distribucion(d, "d", leer("catalogo"))}
+    assert {"espacios.dorm.largo_min_m", "espacios.sala.largo_min_m"} <= campos
+    del d["espacios"]["dorm"]["largo_min_m"], d["espacios"]["sala"]["largo_min_m"]
+    assert validar_distribucion(d, "d", leer("catalogo")) == []
+
+
 def test_poligono_rectangulo():
     assert poligono_rectangulo([[0, 0], [4, 0], [4, 3], [0, 3]]) == (0, 0, 4, 3)
     assert poligono_rectangulo([[0, 0], [4, 0], [5, 3], [0, 3]]) is None

@@ -19,8 +19,9 @@ algoritmo:
   puerta_min_m: 0.9             # muro compartido mínimo para que dos recintos se comuniquen (puerta de 36 in; en la grilla, 1,2)
   muro_exterior_m: 0.2          # espesor de muro exterior (2x6 + revestimiento); solo para medir muros_pct
   muro_interior_m: 0.12         # espesor de muro interior (2x4 + yeso); solo para medir muros_pct
-  circulacion_max_pct: 20       # circulación (pasillos, descansos y sobrantes) sobre la huella sin garaje con la que el
-                                #   componente vale 0; meta de criterio: 12 % (casa tract de California)
+  circulacion_max_pct: 40       # circulación (pasillos, descansos y sobrantes) sobre la huella sin garaje con la que el
+                                #   componente vale 0. Era 20: toda planta > 20 % sacaba 0 y la búsqueda no distinguía
+                                #   28 % de 34 % (etapa 3.1). Meta de la etapa 3: 16–20 %
   tolerancia_construida_pct: 25 # la suma de las huellas no pasa la construida del 04 más este % (regla `construida`; la
                                 #   U de 8,64 m² contra 5,5 del 03 y el redondeo de lo chico a la grilla ya suman ~10 %)
   intentos: 300                 # presupuesto de intentos por variante, repartido entre posiciones de pasillo y escalera

@@ -27,7 +27,7 @@ mobiliario 6, arquitectura 6,5, código 6,5). Diseño y críticas en el scratch 
   1. Medida `circulacion_sin_puerta_m2` (**hecho**, commits `3f01aa0` y 1b tras la crítica de circulaciones 6/10:
      recintos atravesados desde la entrada y el garaje, mínimo exacto por piso, descanso protegido): 204,8 m²,
      5,9 % de la huella sin garaje, > 0 en las 16 plantas.
-  2. `circulacion_max_pct: 40` (dato).
+  2. `circulacion_max_pct: 40` (dato; **hecho**: circulación 27,3 %, sin puerta 5,2 %, cruces 2 pisos 13, 1 piso 9).
   3. `empacar` devuelve sus huecos con tipo (`parcial`, `antes_escalera`, `lado_escalera`, `final`), salida igual.
   4. Bolsillos en `bolsillos.py` (pasada después de `_estirar_franjas` y la franja social, antes de `_absorber`; plan B:
      empaque de hoy). Predicado único `es_bolsillo`: < `SATELITE_M2` (3,0), sin fachada, con vecino con vínculo, no

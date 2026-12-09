@@ -75,3 +75,14 @@ def test_escalera_en_la_misma_posicion(corrida):
     for p in _plantas(corrida)["plantas"]:
         rects = {r["id"]: r["rect_m"] for q in p["pisos"].values() for r in q["recintos"] if r["tipo"] == "escalera"}
         assert len({tuple(v) for v in rects.values()}) <= 1, p["id"]
+
+
+def test_escalera_con_vinculo_solo_en_el_lado_del_descanso(corrida):
+    """Decisión (d): el muro de la escalera con vínculo (circulación o recinto) es su lado corto, el del descanso; el
+    lado largo puede tocar la circulación, pero en una fila sin vínculo."""
+    for p in _plantas(corrida)["plantas"]:
+        for q in p["pisos"].values():
+            for r in q["recintos"]:
+                if r["tipo"] == "escalera":
+                    con_vinculo = sum(m for a, b, m, v in p["adyacencias"] if r["id"] in (a, b) and v is not None)
+                    assert abs(con_vinculo - min(r["rect_m"][2:])) < 1e-6, (p["id"], r["id"])

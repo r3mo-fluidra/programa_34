@@ -6,13 +6,16 @@ from programa_34.m5_distribucion.geometria import EPS, area, area_neta, bordes, 
 from programa_34.m5_distribucion import metricas_estructura
 from programa_34.m5_distribucion.modelos import Contexto, minimos_mobiliario
 from programa_34.m5_distribucion.recorridos import Recorridos
-from programa_34.m5_distribucion.reglas import base, circulacion_sin_puerta, grafo_comunicacion, piezas
+from programa_34.m5_distribucion.reglas import base, circulacion_sin_puerta, descansos, grafo_comunicacion, piezas
 
 
 def adyacencias(planta: dict, ctx: Contexto, g=None) -> list:
-    """[a, b, muro_m, vínculo|None] de cada par del mismo piso que comparte borde (la circulación como una pieza)."""
+    """[a, b, muro_m, vínculo|None] de cada par del mismo piso que comparte borde (la circulación como una pieza).
+    El vínculo de la escalera vale solo en el lado corto de su descanso (`reglas.descansos`): el resto de su muro
+    con la misma pieza va en otra fila, sin vínculo."""
     g = g if g is not None else grafo_comunicacion(planta, ctx)
     vinculos = {frozenset((base(a), base(b))): d["vinculo"] for a, b, d in g.edges(data=True)}
+    descanso = descansos(planta, ctx)
     filas = []
     for piso in sorted(planta["pisos"]):
         largos: dict = {}
@@ -21,12 +24,20 @@ def adyacencias(planta: dict, ctx: Contexto, g=None) -> list:
             for b, rb in ps[i + 1:]:
                 m = muro(ra, rb)
                 if a != b and m > EPS:
-                    largos[(a, b)] = largos.get((a, b), 0.0) + m
-        for (a, b), m in largos.items():
+                    lado = descanso.get(a) or descanso.get(b)
+                    rot = rb if descanso.get(a) else ra
+                    en_lado = muro(lado, rot) if lado else 0.0
+                    t, d = largos.get((a, b), (0.0, 0.0))
+                    largos[(a, b)] = (t + m, d + en_lado)
+        for (a, b), (m, d) in largos.items():
             if a.startswith("sobrante_p") or b.startswith("sobrante_p"):
                 continue
             v = vinculos.get(frozenset((a, b)))
-            filas.append([a, b, round(m, 2), v])
+            if v is not None and (a in descanso or b in descanso) and m - d > EPS:
+                filas.append([a, b, round(d, 2), v])
+                filas.append([a, b, round(m - d, 2), None])
+            else:
+                filas.append([a, b, round(m, 2), v])
     return filas
 
 
@@ -35,7 +46,9 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     cfg = ctx.config
     g = g if g is not None else grafo_comunicacion(planta, ctx)
     ady = adyacencias(planta, ctx, g)
-    largo = {frozenset((a, b)): m for a, b, m, _ in ady}
+    largo: dict = {}
+    for a, b, m, _ in ady:                     # la escalera puede tener dos filas con la misma pieza
+        largo[frozenset((a, b))] = largo.get(frozenset((a, b)), 0.0) + m
     rects = {r["id"]: tuple(r["rect_m"]) for p in planta["pisos"].values() for r in p["recintos"]}
     huellas = {p: tuple(q["huella_m"]) for p, q in planta["pisos"].items()}
     total = sum(area_neta(q) for q in planta["pisos"].values())     # sin los vacíos (casa en L)

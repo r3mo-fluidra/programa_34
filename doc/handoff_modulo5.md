@@ -120,7 +120,10 @@ sin_planta:                                # variantes sin ninguna planta que cu
 Convenciones: coordenadas en metros desde el origen del lote (las mismas de `02_envolvente.yaml`), `y` crece de la
 vía hacia el fondo (D-M5-16: `envolvente@1` no declara el lado de la vía; la v1 supone que es el de `y` mínima);
 en `rect_m` y `huella_m`, `ancho` es Δx y `largo` es Δy (en `formas_escalera` los números son lado corto y largo); `rect_m` va a **ejes de muro** (D-M5-2); la escalera aparece en cada piso con su id del 04
-(`escalera_1_p1`, `escalera_1_p2`) y el mismo `rect_m`. `circulacion_p<N>` solo existe en `adyacencias`.
+(`escalera_1_p1`, `escalera_1_p2`) y el mismo `rect_m`. `circulacion_p<N>` solo existe en `adyacencias`. El vínculo de la escalera
+(con la circulación o con un recinto) vale solo en el lado corto de su descanso (`reglas.descansos`, decisión (d) del
+2026-12-09): si la escalera comparte además otro muro con la misma pieza (su lado largo con el pasillo), ese tramo va
+en una segunda fila del mismo par con vínculo `null`.
 
 `vacios_m` (opcional, `plantas@2`; casa en L, etapa 3): lista de rectángulos de un piso que están dentro de su
 `huella_m` pero **no son huella**: ningún recinto, circulación ni sobrante los toca, y nada del piso de arriba queda

@@ -43,6 +43,7 @@ def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
     """
     g = nx.Graph()
     angosto = ctx.config.ancho_circulacion_m - EPS
+    descanso = descansos(planta, ctx)
     for piso in planta["pisos"]:
         # la circulación más angosta que la norma (sobrante) no comunica
         ps = [(i, r) for i, r in piezas(planta, piso)
@@ -61,7 +62,7 @@ def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
                 m = muro(ra, rb)
                 if m <= EPS or m < puerta_minima(ctx, a, ra, b, rb) - EPS:
                     continue
-                if not _por_el_descanso(ctx, a, ra, b, rb):
+                if not _por_el_descanso(ctx, a, ra, b, rb, descanso):
                     continue
                 v = _vinculo(ctx, a, b)
                 if v is not None:
@@ -126,23 +127,32 @@ def _lado_corto(r, ro) -> bool:
     return lateral == (r[3] <= r[2])        # los lados izquierdo y derecho miden r[3]
 
 
-def _por_el_descanso(ctx: Contexto, a: str, ra, b: str, rb) -> bool:
-    """La escalera solo se comunica por un lado corto (el del descanso: la U arranca y llega por el mismo extremo),
-    con la circulación o con un recinto que tiene vínculo con ella (la entrada como vestíbulo, el loft)."""
+def _por_el_descanso(ctx: Contexto, a: str, ra, b: str, rb, descanso: dict) -> bool:
+    """La escalera solo se comunica por el lado corto de su descanso (`descansos`; la U arranca y llega por el mismo
+    extremo), con la circulación o con un recinto que tiene vínculo con ella (la entrada como vestíbulo, el loft). Sin
+    descanso (planta que ya falla `escalera`), por cualquier lado corto."""
     for i, r, otro, ro in ((a, ra, b, rb), (b, rb, a, ra)):
         e = ctx.espacios.get(i)
         if e is not None and e.vertical:          # la escalera (una fila por piso de un vertical)
             eo = ctx.espacios.get(otro)
             if eo is not None and ctx.vinculo(e, eo) is None:
                 return False
-            return _lado_corto(r, ro)
+            if descanso.get(i) is None:
+                return _lado_corto(r, ro)
+            return muro(descanso[i], ro) >= puerta_minima(ctx, a, ra, b, rb) - EPS
     return True
 
 
-def _descansos(planta: dict, ctx: Contexto) -> list:
-    """IRC R311.7.6: en cada piso, un lado corto de la escalera queda cubierto entero por un descanso (circulación
-    de al menos `ancho_circulacion_m`, o un recinto con vínculo con la escalera, como la entrada)."""
-    fallas = []
+def _lados_cortos(r) -> tuple:
+    return ((r[0], r[1], 0.0, r[3]), (r[0] + r[2], r[1], 0.0, r[3])) if r[3] <= r[2] else \
+           ((r[0], r[1], r[2], 0.0), (r[0], r[1] + r[3], r[2], 0.0))
+
+
+def descansos(planta: dict, ctx: Contexto) -> dict:
+    """{id de escalera: su lado corto (rectángulo de ancho 0) cubierto entero por un descanso, o None}. IRC R311.7.6:
+    el descanso es circulación de al menos `ancho_circulacion_m`, o un recinto con vínculo con la escalera (la
+    entrada). Si los dos lados cortos tienen descanso, el primero (izquierdo o inferior)."""
+    salida = {}
     angosto = ctx.config.ancho_circulacion_m - EPS
     for piso in planta["pisos"]:
         ps = piezas(planta, piso)
@@ -150,16 +160,20 @@ def _descansos(planta: dict, ctx: Contexto) -> list:
             e = ctx.espacios.get(i)
             if e is None or not e.vertical:
                 continue
-            lados = ((r[0], r[1], 0.0, r[3]), (r[0] + r[2], r[1], 0.0, r[3])) if r[3] <= r[2] else \
-                    ((r[0], r[1], r[2], 0.0), (r[0], r[1] + r[3], r[2], 0.0))
-            largo = min(r[2], r[3])
             # shortcut: cualquier lado corto vale (la U arranca y llega por el mismo); con una recta habría que
             # exigir el extremo opuesto arriba (la v1 solo admite la U, D-M5-22)
             descansan = [ro for j, ro in ps if j != i and min(ro[2], ro[3]) >= angosto and (
                 j == circulacion_id(piso) or (j in ctx.espacios and ctx.vinculo(e, ctx.espacios[j]) is not None))]
-            if not any(sum(muro(lado, ro) for ro in descansan) >= largo - EPS for lado in lados):
-                fallas.append(("escalera", f"{i}: ningún lado corto tiene un descanso de todo su ancho"))
-    return fallas
+            largo = min(r[2], r[3])
+            salida[i] = next((lado for lado in _lados_cortos(r)
+                              if sum(muro(lado, ro) for ro in descansan) >= largo - EPS), None)
+    return salida
+
+
+def _descansos(planta: dict, ctx: Contexto) -> list:
+    """Regla `escalera`: en cada piso, un lado corto de la escalera queda cubierto entero por un descanso."""
+    return [("escalera", f"{i}: ningún lado corto tiene un descanso de todo su ancho")
+            for i, lado in descansos(planta, ctx).items() if lado is None]
 
 
 def _vinculo(ctx: Contexto, a: str, b: str):

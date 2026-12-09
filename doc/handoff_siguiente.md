@@ -10,7 +10,7 @@ Los módulos 3 y 4 están completos. El módulo 4 v3 (D12–D19) está en el com
 
 ## Próxima tarea: elegir entre tres caminos (preguntar al usuario)
 
-1. **E1a del catálogo, reducida** (aprobada el 2026-12-08): `NOMBRE` y `revisar_catalogo()` (6 avisos) en
+1. ~~**E1a del catálogo, reducida**~~ **hecha** (2026-12-08; único aviso de California: `closet_blancos` sin acceso a un atravesable; el par repetido ya lo rechaza `validar_catalogo`): `NOMBRE` y `revisar_catalogo()` (6 avisos) en
    `comun/catalogo.py`, `POR_DEFECTO_ESPACIO` en `m4_variantes/modelos.py`, prueba contra lista esperada y
    `python -m programa_34.comun.catalogo_cli revisar <perfil>`. Sin cambiar ninguna salida. Ver "Revisión del
    2026-12-08" en **`doc/plan_catalogo.md`**. Valores por defecto en YAML y `resolver` pasan a E3. E2–E6 se dejan

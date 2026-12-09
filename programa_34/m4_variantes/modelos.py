@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from programa_34.comun.catalogo import POR_DEFECTO_ESPACIO
 from programa_34.comun.numeros import INDICE_NIVEL as _INDICE_NIVEL
 from programa_34.comun.numeros import r1
 
@@ -237,8 +238,9 @@ def catalogo_desde_dict(d: dict, alt: dict) -> Catalogo:
                                   lado_min_m=float(e["lado_min_m"]), paso=e["paso"], planta=e.get("planta"),
                                   misma_planta_que=e.get("misma_planta_que"),
                                   requiere=tuple(e.get("requiere") or []),
-                                  computa_util=bool(e.get("computa_util", True)),
-                                  cuenta_como=e.get("cuenta_como"), habitable=bool(e.get("habitable", False)),
+                                  computa_util=bool(e.get("computa_util", POR_DEFECTO_ESPACIO["computa_util"])),
+                                  cuenta_como=e.get("cuenta_como"),
+                                  habitable=bool(e.get("habitable", POR_DEFECTO_ESPACIO["habitable"])),
                                   grupo=e.get("grupo"))
     orden = tuple((a, b, rel) for a, b, rel in d.get("relaciones") or [] if rel != "nula")
     alternativas = Alternativas(

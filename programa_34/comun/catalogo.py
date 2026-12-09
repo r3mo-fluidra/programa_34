@@ -12,6 +12,8 @@ from programa_34.comun.validacion import PASOS, PLANTAS, RELACIONES, ZONAS, en, 
 from programa_34.comun.validacion import es_entero as _ent
 from programa_34.comun.validacion import es_numero as _num
 
+NOMBRE = "catalogo_espacios.yaml"   # en datos/perfiles/<perfil>/
+
 # Valores por defecto de los campos opcionales de un espacio del catálogo (los usan modelos y validación).
 POR_DEFECTO_ESPACIO = {"cantidad": 1, "activa": True, "nucleo": False, "habitable": False, "computa_util": True,
                        "agrupar": False}
@@ -238,6 +240,53 @@ def siempre_presente(e) -> bool:
     """El tipo entra en todo programa: núcleo incondicional, activo, una unidad y en cualquier número de pisos.
 
     Es la misma semántica que aplica el módulo 3 al elegir el núcleo (`m3_programa.espacios.es_nucleo`)."""
-    return (isinstance(e, dict) and e.get("nucleo") is True and e.get("activa", True) is True
-            and e.get("cantidad", 1) == 1 and e.get("existe_desde_pisos") is None
+    return (isinstance(e, dict) and e.get("nucleo") is True
+            and e.get("activa", POR_DEFECTO_ESPACIO["activa"]) is True
+            and e.get("cantidad", POR_DEFECTO_ESPACIO["cantidad"]) == 1 and e.get("existe_desde_pisos") is None
             and e.get("nucleo_desde_pisos") is None)
+
+
+def _planta_fija(espacios: dict, eid: str):
+    """`baja` o `alta` si el tipo tiene esa planta (directa o por misma_planta_que); si no, None."""
+    e = espacios[eid]
+    ref = e.get("misma_planta_que")
+    planta = espacios.get(ref, {}).get("planta") if ref else e.get("planta")
+    return planta if planta in ("baja", "alta") else None
+
+
+def revisar_catalogo(d: dict) -> list[str]:
+    """Avisos sobre un catálogo ya válido (`validar_catalogo` sin fallas): no impiden correr los módulos.
+
+    Señalan datos que casi seguro son un descuido: un espacio que nunca entra, que no se relaciona con nada,
+    que no cabe en su propio lado mínimo, una puerta imposible entre plantas o un recinto sin acceso.
+    """
+    espacios = d["espacios"]
+    rels = [r for r in d.get("relaciones") or [] if r[2] != "nula"]
+    umbrales = [u for u in d["parametros"]["umbral_prioridad"].values() if u is not None]
+    vecinos: dict[str, set] = {eid: set() for eid in espacios}
+    for a, b, _ in rels:
+        vecinos[a].add(b)
+        vecinos[b].add(a)
+    avisos = []
+    for eid, e in espacios.items():
+        r = f"espacios.{eid}"
+        nucleo = e.get("nucleo", POR_DEFECTO_ESPACIO["nucleo"])
+        elegible = (nucleo is not False or e.get("nucleo_desde_pisos") is not None
+                    or (umbrales and e["prioridad"] >= min(umbrales)))
+        if (e.get("activa", POR_DEFECTO_ESPACIO["activa"]) is False
+                or e.get("cantidad", POR_DEFECTO_ESPACIO["cantidad"]) == 0 or not elegible):
+            avisos.append(f"{r}: nada lo activa (activa false, cantidad 0 o sin núcleo y bajo todo umbral)")
+        if not vecinos[eid]:
+            avisos.append(f"{r}: sin relaciones con otros espacios")
+        if e["lado_min_m"] ** 2 > e["area_m2"][0]:
+            avisos.append(f"{r}: lado_min_m² ({e['lado_min_m'] ** 2:.2f} m²) mayor que el área mínima "
+                          f"({e['area_m2'][0]} m²)")
+        if e["paso"] == "propio" and not any(espacios[v]["paso"] == "atravesable" or espacios[v]["zona"] == "circulacion"
+                                             for v in vecinos[eid]):
+            avisos.append(f"{r}: paso propio sin relación con un espacio atravesable o de circulación "
+                          "(quedaría sin acceso)")
+    for a, b, t in rels:
+        pa, pb = _planta_fija(espacios, a), _planta_fija(espacios, b)
+        if t == "directa" and pa and pb and pa != pb:
+            avisos.append(f"relaciones [{a}, {b}, directa]: plantas fijas distintas ({pa} y {pb})")
+    return avisos

@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from programa_34.comun.almacen import Almacen, normalizar, unir
+from programa_34.comun.catalogo import NOMBRE as NOMBRE_CATALOGO
 from programa_34.comun.envolvente import NOMBRE as NOMBRE_ENVOLVENTE
 from programa_34.comun.meta import entradas_desde
 from programa_34.comun.perfil import leer_archivos, perfil_de, ruta_perfil
@@ -18,7 +19,7 @@ from programa_34.m4_variantes.salida import a_yaml
 ENTRADA = "03_programa.yaml"
 ENVOLVENTE = NOMBRE_ENVOLVENTE      # la misma que usó el módulo 3: su ancho útil limita la implantación
 SALIDA = "04_variantes.yaml"
-ENTRADAS_PERFIL = {"catalogo": "catalogo_espacios.yaml", "alternativas": "alternativas.yaml"}
+ENTRADAS_PERFIL = {"catalogo": NOMBRE_CATALOGO, "alternativas": "alternativas.yaml"}
 
 
 @dataclass(frozen=True)

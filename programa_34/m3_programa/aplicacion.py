@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from programa_34.comun.almacen import Almacen, normalizar, unir
+from programa_34.comun.catalogo import NOMBRE as NOMBRE_CATALOGO
 from programa_34.comun.envolvente import NOMBRE as NOMBRE_ENVOLVENTE
 from programa_34.comun.meta import entradas_desde
 from programa_34.comun.perfil import leer_archivos, perfil_de, ruta_perfil
@@ -17,7 +18,7 @@ from programa_34.m3_programa.salida import a_yaml
 
 SALIDA = "03_programa.yaml"
 ENTRADAS_PROYECTO = {"brief": "00_brief.yaml", "envolvente": NOMBRE_ENVOLVENTE}
-ENTRADAS_PERFIL = {"catalogo": "catalogo_espacios.yaml", "factores": "factores.yaml"}
+ENTRADAS_PERFIL = {"catalogo": NOMBRE_CATALOGO, "factores": "factores.yaml"}
 ORDEN_ENTRADAS = ("brief", "envolvente", "catalogo", "factores")
 
 

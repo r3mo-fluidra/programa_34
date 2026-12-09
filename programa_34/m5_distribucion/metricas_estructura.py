@@ -4,6 +4,8 @@ Sobre la grilla: un muro es el borde entre dos celdas de dueños distintos (reci
 salvo entre dos recintos unidos sin muro (`abierto`) y entre tramos de circulación.
 - `apoyo_muros_altos_pct`: de los muros de los pisos de arriba, cuánto cae sobre un muro del piso de abajo
   (platform framing: un muro de carga o de corte sin muro debajo pide viga de transferencia). Meta >= 90 %.
+- `apoyo_carga_pct` (decisión (e) del usuario): de los muros exteriores y de los dos muros del pasillo de cada piso
+  alto (los muros de carga del platform framing), cuánto largo cae sobre un muro del piso de abajo. Meta 100.
 - `arriostramiento_max_m`: la mayor separación, en x o en y y en cualquier piso, entre líneas de muro (CRC R602.10:
   en SDC D, <= 7,6 m). Una línea es una coordenada con >= 1,2 m de muro lleno; las que distan <= 1,2 m se unen
   (desfase de 4 ft admitido).
@@ -44,16 +46,38 @@ def _muros(duenio: dict, abiertos: set) -> set:
     return muros
 
 
+def _de_carga(q: dict, duenio: dict, muros: set, x0: float, y0: float, g: float, ancho_pasillo_m: float) -> list:
+    """Muros de carga de un piso: los exteriores (contra afuera o un vacío) y los dos largos del pasillo (el
+    rectángulo de circulación de `ancho_pasillo_m` de ancho, más largo que ancho)."""
+    lados = set()
+    for r in q["circulacion"]["rects_m"]:
+        if abs(r[2] - ancho_pasillo_m) < 1e-6 and r[3] > r[2]:
+            i0, j0, n = round((r[0] - x0) / g), round((r[1] - y0) / g), round(r[3] / g)
+            lados |= {(i, j, "v") for i in (i0, i0 + round(r[2] / g)) for j in range(j0, j0 + n)}
+    salida = []
+    for m in sorted(muros):
+        i, j, borde = m
+        vecino = (i - 1, j) if borde == "v" else (i, j - 1)
+        if AFUERA in (duenio.get((i, j), AFUERA), duenio.get(vecino, AFUERA)) or m in lados:
+            salida.append(m)
+    return salida
+
+
 def medir(planta: dict, ctx: Contexto, ady: list) -> dict:
     g = ctx.config.grilla_m
     hs = [q["huella_m"] for q in planta["pisos"].values()]
     x0, y0 = min(h[0] for h in hs), min(h[1] for h in hs)
     abiertos = {frozenset((a, b)) for a, b, _, v in ady if v == "abierto"}
-    muros = {p: _muros(_duenios(q, x0, y0, g), abiertos) for p, q in planta["pisos"].items()}
+    duenios = {p: _duenios(q, x0, y0, g) for p, q in planta["pisos"].items()}
+    muros = {p: _muros(duenios[p], abiertos) for p in planta["pisos"]}
     pisos = sorted(muros)
     arriba = [m for p in pisos[1:] for m in [(p, x) for x in muros[p]]]
     apoyados = sum(x in muros[pisos[pisos.index(p) - 1]] for p, x in arriba)
     apoyo = round(100 * apoyados / len(arriba), 1) if arriba else None
+    carga = [(p, x) for p in pisos[1:] for x in _de_carga(planta["pisos"][p], duenios[p], muros[p], x0, y0, g,
+                                                          ctx.config.ancho_pasillo_m)]
+    apoyo_carga = (round(100 * sum(x in muros[pisos[pisos.index(p) - 1]] for p, x in carga) / len(carga), 1)
+                   if carga else None)
     separacion = 0.0
     for p in pisos:
         for borde, eje in (("v", 0), ("h", 1)):
@@ -66,4 +90,5 @@ def medir(planta: dict, ctx: Contexto, ady: list) -> dict:
             lineas = sorted(c for c, n in largo.items() if n * g >= LINEA_MIN_M - 1e-9)
             for a, b in zip(lineas, lineas[1:]):
                 separacion = max(separacion, (b - a) * g)
-    return {"apoyo_muros_altos_pct": apoyo, "arriostramiento_max_m": round(separacion, 2)}
+    return {"apoyo_muros_altos_pct": apoyo, "apoyo_carga_pct": apoyo_carga,
+            "arriostramiento_max_m": round(separacion, 2)}

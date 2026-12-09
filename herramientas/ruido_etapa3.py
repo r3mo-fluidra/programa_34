@@ -23,7 +23,7 @@ from medir_etapa3 import resumen  # noqa: E402
 INTENTOS = (270, 300, 330)
 METAS = ("plantas", "p1_max", "puntaje", "circulacion", "circulacion_1p", "sin_puerta", "sobrante", "directas",
          "exceso", "exceso_15", "cruces_2p", "cruces_1p", "cruces_nuevos_2p", "cruces_nuevos_1p", "puertas_m",
-         "puertas_sin", "priv_extra", "exceso_circ", "apoyo", "arriostramiento", "segundos")
+         "puertas_sin", "priv_extra", "exceso_circ", "apoyo", "apoyo_carga", "arriostramiento", "segundos")
 
 
 def copia(trabajo: Path, n: int) -> Path:

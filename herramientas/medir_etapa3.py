@@ -186,6 +186,7 @@ def resumen(plantas: dict, var: dict) -> dict:
         "priv_extra": mean(f[2]["priv_extra_pct"] for f in filas) if filas else 0.0,
         "cruces_nuevos_2p": sum(f[1].get("cruces", 0) for f in p2), "cruces_nuevos_1p": sum(f[1].get("cruces", 0) for f in p1),
         "apoyo": mean(f[1]["apoyo_muros_altos_pct"] for f in p2) if p2 and "apoyo_muros_altos_pct" in p2[0][1] else None,
+        "apoyo_carga": mean(f[1]["apoyo_carga_pct"] for f in p2) if p2 and "apoyo_carga_pct" in p2[0][1] else None,
         "arriostramiento": max((f[1].get("arriostramiento_max_m", 0) for f in filas), default=0),
         "exceso_circ": mean(f[1].get("circulacion_exceso_m2", 0) for f in filas) if filas else 0.0,
         "ids": sorted(f[0]["id"] for f in filas),

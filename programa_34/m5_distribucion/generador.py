@@ -11,8 +11,9 @@ import random
 from collections import Counter
 from dataclasses import dataclass
 
+from programa_34.m5_distribucion.casa_en_l import vacios_del_piso
 from programa_34.m5_distribucion.empaque import absorber, empacar
-from programa_34.m5_distribucion.geometria import area_neta, solape
+from programa_34.m5_distribucion.geometria import area_neta
 from programa_34.m5_distribucion.zonificacion import orden_inicial, perturbar, semilla
 from programa_34.m5_distribucion.metricas import evaluar
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
@@ -25,8 +26,6 @@ TOP_ESTADOS = 8       # estados de los que parte la búsqueda local
 MIN_FRANJA = 6        # celdas mínimas de una franja (3,6 m: un dormitorio de lado 3,4)
 RECORTES = (0, 2, 4)  # celdas que puede perder arriba la franja sin escalera
 ANCHOS_MENOS = 8      # la huella prueba anchos de hasta 8 celdas (4,8 m) menos que el polígono, de 2 en 2
-VACIO_LADO_MIN = 3     # celdas (1,8 m): lado mínimo de un vacío de la casa en L
-VACIO_AREA_MIN_M2 = 4.0
 HOLGURA_FRANJA = 6    # celdas que una franja puede ir adelante de la otra para recibir un recinto que cabe solo
 COMBOS_FASE1 = 150    # combinaciones de la fase 1 de la búsqueda (con 300 intentos, la mitad, como antes)
 
@@ -198,16 +197,23 @@ class Generador:
         """La planta en metros, o None si ni siquiera se puede dibujar."""
         ctx, g = self.ctx, self.g
         ordenes = ordenes or self.ordenes(combo)
-        pisos, previo, celdas = {}, None, {}
+        crudos, previo = {}, None
         for p in ctx.pisos:
             r = self._piso(p, combo, ordenes[p], rng)
             if r is None:
                 return None
-            rects, circ, sobrante, hf, hs, (x0, x1) = r
+            hf, hs = r[3], r[4]
             if hf + hs > self.hpol[p] or (previo is not None and hf + hs > previo):
                 return None
             previo = hf + hs
-            vacios = self._vacios(circ, rects, (x0, x1), hf + hs, combo.xc)
+            crudos[p] = r
+        # casa en L, de arriba abajo: el vacío de un piso no puede quedar bajo lo que el de encima construye
+        verticales = {e.id for e in ctx.espacios.values() if e.vertical}
+        pisos, arriba = {}, []
+        for p in reversed(ctx.pisos):
+            rects, circ, sobrante, hf, hs, (x0, x1) = crudos[p]
+            vacios, circ = vacios_del_piso(circ, rects, (x0, x1), hf + hs, combo.xc, self.c, g,
+                                           ctx.config.puerta_min_m, verticales, arriba)
             recintos = [{"id": i, "tipo": ctx.espacios[i].tipo, "rect_m": self._m(rects[i]),
                          "area_m2": round(rects[i][2] * rects[i][3] * g * g, 2),
                          "area_objetivo_m2": ctx.espacios[i].area_m2}
@@ -220,63 +226,8 @@ class Generador:
                                      "rects_m": [self._m(x) for x in sobrante]}}
             if vacios:
                 pisos[p]["vacios_m"] = [self._m(v) for v in vacios]
-                pisos[p]["circulacion"]["rects_m"] = [self._m(x) for x in circ]
-                pisos[p]["circulacion"]["area_m2"] = round(sum(x[2] * x[3] for x in circ) * g * g, 2)
-            celdas[p] = [rects[i] for i in rects] + circ + sobrante
-        # casa en L: un vacío de abajo no puede quedar bajo el piso de arriba (sin voladizos); si queda, vuelve a ser
-        # circulación, como antes
-        for k, p in enumerate(ctx.pisos[:-1]):
-            arriba = ctx.pisos[k + 1]
-            q = pisos[p]
-            vacios = q.get("vacios_m", [])
-            if any(solape(self._m(c), v) for v in vacios for c in celdas[arriba]):
-                q["circulacion"]["rects_m"] += vacios       # todos: el vacío y el tramo de pasillo recortado
-                q["circulacion"]["area_m2"] = round(q["circulacion"]["area_m2"] + sum(v[2] * v[3] for v in vacios), 2)
-                del q["vacios_m"]
-        return {"pisos": pisos}
-
-    def _vacios(self, circ: list, rects: dict, xs: tuple, fondo: int, xc: int) -> list:
-        """Casa en L (etapa 3, aprobada por el usuario): el final de franja vacío que llega a una esquina del fondo
-        de la huella (toca el borde lateral y el del fondo) deja de ser huella. Lado >= 1,8 m y área >= 4 m²; a lo
-        más uno por piso. Si el vacío da al pasillo, el pasillo se recorta (etapa 3.2, B1): su tramo final junto al
-        vacío también es vacío, desde donde ya no le sirve a nadie de la otra franja. Saca los rectángulos de `circ`
-        y los devuelve."""
-        g = self.g
-        for c in sorted(circ, key=lambda c: -c[2] * c[3]):
-            x, y, w, h = c
-            esquina = (x == xs[0] or x + w == xs[1]) and y + h == fondo and y > 0
-            if esquina and min(w, h) >= VACIO_LADO_MIN and w * h * g * g >= VACIO_AREA_MIN_M2 - _TOL:
-                circ.remove(c)
-                return [c] + self._recorte_pasillo(c, circ, rects, fondo, xc)
-        return []
-
-    def _recorte_pasillo(self, vacio, circ: list, rects: dict, fondo: int, xc: int) -> list:
-        """El tramo del pasillo junto al vacío, desde la altura `yt` hasta el fondo, si nadie de la otra franja lo
-        necesita: todo lo que toca el pasillo conserva al menos `puerta` celdas de contacto debajo de `yt` (la
-        escalera, todo su lado). Modifica `circ`; devuelve [tramo] o []."""
-        x, y, w, _ = vacio
-        c = self.c
-        if x + w != xc and x != xc + c:
-            return []
-        pasillo = next((r for r in circ if r[0] == xc and r[1] == 0 and r[2] == c and r[3] == fondo), None)
-        if pasillo is None:
-            return []
-        puerta = math.ceil(self.ctx.config.puerta_min_m / self.g - _TOL)
-        a_la_derecha = x + w == xc                          # el vacío a la izquierda: la otra franja, a la derecha
-        verticales = {e.id for e in self.ctx.espacios.values() if e.vertical}
-        yt = y
-        piezas = [(i, r) for i, r in rects.items()] + [(None, r) for r in circ if r is not pasillo]
-        for i, (rx, ry, rw, rh) in piezas:
-            if not (rx == xc + c if a_la_derecha else rx + rw == xc):
-                continue
-            if ry + rh <= y:
-                continue                                    # toca el pasillo solo debajo del vacío
-            yt = max(yt, ry + rh if i in verticales else min(ry + rh, ry + puerta))
-        if yt >= fondo or fondo - yt < VACIO_LADO_MIN:
-            return []
-        circ.remove(pasillo)
-        circ.insert(0, (xc, 0, c, yt))
-        return [(xc, yt, c, fondo - yt)]
+            arriba = list(rects.values()) + circ + sobrante
+        return {"pisos": {p: pisos[p] for p in ctx.pisos}}
 
     def _m(self, r) -> list:
         g = self.g

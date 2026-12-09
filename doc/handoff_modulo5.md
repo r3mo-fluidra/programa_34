@@ -131,7 +131,8 @@ sobre ellos (sin voladizos). La huella del piso es `huella_m` menos sus vacíos:
 `construida`, `construida_exceso_pct` y `circulacion_pct`. El 5 vacía a lo más una esquina del fondo por piso (el final
 de una franja que quedó sin recintos, lado ≥ 1,8 m y área ≥ 4 m²) y, si el vacío da al pasillo, el tramo final del
 pasillo junto a él (desde donde ya no le sirve a nadie de la otra franja: cada recinto conserva una puerta de contacto,
-la escalera todo su lado); si el piso de arriba cubre algo de eso, todo vuelve a ser circulación.
+la escalera todo su lado); si el piso de arriba cubre algo de eso, todo vuelve a ser circulación. Se decide de arriba abajo con funciones puras
+(`casa_en_l.py`): cada piso elige su vacío conociendo ya lo que construye el de encima, sin revertir nada.
 
 ## 4. Algoritmo v1
 
@@ -238,6 +239,9 @@ Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 
   la puerta del baño compartido y las de sus dormitorios.
 - `apoyo_muros_altos_pct` y `arriostramiento_max_m` (`metricas_estructura.py`, crítica estructural): muros de arriba
   sobre muro de abajo (meta ≥ 90 %) y mayor separación entre líneas de muro (CRC R602.10, SDC D: ≤ 7,6 m). Sin peso.
+- `apoyo_carga_pct` (`metricas_estructura.py`, decisión (e) del 2026-12-09): de los muros exteriores (contra afuera o
+  un vacío) y de los dos muros largos del pasillo de cada piso alto, el porcentaje del largo que cae sobre un muro del
+  piso de abajo. Meta 100. `apoyo_muros_altos_pct` sigue igual (todos los muros de arriba).
 - `bajo_lado_mobiliario` (etapa 3): recintos cuyo lado corto no llega al `lado_min_m` por mobiliario del perfil, o
   cuyo lado largo no llega al `largo_min_m` (campo opcional, decisión (a) del usuario del 2026-12-09: dorm y
   dorm_huespedes 3,0 × 3,6, dorm_principal 3,6 × 4,2), los dos con tope automático por área

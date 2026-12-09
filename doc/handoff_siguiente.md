@@ -2,6 +2,48 @@
 
 Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos de la tabla final.
 
+## Empezar aquí (nuevo chat, escrito al cierre del 2026-12-09)
+
+**Dónde estamos.** Rama `m5-distribucion`, con push y **PR #1** hacia `meta-v1` sin unir. Lo último:
+`d84afd1` (etapa 3.0) y el commit de los críticos especialistas. Nada sin push.
+
+**Hecho hoy** (detalle más abajo, en «Próximo chat: por dónde seguir»):
+1. Decisiones D-M5-1 a 23 revisadas: todas aprobadas salvo D-M5-23, que cambió a suite en cadena (dormitorio ↔
+   vestier ↔ baño).
+2. Etapa 1: suite en cadena (solo datos).
+3. Etapa 2: `reserva_huella_pct: 4.0` para 1 piso en el 03; p1-max ya tiene planta.
+4. Etapa 3.0: refactor de `generador._piso` con salida idéntica y línea base medida.
+5. Siete críticos especialistas con protocolo común (`doc/criticos.md`) y dibujo de plantas en PNG.
+
+**Lo siguiente: etapa 3.1, franjas a medida** (plan completo y metas en «Etapa 3» más abajo):
+- ancho de franja según su contenido;
+- final de franja sin relleno (hoy 6,6 % de la huella sin garaje);
+- escalera pegada al pasillo.
+
+Críticos del paso: circulaciones, estructural y mobiliario.
+
+**Cómo trabajar cada paso (reglas acordadas con el usuario):**
+1. Antes de cambiar nada, guardar la línea base: copiar el 05 al scratch y medir con
+   `python -I herramientas/medir_etapa3.py proyectos/ejemplo/05_plantas.yaml proyectos/ejemplo/04_variantes.yaml --detalle`.
+2. Programar el paso y regenerar el 05:
+   `python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z`.
+3. Correr `python -m pytest -q` (462 pruebas, ~30 s) y medir de nuevo.
+4. Dibujar las plantas: `python -I herramientas/dibujar_plantas.py <05> <04> <carpeta del scratch>`.
+5. Pasar los PNG y la tabla a los críticos que tocan según `doc/criticos.md`. Consolidar sus críticas, aplicar lo que
+   cabe en el alcance y volver a medir.
+6. Hacer un commit por paso, con la tabla antes y después en el mensaje.
+7. Si un paso empeora una meta, o pide un dato nuevo, un cambio de contrato o tocar una decisión aprobada,
+   **no entra sin el visto bueno del usuario**: mostrárselo con números y una recomendación.
+
+**Preferencias del usuario:**
+- Español.
+- Avanzar por etapas y mostrar el plan o el diseño antes de programar.
+- No ampliar el alcance sin preguntar.
+- Al unir el PR #1, **recordarle la propuesta de composiciones de mobiliario** (etapa 4).
+
+**Pendiente abierto:** calibrar la definición de cruce en el paso 3.3. Hoy, en 2 pisos, todos los cruces son del
+recorrido familia, que atraviesa la sala formal abierta al comedor.
+
 ## Próximo chat: por dónde seguir (escrito el 2026-12-09)
 
 **Dónde está todo:**
@@ -67,6 +109,11 @@ Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos 
    - **Metas:** circulación 16–20 % (12 % no es alcanzable con D-M5-1; aprobado), directas ≥ 70 %, construida ≤ +15 %,
      `cruces` 0 en 2 pisos y ≤ 1 en 1 piso, no perder ninguna de las 16 plantas, cobertura ≥ 20 de 30, p1-max ≥ 2,
      tiempo ≤ 1,5 × línea base (4,3 s en esta Mac).
+   - **Críticos especialistas (aprobado el 2026-12-09):** protocolo, dueños de cada tema, prioridades y qué críticos
+     van en cada paso en `doc/criticos.md`. Siete críticos en `.claude/agents/`: arquitectura, circulaciones,
+     estructura e instalaciones, carpintería (puertas, closets y ventanas), mobiliario, normativa y accesibilidad, y
+     código; todos con investigación web (búsquedas genéricas, sin datos del proyecto). Pasarles los PNG de
+     `python -I herramientas/dibujar_plantas.py <05> <04> <carpeta del scratch>`.
    - **Línea base (3.0, commit del refactor; medir con `python -I herramientas/medir_etapa3.py
      proyectos/ejemplo/05_plantas.yaml proyectos/ejemplo/04_variantes.yaml --detalle`):** 16 plantas de 30
      (p1-max 1), puntaje medio 48,9; circulación 28,2 % (pasillo 11,2, de ello cola recortable 2,6; huecos y
@@ -161,9 +208,9 @@ D-M5-1 a 23. Las que más pesan:
 | D-M5-20 | `construida` +25 % hoy; meta: bajar a 15 % sin perder plantas |
 | D-M5-21 | `fachada_04` |
 | D-M5-22 | Solo escalera en U |
-| D-M5-23 | **Cambia:** suite en cadena (dormitorio ↔ vestier ↔ baño); por implementar |
+| D-M5-23 | **Cambió:** suite en cadena (dormitorio ↔ vestier ↔ baño); implementada en la etapa 1 |
 
-## Pendientes del módulo 5 (por impacto)
+## Pendientes del módulo 5 (por impacto; **superado por el plan de la etapa 3**, arriba)
 
 1. **Circulación:**
    - bolsillos y pasillos dobles;
@@ -408,6 +455,8 @@ solo cambian `meta` y el campo `advertencias`.
 | Documento | Para qué |
 |---|---|
 | `doc/handoff_siguiente.md` | Este archivo: estado y siguientes pasos |
+| `doc/criticos.md` | Críticos especialistas: dueños de cada tema, entregable, prioridades y qué críticos van en cada paso |
+| `herramientas/medir_etapa3.py`, `herramientas/dibujar_plantas.py` | Medición de la etapa 3 (temporal) y PNG de las plantas para los críticos |
 | `doc/handoff_modulo5.md` | Diseño del módulo 5, decisiones D-M5-1 a 23 (revisadas, §7 bis), criterios M5-n y críticas |
 | `doc/plan_catalogo.md` | Plan para modularizar el catálogo (E1a aprobada; E2–E6 para cuando haya un segundo perfil) |
 | `doc/meta_v1.md` | Criterios M3/M4 y decisiones D1–D19 |

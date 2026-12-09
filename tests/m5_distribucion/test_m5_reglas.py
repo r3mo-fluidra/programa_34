@@ -327,3 +327,13 @@ def test_lado_min_mobiliario_tope_por_area(ejemplo, tipo, area, esperado):
     e = E(f"{tipo}_1", tipo, "privado", area, 1, None, 3.4 if tipo == "dorm_principal" else 3.0, "propio", (tipo,))
     lado = lado_min_mobiliario(ejemplo["config"], e)
     assert (lado is None and esperado is None) or abs(lado - esperado) < 1e-9
+
+
+def test_fachada_contra_un_vacio(ejemplo):
+    """Casa en L: el muro de un dormitorio contra el vacío es exterior (cumple `exige_fachada`)."""
+    dorm = E("dorm_1", "dorm", "privado", 9.0, 1, None, 3.0, "propio", ("dorm",))
+    ctx = _ctx(ejemplo["config"], [dorm])
+    huella = (0.0, 0.0, 12.0, 12.0)
+    r = (3.0, 3.0, 3.0, 3.0)
+    assert {k for k, _ in _reglas_recinto(ctx, dorm, r, huella)} == {"fachada"}
+    assert _reglas_recinto(ctx, dorm, r, huella, [(3.0, 6.0, 3.0, 6.0)]) == []

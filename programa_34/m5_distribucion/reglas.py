@@ -275,7 +275,7 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
         for r in p["recintos"]:
             e = ctx.espacios.get(r["id"])
             if e is not None:
-                fallas += _reglas_recinto(ctx, e, tuple(r["rect_m"]), huella)
+                fallas += _reglas_recinto(ctx, e, tuple(r["rect_m"]), huella, vacios)
         vacios_abajo = vacios
     fallas += _escaleras(planta, ctx)
     g = g if g is not None else grafo_comunicacion(planta, ctx)   # el generador lo arma una vez por intento
@@ -287,7 +287,7 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
     return fallas
 
 
-def _reglas_recinto(ctx: Contexto, e, r, huella) -> list:
+def _reglas_recinto(ctx: Contexto, e, r, huella, vacios=()) -> list:
     fallas = []
     w, h = r[2], r[3]
     a = w * h
@@ -301,7 +301,9 @@ def _reglas_recinto(ctx: Contexto, e, r, huella) -> list:
     if min(w, h) <= EPS or max(w, h) / min(w, h) > ctx.proporcion_max(e) + EPS:
         fallas.append(("proporcion", f"{e.id}: {w:.2f} × {h:.2f} m"))
     b = bordes(r, huella)
-    if ctx.exige_fachada(e) and not b:
+    # casa en L: el muro contra un vacío también es exterior (ventana de egreso posible)
+    al_vacio = any(muro(r, v) >= ctx.config.puerta_min_m - EPS for v in vacios)
+    if ctx.exige_fachada(e) and not b and not al_vacio:
         fallas.append(("fachada", f"{e.id} no toca el borde de la huella"))
     lado = ctx.fachada_04(e)
     if lado and not (b & ({"izquierda", "derecha"} if lado == "lateral" else {lado})):

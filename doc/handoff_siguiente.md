@@ -10,14 +10,19 @@ Los módulos 3 y 4 están completos. El módulo 4 v3 (D12–D19) está en el com
 
 ## Próxima tarea: elegir entre tres caminos (preguntar al usuario)
 
-1. **E1a del catálogo** (aprobada): resolutor identidad más valores por defecto en datos, revisión automática y
-   comando del resuelto, sin cambiar ninguna salida. Plan completo en **`doc/plan_catalogo.md`**. E2–E6 se dejan
-   para cuando haya un segundo perfil o arquetipo (decisión del 2026-12-08: hoy no hay fecha).
+1. **E1a del catálogo, reducida** (aprobada el 2026-12-08): `NOMBRE` y `revisar_catalogo()` (6 avisos) en
+   `comun/catalogo.py`, `POR_DEFECTO_ESPACIO` en `m4_variantes/modelos.py`, prueba contra lista esperada y
+   `python -m programa_34.comun.catalogo_cli revisar <perfil>`. Sin cambiar ninguna salida. Ver "Revisión del
+   2026-12-08" en **`doc/plan_catalogo.md`**. Valores por defecto en YAML y `resolver` pasan a E3. E2–E6 se dejan
+   para cuando haya un segundo perfil o arquetipo (hoy no hay fecha). El catálogo no es un módulo; nada generado
+   vive en `datos/`.
 2. **Mejorar las casas (D20–D22 de la crítica de arquitectura):**
    - **D20:** en 1 piso el puntaje empata (la v2 iguala a la v1): afinidad por pasos y desempate de la v2.
    - **D21:** `social_hacia: lateral` no es creíble con un retiro lateral de 1,52 m: `patio_min_m: 4.5`.
    - **D22:** la suite en planta baja se castiga dos veces: objetivo de proporción propio y privacidad dentro del piso.
-3. **Empezar el módulo 5 (Distribución),** que consume `04_variantes.yaml` (`pisos`, `apilar`, fachadas).
+3. **Empezar el módulo 5 (Distribución),** que consume `04_variantes.yaml` (`pisos`, `apilar`, fachadas). Sus
+   datos nuevos por espacio y por par (fachada, proporción, escalera, tipo de vínculo) y los del algoritmo van en
+   `datos/perfiles/<perfil>/distribucion.yaml` (opción A, decidida el 2026-12-08), no en el catálogo.
 
 Antes de empezar: push de `meta-v1` solo con aprobación.
 

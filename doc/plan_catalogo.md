@@ -1,8 +1,58 @@
 # Plan: modularizar el catálogo (y los perfiles)
 
-Fecha: 2026-12-08. **Estado: aprobado solo E1a.** E2 a E6 quedan escritos para cuando llegue el segundo perfil
+Fecha: 2026-12-08. **Estado: aprobado solo E1a, reducida** (ver "Revisión del 2026-12-08" abajo, que manda sobre
+el resto del documento donde se contradigan). E2 a E6 quedan escritos para cuando llegue el segundo perfil
 o el segundo arquetipo de hogar (decisión del usuario, 2026-12-08). Críticas del plan: arquitectura 7,3 y
 código 7,6. Este documento ya incorpora sus correcciones.
+
+## Revisión del 2026-12-08 (aprobada por el usuario)
+
+Segunda ronda de críticos sobre dónde encaja el catálogo en el workflow (arquitectura 6,5 y código 6 al análisis
+inicial; se aplicaron sus correcciones).
+
+**El catálogo no es un módulo.** Los módulos 0–7 corren por lote y escriben `proyectos/<id>/NN_*.yaml`; el catálogo
+corre por perfil y lo leen varios módulos. No lleva número ni paquete propio: el código vive en `comun/`.
+**Regla: nada generado vive en `datos/`.**
+
+**E1a reducida** (unos 5 archivos; 03 y 04 iguales byte a byte):
+1. `comun/catalogo.py`: constante `NOMBRE = "catalogo_espacios.yaml"` (la usan los dos `aplicacion.py`) y
+   `revisar_catalogo(d) -> list[str]`, pura, con avisos que no fallan:
+   - espacios sin relaciones;
+   - tipos que nada activa;
+   - lado² mayor que el área mínima;
+   - `directa` entre tipos con plantas fijas distintas (`baja` y `alta`), salvo la escalera;
+   - par repetido o contradictorio en `relaciones`;
+   - espacio `paso: propio` sin relación con circulación (entrada, escalera u otro atravesable).
+   Los que ya cubra `validar_catalogo` no se repiten.
+2. `m4_variantes/modelos.py` y `siempre_presente` usan `POR_DEFECTO_ESPACIO` en lugar de repetir los valores.
+3. Prueba que compara los avisos de California con la lista esperada (un aviso nuevo se nota).
+4. `programa_34/comun/catalogo_cli.py`: `python -m programa_34.comun.catalogo_cli revisar <perfil> [--raiz]`,
+   avisos a stdout; código 1 si el catálogo no valida. Reutiliza `perfil_de`, `ruta_perfil` y `AlmacenLocal`.
+
+**Pasa a E3:** valores por defecto en YAML (C4: sería una entrada nueva en `meta.entradas`, cambia el 03 y suma un
+GET a S3), el resolutor de capas y el comando `resolver` (C6: con una sola capa el resuelto es el mismo archivo).
+Cuando llegue, imprime a stdout; `--salida` solo fuera de `datos/` y con cabecera "generado, no editar".
+
+**Datos para m5 y m6: opción A.** `datos/perfiles/<perfil>/distribucion.yaml` (el PDF ya lo prevé como entrada del
+módulo 5), validado contra los ids del catálogo, como `alternativas.yaml`. No toca el hash del catálogo, ni el 03,
+ni el 04. Es un archivo de `datos/`, no una salida del 5, así que el módulo 6 también puede leerlo.
+- Por tipo de espacio: `exige_fachada` (en habitables es norma, IRC R303), `proporcion_max`, forma de escalera.
+- Por par de espacios: tipo de vínculo (puerta, vano o abierto).
+- Del algoritmo: grilla, tolerancia de área, proporción por defecto y pesos.
+Se descartaron B (campos en el catálogo + hash por consumidor: `catalogo@5`, `programa@5`, `variantes@6` y C5)
+y C (hash parcial: mismo costo que B). E1b no tiene que ir antes del módulo 5.
+
+**Cada eje entra con su consumidor:**
+
+| Eje | Llega por | Cuándo |
+|---|---|---|
+| Biblioteca + mercado (incluye `alternativas.yaml` y `humedos`) | catálogo y alternativas | E3, segundo perfil |
+| Norma | `normativa/` → `02_envolvente.yaml` → m3, m4, m5; `norma_minimos` sale del catálogo | Con los módulos 1–2 |
+| Sistema constructivo | `factores.yaml` por perfil | E4 (perfil con mampostería) |
+| Arquetipo | preset → m0; delta → m3 y m4 | Con el módulo 0 |
+| Unidades | conversión en origen | E3–E4 |
+| `fuente` y calibración | `referencias/` | Con el módulo 7 |
+| Tipología (opcional) | m0 y m2 | Más adelante |
 
 ## Qué ganamos (y qué no)
 

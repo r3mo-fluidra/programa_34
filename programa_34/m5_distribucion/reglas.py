@@ -52,7 +52,10 @@ def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
         g.add_nodes_from(i for i, _ in ps)
         for i, (a, ra) in enumerate(ps):
             for b, rb in ps[i + 1:]:
-                if a == b or muro(ra, rb) < puerta_minima(ctx, a, ra, b, rb) - EPS:
+                if a == b:
+                    continue
+                m = muro(ra, rb)
+                if m <= EPS or m < puerta_minima(ctx, a, ra, b, rb) - EPS:
                     continue
                 if not _por_el_descanso(ctx, a, ra, b, rb):
                     continue
@@ -169,7 +172,8 @@ def _propio(e, es_inicio: bool) -> bool:
     return e is not None and not es_inicio and e.paso != ATRAVESABLE and e.zona != "circulacion"
 
 
-def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict | None = None) -> list[tuple[str, str]]:
+def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict | None = None,
+                   g: nx.Graph | None = None) -> list[tuple[str, str]]:
     """Fallas de la planta. `poligonos` = {piso: (x, y, ancho, largo)} en metros; `limites` = el 02
     (`huella_max_m2`, `area_construible_m2`, `pisos_max`, `reglas_computo`)."""
     fallas: list[tuple[str, str]] = []
@@ -208,7 +212,7 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
             if e is not None:
                 fallas += _reglas_recinto(ctx, e, tuple(r["rect_m"]), huella)
     fallas += _escaleras(planta, ctx)
-    g = grafo_comunicacion(planta, ctx)
+    g = g if g is not None else grafo_comunicacion(planta, ctx)   # el generador lo arma una vez por intento
     fallas += _suite_y_descansos(ctx, g) + _descansos(planta, ctx)
     alcanzados = alcanzables(g, ctx)
     sueltos = sorted(i for i in ctx.espacios if i in g and i not in alcanzados)

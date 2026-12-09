@@ -477,14 +477,15 @@ class Generador:
             if planta is None:
                 fallas["reparto"] += 1
                 return None
-            f = validar_planta(planta, ctx, self.poligonos, self.limites)
+            g = grafo_comunicacion(planta, ctx)
+            f = validar_planta(planta, ctx, self.poligonos, self.limites, g)
             for clave in {k for k, _ in f}:
                 fallas[clave] += 1
             duras = sum(k in DURAS for k, _ in f)
             puntaje = 0.0
             if not f:
                 validos += 1
-                evaluacion, medido, ady = evaluar(planta, ctx, grafo_comunicacion(planta, ctx))
+                evaluacion, medido, ady = evaluar(planta, ctx, g)
                 planta.update({"evaluacion": evaluacion, "adyacencias": ady, "medido": medido})
                 puntaje = evaluacion["puntaje"] - medido["circulacion_pct"] / 1000   # desempate: menos circulación
                 if mejor is None or puntaje > mejor[0]:

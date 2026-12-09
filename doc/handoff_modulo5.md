@@ -434,3 +434,11 @@ Aplicado después (commits `8c68647` y `1acb84c`):
 - memoria de franjas, de `_afinidad` y de `exige_fachada`: el ejemplo pasa de ~22 s a **14,5 s** con 300 intentos
   (150 intentos dan 10,7 s pero 13 plantas en vez de 16; se dejó 300);
 - la monotonía en el presupuesto cubre solo la fase 1 de la búsqueda (documentado en el código).
+
+## 15. Cuarta ronda de código (commit `1acb84c`): 7,5/10
+
+Resueltos: pruebas de `_absorber`, absorción por tramos, fondo del descanso (la recta queda como `shortcut:`) y la
+monotonía documentada. Falta para 8: bajar de 10 s. Después de esa ronda, `grafo_comunicacion` ya no calcula la puerta
+mínima donde no hay muro y se arma una sola vez por intento (validar y evaluar comparten el grafo): **13 s**, con la
+misma salida byte a byte. Con 200 intentos serían ~9 s, pero salen 14 plantas en vez de 16; se dejó 300 (decisión para
+el usuario: tiempo frente a cobertura).

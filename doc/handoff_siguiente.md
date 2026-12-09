@@ -18,7 +18,7 @@ Notas de los críticos (meta ≥ 8, **no alcanzada**):
 | 2 | v1 (`146e1f8`) | 5 | 6 |
 | 3 | v1 corregida (`e996f7d`) | 6 | 7 |
 | 4 | v1 tras la 2.ª corrección (`c22f9c6`) | 6 | 7 |
-| 5 | v1 final (`1acb84c`), solo código | — | NOTA_COD |
+| 5 | v1 final (`1acb84c`), solo código | — | 7,5 |
 
 **Por qué no llega a 8:**
 - **La casa sale 15–25 % más grande que la construida del 04** en 9 de 16 plantas (queda en `advertencias`).
@@ -78,7 +78,9 @@ D-M5-1 a 23. Las que más pesan:
 2. **Directas:** `obligatorio: true` en `vinculos` (garaje–mudroom, cocina–comedor) y el baño compartido entre sus
    dos dormitorios.
 3. **p1-max:** decidir aguas arriba (margen de circulación en el 03 para 1 piso) o permitir pasillo transversal.
-4. **Rendimiento:** 14,5 s el ejemplo (meta del crítico: 10 s). `grafo_comunicacion` se rehace en cada intento; `generador._piso` sigue grande.
+4. **Rendimiento:** 13 s el ejemplo con 300 intentos (el crítico de código pide menos de 10 s para su 8: es lo único que
+   le falta). 200 intentos dan ~9 s pero 14 plantas en vez de 16. Lo que más pesa ahora es `empacar` (44 000 llamadas
+   sin repetir). `generador._piso` sigue grande.
 5. Prueba de que más intentos no bajan el puntaje.
 6. **Fuera de alcance de la v1:**
    - `01_sitio.yaml` y plataformas;
@@ -93,7 +95,7 @@ D-M5-1 a 23. Las que más pesan:
 git switch m5-distribucion
 source .venv/bin/activate
 python -m pytest -q tests/m5_distribucion          # 51 pruebas (1 xfail: p1-max), ~1 min
-python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # ~15 s, 16 plantas
+python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # ~13 s, 16 plantas
 git diff --exit-code proyectos/ejemplo/05_plantas.yaml   # sale igual byte a byte
 ```
 

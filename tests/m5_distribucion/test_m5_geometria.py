@@ -1,5 +1,6 @@
 """Geometría de rectángulos y empaque en filas."""
-from programa_34.m5_distribucion.geometria import bordes, dentro, empacar, muro, repartir, solape
+from programa_34.m5_distribucion.empaque import empacar, repartir
+from programa_34.m5_distribucion.geometria import bordes, dentro, muro, solape
 
 
 def test_muro_solape_dentro():

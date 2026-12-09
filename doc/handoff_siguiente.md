@@ -46,6 +46,9 @@ circulaciones 6,5 y código 6,5).** Decisión del usuario: **`plantas@2`** (anex
   Servicio como regla: entre las válidas gana la que no cruza garaje → cocina; si ninguna, aviso (p2-max-v6). Fachada
   contra un vacío cuenta como exterior. Cobertura: p2-opt-v1/v2 a una falla de fachada (dorm_2 junto al principal),
   p1-min-v4 a la del garaje a la vía; las p1-max por envolvente; p2-min-v5 y p1-min-v1/v2 por construida.
+  Cierre: barrido de `reserva_huella_pct` del 03 (copias, módulos 3–5): 0 % y 2 % pierden la p1-max-v2 (16
+  plantas); queda en 4 % (no se cumple la regla de retiro). No se hicieron en esta corrida: bolsillos, huecos con
+  tipo, anexos, escalera pegada, suite partida (`partes`).
 - **Regla de entrada:** la mediana de 270/300/330 intentos no empeora más que el rango de la línea base en ninguna
   meta; por planta, ninguna sube su circulación > 3 puntos ni gana un cruce de servicio; la cobertura neta no baja. Lo
   que no entra se revierte sin commit y va al informe con números.

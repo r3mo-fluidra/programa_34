@@ -337,3 +337,16 @@ def test_fachada_contra_un_vacio(ejemplo):
     r = (3.0, 3.0, 3.0, 3.0)
     assert {k for k, _ in _reglas_recinto(ctx, dorm, r, huella)} == {"fachada"}
     assert _reglas_recinto(ctx, dorm, r, huella, [(3.0, 6.0, 3.0, 6.0)]) == []
+
+
+def test_arriostramiento_no_borra_cadenas_de_lineas(ejemplo):
+    """Crítica estructural de cierre: líneas a 0, 0,6, 1,2 y 5,4 m dan 4,2 m de separación máxima (antes, al comparar
+    cada línea con la anterior, la cadena 0–0,6–1,2 desaparecía y daba 5,4)."""
+    from programa_34.m5_distribucion import metricas_estructura
+    ctx = _ctx(ejemplo["config"], [])
+    planta = {"pisos": {1: {"huella_m": [0.0, 0.0, 5.4, 3.0],
+                            "recintos": [{"id": "a", "rect_m": [0.0, 0.0, 0.6, 3.0]},
+                                         {"id": "b", "rect_m": [0.6, 0.0, 0.6, 3.0]},
+                                         {"id": "c", "rect_m": [1.2, 0.0, 4.2, 3.0]}],
+                            "circulacion": {"rects_m": []}, "sobrante": {"rects_m": []}}}}
+    assert metricas_estructura.medir(planta, ctx, [])["arriostramiento_max_m"] == 4.2

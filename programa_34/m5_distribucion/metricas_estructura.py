@@ -61,8 +61,9 @@ def medir(planta: dict, ctx: Contexto, ady: list) -> dict:
             for m in muros[p]:
                 if m[2] == borde:
                     largo[m[eje]] = largo.get(m[eje], 0) + 1
+            # la mayor separación entre líneas consecutivas (unir las que distan <= DESFASE_M no la cambia; antes
+            # se comparaba cada línea con la anterior y una cadena de líneas cercanas desaparecía entera)
             lineas = sorted(c for c, n in largo.items() if n * g >= LINEA_MIN_M - 1e-9)
-            unidas = [c for k, c in enumerate(lineas) if k == 0 or (c - lineas[k - 1]) * g > DESFASE_M + 1e-9]
-            for a, b in zip(unidas, unidas[1:]):
+            for a, b in zip(lineas, lineas[1:]):
                 separacion = max(separacion, (b - a) * g)
     return {"apoyo_muros_altos_pct": apoyo, "arriostramiento_max_m": round(separacion, 2)}

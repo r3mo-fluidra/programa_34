@@ -24,7 +24,9 @@ mobiliario 6, arquitectura 6,5, código 6,5). Diseño y críticas en el scratch 
 - **Fuera:** la 3.1d (recortar en planta alta el borde exterior de la franja de la escalera): muros de arriba sin
   muro debajo, casa irregular (CRC R301.2.2.6).
 - **Commits, en orden** (tabla antes/después en cada uno; tiempo ≤ 6,45 s; no perder ninguna de las 16 plantas):
-  1. Medida `circulacion_sin_puerta_m2` (**hecho**: 247 m², 7,2 % de la huella sin garaje, en las 16 plantas).
+  1. Medida `circulacion_sin_puerta_m2` (**hecho**, commits `3f01aa0` y 1b tras la crítica de circulaciones 6/10:
+     recintos atravesados desde la entrada y el garaje, mínimo exacto por piso, descanso protegido): 204,8 m²,
+     5,9 % de la huella sin garaje, > 0 en las 16 plantas.
   2. `circulacion_max_pct: 40` (dato).
   3. `empacar` devuelve sus huecos con tipo (`parcial`, `antes_escalera`, `lado_escalera`, `final`), salida igual.
   4. Bolsillos en `bolsillos.py` (pasada después de `_estirar_franjas` y la franja social, antes de `_absorber`; plan B:

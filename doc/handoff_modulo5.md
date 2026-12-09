@@ -208,8 +208,13 @@ Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 
 - `relaciones_directas_cumplidas_pct` = `directas` × 100; `negativas_adyacentes` (entero);
   `fachadas_cumplidas_pct`; `apilados_pct`.
 - `circulacion_sin_puerta_m2` (etapa 3.1, solo medida): área de los rectángulos de circulación a los que ninguna puerta
-  necesita abrir (criterio 2 del usuario). Se quitan de a uno, del más chico al más grande, mientras todo lo que se
-  alcanzaba desde la entrada se siga alcanzando (`reglas.circulacion_sin_puerta`). Meta: 0; control de la 3.1.
+  necesita abrir (criterio 2 del usuario; `reglas.circulacion_sin_puerta`). Un conjunto de tramos sobra si sin ellos
+  ningún recinto queda más lejos, contado en recintos atravesados (`reglas._atravesados`, con las reglas de paso de
+  `conexion`), ni desde la entrada ni desde el garaje. Así se conservan el hub del baño compartido y el paso garaje →
+  cocina; un satélite (despensa, cuarto de máquinas) se alcanza por su anfitrión sin contar. Los tramos que tocan la
+  escalera (descanso) no se quitan. Por piso, de abajo arriba, el conjunto exacto de mayor área (no depende del orden).
+  Meta: 0; control de la 3.1. Pendiente (3.2): `circulacion_exceso_m2` (cola del pasillo y sobreancho de un tramo
+  necesario) y que la longitud de los recorridos no crezca más de 1,2 m.
 
 ## 7 bis. Decisiones del usuario (2026-12-09)
 

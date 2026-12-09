@@ -6,10 +6,15 @@ fachada, escalera, completa) y es la que cuentan `sin_planta.fallas` y las prueb
 """
 from __future__ import annotations
 
+import math
+from collections import deque
+from itertools import combinations
+
 import networkx as nx
 
 from programa_34.m5_distribucion.geometria import EPS, area, bordes, dentro, muro, solape
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
+from programa_34.m5_distribucion.zonificacion import SATELITE_M2
 
 DURAS = frozenset({"completa", "dentro", "envolvente", "construida", "solape", "escalera", "conexion", "suite"})
 CLAVES = ("completa", "dentro", "envolvente", "construida", "suite", "solape", "area", "lado_min", "proporcion", "fachada", "escalera", "conexion")
@@ -78,26 +83,37 @@ def puerta_minima(ctx: Contexto, a: str, ra, b: str, rb) -> float:
 
 def circulacion_sin_puerta(g: nx.Graph, ctx: Contexto) -> list:
     """Nodos de circulación (circulacion_pN#k) a los que ninguna puerta necesita abrir (criterio 2 del usuario: la
-    circulación llega solo hasta las puertas): se quitan de a uno, del más chico al más grande, mientras todo lo que
-    se alcanzaba desde la entrada se siga alcanzando. Atrapa islas, fondos de saco y el hueco junto a un recinto
-    que ya abre a otro tramo; un tramo que es el único acceso de un recinto, o paso entre dos, se queda."""
-    def es_circ(n):
-        return base(n) != n
-    def recintos(h):
-        return {n for n in alcanzables(h, ctx) if not es_circ(n)}
-    h = g.copy()
-    meta = recintos(h)
-    quitados = []
-    for n in sorted((n for n in g if es_circ(n)), key=lambda n: (area(g.nodes[n]["rect"]), n)):
-        vecinos = list(h[n])
-        h.remove_node(n)
-        if recintos(h) >= meta:
-            quitados.append(n)
-        else:
-            h.add_node(n, **g.nodes[n])
-            h.add_edges_from((n, v, g.edges[n, v]) for v in vecinos)
-    return sorted(quitados)
+    circulación llega solo hasta las puertas).
 
+    Un conjunto de tramos sobra si sin ellos ningún recinto queda más lejos, contado en recintos atravesados
+    (`_atravesados`), ni desde la entrada ni desde el garaje: el baño compartido no pasa a alcanzarse solo por un
+    dormitorio y garaje -> cocina no pasa a cruzar un estar (crítica de circulaciones). Los tramos que tocan la escalera
+    (su descanso, IRC R311.7.6) y el inicio no se quitan. Por piso, de abajo arriba, el conjunto de mayor área (exacto:
+    quitar más tramos nunca acerca nada, así que solo se combinan los que sobran solos); empate por ids.
+    """
+    origenes = [o for o in (_inicio(g, ctx), sorted(i for i, e in ctx.espacios.items() if e.tipo == "garaje" and i in g))
+                if o]
+    antes = [_atravesados(g, ctx, o) for o in origenes]
+
+    def conserva(quitar) -> bool:
+        h = g.copy()
+        h.remove_nodes_from(quitar)
+        for a, o in zip(antes, origenes):
+            d = _atravesados(h, ctx, o)
+            if any(base(n) == n and d.get(n, math.inf) > c for n, c in a.items()):
+                return False
+        return True
+
+    protegidos = set(origenes[0]) if origenes else set()
+    protegidos |= {v for i, e in ctx.espacios.items() if e.vertical and i in g for v in g[i]}
+    quitados: list = []
+    for piso in sorted({base(n) for n in g if base(n) != n}):     # circulacion_pN de cada piso con circulación
+        nodos = sorted(n for n in g if base(n) == piso and n != piso and n not in protegidos)
+        solos = [n for n in nodos if conserva(quitados + [n])]
+        grupos = sorted((c for k in range(len(solos), 0, -1) for c in combinations(solos, k)),
+                        key=lambda c: (-sum(area(g.nodes[n]["rect"]) for n in c), c))
+        quitados += next((list(c) for c in grupos if len(c) == 1 or conserva(quitados + list(c))), [])
+    return sorted(quitados)
 
 
 def base(nodo: str) -> str:
@@ -166,30 +182,50 @@ def alcanzables(g: nx.Graph, ctx: Contexto) -> set:
     circulación), un propio alcanzado así es final y un habitable propio no se alcanza así: un dormitorio
     nunca es de paso hacia otro, ni por el baño compartido (D-M5-5).
     """
+    return set(_atravesados(g, ctx, _inicio(g, ctx)))
+
+
+def _inicio(g: nx.Graph, ctx: Contexto) -> list:
     inicio = [i for i, e in ctx.espacios.items() if e.tipo == "entrada" and i in g]
     if not inicio and ctx.pisos:
         inicio = [n for n in g if n.startswith(circulacion_id(ctx.pisos[0]) + "#")][:1]
-    estados = {(i, False) for i in inicio}        # (nodo, ya dentro de un recinto propio)
-    pila = list(estados)
-    while pila:
-        u, en_suite = pila.pop()
+    return inicio
+
+
+def _atravesados(g: nx.Graph, ctx: Contexto, inicio: list) -> dict:
+    """{nodo alcanzable desde `inicio`: mínimo de recintos atravesados para llegar} con las reglas de paso de
+    `alcanzables` (la circulación, la escalera y el inicio no cuentan, ni el anfitrión de un satélite). Estados
+    (nodo, ya dentro de un propio)."""
+    mejor = {(i, False): 0 for i in inicio}
+    cola = deque((0, i, False) for i in inicio)
+    while cola:
+        c, u, en_suite = cola.popleft()
+        if c > mejor[(u, en_suite)]:
+            continue
         eu = ctx.espacios.get(u)
         if eu is not None and eu.tipo == "garaje" and u not in inicio:
             continue
+        if en_suite and _propio(eu, False):
+            continue      # un propio alcanzado desde otro es final
         restringido = en_suite or _propio(eu, u in inicio)
+        paso = int(eu is not None and eu.zona != "circulacion" and u not in inicio)
         for v in g[u]:
             ev = ctx.espacios.get(v)
             if restringido and (ev is None or ev.zona == "circulacion"):
                 continue      # dentro de un propio se sigue solo por sus puertas a otros recintos (vínculo o directa)
-            estado = (v, restringido)
-            if estado in estados:
-                continue
             if restringido and _propio(ev, False) and ctx.habitable(ev):
                 continue      # un dormitorio (habitable propio) solo se alcanza desde la circulación o lo atravesable
-            estados.add(estado)
-            if not (restringido and _propio(ev, False)):   # un propio alcanzado desde otro es final
-                pila.append(estado)
-    return {n for n, _ in estados}
+            estado = (v, restringido)
+            # un satélite (despensa, cuarto de máquinas) se alcanza por su anfitrión sin contar como atravesado
+            costo = 0 if (paso and ev is not None and ev.area_m2 < SATELITE_M2
+                          and ctx.vinculo(eu, ev) is not None) else paso
+            if c + costo < mejor.get(estado, math.inf):
+                mejor[estado] = c + costo
+                (cola.appendleft if costo == 0 else cola.append)((c + costo, v, restringido))
+    salida: dict = {}
+    for (n, _), c in mejor.items():
+        salida[n] = min(c, salida.get(n, math.inf))
+    return salida
 
 
 def _propio(e, es_inicio: bool) -> bool:

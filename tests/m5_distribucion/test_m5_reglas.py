@@ -245,3 +245,41 @@ def test_circulacion_sin_puerta(ejemplo):
     g = grafo_comunicacion(planta, ctx)
     assert set(g["circulacion_p1#1"]) == {"circulacion_p1#0", "circulacion_p1#2"}    # puente, sin recintos
     assert circulacion_sin_puerta(g, ctx) == ["circulacion_p1#3", "circulacion_p1#4", "circulacion_p1#5"]
+
+
+def _marcados(corrida, ejemplo, pid):
+    p = next(x for x in corrida[1].plantas["plantas"] if x["id"] == f"familia_tipo-{pid}-d1")
+    ctx = ejemplo["contexto"](p["variante"])
+    return p, ctx, circulacion_sin_puerta(grafo_comunicacion(p, ctx), ctx)
+
+
+@pytest.mark.parametrize("pid, tramo", [
+    ("p2-max-v3", "circulacion_p2#4"),     # hub del baño compartido entre dorm_1 y dorm_2 (criterio 1)
+    ("p2-min-v2", "circulacion_p1#3"),     # único contacto garaje -> cocina: sin él, el servicio cruza un estar
+])
+def test_circulacion_sin_puerta_no_marca_recorridos_necesarios(corrida, ejemplo, pid, tramo):
+    """Crítica de circulaciones (commit 1 de la 3.1): sin el tramo, un recinto queda más lejos en recintos atravesados."""
+    assert tramo not in _marcados(corrida, ejemplo, pid)[2]
+
+
+def test_circulacion_sin_puerta_satelite_por_su_anfitrion(corrida, ejemplo):
+    """La despensa se alcanza por la cocina (planta abierta): el tramo que solo le sirve a ella sobra."""
+    assert "circulacion_p1#1" in _marcados(corrida, ejemplo, "p2-opt-v3")[2]
+
+
+def test_circulacion_sin_puerta_no_depende_del_orden_y_respeta_el_descanso(corrida, ejemplo):
+    """Mínimo exacto por piso: el área marcada no cambia al invertir el orden de los rectángulos; ningún tramo marcado
+    toca la escalera (su descanso, IRC R311.7.6)."""
+    for p in corrida[1].plantas["plantas"]:
+        ctx = ejemplo["contexto"](p["variante"])
+        g = grafo_comunicacion(p, ctx)
+        marcados = circulacion_sin_puerta(g, ctx)
+        area = sum(g.nodes[n]["rect"][2] * g.nodes[n]["rect"][3] for n in marcados)
+        q = copy.deepcopy(p)
+        for piso in q["pisos"].values():
+            piso["circulacion"]["rects_m"].reverse()
+        h = grafo_comunicacion(q, ctx)
+        assert abs(area - sum(h.nodes[n]["rect"][2] * h.nodes[n]["rect"][3]
+                              for n in circulacion_sin_puerta(h, ctx))) < 1e-6, p["id"]
+        escaleras = {i for i, e in ctx.espacios.items() if e.vertical}
+        assert not any(v in escaleras for n in marcados for v in g[n]), p["id"]

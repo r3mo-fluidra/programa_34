@@ -154,7 +154,7 @@ plantas:
   - [bano_1, circulacion_p2, 1.8, puerta]
   - [escalera_1_p2, circulacion_p2, 6.0, puerta]
   - [closet_blancos_1, circulacion_p2, 2.4, puerta]
-  medido: {muros_pct: 10.0, circulacion_pct: 21.5, sobrante_pct: 1.8, circulacion_sin_puerta_m2: 17.64, relaciones_directas_cumplidas_pct: 70.0, negativas_adyacentes: 1, construida_exceso_pct: 6.8, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0}
+  medido: {muros_pct: 10.0, circulacion_pct: 21.5, sobrante_pct: 1.8, circulacion_sin_puerta_m2: 16.92, relaciones_directas_cumplidas_pct: 70.0, negativas_adyacentes: 1, construida_exceso_pct: 6.8, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0}
 - id: familia_tipo-p2-max-v4-d1
   variante: familia_tipo-p2-max-v4
   grilla_m: 0.6
@@ -224,7 +224,7 @@ plantas:
   - [bano_1, circulacion_p2, 5.4, puerta]
   - [escalera_1_p2, circulacion_p2, 6.0, puerta]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 10.4, circulacion_pct: 20.6, sobrante_pct: 1.6, circulacion_sin_puerta_m2: 12.96, relaciones_directas_cumplidas_pct: 45.5, negativas_adyacentes: 0, construida_exceso_pct: 4.4, fachadas_cumplidas_pct: 75.0, apilados_pct: 66.7}
+  medido: {muros_pct: 10.4, circulacion_pct: 20.6, sobrante_pct: 1.6, circulacion_sin_puerta_m2: 8.64, relaciones_directas_cumplidas_pct: 45.5, negativas_adyacentes: 0, construida_exceso_pct: 4.4, fachadas_cumplidas_pct: 75.0, apilados_pct: 66.7}
 - id: familia_tipo-p2-max-v5-d1
   variante: familia_tipo-p2-max-v5
   grilla_m: 0.6
@@ -294,7 +294,7 @@ plantas:
   - [bano_1, circulacion_p2, 4.2, puerta]
   - [escalera_1_p2, circulacion_p2, 6.0, puerta]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 10.1, circulacion_pct: 23.5, sobrante_pct: 1.0, circulacion_sin_puerta_m2: 37.44, relaciones_directas_cumplidas_pct: 63.6, negativas_adyacentes: 0, construida_exceso_pct: 6.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0}
+  medido: {muros_pct: 10.1, circulacion_pct: 23.5, sobrante_pct: 1.0, circulacion_sin_puerta_m2: 13.68, relaciones_directas_cumplidas_pct: 63.6, negativas_adyacentes: 0, construida_exceso_pct: 6.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0}
 - id: familia_tipo-p2-max-v6-d1
   variante: familia_tipo-p2-max-v6
   grilla_m: 0.6
@@ -431,7 +431,7 @@ plantas:
   - [bano_1, circulacion_p2, 1.8, puerta]
   - [escalera_1_p2, circulacion_p2, 6.0, puerta]
   - [closet_blancos_1, circulacion_p2, 2.4, puerta]
-  medido: {muros_pct: 11.9, circulacion_pct: 28.4, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 20.88, relaciones_directas_cumplidas_pct: 50.0, negativas_adyacentes: 0, construida_exceso_pct: 14.0, fachadas_cumplidas_pct: 75.0, apilados_pct: 100.0}
+  medido: {muros_pct: 11.9, circulacion_pct: 28.4, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 18.72, relaciones_directas_cumplidas_pct: 50.0, negativas_adyacentes: 0, construida_exceso_pct: 14.0, fachadas_cumplidas_pct: 75.0, apilados_pct: 100.0}
 - id: familia_tipo-p2-opt-v4-d1
   variante: familia_tipo-p2-opt-v4
   grilla_m: 0.6
@@ -501,7 +501,7 @@ plantas:
   - [bano_1, circulacion_p2, 1.8, puerta]
   - [escalera_1_p2, circulacion_p2, 3.6, puerta]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 11.3, circulacion_pct: 32.4, sobrante_pct: 0.9, circulacion_sin_puerta_m2: 19.8, relaciones_directas_cumplidas_pct: 40.0, negativas_adyacentes: 1, construida_exceso_pct: 22.6, fachadas_cumplidas_pct: 75.0, apilados_pct: 100.0}
+  medido: {muros_pct: 11.3, circulacion_pct: 32.4, sobrante_pct: 0.9, circulacion_sin_puerta_m2: 23.04, relaciones_directas_cumplidas_pct: 40.0, negativas_adyacentes: 1, construida_exceso_pct: 22.6, fachadas_cumplidas_pct: 75.0, apilados_pct: 100.0}
 - id: familia_tipo-p2-opt-v5-d1
   variante: familia_tipo-p2-opt-v5
   grilla_m: 0.6
@@ -572,7 +572,7 @@ plantas:
   - [bano_1, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.6, puerta]
   - [closet_blancos_1, circulacion_p2, 2.4, puerta]
-  medido: {muros_pct: 11.2, circulacion_pct: 34.6, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 21.96, relaciones_directas_cumplidas_pct: 63.6, negativas_adyacentes: 0, construida_exceso_pct: 23.2, fachadas_cumplidas_pct: 50.0, apilados_pct: 33.3}
+  medido: {muros_pct: 11.2, circulacion_pct: 34.6, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 22.68, relaciones_directas_cumplidas_pct: 63.6, negativas_adyacentes: 0, construida_exceso_pct: 23.2, fachadas_cumplidas_pct: 50.0, apilados_pct: 33.3}
 - id: familia_tipo-p2-opt-v6-d1
   variante: familia_tipo-p2-opt-v6
   grilla_m: 0.6
@@ -711,7 +711,7 @@ plantas:
   - [escalera_1_p2, closet_blancos_1, 0.6, null]
   - [escalera_1_p2, circulacion_p2, 5.4, puerta]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 13.1, circulacion_pct: 33.1, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 12.96, relaciones_directas_cumplidas_pct: 53.8, negativas_adyacentes: 0, construida_exceso_pct: 23.7, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0}
+  medido: {muros_pct: 13.1, circulacion_pct: 33.1, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 12.24, relaciones_directas_cumplidas_pct: 53.8, negativas_adyacentes: 0, construida_exceso_pct: 23.7, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0}
 - id: familia_tipo-p2-min-v2-d1
   variante: familia_tipo-p2-min-v2
   grilla_m: 0.6
@@ -781,7 +781,7 @@ plantas:
   - [bano_1, circulacion_p2, 1.8, puerta]
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 12.8, circulacion_pct: 30.0, sobrante_pct: 2.5, circulacion_sin_puerta_m2: 14.04, relaciones_directas_cumplidas_pct: 66.7, negativas_adyacentes: 0, construida_exceso_pct: 22.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 0.0}
+  medido: {muros_pct: 12.8, circulacion_pct: 30.0, sobrante_pct: 2.5, circulacion_sin_puerta_m2: 7.92, relaciones_directas_cumplidas_pct: 66.7, negativas_adyacentes: 0, construida_exceso_pct: 22.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 0.0}
 - id: familia_tipo-p2-min-v3-d1
   variante: familia_tipo-p2-min-v3
   grilla_m: 0.6
@@ -845,7 +845,7 @@ plantas:
   - [escalera_1_p2, closet_blancos_1, 0.6, null]
   - [escalera_1_p2, circulacion_p2, 5.4, puerta]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 13.0, circulacion_pct: 26.1, sobrante_pct: 2.7, circulacion_sin_puerta_m2: 2.16, relaciones_directas_cumplidas_pct: 44.4, negativas_adyacentes: 0, construida_exceso_pct: 16.9, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0}
+  medido: {muros_pct: 13.0, circulacion_pct: 26.1, sobrante_pct: 2.7, circulacion_sin_puerta_m2: 3.6, relaciones_directas_cumplidas_pct: 44.4, negativas_adyacentes: 0, construida_exceso_pct: 16.9, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0}
 - id: familia_tipo-p1-max-v2-d1
   variante: familia_tipo-p1-max-v2
   grilla_m: 0.6
@@ -958,7 +958,7 @@ plantas:
   - [sala_familiar_1, circulacion_p1, 3.0, puerta]
   - [despensa_1, circulacion_p1, 1.2, puerta]
   - [closet_blancos_1, circulacion_p1, 1.2, puerta]
-  medido: {muros_pct: 11.0, circulacion_pct: 32.9, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 7.56, relaciones_directas_cumplidas_pct: 62.5, negativas_adyacentes: 0, construida_exceso_pct: 20.7, fachadas_cumplidas_pct: 100.0, apilados_pct: null}
+  medido: {muros_pct: 11.0, circulacion_pct: 32.9, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 5.76, relaciones_directas_cumplidas_pct: 62.5, negativas_adyacentes: 0, construida_exceso_pct: 20.7, fachadas_cumplidas_pct: 100.0, apilados_pct: null}
 - id: familia_tipo-p1-min-v5-d1
   variante: familia_tipo-p1-min-v5
   grilla_m: 0.6
@@ -1070,7 +1070,7 @@ plantas:
   - [sala_familiar_1, circulacion_p1, 3.6, puerta]
   - [despensa_1, circulacion_p1, 1.8, puerta]
   - [closet_blancos_1, circulacion_p1, 1.2, puerta]
-  medido: {muros_pct: 11.6, circulacion_pct: 34.2, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 15.84, relaciones_directas_cumplidas_pct: 60.0, negativas_adyacentes: 0, construida_exceso_pct: 19.8, fachadas_cumplidas_pct: 75.0, apilados_pct: null}
+  medido: {muros_pct: 11.6, circulacion_pct: 34.2, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 7.92, relaciones_directas_cumplidas_pct: 60.0, negativas_adyacentes: 0, construida_exceso_pct: 19.8, fachadas_cumplidas_pct: 75.0, apilados_pct: null}
 sin_planta:
 - variante: familia_tipo-p2-max-v1
   intentos: 300

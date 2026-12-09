@@ -23,7 +23,7 @@ algoritmo:
                                 #   componente vale 0; meta de criterio: 12 % (casa tract de California)
   tolerancia_construida_pct: 25 # la suma de las huellas no pasa la construida del 04 más este % (regla `construida`; la
                                 #   U de 8,64 m² contra 5,5 del 03 y el redondeo de lo chico a la grilla ya suman ~10 %)
-  intentos: 120                 # presupuesto de intentos por variante, repartido entre posiciones de pasillo y escalera
+  intentos: 300                 # presupuesto de intentos por variante, repartido entre posiciones de pasillo y escalera
   pesos:                        # puntaje de una planta (0 a 100); se normalizan por su suma
     directas: 0.3               # relaciones directa del 04 cumplidas como muro compartido >= puerta_min_m
     negativas: 0.15             # pares negativa del 04 que NO quedan adyacentes

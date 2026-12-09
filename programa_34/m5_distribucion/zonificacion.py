@@ -63,6 +63,7 @@ def orden_inicial(items: list, ctx: Contexto, piso_bajo: bool) -> list:
                     and o.paso == ATRAVESABLE and o.tipo != "garaje"]
         if cand:
             anfitrion[e.id] = max(cand, key=lambda o: (o.paso == ATRAVESABLE, o.area_m2, -indice[o.id]))
+    orden = _entre_sus_vecinos(orden, ctx, fijos)
     bloques = [[e] for e in orden if e.id not in anfitrion]
     for e in orden:
         if e.id in anfitrion:
@@ -78,4 +79,23 @@ def perturbar(orden: list, rng: random.Random) -> list:
             k = rng.randrange(len(orden) - 1)
             j = min(len(orden) - 1, k + rng.randint(1, 3))
             orden[k], orden[j] = orden[j], orden[k]
+    return orden
+
+
+def _entre_sus_vecinos(orden: list, ctx: Contexto, fijos: set) -> list:
+    """Un recinto con dos vecinos por directa que también se unen a él solo (el baño compartido de dos
+    dormitorios) va entre ellos: A, baño, B. Así toca a los dos en la misma franja."""
+    orden = list(orden)
+    for x in [e for e in orden if e.id not in fijos and e.zona != "circulacion"]:
+        vecinos = [o for o in orden if o is not x and ctx.rel(x.id, o.id) == "directa"
+                   and ctx.rel(o.id, o.id) is None and o.id not in fijos]
+        pares = [(a, b) for a in vecinos for b in vecinos
+                 if orden.index(a) < orden.index(b) and ctx.rel(a.id, b.id) is None]
+        if not pares:
+            continue
+        a, b = pares[0]
+        orden.remove(x)
+        orden.remove(b)
+        k = orden.index(a)
+        orden[k + 1:k + 1] = [x, b]
     return orden

@@ -23,3 +23,21 @@ def test_empacar_filas_exactas_y_escalera():
                                      escalera=("e", 2, 2, 2))
     assert ok and rects["a"] == (0, 0, 4, 2) and rects["e"] == (2, 2, 2, 2)
     assert (0, 2, 2, 2) in circ and rects["b"] == (0, 4, 4, 3) and largo == 7
+
+
+def test_absorber_por_tramos():
+    """Una franja de 1 celda junto a dos recintos se parte: cada tramo va a su vecino si cabe; lo demás, sobrante."""
+    from programa_34.m5_distribucion.empaque import absorber
+    rects = {"cocina": (0, 0, 6, 6), "sala": (0, 6, 6, 8), "bano": (0, 14, 3, 2)}
+    cabe = lambda i, w, h: i != "sala"                        # la sala no puede crecer
+    quedan, sobrante = absorber(rects, [(6, 0, 1, 16), (0, 20, 4, 4)], 2, cabe)
+    assert quedan == [(0, 20, 4, 4)]                           # lo ancho sigue siendo circulación
+    assert rects["cocina"] == (0, 0, 7, 6) and rects["sala"] == (0, 6, 6, 8)
+    assert sobrante == [(6, 6, 1, 10)]                         # junto a la sala y al lado del baño (no comparte lado entero)
+
+
+def test_absorber_no_toca_los_fijos():
+    from programa_34.m5_distribucion.empaque import absorber
+    rects = {"bano": (0, 0, 3, 2)}
+    _, sobrante = absorber(rects, [(3, 0, 1, 2)], 2, lambda i, w, h: True, fijos={"bano"})
+    assert rects["bano"] == (0, 0, 3, 2) and sobrante == [(3, 0, 1, 2)]

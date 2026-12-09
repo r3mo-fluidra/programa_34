@@ -208,3 +208,36 @@ def empacar(x: int, ancho: int, items: list, pasillo_al_inicio: bool, necesita, 
         estirar(filas, largo_objetivo - inicio - sum(f["largo"] for f in filas))
     y = dibujar(filas, inicio)
     return rects, circ, y, ok
+
+
+def absorber(rects: dict, circ: list, minimo: int, cabe, fijos=frozenset()) -> tuple[list, list]:
+    """(circulación, sobrante): cada rectángulo de `circ` más angosto que `minimo` celdas se parte en los tramos
+    que comparte entero cada recinto vecino, y cada tramo se suma a ese recinto si sigue cabiendo
+    (`cabe(id, ancho, largo)`); lo que no se absorbe es sobrante. Modifica `rects`; `fijos` no crecen."""
+    quedan, sobrante = [], []
+    for c in circ:
+        if min(c[2], c[3]) >= minimo:
+            quedan.append(c)
+            continue
+        vertical = c[2] < minimo            # franja angosta en x: se parte a lo largo de y
+        ini, fin = (c[1], c[1] + c[3]) if vertical else (c[0], c[0] + c[2])
+        libres = [(ini, fin)]
+        for i, r in sorted(rects.items(), key=lambda kv: kv[1]):
+            if i in fijos:
+                continue
+            if vertical:
+                toca = r[0] + r[2] == c[0] or c[0] + c[2] == r[0]
+                a, b = r[1], r[1] + r[3]
+                nuevo = (min(r[0], c[0]), r[1], r[2] + c[2], r[3])
+            else:
+                toca = r[1] + r[3] == c[1] or c[1] + c[3] == r[1]
+                a, b = r[0], r[0] + r[2]
+                nuevo = (r[0], min(r[1], c[1]), r[2], r[3] + c[3])
+            tramo = next((t for t in libres if t[0] <= a and b <= t[1]), None)
+            if toca and tramo and cabe(i, nuevo[2], nuevo[3]):
+                rects[i] = nuevo
+                libres.remove(tramo)
+                libres += [t for t in ((tramo[0], a), (b, tramo[1])) if t[1] > t[0]]
+        for a, b in sorted(libres):
+            sobrante.append((c[0], a, c[2], b - a) if vertical else (a, c[1], b - a, c[3]))
+    return quedan, sobrante

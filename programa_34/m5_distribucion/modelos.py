@@ -86,6 +86,7 @@ class Contexto:
     config: Config
     construida_m2: float | None = None       # suma de `pisos.*.construida_m2` del 04
     pisos: list = field(default_factory=list)
+    _fachada: dict = field(default_factory=dict, repr=False)
 
     def __post_init__(self):
         self.pisos = sorted({e.planta for e in self.espacios.values()})
@@ -116,7 +117,9 @@ class Contexto:
         return None
 
     def exige_fachada(self, e: Espacio) -> bool:
-        return any(self.config.tipos.get(t, TipoDist()).exige_fachada for t in e.tipos)
+        if e.id not in self._fachada:           # se consulta cientos de miles de veces en la búsqueda
+            self._fachada[e.id] = any(self.config.tipos.get(t, TipoDist()).exige_fachada for t in e.tipos)
+        return self._fachada[e.id]
 
     def proporcion_max(self, e: Espacio) -> float:
         propias = [self.config.tipos[t].proporcion_max for t in e.tipos

@@ -111,9 +111,10 @@ def _descansos(planta: dict, ctx: Contexto) -> list:
             lados = ((r[0], r[1], 0.0, r[3]), (r[0] + r[2], r[1], 0.0, r[3])) if r[3] <= r[2] else \
                     ((r[0], r[1], r[2], 0.0), (r[0], r[1] + r[3], r[2], 0.0))
             largo = min(r[2], r[3])
-            descansan = [ro for j, ro in ps if j != i and (
-                (j == circulacion_id(piso) and min(ro[2], ro[3]) >= angosto)
-                or (j in ctx.espacios and ctx.vinculo(e, ctx.espacios[j]) is not None))]
+            # shortcut: cualquier lado corto vale (la U arranca y llega por el mismo); con una recta habría que
+            # exigir el extremo opuesto arriba (la v1 solo admite la U, D-M5-22)
+            descansan = [ro for j, ro in ps if j != i and min(ro[2], ro[3]) >= angosto and (
+                j == circulacion_id(piso) or (j in ctx.espacios and ctx.vinculo(e, ctx.espacios[j]) is not None))]
             if not any(sum(muro(lado, ro) for ro in descansan) >= largo - EPS for lado in lados):
                 fallas.append(("escalera", f"{i}: ningún lado corto tiene un descanso de todo su ancho"))
     return fallas

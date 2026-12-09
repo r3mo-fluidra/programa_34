@@ -11,7 +11,7 @@ import random
 from collections import Counter
 from dataclasses import dataclass
 
-from programa_34.m5_distribucion.empaque import empacar
+from programa_34.m5_distribucion.empaque import absorber, empacar
 from programa_34.m5_distribucion.zonificacion import SATELITE_M2, orden_inicial, perturbar, semilla
 from programa_34.m5_distribucion.metricas import evaluar
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
@@ -289,29 +289,11 @@ class Generador:
         return rects, circ, sobrante, hf, hs, (x0, x1)
 
     def _absorber(self, rects: dict, circ: list):
-        """Lo más angosto que `ancho_circulacion_m` no es circulación: se suma al recinto que comparte su lado
-        entero si sigue cumpliendo área y proporción; lo demás es `sobrante` (crítica de arquitectura)."""
-        quedan, sobrante = [], []
-        for c in circ:
-            if min(c[2], c[3]) >= self.min_circ:
-                quedan.append(c)
-                continue
-            for i, r in rects.items():
-                e = self.ctx.espacios[i]
-                if e.vertical:
-                    continue
-                if r[1] == c[1] and r[3] == c[3] and (r[0] + r[2] == c[0] or c[0] + c[2] == r[0]):
-                    nuevo = (min(r[0], c[0]), r[1], r[2] + c[2], r[3])
-                elif r[0] == c[0] and r[2] == c[2] and (r[1] + r[3] == c[1] or c[1] + c[3] == r[1]):
-                    nuevo = (r[0], min(r[1], c[1]), r[2], r[3] + c[3])
-                else:
-                    continue
-                if self._cabe_celdas(i, nuevo[2], nuevo[3]):
-                    rects[i] = nuevo
-                    break
-            else:
-                sobrante.append(c)
-        return quedan, sobrante
+        """Lo más angosto que `ancho_circulacion_m` no es circulación: ver `empaque.absorber`. La escalera y los
+        húmedos de `apilar` no crecen (no se desalinean entre pisos)."""
+        fijos = {e.id for e in self.ctx.espacios.values() if e.vertical}
+        fijos |= {i for a, ab in self.ctx.apilar for i in [a, *ab]}
+        return absorber(rects, circ, self.min_circ, self._cabe_celdas, fijos)
 
     def _franja_social(self, sociales: list, hf: int, W: int):
         """Lo social en una franja de ancho completo al fondo: el mismo empaque en filas, traspuesto (columnas a
@@ -337,6 +319,12 @@ class Generador:
         if filas_esc and combo.escalera[0] == lado:
             _, we, he, ye = combo.escalera
             esc = (filas_esc[0].id, ye, we, he)
+        clave = ("franja", bx, bw, tuple(e.id for e in espacios), lado, esc, largo_objetivo)
+        if clave not in self._memo_filas:      # la búsqueda vuelve a empacar las mismas franjas muchas veces
+            self._memo_filas[clave] = self._empacar_sin_memo(bx, bw, espacios, lado, esc, largo_objetivo)
+        return self._memo_filas[clave]
+
+    def _empacar_sin_memo(self, bx, bw, espacios, lado, esc, largo_objetivo):
         return empacar(bx, bw, [(e.id, self.celdas[e.id]) for e in espacios], lado == "der",
                        self._necesita, self._cabe_celdas, self._afinidad, esc, apila=self._apila,
                        largo_objetivo=largo_objetivo, memo=self._memo_filas, minimo_circulacion=self.min_circ)
@@ -358,6 +346,12 @@ class Generador:
         return 2 if e.paso == ATRAVESABLE else 1
 
     def _afinidad(self, fila: list, i: str) -> int:
+        clave = (tuple(j for j, _ in fila), i)
+        if clave not in self._memo:
+            self._memo[clave] = self._afinidad_sin_memo(fila, i)
+        return self._memo[clave]
+
+    def _afinidad_sin_memo(self, fila: list, i: str) -> int:
         """Qué tan buen compañero de fila es `i`: comunicable con alguno (vínculo) y no dos que exigen fachada."""
         ctx = self.ctx
         e = ctx.espacios[i]
@@ -500,7 +494,9 @@ class Generador:
             return (duras, len(f) - duras, round(huella, 2), -puntaje, i), combo, ordenes, planta
 
         # 1) combinaciones con el orden inicial: un prefijo de las combinaciones barajadas una vez (con más
-        #    presupuesto se exploran las mismas y algunas más); el resto del presupuesto es búsqueda local
+        #    presupuesto se exploran las mismas y algunas más); el resto del presupuesto es búsqueda local.
+        #    shortcut: la monotonía en el presupuesto cubre solo esta fase (la 2 comparte el `rng`); para la 2,
+        #    un Random por estado derivado de la semilla
         rng.shuffle(combos)
         combos = combos[:max(1, n // 2)]
         for i, combo in enumerate(combos):

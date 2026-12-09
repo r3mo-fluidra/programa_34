@@ -18,9 +18,11 @@ from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
 from programa_34.m5_distribucion.reglas import DURAS, circulacion_id, grafo_comunicacion, validar_planta
 
 _TOL = 1e-9
+AJUSTE_MAX = 0.07      # cuánto más chicos (fracción) se dibujan los recintos si la huella aprieta
+HOLGURA_HUELLA = 1     # filas de celdas que se reservan para el redondeo al ajustar a la huella
 TOP_ESTADOS = 8       # estados de los que parte la búsqueda local
 HOLGURA_FRANJA = 6    # celdas que una franja puede ir adelante de la otra para recibir un recinto que cabe solo
-SATELITE_M2 = 5.0     # recintos más chicos que esto, sin fachada, van junto a su anfitrión
+SATELITE_M2 = 3.0     # recintos más chicos que esto, sin fachada, van junto a su anfitrión
 
 
 @dataclass(frozen=True)
@@ -84,10 +86,11 @@ def orden_inicial(items: list, ctx: Contexto, piso_bajo: bool) -> list:
     indice = {e.id: k for k, e in enumerate(items)}
     orden = sorted(items, key=lambda e: (pos[e.id], indice[e.id]))
     anfitrion = {}
+    satelites = {e.id for e in orden if e.area_m2 < SATELITE_M2 and not ctx.exige_fachada(e)}
     for e in orden:
-        if e.area_m2 >= SATELITE_M2 or ctx.exige_fachada(e):
+        if e.id not in satelites:
             continue
-        cand = [o for o in orden if o is not e and o.area_m2 >= SATELITE_M2 and ctx.vinculo(e, o) is not None]
+        cand = [o for o in orden if o.id not in satelites and ctx.vinculo(e, o) is not None]
         if cand:
             anfitrion[e.id] = max(cand, key=lambda o: (o.paso == ATRAVESABLE, o.area_m2, -indice[o.id]))
     bloques = [[e] for e in orden if e.id not in anfitrion]
@@ -126,6 +129,25 @@ class Generador:
                 self.verticales.setdefault(e.vertical, []).append(e)
         self.items = {p: [e for e in ctx.espacios.values() if e.planta == p and not e.vertical] for p in ctx.pisos}
         self.social = self._sociales()
+        self._memo: dict = {}
+        self._ajustar_a_la_huella()
+
+    def _ajustar_a_la_huella(self) -> None:
+        """Si la planta baja más el pasillo no cabe en `huella_max_m2`, apunta a recintos más chicos (hasta
+        `AJUSTE_MAX`, dentro de la tolerancia de área): el 04 ya llenó la huella con el útil."""
+        tope = (self.limites or {}).get("huella_max_m2")
+        if not tope:
+            return
+        bajo = self.ctx.pisos[0]
+        filas = [e for e in self.ctx.espacios.values() if e.planta == bajo]
+        total = sum(self.celdas[e.id] for e in filas)
+        largo = tope / (self.W * self.g ** 2)
+        disponible = tope / self.g ** 2 - self.c * largo - HOLGURA_HUELLA * self.W
+        if total > disponible:
+            k = max(1 - AJUSTE_MAX, disponible / total)
+            for e in filas:
+                if e.zona != "circulacion":
+                    self.celdas[e.id] *= k
 
     # --- franja social (crítica de arquitectura, cambio 1) ---
     def _sociales(self) -> list:
@@ -245,19 +267,24 @@ class Generador:
         if filas_esc and combo.escalera is None:
             return None
         empaques = {lado: self._empacar(lado, bandas, por_banda[lado], filas_esc, combo) for lado in bandas}
-        for _ in range(4):     # equilibrar: pasar el último recinto de la franja larga a la corta si acorta la planta
+        posicion = {e.id: k for k, e in enumerate(x for b in orden for x in b)}
+        for _ in range(4):     # equilibrar: pasar uno de los últimos recintos de la franja larga a la corta
             largo, corto = sorted(bandas, key=lambda lado: -empaques[lado][2])
             if not por_banda[largo] or empaques[largo][2] - empaques[corto][2] <= 1:
                 break
-            e = por_banda[largo][-1]
-            if bandas[corto][1] * self.g < e.lado_min_m - 1e-6:
+            mejor = None
+            for e in por_banda[largo][-3:]:
+                if bandas[corto][1] * self.g < e.lado_min_m - 1e-6:
+                    continue
+                queda = [x for x in por_banda[largo] if x is not e]
+                pasa = sorted(por_banda[corto] + [e], key=lambda x: posicion[x.id])
+                nl = self._empacar(largo, bandas, queda, filas_esc, combo)
+                nc = self._empacar(corto, bandas, pasa, filas_esc, combo)
+                if max(nl[2], nc[2]) < empaques[largo][2] and (mejor is None or max(nl[2], nc[2]) < mejor[0]):
+                    mejor = (max(nl[2], nc[2]), queda, pasa, nl, nc)
+            if mejor is None:
                 break
-            nuevo_largo = self._empacar(largo, bandas, por_banda[largo][:-1], filas_esc, combo)
-            nuevo_corto = self._empacar(corto, bandas, por_banda[corto] + [e], filas_esc, combo)
-            if max(nuevo_largo[2], nuevo_corto[2]) >= empaques[largo][2]:
-                break
-            por_banda[largo], por_banda[corto] = por_banda[largo][:-1], por_banda[corto] + [e]
-            empaques[largo], empaques[corto] = nuevo_largo, nuevo_corto
+            _, por_banda[largo], por_banda[corto], empaques[largo], empaques[corto] = mejor
         rects, circ, largos, ok = {}, [], {}, True
         for lado, (r, ci, largo, k) in empaques.items():
             rects.update(r)
@@ -266,8 +293,13 @@ class Generador:
             ok = ok and k
         hf = max(largos.values())
         for lado, (bx, bw) in bandas.items():
-            if largos[lado] < hf:      # el final de la franja corta toca el pasillo: es circulación
-                circ.append((bx, largos[lado], bw, hf - largos[lado]))
+            if largos[lado] < hf:      # la franja corta se estira hasta hf; lo que no se cierra es circulación
+                r, ci, largo, k = self._empacar(lado, bandas, por_banda[lado], filas_esc, combo, hf)
+                rects.update(r)
+                circ = [c for c in circ if not (bx <= c[0] < bx + bw)] + ci
+                ok = ok and k
+                if largo < hf:
+                    circ.append((bx, largo, bw, hf - largo))
         circ.insert(0, (xc, 0, c, hf))
         hs = 0
         if sociales:
@@ -280,22 +312,21 @@ class Generador:
             rects.update(sub)
         return rects, circ, hf, hs, ok
 
-    def _empacar(self, lado, bandas, espacios, filas_esc, combo):
+    def _empacar(self, lado, bandas, espacios, filas_esc, combo, largo_objetivo=None):
         bx, bw = bandas[lado]
         esc = None
         if filas_esc and combo.escalera[0] == lado:
             _, we, he, ye = combo.escalera
             esc = (filas_esc[0].id, ye, we, he)
         return empacar(bx, bw, [(e.id, self.celdas[e.id]) for e in espacios], lado == "der",
-                       self._necesita, self._cabe_celdas, self._afinidad, esc, apila=self._apila)
+                       self._necesita, self._cabe_celdas, self._afinidad, esc, apila=self._apila,
+                       largo_objetivo=largo_objetivo)
 
     def _apila(self, anfitrion: str, i: str) -> bool:
-        """`i` puede ir en la pila de satélites de `anfitrion`: chico, sin fachada y comunicable con él; el
-        anfitrión no exige fachada (la pila va del lado exterior)."""
+        """`i` puede ir en la pila de satélites de `anfitrion`: chico, sin fachada y comunicable con él."""
         ctx = self.ctx
         a, e = ctx.espacios[anfitrion], ctx.espacios[i]
-        return (e.area_m2 < SATELITE_M2 and not ctx.exige_fachada(e) and not ctx.exige_fachada(a)
-                and ctx.vinculo(a, e) is not None)
+        return e.area_m2 < SATELITE_M2 and not ctx.exige_fachada(e) and ctx.vinculo(a, e) is not None
 
     def _necesita(self, i: str) -> int:
         """Prioridad por el borde del pasillo dentro de una fila: la entrada; luego lo que no exige fachada y se
@@ -324,7 +355,13 @@ class Generador:
         return corto >= e.lado_min_m - 1e-6 and lar <= corto * self.ctx.proporcion_max(e) + 1e-6
 
     def _cabe_celdas(self, i: str, ancho: int, largo: int) -> bool:
-        """Las reglas `area`, `lado_min` y `proporcion` con medidas enteras en celdas."""
+        """Las reglas `area`, `lado_min` y `proporcion` con medidas enteras en celdas (con memoria)."""
+        clave = (i, ancho, largo)
+        if clave not in self._memo:
+            self._memo[clave] = self._cabe_celdas_sin_memo(i, ancho, largo)
+        return self._memo[clave]
+
+    def _cabe_celdas_sin_memo(self, i: str, ancho: int, largo: int) -> bool:
         e = self.ctx.espacios[i]
         ref = self.ctx.area_referencia(e)
         return (abs(ancho * largo * self.g ** 2 - ref) <= self.ctx.tolerancia(ref) + 1e-6
@@ -404,7 +441,7 @@ class Generador:
             return Resultado(None, 0, 0, fallas)
         rng = random.Random(semilla(ctx.id))
         mejor, validos, n = None, 0, ctx.config.intentos
-        estados = []          # (clave, i, combo, ordenes, planta): clave = (duras, forma, -puntaje), menor es mejor
+        estados = []          # (clave, combo, ordenes, planta): clave = (duras, forma, huella, -puntaje, i), menor es mejor
 
         def probar(i, combo, ordenes, azar):
             nonlocal mejor, validos
@@ -424,7 +461,9 @@ class Generador:
                 puntaje = evaluacion["puntaje"] - medido["circulacion_pct"] / 1000   # desempate: menos circulación
                 if mejor is None or puntaje > mejor[0]:
                     mejor = (puntaje, planta)
-            return (duras, len(f) - duras, -puntaje, i), combo, ordenes, planta
+            # mientras rompe reglas, una huella menor (menos desperdicio) acerca a la envolvente
+            huella = sum(q["huella_m"][2] * q["huella_m"][3] for q in planta["pisos"].values()) if f else 0.0
+            return (duras, len(f) - duras, round(huella, 2), -puntaje, i), combo, ordenes, planta
 
         # 1) cada posición de pasillo, franja social y escalera con el orden inicial
         for i, combo in enumerate(self.combos()[:n]):
@@ -440,7 +479,7 @@ class Generador:
             clave, combo, ordenes, _ = estados[k]
             r = probar(i, combo, self.perturbar(ordenes, rng), rng)
             i += 1
-            if r is not None and r[0][:3] <= clave[:3]:
+            if r is not None and r[0][:4] <= clave[:4]:
                 estados[k] = r
         estados.sort(key=lambda e: e[0])
         cerca = estados[0][0][:2] if estados else ()

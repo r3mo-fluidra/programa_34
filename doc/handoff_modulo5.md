@@ -255,6 +255,36 @@ Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 
   2 sin escribir nada cuando falla.
 - `test_m5_geometria.py`: muro compartido, solape y subdivisión (áreas proporcionales y en la grilla).
 
+## 9 bis. Implementación v1 (2026-12-09): lo que cambió respecto de §4
+
+Al implementar, la subdivisión recursiva por bisección (cortar en dos grupos de área parecida) daba formas
+inviables en franjas de 3,6 a 7,2 m: ningún intento cumplía las reglas. Se cambió por un **árbol de cortes de dos
+niveles** (filas a lo largo de la franja y recintos a lo ancho de cada fila), que es la misma idea con cortes
+elegidos por el grafo y por las medidas:
+
+- **Filas de tamaño exacto** (`geometria.empacar`): cada fila es, en este orden, el recinto solo, un anfitrión con
+  una pila de satélites, hasta 3 recintos lado a lado, el recinto con una pila de 1 o 2 de los siguientes, o una
+  fila parcial cuyo sobrante (hacia el pasillo) es circulación. Las filas se estiran de a una celda para cerrar
+  huecos. El largo de la franja sale del empaque (no se escala).
+- **Satélites** (< 3 m², sin fachada: closets, despensa, cuarto de máquinas) van pegados a su anfitrión (el vecino
+  comunicable más grande, primero uno atravesable) y se mueven con él.
+- **Escalera** contra el muro exterior de su franja, con un descanso de circulación hacia el pasillo.
+- **Reparto en franjas** por avance o por zonas (servicio con el garaje; entrada y privado en la otra), más un
+  equilibrio que pasa recintos de la franja larga a la corta.
+- **Búsqueda local** en lugar de reinicios: se prueba cada combinación (pasillo × franja social × escalera ×
+  reparto) con el orden inicial y después se perturba el orden de los mejores 8 estados; se acepta si no empeora
+  (reglas duras, reglas de forma, huella, puntaje). `intentos: 120` por variante (unos 8 s el ejemplo).
+- **Si la huella aprieta** (`huella_max_m2`), el generador apunta a recintos hasta 7 % más chicos, dentro de la
+  tolerancia.
+
+Decisiones nuevas (pendientes de aprobación):
+
+| Id | Decisión | Recomendación |
+|---|---|---|
+| D-M5-17 | Muro compartido mínimo para comunicar | El menor entre `puerta_min_m` y el lado corto del recinto más chico: un closet de 0,6 m abre en todo su frente. Sin esto ningún closet se comunicaba. |
+| D-M5-18 | Área de referencia en la grilla | Si el menor cuadrado de la grilla con el lado mínimo es mayor que el área del 04, se compara contra él (una entrada de 2,5 m² con lado 1,5 m no tiene rectángulo de celdas de 0,6 m menor que 1,8 × 1,8 = 3,24 m²). |
+| D-M5-19 | Área de la escalera | No se compara con el área del 04: la fija su forma (una U de 2,4 × 3,6 m mide 8,64 m² aunque el 03 diga 5,5). |
+
 ## 10. Arquitectura y archivos
 
 Igual que m3 y m4: adaptador CLI (`__main__.py`), caso de uso `aplicacion.ejecutar(almacen, proyecto, generado,

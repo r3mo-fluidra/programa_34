@@ -33,13 +33,12 @@ def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
     La escalera une los pisos (sus filas de un mismo `vertical`). Atributo `vinculo` en cada arista.
     """
     g = nx.Graph()
-    minimo = ctx.config.puerta_min_m - EPS
     for piso in planta["pisos"]:
         ps = piezas(planta, piso)
         g.add_nodes_from(i for i, _ in ps)
         for i, (a, ra) in enumerate(ps):
             for b, rb in ps[i + 1:]:
-                if a == b or muro(ra, rb) < minimo:
+                if a == b or muro(ra, rb) < puerta_minima(ctx, a, ra, b, rb) - EPS:
                     continue
                 v = _vinculo(ctx, a, b)
                 if v is not None:
@@ -54,6 +53,13 @@ def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
             if x.id in g and y.id in g:
                 g.add_edge(x.id, y.id, vinculo="escalera")
     return g
+
+
+def puerta_minima(ctx: Contexto, a: str, ra, b: str, rb) -> float:
+    """Muro compartido mínimo para comunicar a y b (D-M5-17): `puerta_min_m`, o el lado corto del recinto más
+    chico si es menor (un closet de 0,6 m abre en todo su frente)."""
+    lados = [min(r[2], r[3]) for i, r in ((a, ra), (b, rb)) if i in ctx.espacios]
+    return min([ctx.config.puerta_min_m] + lados)
 
 
 def _es_circulacion(ctx: Contexto, nodo: str) -> bool:
@@ -147,7 +153,8 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
     if not con_conexion:
         return fallas
     g = grafo_comunicacion(planta, ctx)
-    sueltos = sorted(i for i in ctx.espacios if i in g and i not in alcanzables(g, ctx))
+    alcanzados = alcanzables(g, ctx)
+    sueltos = sorted(i for i in ctx.espacios if i in g and i not in alcanzados)
     if sueltos:
         fallas.append(("conexion", f"no se alcanzan desde la entrada: {sueltos}"))
     return fallas

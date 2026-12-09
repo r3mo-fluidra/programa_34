@@ -123,43 +123,38 @@ def _fila_cabe(fila, w, cabe, traspuesta) -> bool:
 
 
 def empacar(x: int, ancho: int, items: list, pasillo_al_inicio: bool, necesita, cabe, afin=None,
-            escalera=None, max_por_fila: int = 3, apila=None):
-    """Empaca una franja de `ancho` celdas (desde la columna `x`) en filas de tamaño exacto, de la vía al fondo.
+            escalera=None, max_por_fila: int = 3, apila=None, largo_objetivo: int | None = None):
+    """Empaca una franja de `ancho` celdas (desde la columna `x`) en filas, de la vía al fondo.
 
-    `items` = [(id, área en celdas)] en orden. Cada fila junta hasta `max_por_fila` recintos lado a lado; su largo
-    es el entero (piso o techo de área / ancho) con el que todos caben (`cabe(id, ancho, largo)` en celdas). El
-    compañero de fila se busca entre los 4 siguientes (`afin(fila, id)` desempata). `escalera` = (id, y, ancho,
-    largo): va contra el muro exterior en la fila `y`; a su lado, del lado del pasillo, queda un descanso de
-    circulación, y el hueco antes de ella también es circulación. Una fila puede ser un anfitrión con una pila de
-    satélites (`apila(anfitrion, id)`: los siguientes que se comunican con él) en una columna del lado exterior,
-    uno sobre otro (closet y despensa junto a la entrada o la cocina). Devuelve (rects, circulación, largo, ok); `ok`
-    es False si alguna fila no encontró medidas válidas (se entrega igual, para contar la falla).
+    `items` = [(id, área en celdas)] en orden. Cada fila es una de estas, en este orden de preferencia:
+    1. el recinto solo, a todo el ancho;
+    2. un anfitrión con una pila de satélites (`apila(anfitrion, id)`) en una columna, uno sobre otro;
+    3. hasta `max_por_fila` recintos lado a lado (el compañero se busca entre los 4 siguientes; `afin` desempata);
+    4. el recinto con una pila de 1 o 2 de los 4 siguientes;
+    5. una fila parcial: lo que sobra del ancho, del lado del pasillo, es circulación.
+    El largo de cada fila es el entero con el que todos caben (`cabe(id, ancho, largo)` en celdas). `escalera` =
+    (id, y, ancho, largo): va contra el muro exterior en la fila `y`, con un descanso de circulación del lado del
+    pasillo. Después, las filas se estiran de a una celda (si todo lo de la fila sigue cabiendo) para cerrar el
+    hueco antes de la escalera y, con `largo_objetivo`, el que queda al final; lo que no se cierra es circulación.
+    Devuelve (rects, circulación, largo, ok); `ok` es False si alguna fila no encontró medidas válidas.
     """
-    rects, circ, y, ok = {}, [], 0, True
+    ok = True
     pend = list(items)
+    memo: dict = {}
 
     def medidas(fila):
-        tot = sum(a for _, a in fila)
-        for largo in sorted({math.floor(tot / ancho), math.ceil(tot / ancho)} - {0}, key=lambda L: abs(L * ancho - tot)):
-            anchos = repartir(ancho, [a for _, a in fila])
-            if anchos and all(cabe(i, an, largo) for (i, _), an in zip(fila, anchos)):
-                return largo, anchos
-        return None
-
-    def poner_escalera():
-        nonlocal y
-        eid, ye, we, he = escalera
-        if ye > y:
-            circ.append((x, y, ancho, ye - y))
-        y = ye
-        ex = x + ancho - we if pasillo_al_inicio else x
-        rects[eid] = (ex, y, we, he)
-        if ancho > we:
-            circ.append((x if pasillo_al_inicio else x + we, y, ancho - we, he))
-        y += he
+        clave = tuple(i for i, _ in fila)
+        if clave not in memo:
+            tot = sum(a for _, a in fila)
+            memo[clave] = None
+            for largo in sorted({math.floor(tot / ancho), math.ceil(tot / ancho)} - {0}, key=lambda L: abs(L * ancho - tot)):
+                anchos = repartir(ancho, [a for _, a in fila])
+                if anchos and all(cabe(i, an, largo) for (i, _), an in zip(fila, anchos)):
+                    memo[clave] = (largo, anchos)
+                    break
+        return memo[clave]
 
     def fila_parcial(fila):
-        """(largo, anchos) de una fila que no llena el ancho (deja al menos una celda), o None."""
         mejor = None
         for largo in range(1, 2 * ancho + 1):
             anchos = [max(1, round(a / largo)) for _, a in fila]
@@ -170,7 +165,6 @@ def empacar(x: int, ancho: int, items: list, pasillo_al_inicio: bool, necesita, 
         return mejor and mejor[1:]
 
     def con_pila(cabeza, sat):
-        """(largo, ancho de la columna, largos de la pila) para cabeza + pila de satélites, o None."""
         tot = cabeza[1] + sum(a for _, a in sat)
         for largo in sorted({math.floor(tot / ancho), math.ceil(tot / ancho)} - {0}, key=lambda L: abs(L * ancho - tot)):
             col = repartir(ancho, [cabeza[1], sum(a for _, a in sat)])
@@ -180,93 +174,115 @@ def empacar(x: int, ancho: int, items: list, pasillo_al_inicio: bool, necesita, 
                 return largo, col[1], alturas
         return None
 
+    def lado_a_lado(fila, anchos, libre=0):
+        """Piezas (id, dx, ancho) de una fila plana; lo que más necesita el pasillo, de su lado."""
+        orden = sorted(zip([i for i, _ in fila], anchos), key=lambda t: -necesita(t[0]))
+        piezas, dx = [], libre if pasillo_al_inicio else 0
+        for i, an in (orden if pasillo_al_inicio else orden[::-1]):
+            piezas.append((i, dx, an))
+            dx += an
+        return piezas
+
+    filas = []   # {"largo", "piezas": [(id, dx, ancho)], "libre": (dx, ancho) | None, "pila": ... | None}
     while pend:
         cabeza = pend.pop(0)
-        fila, pila = [cabeza], None
-        if medidas(fila) is None and apila is not None:      # anfitrión con sus satélites apilados
+        fila, registro = [cabeza], None
+        if medidas(fila) is not None:
+            largo, anchos = medidas(fila)
+            registro = {"largo": largo, "piezas": lado_a_lado(fila, anchos)}
+        if registro is None and apila is not None:
             sat = []
             while pend and len(sat) < max_por_fila and apila(cabeza[0], pend[0][0]):
                 sat.append(pend.pop(0))
                 pila = con_pila(cabeza, sat)
                 if pila is not None:
+                    registro = {"largo": pila[0], "pila": (cabeza[0], sat, pila)}
                     break
-            if pila is None:
+            if registro is None:
                 pend[:0] = sat
-            else:
-                fila += sat
-        if pila is None and medidas(fila) is None:            # fila plana con compañeros
-            plana = list(fila)
-            resto = list(pend)
+        if registro is None:
+            plana, resto = [cabeza], list(pend)
             while medidas(plana) is None and resto and len(plana) < max_por_fila:
                 caben = [j for j, it in enumerate(resto[:4]) if medidas(plana + [it]) is not None]
                 k = max(caben, key=lambda j: (afin(plana, resto[j][0]) if afin else 0, -j)) if caben else 0
                 plana.append(resto.pop(k))
             if medidas(plana) is not None:
-                fila, pend = plana, resto
-            else:                                             # cabeza y una pila de 1 o 2 de los siguientes
-                opciones = [[j] for j in range(min(4, len(pend)))]
-                opciones += [[j, k] for j in range(min(4, len(pend))) for k in range(j + 1, min(4, len(pend)))]
-                for js in opciones:
-                    sat = [pend[j] for j in js]
-                    pila = con_pila(cabeza, sat)
-                    if pila is not None and (not afin or all(afin([cabeza], i) >= 0 for i, _ in sat)):
-                        pend = [it for j, it in enumerate(pend) if j not in js]
-                        fila += sat
-                        break
-                    pila = None
-                if pila is None:
-                    fila, pend = plana, resto
-        parcial = None
-        if pila is None and medidas(fila) is None:            # fila parcial: lo que sobra, hacia el pasillo, es circulación
+                pend = resto
+                largo, anchos = medidas(plana)
+                registro = {"largo": largo, "piezas": lado_a_lado(plana, anchos)}
+        if registro is None:
+            n = min(4, len(pend))
+            for js in [[j] for j in range(n)] + [[j, k] for j in range(n) for k in range(j + 1, n)]:
+                sat = [pend[j] for j in js]
+                pila = con_pila(cabeza, sat)
+                if pila is not None and (not afin or all(afin([cabeza], i) >= 0 for i, _ in sat)):
+                    pend = [it for j, it in enumerate(pend) if j not in js]
+                    registro = {"largo": pila[0], "pila": (cabeza[0], sat, pila)}
+                    break
+        if registro is None:
             parcial = fila_parcial([cabeza])
             if parcial is not None:
-                pend[:0] = fila[1:]
-                fila = [cabeza]
-        if parcial is not None:
-            largo, anchos = parcial
-            libre = ancho - sum(anchos)
-            if escalera is not None and escalera[0] not in rects and y + largo > escalera[1]:
-                poner_escalera()
-            xx = x + libre if pasillo_al_inicio else x
-            circ.append((x if pasillo_al_inicio else x + sum(anchos), y, libre, largo))
-            for (i, _), an in zip(fila, anchos):
-                rects[i] = (xx, y, an, largo)
-                xx += an
-            y += largo
-            continue
-        if pila is None:
-            m = medidas(fila)
-            if m is None:
-                ok = False
-                tot = sum(a for _, a in fila)
-                m = (max(1, round(tot / ancho)), repartir(ancho, [a for _, a in fila]) or [1] * len(fila))
-            largo = m[0]
-        else:
-            largo = pila[0]
-        if escalera is not None and escalera[0] not in rects and y + largo > escalera[1]:
-            poner_escalera()
-        if pila is not None:
-            _, wc, alturas = pila
-            wh = ancho - wc
-            # la pila va afuera, salvo que la cabeza necesite menos el pasillo que la pila (p. ej. exige fachada)
-            afuera = necesita(cabeza[0]) >= max(necesita(i) for i, _ in fila[1:])
-            hx, cx = (x, x + wh) if pasillo_al_inicio == afuera else (x + wc, x)
-            rects[cabeza[0]] = (hx, y, wh, largo)
-            yy = y
-            for (i, _), h in zip(fila[1:], alturas):
-                rects[i] = (cx, yy, wc, h)
-                yy += h
-            y += largo
-            continue
-        largo, anchos = m
-        orden = sorted(zip(fila, anchos), key=lambda t: -necesita(t[0][0]))
-        if not pasillo_al_inicio:
-            orden = orden[::-1]
-        xx = x
-        for (i, _), an in orden:
-            rects[i] = (xx, y, an, largo)
-            xx += an
-        y += largo
-    if escalera is not None and escalera[0] not in rects:
-        poner_escalera()
+                largo, anchos = parcial
+                libre = ancho - sum(anchos)
+                registro = {"largo": largo, "piezas": lado_a_lado([cabeza], anchos, libre),
+                            "libre": (0 if pasillo_al_inicio else sum(anchos), libre)}
+        if registro is None:
+            ok = False
+            largo = max(1, round(cabeza[1] / ancho))
+            registro = {"largo": largo, "piezas": [(cabeza[0], 0, ancho)]}
+        filas.append(registro)
+
+    def estirar(segmento, hueco):
+        while hueco > 0:
+            puede = [f for f in segmento if "piezas" in f
+                     and all(cabe(i, an, f["largo"] + 1) for i, an_dx in [(p[0], p) for p in f["piezas"]]
+                             for an in [an_dx[2]])]
+            if not puede:
+                break
+            f = max(puede, key=lambda f: sum(p[2] for p in f["piezas"]) * f["largo"])
+            f["largo"] += 1
+            hueco -= 1
+        return hueco
+
+    rects, circ = {}, []
+
+    def dibujar(segmento, y):
+        for f in segmento:
+            if "pila" in f:
+                cab, sat, (largo, wc, alturas) = f["pila"]
+                wh = ancho - wc
+                afuera = necesita(cab) >= max(necesita(i) for i, _ in sat)
+                hx, cx = (x, x + wh) if pasillo_al_inicio == afuera else (x + wc, x)
+                rects[cab] = (hx, y, wh, largo)
+                yy = y
+                for (i, _), h in zip(sat, alturas):
+                    rects[i] = (cx, yy, wc, h)
+                    yy += h
+            else:
+                for i, dx, an in f["piezas"]:
+                    rects[i] = (x + dx, y, an, f["largo"])
+                if f.get("libre"):
+                    circ.append((x + f["libre"][0], y, f["libre"][1], f["largo"]))
+            y += f["largo"]
+        return y
+
+    if escalera is not None:
+        eid, ye, we, he = escalera
+        antes, total = [], 0
+        while filas and total + filas[0]["largo"] <= ye:
+            total += filas[0]["largo"]
+            antes.append(filas.pop(0))
+        hueco = estirar(antes, ye - total)
+        y = dibujar(antes, 0)
+        if hueco:
+            circ.append((x, y, ancho, hueco))
+        rects[eid] = (x + ancho - we if pasillo_al_inicio else x, ye, we, he)
+        if ancho > we:
+            circ.append((x if pasillo_al_inicio else x + we, ye, ancho - we, he))
+        inicio = ye + he
+    else:
+        inicio = 0
+    if largo_objetivo is not None:
+        estirar(filas, largo_objetivo - inicio - sum(f["largo"] for f in filas))
+    y = dibujar(filas, inicio)
     return rects, circ, y, ok

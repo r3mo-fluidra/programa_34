@@ -176,12 +176,14 @@ planta editada a mano o por una LLM se puede volver a validar (PDF). Cada regla 
 | `dentro` | Todo recinto y todo rectángulo de circulación queda dentro del polígono de su piso y de su huella; la huella del piso `k` dentro de la del `k-1`. |
 | `envolvente` | Huella del piso 1 ≤ `huella_max_m2`; suma de las huellas sin el garaje (si `reglas_computo.parqueadero_cuenta_ic` es false) ≤ `area_construible_m2`; pisos ≤ `pisos_max` (crítica de arquitectura). |
 | `solape` | Ningún par de rectángulos del mismo piso (recintos y circulación) se solapa con área > 0. |
-| `conexion` | Todo recinto se alcanza desde la entrada (o desde la escalera en pisos altos) por el grafo de comunicación: arista entre dos piezas adyacentes con muro compartido ≥ `puerta_min_m` si una es circulación (pasillo o escalera) o si el par es `directa` en el 04 o tiene fila en `vinculos`; nunca si el par es `negativa`. Dentro de un recinto de `paso: propio` solo se sigue por relaciones `directa` hacia recintos que no son propios (suite: dormitorio → baño → vestier); así un dormitorio nunca es de paso hacia otro, ni por el baño compartido. El garaje nunca es nodo intermedio. La escalera une los pisos. |
+| `conexion` | Todo recinto se alcanza desde la entrada por el grafo de comunicación. Arista entre dos piezas adyacentes con muro compartido ≥ el menor entre `puerta_min_m` y el lado corto del más chico (D-M5-17) si una es circulación, o si el par es `directa` en el 04 o tiene fila en `vinculos`; nunca si el par es `negativa`. Cada rectángulo de circulación es un nodo propio y los más angostos que `norma_minimos.ancho_pasillo_m` (0,91) no comunican. La escalera solo comunica con la circulación por su lado corto (descanso) y une los pisos. Dentro de un recinto `propio` solo se sigue por sus puertas a otros recintos, y un habitable propio (dormitorio) nunca se alcanza así: ningún dormitorio es de paso, ni por el baño compartido. El garaje nunca es nodo intermedio. |
+| `suite` | Un tipo con `en_suite` (baño principal, vestier) no se comunica con la circulación y llega a su dueño (dormitorio principal) por la suite. |
+| `construida` | Suma de las huellas ≤ construida del 04 × (1 + `tolerancia_construida_pct` / 100) (D-M5-20). |
 | `area` | \|área − área del 04\| ≤ max(`tolerancia_area_pct` %, `tolerancia_area_min_m2`). |
 | `lado_min` | Lado corto ≥ `lado_min_m` del 04 (tolerancia solo numérica, 1 mm). |
 | `proporcion` | Lado largo / lado corto ≤ `proporcion_max` del tipo (la escalera no: la fija su forma). |
-| `fachada` | Un tipo con `exige_fachada` toca el borde de la huella de su piso (muro exterior). |
-| `escalera` | Las filas de un mismo `vertical` tienen el mismo `rect_m` en todos los pisos y ese rectángulo es de una forma admitida (en cualquier orientación). |
+| `fachada` | Un tipo con `exige_fachada` toca el borde de la huella de su piso (muro exterior); con `fachada_04`, el borde de la fachada que le asignó el 04 (entrada y garaje a la vía) (D-M5-21). |
+| `escalera` | Las filas de un mismo `vertical` tienen el mismo `rect_m` en todos los pisos, de una forma admitida (en cualquier orientación), y en cada piso tocan circulación por un lado corto (descanso; la v1 solo admite la U, D-M5-22). |
 | `completa` | Cada espacio del 04 aparece una vez, en su piso. |
 
 Lo que el PDF marca como optimización (directas, negativas, circulación, compacidad) es puntaje, no regla.
@@ -297,8 +299,10 @@ aceptar_desactualizado=False)` y núcleo puro. Reutiliza `comun/` (`Almacen`, `l
 | `__main__.py` | CLI: `python -m programa_34.m5_distribucion proyectos/<id> [--raiz] [--generado] [--aceptar-desactualizado]` |
 | `aplicacion.py` | Lee las 5 entradas por el almacén, valida, llama al núcleo y escribe `05_plantas.yaml` |
 | `validacion.py` | `distribucion.yaml`, variantes del 04, polígonos rectangulares y vigencia |
-| `geometria.py` | `Rect` en celdas: solape, contención, muro compartido; subdivisión recursiva |
-| `generador.py` | Pasos 2 a 8: huella, pasillo, escalera, zonificación, reparto, subdivisión y búsqueda |
+| `geometria.py` | Rectángulos (celdas o metros): solape, contención, muro compartido, bordes |
+| `empaque.py` | `repartir` y `empacar`: filas de una franja (árbol de cortes de dos niveles) |
+| `zonificacion.py` | Objetivo vía–fondo, orden guiado por el grafo, satélites y suite, perturbación, semilla |
+| `generador.py` | Huella, pasillo, escalera, reparto en franjas, franja social, equilibrio y búsqueda |
 | `reglas.py` | Reglas duras (§5) sobre una planta en metros |
 | `metricas.py` | Puntaje y `medido` (§6) |
 | `salida.py` | Arma `plantas@1` |
@@ -348,3 +352,35 @@ No aplicado (queda pendiente):
 
 Decisión nueva: **D-M5-16** (pendiente de aprobación): la vía es el lado de `y` mínima del polígono, porque
 `envolvente@1` no lo declara. Cuando exista el módulo 1, el 02 debería decirlo.
+
+## 12. Crítica de la v1 y correcciones (etapa 4, 2026-12-09)
+
+Primera ronda sobre el commit `146e1f8`: **arquitectura 5/10, código 6/10.** Lo que bajaba la nota y cómo se
+corrigió:
+
+| Hallazgo | Corrección |
+|---|---|
+| Suite partida (baño y vestier abriendo al pasillo, lejos del dormitorio) | Dato `en_suite: dorm_principal` en baño principal y vestier; regla `suite`; la suite viaja con su dormitorio en el orden y en el equilibrio de franjas |
+| Dormitorio al que se entra por el baño | Un habitable propio solo se alcanza desde circulación o algo atravesable (habitables: `habitable: true` del catálogo) |
+| Escalera sin descanso de llegada; recintos que «abrían» al tramo | La escalera solo comunica por su lado corto con la circulación; regla de descanso; la v1 solo admite la U (`formas: [u]`) |
+| Huella siempre de todo el ancho; construida +69 % frente al 04 | Ancho de huella entre el del polígono y 4,8 m menos; la planta alta puede perder hasta 2,4 m en la franja sin escalera; regla `construida` |
+| Circulación del 32 % mezclando pasillo y huecos; franjas de 0,6 m | `circulacion_pct` sobre la huella sin garaje y `sobrante_pct` aparte; la circulación más angosta que la norma no comunica; las filas parciales dejan huecos de al menos 0,91 m por lado (o meten 1–2 recintos más) |
+| Entrada lateral, detrás de la escalera | `fachada_04: true` en entrada y garaje; la escalera nunca en la fila de la vía |
+| Búsqueda que solo probaba las primeras 120 combinaciones, sin búsqueda local en 2 pisos | Muestra repartida de la mitad del presupuesto y búsqueda local con el resto; el contador de intentos es el real |
+| Circulación aislada que pasaba la regla `conexion` | Un nodo por rectángulo de circulación (prueba de la isla) |
+| Equilibrio de franjas que separaba satélites de su anfitrión | Se mueven bloques (anfitrión con satélites o suite) |
+| `generador.py` y `geometria.empacar` muy grandes; código muerto | `empaque.py` y `zonificacion.py` aparte; fuera `subdividir`, `con_conexion`, el `ok` descartado y la forma de escalera fija en el código |
+| 13 s y 45 s con cProfile | Memoria de filas compartida por variante y `repartir` fuera de los bucles: 120 intentos en ~5 s; se subió el presupuesto a 300 (~20 s el ejemplo) |
+| Pruebas que faltaban | Isla de circulación, suite, descanso, forma no admitida, huella fuera de la de abajo, cada tope de la envolvente, `construida`, id repetido, garaje no intermedio, `fachada_04`, otro `PYTHONHASHSEED` en subproceso, camino `sin_planta` |
+
+Decisiones nuevas (**pendientes de aprobación**):
+
+| Id | Decisión | Recomendación |
+|---|---|---|
+| D-M5-20 | Regla `construida` | Suma de huellas ≤ construida del 04 + `tolerancia_construida_pct`. El crítico pidió 15 %; la v1 usa **25 %** porque la U (8,64 m² contra 5,5 del 03, en cada piso) y el redondeo de lo chico a la grilla ya suman ~10 %. Con 15 % quedan 4 plantas de 30. |
+| D-M5-21 | `fachada_04` | Dato por tipo: la fachada que el 04 asignó (implantación) es regla dura. En California: entrada y garaje. |
+| D-M5-22 | Escalera | Solo la U en la v1 (arranca y llega por el mismo lado corto, con descanso hacia el pasillo). La recta necesita descansos en los dos extremos, que la v1 no dibuja. |
+| D-M5-23 | `en_suite` | Dato por tipo (baño principal y vestier → dormitorio principal): se comunican solo con su dueño. |
+
+Resultado tras las correcciones (ejemplo, `intentos: 300`): ver `doc/handoff_siguiente.md` y la segunda ronda de
+críticos más abajo.

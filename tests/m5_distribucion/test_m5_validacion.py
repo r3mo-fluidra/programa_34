@@ -68,3 +68,13 @@ def test_falta_un_archivo():
     with pytest.raises(ErrorValidacion) as e:
         aplicacion.ejecutar(almacen, PROYECTO, GENERADO)
     assert e.value.fallas[0].archivo == ARCHIVOS["distribucion"]
+
+
+def test_pesos_opcionales_de_la_etapa_3():
+    """`cruces`, `puertas_privadas`, `mobiliario` y `apoyo` son opcionales: sin ellos el yaml sigue siendo válido."""
+    d = copy.deepcopy(leer("distribucion"))
+    for k in ("cruces", "puertas_privadas", "mobiliario", "apoyo"):
+        d["algoritmo"]["pesos"].pop(k, None)
+    assert validar_distribucion(d, "d", leer("catalogo")) == []
+    d["algoritmo"]["pesos"]["otro"] = 0.1
+    assert "algoritmo.pesos" in {f.campo for f in validar_distribucion(d, "d", leer("catalogo"))}

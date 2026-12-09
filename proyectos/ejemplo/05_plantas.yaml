@@ -8,7 +8,7 @@ meta:
     programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: adfc9dea4127}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: f1a7c01b7647}
     catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
-    distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: 348877c00b7a}
+    distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: 1cb5ad3a04eb}
 perfil: california
 resumen: {variantes: 30, plantas: 17, sin_planta: 13}
 advertencias: ['1 plantas sin recorrido de servicio limpio (garaje -> cocina cruza; ninguna planta de la variante lo logra): familia_tipo-p2-max-v6-d1', '9 plantas construyen más de 15 % sobre la construida del 04 (medido.construida_exceso_pct): familia_tipo-p2-opt-v3-d1, familia_tipo-p2-opt-v5-d1, familia_tipo-p2-opt-v6-d1, familia_tipo-p2-min-v1-d1, familia_tipo-p2-min-v2-d1, familia_tipo-p2-min-v3-d1, familia_tipo-p1-min-v3-d1, familia_tipo-p1-min-v5-d1, familia_tipo-p1-min-v6-d1']
@@ -16,7 +16,7 @@ plantas:
 - id: familia_tipo-p2-max-v1-d1
   variante: familia_tipo-p2-max-v1
   grilla_m: 0.6
-  evaluacion: {puntaje: 57.3, compacidad: 0.675}
+  evaluacion: {puntaje: 59.2, compacidad: 0.675}
   pisos:
     1:
       huella_m: [1.52, 6.1, 10.8, 18.6]
@@ -173,7 +173,7 @@ plantas:
 - id: familia_tipo-p2-max-v3-d1
   variante: familia_tipo-p2-max-v3
   grilla_m: 0.6
-  evaluacion: {puntaje: 65.0, compacidad: 0.813}
+  evaluacion: {puntaje: 64.5, compacidad: 0.813}
   pisos:
     1:
       huella_m: [1.52, 6.1, 12.0, 16.8]
@@ -242,7 +242,7 @@ plantas:
 - id: familia_tipo-p2-max-v4-d1
   variante: familia_tipo-p2-max-v4
   grilla_m: 0.6
-  evaluacion: {puntaje: 70.2, compacidad: 0.728}
+  evaluacion: {puntaje: 69.5, compacidad: 0.728}
   pisos:
     1:
       huella_m: [1.52, 6.1, 12.0, 18.0]
@@ -320,7 +320,7 @@ plantas:
 - id: familia_tipo-p2-max-v5-d1
   variante: familia_tipo-p2-max-v5
   grilla_m: 0.6
-  evaluacion: {puntaje: 76.3, compacidad: 0.716}
+  evaluacion: {puntaje: 75.9, compacidad: 0.716}
   pisos:
     1:
       huella_m: [1.52, 6.1, 12.0, 18.0]
@@ -394,7 +394,7 @@ plantas:
 - id: familia_tipo-p2-max-v6-d1
   variante: familia_tipo-p2-max-v6
   grilla_m: 0.6
-  evaluacion: {puntaje: 58.5, compacidad: 0.671}
+  evaluacion: {puntaje: 58.4, compacidad: 0.671}
   pisos:
     1:
       huella_m: [1.52, 6.1, 12.0, 17.4]
@@ -403,9 +403,9 @@ plantas:
       - {id: sala_1, tipo: sala, rect_m: [1.52, 15.1, 7.2, 3.6], area_m2: 25.92, area_objetivo_m2: 26.0}
       - {id: cocina_comedor_1, tipo: cocina_comedor, rect_m: [1.52, 18.7, 7.2, 4.8], area_m2: 34.56, area_objetivo_m2: 35.0}
       - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, rect_m: [6.32, 12.7, 4.8, 2.4], area_m2: 11.52, area_objetivo_m2: 12.0}
-      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [12.32, 12.7, 1.2, 2.4], area_m2: 2.88, area_objetivo_m2: 2.5}
+      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [11.12, 12.7, 1.2, 2.4], area_m2: 2.88, area_objetivo_m2: 2.5}
       - {id: escalera_1_p1, tipo: escalera, rect_m: [1.52, 8.5, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
-      - {id: medio_bano_1, tipo: medio_bano, rect_m: [11.12, 12.7, 1.2, 2.4], area_m2: 2.88, area_objetivo_m2: 3.0}
+      - {id: medio_bano_1, tipo: medio_bano, rect_m: [12.32, 12.7, 1.2, 2.4], area_m2: 2.88, area_objetivo_m2: 3.0}
       - {id: garaje_1, tipo: garaje, rect_m: [6.32, 6.1, 7.2, 6.6], area_m2: 47.52, area_objetivo_m2: 48.0}
       - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [8.72, 16.3, 3.6, 7.2], area_m2: 25.92, area_objetivo_m2: 26.0}
       - {id: despensa_1, tipo: despensa, rect_m: [1.52, 10.9, 3.0, 1.2], area_m2: 3.6, area_objetivo_m2: 4.0}
@@ -432,7 +432,7 @@ plantas:
   - [sala_1, sala_familiar_1, 2.4, null]
   - [sala_1, circulacion_p1, 6.0, puerta]
   - [cocina_comedor_1, sala_familiar_1, 4.8, abierto]
-  - [lavanderia_mudroom_1, medio_bano_1, 2.4, null]
+  - [lavanderia_mudroom_1, cuarto_maquinas_1, 2.4, puerta]
   - [lavanderia_mudroom_1, garaje_1, 4.8, puerta]
   - [lavanderia_mudroom_1, circulacion_p1, 4.8, puerta]
   - [cuarto_maquinas_1, medio_bano_1, 2.4, null]
@@ -468,7 +468,7 @@ plantas:
 - id: familia_tipo-p2-opt-v3-d1
   variante: familia_tipo-p2-opt-v3
   grilla_m: 0.6
-  evaluacion: {puntaje: 71.2, compacidad: 0.801}
+  evaluacion: {puntaje: 69.5, compacidad: 0.801}
   pisos:
     1:
       huella_m: [1.52, 6.1, 12.0, 15.0]
@@ -537,7 +537,7 @@ plantas:
 - id: familia_tipo-p2-opt-v4-d1
   variante: familia_tipo-p2-opt-v4
   grilla_m: 0.6
-  evaluacion: {puntaje: 54.0, compacidad: 0.78}
+  evaluacion: {puntaje: 54.8, compacidad: 0.78}
   pisos:
     1:
       huella_m: [1.52, 6.1, 10.8, 16.2]
@@ -612,7 +612,7 @@ plantas:
 - id: familia_tipo-p2-opt-v5-d1
   variante: familia_tipo-p2-opt-v5
   grilla_m: 0.6
-  evaluacion: {puntaje: 63.1, compacidad: 0.819}
+  evaluacion: {puntaje: 62.3, compacidad: 0.819}
   pisos:
     1:
       huella_m: [1.52, 6.1, 12.0, 14.4]
@@ -688,7 +688,7 @@ plantas:
 - id: familia_tipo-p2-opt-v6-d1
   variante: familia_tipo-p2-opt-v6
   grilla_m: 0.6
-  evaluacion: {puntaje: 55.6, compacidad: 0.753}
+  evaluacion: {puntaje: 56.6, compacidad: 0.753}
   pisos:
     1:
       huella_m: [1.52, 6.1, 10.8, 16.8]
@@ -761,7 +761,7 @@ plantas:
 - id: familia_tipo-p2-min-v1-d1
   variante: familia_tipo-p2-min-v1
   grilla_m: 0.6
-  evaluacion: {puntaje: 57.6, compacidad: 0.877}
+  evaluacion: {puntaje: 56.7, compacidad: 0.877}
   pisos:
     1:
       huella_m: [1.52, 6.1, 10.8, 12.0]
@@ -836,7 +836,7 @@ plantas:
 - id: familia_tipo-p2-min-v2-d1
   variante: familia_tipo-p2-min-v2
   grilla_m: 0.6
-  evaluacion: {puntaje: 57.0, compacidad: 0.877}
+  evaluacion: {puntaje: 56.1, compacidad: 0.877}
   pisos:
     1:
       huella_m: [1.52, 6.1, 10.8, 10.8]
@@ -907,7 +907,7 @@ plantas:
 - id: familia_tipo-p2-min-v3-d1
   variante: familia_tipo-p2-min-v3
   grilla_m: 0.6
-  evaluacion: {puntaje: 62.2, compacidad: 0.839}
+  evaluacion: {puntaje: 62.6, compacidad: 0.839}
   pisos:
     1:
       huella_m: [1.52, 6.1, 10.8, 11.4]

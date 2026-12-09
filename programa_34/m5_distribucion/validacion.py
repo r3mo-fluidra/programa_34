@@ -16,7 +16,7 @@ from programa_34.comun.validacion import es_numero as _num
 from programa_34.comun.validacion import es_texto as _texto
 
 PESOS = ("directas", "negativas", "circulacion", "compacidad", "fachadas", "apilar")
-PESOS_OPCIONALES = ("cruces", "puertas_privadas", "mobiliario")   # etapa 3: un distribucion.yaml sin ellos sigue siendo válido
+PESOS_OPCIONALES = ("cruces", "puertas_privadas", "mobiliario", "apoyo")   # etapa 3: un distribucion.yaml sin ellos sigue siendo válido
 VINCULOS = ("puerta", "vano", "abierto")
 FACHADAS = ("via", "fondo", "lateral")
 # Entradas del 04 que el 05 también lee: deben ser las mismas con las que se generó el 04 (D-M5-10).

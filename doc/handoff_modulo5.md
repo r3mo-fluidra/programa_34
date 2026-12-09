@@ -247,7 +247,8 @@ Componentes en [0, 1], ponderados por `algoritmo.pesos` y normalizados (puntaje 
   dorm_huespedes 3,0 × 3,6, dorm_principal 3,6 × 4,2), los dos con tope automático por área
   (`modelos.minimos_mobiliario`: el corto, el mayor cuadrado de la grilla que cabe en el área más su tolerancia y nunca
   menos que el lado del 04; el largo, lo que con ese corto cabe en el área más su tolerancia). Aviso, no regla; peso opcional `mobiliario` (fracción que cumple). Pesos opcionales
-  activos: `cruces` 0,15, `mobiliario` 0,1 y `puertas_privadas` 0,1.
+  activos: `cruces` 0,15, `mobiliario` 0,1, `puertas_privadas` 0,1 y `apoyo` 0,1 (`apoyo_carga_pct` / 100;
+  decisión (e): como regla dura, recorte lateral ≤ 1,2 m y nunca sobre el garaje, perdía 6 de 17 plantas).
 
 ## 7 bis. Decisiones del usuario (2026-12-09)
 

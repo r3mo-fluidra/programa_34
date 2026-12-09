@@ -112,9 +112,11 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     c_mobiliario = 1 - len(bajo_mobiliario) / len(con_mobiliario) if con_mobiliario else None
     n_recorridos = 2 + sum(e.tipo in ("dorm", "dorm_principal", "dorm_huespedes") for e in ctx.espacios.values())
     c_puertas = None if puertas is None else max(0.0, min(1.0, (3.0 - puertas) / 1.8))   # 1 con <= 1,2 m; 0 con >= 3
+    estructura = metricas_estructura.medir(planta, ctx, ady)
+    c_apoyo = None if estructura["apoyo_carga_pct"] is None else estructura["apoyo_carga_pct"] / 100
     comp = {"directas": c_directas, "negativas": c_negativas, "circulacion": c_circ, "compacidad": c_comp,
             "fachadas": c_fach, "apilar": c_apilar, "cruces": 1 - min(1.0, n_cruces / n_recorridos),
-            "puertas_privadas": c_puertas, "mobiliario": c_mobiliario}
+            "puertas_privadas": c_puertas, "mobiliario": c_mobiliario, "apoyo": c_apoyo}
     usados = {k: v for k, v in comp.items() if v is not None and cfg.pesos.get(k, 0) > 0}
     suma = sum(cfg.pesos[k] for k in usados)
     puntaje = 100 * sum(cfg.pesos[k] * v for k, v in usados.items()) / suma if suma else 0.0
@@ -131,5 +133,5 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
               "puertas_privadas_m": None if puertas is None or puertas == float("inf") else r1(puertas),
               "bano_compartido_sin_circulacion": puertas == float("inf"),
               "bajo_lado_mobiliario": sorted(bajo_mobiliario),
-              **metricas_estructura.medir(planta, ctx, ady)}
+              **estructura}
     return evaluacion, medido, ady

@@ -19,14 +19,17 @@ algoritmo:
   puerta_min_m: 0.9             # muro compartido mínimo para que dos recintos se comuniquen (puerta de 36 in; en la grilla, 1,2)
   muro_exterior_m: 0.2          # espesor de muro exterior (2x6 + revestimiento); solo para medir muros_pct
   muro_interior_m: 0.12         # espesor de muro interior (2x4 + yeso); solo para medir muros_pct
-  circulacion_max_pct: 25       # circulación (pasillos) sobre la construida con la que el componente vale 0
+  circulacion_max_pct: 20       # circulación (pasillos, descansos y sobrantes) sobre la huella sin garaje con la que el
+                                #   componente vale 0; meta de criterio: 12 % (casa tract de California)
+  tolerancia_construida_pct: 25 # la suma de las huellas no pasa la construida del 04 más este % (regla `construida`; la
+                                #   U de 8,64 m² contra 5,5 del 03 y el redondeo de lo chico a la grilla ya suman ~10 %)
   intentos: 120                 # presupuesto de intentos por variante, repartido entre posiciones de pasillo y escalera
   pesos:                        # puntaje de una planta (0 a 100); se normalizan por su suma
     directas: 0.3               # relaciones directa del 04 cumplidas como muro compartido >= puerta_min_m
     negativas: 0.15             # pares negativa del 04 que NO quedan adyacentes
-    circulacion: 0.15           # 1 - circulación / circulacion_max_pct
-    compacidad: 0.1             # lado corto / lado largo de cada recinto, ponderado por área
-    fachadas: 0.2               # pares [espacio, fachada] del 04 cumplidos (el recinto toca ese borde)
+    circulacion: 0.25           # 1 - circulación / circulacion_max_pct
+    compacidad: 0.05            # lado corto / lado largo de cada recinto, ponderado por área
+    fachadas: 0.15              # pares [espacio, fachada] del 04 cumplidos (el recinto toca ese borde)
     apilar: 0.1                 # filas de `apilar` del 04 cuyo húmedo de arriba queda sobre uno de abajo
 
 formas_escalera:                # [lado_corto_m, lado_largo_m] del rectángulo de cada forma (múltiplos de grilla_m; cualquier orientación)
@@ -37,6 +40,7 @@ formas_escalera:                # [lado_corto_m, lado_largo_m] del rectángulo d
 # exige_fachada: el recinto debe tocar el borde exterior de la huella de su piso. En dormitorios es norma (ventana
 #   de egreso, IRC R310); en sala, comedor, estudio y loft es criterio (R303 admite luz artificial y ventilación
 #   mecánica). proporcion_max: lado largo / lado corto. formas: solo la escalera (nombres de formas_escalera).
+# en_suite: tipo dueño; el recinto se comunica con él y nunca con la circulación (regla `suite`).
 # Un fusionado del 04 (great_room, bano_vestier, ...) toma exige_fachada de cualquiera de sus partes y la mayor
 # proporcion_max de ellas (D-M5-13).
 espacios:
@@ -50,10 +54,10 @@ espacios:
   dorm_principal:  {exige_fachada: true, proporcion_max: 2.0}
   dorm:            {exige_fachada: true, proporcion_max: 2.0}
   dorm_huespedes:  {exige_fachada: true, proporcion_max: 2.0}
-  bano_principal:  {exige_fachada: false, proporcion_max: 2.5}   # ventilación mecánica permitida (IRC R303.3)
+  bano_principal:  {exige_fachada: false, proporcion_max: 2.5, en_suite: dorm_principal}   # ventilación mecánica (IRC R303.3); solo se entra por el dormitorio
   bano:            {exige_fachada: false, proporcion_max: 2.5}
   medio_bano:      {exige_fachada: false, proporcion_max: 2.5}
-  vestier:         {exige_fachada: false, proporcion_max: 3.0}
+  vestier:         {exige_fachada: false, proporcion_max: 3.0, en_suite: dorm_principal}
   lavanderia:      {exige_fachada: false, proporcion_max: 3.0}
   mudroom:         {exige_fachada: false, proporcion_max: 3.0}
   despensa:        {exige_fachada: false, proporcion_max: 4.0}
@@ -61,7 +65,8 @@ espacios:
   closet_abrigos:  {exige_fachada: false, proporcion_max: 4.0}
   closet_blancos:  {exige_fachada: false, proporcion_max: 4.0}
   garaje:          {exige_fachada: true, proporcion_max: 2.0}    # el portón da a una fachada
-  escalera:        {exige_fachada: false, formas: [recta, u]}    # la proporción la fija su forma
+  escalera:        {exige_fachada: false, formas: [u]}           # la U arranca y llega por el mismo lado corto (un descanso
+                                                                 #   hacia el pasillo); la recta necesita descansos en los dos extremos, que la v1 no dibuja
 
 # Por par de tipos: cómo se comunican si quedan adyacentes. puerta, vano (abertura sin puerta) o abierto (sin
 # muro: un mismo ambiente). Una relación directa del 04 sin fila aquí se comunica con puerta. Un par que no es

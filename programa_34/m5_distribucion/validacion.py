@@ -53,6 +53,8 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
         c.falla("algoritmo.tolerancia_area_pct", "número en (0, 50]", a.get("tolerancia_area_pct"))
     if not (_num(a.get("proporcion_max")) and a["proporcion_max"] >= 1):
         c.falla("algoritmo.proporcion_max", "número >= 1", a.get("proporcion_max"))
+    if not (_num(a.get("tolerancia_construida_pct")) and a["tolerancia_construida_pct"] >= 0):
+        c.falla("algoritmo.tolerancia_construida_pct", "número >= 0", a.get("tolerancia_construida_pct"))
     if not (_num(a.get("circulacion_max_pct")) and 0 < a["circulacion_max_pct"] <= 100):
         c.falla("algoritmo.circulacion_max_pct", "número en (0, 100]", a.get("circulacion_max_pct"))
     if not (_ent(a.get("intentos")) and a["intentos"] >= 1):
@@ -94,6 +96,8 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
             c.falla(f"{r}.exige_fachada", "true o false", v.get("exige_fachada"))
         if "proporcion_max" in v and not (_num(v["proporcion_max"]) and v["proporcion_max"] >= 1):
             c.falla(f"{r}.proporcion_max", "número >= 1", v["proporcion_max"])
+        if "en_suite" in v and not (en(v["en_suite"], ids) and v["en_suite"] != tipo):
+            c.falla(f"{r}.en_suite", "un id del catálogo distinto del propio tipo", v["en_suite"])
         if "formas" in v:
             zona = ((catalogo.get("espacios") or {}).get(tipo) or {}).get("zona") if tipo in ids else None
             fs = v["formas"]

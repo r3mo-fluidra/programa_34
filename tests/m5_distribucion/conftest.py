@@ -6,7 +6,7 @@ import pytest
 from programa_34.comun.almacen import AlmacenMemoria
 from programa_34.comun.yaml_io import cargar
 from programa_34.m5_distribucion import aplicacion
-from programa_34.m5_distribucion.modelos import config_desde_dict, contexto_desde_variante
+from programa_34.m5_distribucion.modelos import con_catalogo, config_desde_dict, contexto_desde_variante
 from programa_34.m5_distribucion.validacion import poligonos_por_piso
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -31,7 +31,7 @@ def almacen_ejemplo() -> AlmacenMemoria:
 
 @pytest.fixture(scope="session")
 def corrida():
-    """Una corrida completa del módulo 5 sobre el ejemplo (unos 8 s): (almacén, resultado)."""
+    """Una corrida completa del módulo 5 sobre el ejemplo (unos 6 s): (almacén, resultado)."""
     almacen = almacen_ejemplo()
     return almacen, aplicacion.ejecutar(almacen, PROYECTO, GENERADO)
 
@@ -39,7 +39,7 @@ def corrida():
 @pytest.fixture(scope="session")
 def ejemplo():
     """Lo que necesitan las reglas: config, variantes por id, polígonos y la envolvente."""
-    config = config_desde_dict(leer("distribucion"))
+    config = con_catalogo(config_desde_dict(leer("distribucion")), leer("catalogo"))
     variantes = {v["id"]: v for v in leer("variantes")["variantes"]}
     env = leer("envolvente")
     poligonos, _ = poligonos_por_piso(env, {1, 2}, "02")

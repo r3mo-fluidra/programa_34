@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from programa_34.m5_distribucion import salida
 from programa_34.m5_distribucion.generador import distribuir
-from programa_34.m5_distribucion.modelos import config_desde_dict, contexto_desde_variante
+from programa_34.m5_distribucion.modelos import con_catalogo, config_desde_dict, contexto_desde_variante
 from programa_34.m5_distribucion.reglas import CLAVES
 from programa_34.m5_distribucion.validacion import validar_entradas
 
@@ -13,7 +13,7 @@ def generar_plantas(datos: dict, archivos: dict, generado: str, entradas: dict,
     """`datos` = {variantes, catalogo, envolvente, distribucion} ya cargados; `entradas` = {nombre: {archivo,
     sha256_12}} de lo leído (también `programa`, el 03, solo por su hash). Lanza ErrorValidacion."""
     poligonos, advertencias = validar_entradas(datos, archivos, entradas, aceptar_desactualizado)
-    config = config_desde_dict(datos["distribucion"])
+    config = con_catalogo(config_desde_dict(datos["distribucion"]), datos["catalogo"])
     filas, sin_planta = [], []
     for v in datos["variantes"]["variantes"]:
         ctx = contexto_desde_variante(v, config)

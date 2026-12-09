@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 ATRAVESABLE = "atravesable"
 
@@ -12,6 +12,7 @@ class TipoDist:
     exige_fachada: bool = False
     proporcion_max: float | None = None      # None: la de `algoritmo.proporcion_max`
     formas: tuple = ()                       # solo la escalera
+    en_suite: str | None = None              # tipo dueño: solo se comunica con él (baño y vestier del principal)
 
 
 @dataclass(frozen=True)
@@ -30,11 +31,15 @@ class Config:
     formas_escalera: dict                    # nombre -> (ancho_m, largo_m)
     tipos: dict                              # tipo del catálogo -> TipoDist
     vinculos: dict                           # frozenset({tipo_a, tipo_b}) -> puerta | vano | abierto
+    tolerancia_construida_pct: float = 15.0
+    habitables: frozenset = frozenset()      # tipos con habitable: true en el catálogo
+    ancho_circulacion_m: float = 0.91        # norma_minimos.ancho_pasillo_m del catálogo
 
 
 def config_desde_dict(d: dict) -> Config:
     a = d["algoritmo"]
-    tipos = {t: TipoDist(bool(v.get("exige_fachada", False)), v.get("proporcion_max"), tuple(v.get("formas") or ()))
+    tipos = {t: TipoDist(bool(v.get("exige_fachada", False)), v.get("proporcion_max"), tuple(v.get("formas") or ()),
+                         v.get("en_suite"))
              for t, v in (d.get("espacios") or {}).items()}
     return Config(
         grilla_m=float(a["grilla_m"]), tolerancia_area_pct=float(a["tolerancia_area_pct"]),
@@ -43,7 +48,16 @@ def config_desde_dict(d: dict) -> Config:
         muro_exterior_m=float(a["muro_exterior_m"]), muro_interior_m=float(a["muro_interior_m"]),
         circulacion_max_pct=float(a["circulacion_max_pct"]), intentos=int(a["intentos"]), pesos=dict(a["pesos"]),
         formas_escalera={k: (float(v[0]), float(v[1])) for k, v in d["formas_escalera"].items()},
-        tipos=tipos, vinculos={frozenset((x, y)): v for x, y, v in d.get("vinculos") or []})
+        tipos=tipos, vinculos={frozenset((x, y)): v for x, y, v in d.get("vinculos") or []},
+        tolerancia_construida_pct=float(a["tolerancia_construida_pct"]))
+
+
+def con_catalogo(config: Config, catalogo: dict) -> Config:
+    """La configuración con lo que se toma del catálogo: tipos habitables y ancho mínimo de circulación."""
+    esp = catalogo.get("espacios") or {}
+    norma = catalogo.get("norma_minimos") or {}
+    return replace(config, habitables=frozenset(t for t, e in esp.items() if isinstance(e, dict) and e.get("habitable")),
+                   ancho_circulacion_m=float(norma.get("ancho_pasillo_m", config.ancho_circulacion_m)))
 
 
 @dataclass(frozen=True)
@@ -69,6 +83,7 @@ class Contexto:
     implantacion: dict
     apilar: list                             # [(arriba, [abajo])]
     config: Config
+    construida_m2: float | None = None       # suma de `pisos.*.construida_m2` del 04
     pisos: list = field(default_factory=list)
 
     def __post_init__(self):
@@ -76,6 +91,14 @@ class Contexto:
 
     def rel(self, a: str, b: str):
         return self.relaciones.get(frozenset((a, b)))
+
+    def habitable(self, e: Espacio) -> bool:
+        return any(t in self.config.habitables for t in e.tipos)
+
+    def dueno_suite(self, e: Espacio):
+        """El tipo del que `e` es suite (baño o vestier del dormitorio principal), o None."""
+        return next((self.config.tipos[t].en_suite for t in e.tipos
+                     if t in self.config.tipos and self.config.tipos[t].en_suite), None)
 
     def exige_fachada(self, e: Espacio) -> bool:
         return any(self.config.tipos.get(t, TipoDist()).exige_fachada for t in e.tipos)
@@ -119,6 +142,8 @@ def contexto_desde_variante(v: dict, config: Config) -> Contexto:
                                     e.get("vertical"), float(e["lado_min_m"]), e["paso"],
                                     cubre.get(e["id"], (e["tipo"],)))
     relaciones = {frozenset((a, b)): r for a, b, r in v.get("relaciones") or [] if r != "nula"}
+    pisos = v.get("pisos") or {}
+    construida = sum(float(x["construida_m2"]) for x in pisos.values()) if pisos else None
     return Contexto(v["id"], espacios, relaciones, [tuple(f) for f in v.get("fachadas") or []],
                     dict(v.get("implantacion") or {}),
-                    [(f["arriba"], list(f["abajo"])) for f in v.get("apilar") or []], config)
+                    [(f["arriba"], list(f["abajo"])) for f in v.get("apilar") or []], config, construida)

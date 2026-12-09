@@ -11,8 +11,8 @@ import networkx as nx
 from programa_34.m5_distribucion.geometria import EPS, bordes, dentro, muro, solape
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
 
-DURAS = frozenset({"completa", "dentro", "envolvente", "solape", "escalera", "conexion"})   # PDF, paso 8
-CLAVES = ("completa", "dentro", "envolvente", "solape", "area", "lado_min", "proporcion", "fachada", "escalera", "conexion")
+DURAS = frozenset({"completa", "dentro", "envolvente", "construida", "solape", "escalera", "conexion", "suite"})
+CLAVES = ("completa", "dentro", "envolvente", "construida", "suite", "solape", "area", "lado_min", "proporcion", "fachada", "escalera", "conexion")
 
 
 def circulacion_id(piso) -> str:
@@ -33,12 +33,22 @@ def grafo_comunicacion(planta: dict, ctx: Contexto) -> nx.Graph:
     La escalera une los pisos (sus filas de un mismo `vertical`). Atributo `vinculo` en cada arista.
     """
     g = nx.Graph()
+    angosto = ctx.config.ancho_circulacion_m - EPS
     for piso in planta["pisos"]:
-        ps = piezas(planta, piso)
+        # la circulación más angosta que la norma (sobrante) no comunica
+        ps = [(i, r) for i, r in piezas(planta, piso) if i in ctx.espacios or min(r[2], r[3]) >= angosto]
+        # cada rectángulo de circulación es un nodo (circulacion_pN#k): una isla no conecta nada
+        k = 0
+        for j, (i, r) in enumerate(ps):
+            if i not in ctx.espacios:
+                ps[j] = (f"{i}#{k}", r)
+                k += 1
         g.add_nodes_from(i for i, _ in ps)
         for i, (a, ra) in enumerate(ps):
             for b, rb in ps[i + 1:]:
                 if a == b or muro(ra, rb) < puerta_minima(ctx, a, ra, b, rb) - EPS:
+                    continue
+                if not _por_el_descanso(ctx, a, ra, b, rb):
                     continue
                 v = _vinculo(ctx, a, b)
                 if v is not None:
@@ -67,8 +77,33 @@ def _es_circulacion(ctx: Contexto, nodo: str) -> bool:
     return e is None or e.zona == "circulacion"
 
 
+def base(nodo: str) -> str:
+    """El id de salida de un nodo del grafo (los rectángulos de circulación son circulacion_pN#k)."""
+    return nodo.split("#")[0]
+
+
+def _por_el_descanso(ctx: Contexto, a: str, ra, b: str, rb) -> bool:
+    """La escalera solo se comunica con la circulación y por un lado corto (el del descanso: la U arranca y llega
+    por el mismo extremo)."""
+    for i, r, otro in ((a, ra, b), (b, rb, a)):
+        e = ctx.espacios.get(i)
+        if e is not None and e.zona == "circulacion":
+            if otro in ctx.espacios:
+                return False
+            ro = rb if r is ra else ra
+            lateral = abs(r[0] + r[2] - ro[0]) < EPS or abs(ro[0] + ro[2] - r[0]) < EPS   # se tocan en x
+            corto_vertical = r[3] <= r[2]          # los lados izquierdo y derecho miden r[3]
+            if lateral != corto_vertical:
+                return False
+    return True
+
+
 def _vinculo(ctx: Contexto, a: str, b: str):
     ea, eb = ctx.espacios.get(a), ctx.espacios.get(b)
+    for x, y in ((ea, eb), (eb, ea)):          # suite: solo con su dueño y entre sí, nunca con la circulación
+        dueno = ctx.dueno_suite(x) if x is not None else None
+        if dueno and (y is None or not (dueno in y.tipos or ctx.dueno_suite(y) == dueno)):
+            return None
     if ea is None or eb is None or ea.zona == "circulacion" or eb.zona == "circulacion":
         return "abierto" if (ea is None and eb is None) else "puerta"
     return ctx.vinculo(ea, eb)
@@ -82,8 +117,8 @@ def alcanzables(g: nx.Graph, ctx: Contexto) -> set:
     propios (suite: dormitorio -> baño -> vestier): un dormitorio nunca es de paso hacia otro (D-M5-5).
     """
     inicio = [i for i, e in ctx.espacios.items() if e.tipo == "entrada" and i in g]
-    if not inicio and ctx.pisos and circulacion_id(ctx.pisos[0]) in g:
-        inicio = [circulacion_id(ctx.pisos[0])]
+    if not inicio and ctx.pisos:
+        inicio = [n for n in g if n.startswith(circulacion_id(ctx.pisos[0]) + "#")][:1]
     estados = {(i, False) for i in inicio}        # (nodo, ya dentro de un recinto propio)
     pila = list(estados)
     while pila:
@@ -94,11 +129,13 @@ def alcanzables(g: nx.Graph, ctx: Contexto) -> set:
         restringido = en_suite or _propio(eu, u in inicio)
         for v in g[u]:
             ev = ctx.espacios.get(v)
-            if restringido and ctx.rel(u, v) != "directa":
-                continue
+            if restringido and (ev is None or ev.zona == "circulacion"):
+                continue      # dentro de un propio se sigue solo por sus puertas a otros recintos (vínculo o directa)
             estado = (v, restringido)
             if estado in estados:
                 continue
+            if restringido and _propio(ev, False) and ctx.habitable(ev):
+                continue      # un dormitorio (habitable propio) solo se alcanza desde la circulación o lo atravesable
             estados.add(estado)
             if not (restringido and _propio(ev, False)):   # un propio alcanzado desde otro es final
                 pila.append(estado)
@@ -153,6 +190,7 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
     if not con_conexion:
         return fallas
     g = grafo_comunicacion(planta, ctx)
+    fallas += _suite_y_descansos(ctx, g)
     alcanzados = alcanzables(g, ctx)
     sueltos = sorted(i for i in ctx.espacios if i in g and i not in alcanzados)
     if sueltos:
@@ -208,6 +246,34 @@ def _envolvente(planta: dict, ctx: Contexto, lim: dict) -> list:
     computable = sum(huellas.values()) - garaje
     if computable > lim.get("area_construible_m2", float("inf")) + EPS:
         fallas.append(("envolvente", f"construida {computable:.1f} m² > area_construible_m2 {lim['area_construible_m2']}"))
+    tope = ctx.construida_m2 * (1 + ctx.config.tolerancia_construida_pct / 100) if ctx.construida_m2 else None
+    if tope is not None and sum(huellas.values()) > tope + EPS:
+        fallas.append(("construida", f"huellas {sum(huellas.values()):.1f} m² > construida del 04 + "
+                                     f"{ctx.config.tolerancia_construida_pct:g} % ({tope:.1f} m²)"))
     if len(huellas) > lim.get("pisos_max", len(huellas)):
         fallas.append(("envolvente", f"{len(huellas)} pisos > pisos_max {lim['pisos_max']}"))
+    return fallas
+
+
+def _suite_y_descansos(ctx: Contexto, g) -> list:
+    """`suite`: cada recinto en suite llega a su dueño por la suite; `escalera`: cada fila de la escalera toca la
+    circulación por su descanso."""
+    fallas = []
+    for i, e in ctx.espacios.items():
+        dueno = ctx.dueno_suite(e)
+        if dueno and i in g:
+            vistos, pila, ok = {i}, [i], False
+            while pila and not ok:
+                u = pila.pop()
+                for v in g[u]:
+                    ev = ctx.espacios.get(v)
+                    if ev is not None and dueno in ev.tipos:
+                        ok = True
+                    elif ev is not None and ctx.dueno_suite(ev) == dueno and v not in vistos:
+                        vistos.add(v)
+                        pila.append(v)
+            if not ok:
+                fallas.append(("suite", f"{i} no se comunica con su {dueno}"))
+        if e.zona == "circulacion" and i in g and not any(v not in ctx.espacios for v in g[i]):
+            fallas.append(("escalera", f"{i}: sin descanso de circulación en su lado corto"))
     return fallas

@@ -4,12 +4,13 @@ from __future__ import annotations
 from programa_34.comun.numeros import r1, r3
 from programa_34.m5_distribucion.geometria import EPS, area, bordes, muro, solape
 from programa_34.m5_distribucion.modelos import Contexto
-from programa_34.m5_distribucion.reglas import grafo_comunicacion, piezas
+from programa_34.m5_distribucion.reglas import base, grafo_comunicacion, piezas
 
 
 def adyacencias(planta: dict, ctx: Contexto, g=None) -> list:
     """[a, b, muro_m, vínculo|None] de cada par del mismo piso que comparte borde (la circulación como una pieza)."""
     g = g if g is not None else grafo_comunicacion(planta, ctx)
+    vinculos = {frozenset((base(a), base(b))): d["vinculo"] for a, b, d in g.edges(data=True)}
     filas = []
     for piso in sorted(planta["pisos"]):
         largos: dict = {}
@@ -20,7 +21,7 @@ def adyacencias(planta: dict, ctx: Contexto, g=None) -> list:
                 if a != b and m > EPS:
                     largos[(a, b)] = largos.get((a, b), 0.0) + m
         for (a, b), m in largos.items():
-            v = g.edges[a, b]["vinculo"] if g.has_edge(a, b) else None
+            v = vinculos.get(frozenset((a, b)))
             filas.append([a, b, round(m, 2), v])
     return filas
 
@@ -43,17 +44,24 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     n_neg = sum(largo.get(p, 0.0) > EPS for p in negativas)
     c_negativas = 1 - n_neg / len(negativas) if negativas else None
 
-    circ = sum(area(tuple(x)) for q in planta["pisos"].values() for x in q["circulacion"]["rects_m"])
-    circ_pct = 100 * circ / total if total else 0.0
-    c_circ = max(0.0, min(1.0, 1 - circ_pct / cfg.circulacion_max_pct))
+    # circulación honesta: sobre la huella sin el garaje; lo más angosto que la norma es sobrante (no comunica)
+    rects_circ = [tuple(x) for q in planta["pisos"].values() for x in q["circulacion"]["rects_m"]]
+    angosto = cfg.ancho_circulacion_m - EPS
+    sobrante = sum(area(x) for x in rects_circ if min(x[2], x[3]) < angosto)
+    circ = sum(area(x) for x in rects_circ) - sobrante
+    garajes = sum(area(rects[i]) for i, e in ctx.espacios.items() if e.tipo == "garaje" and i in rects)
+    base = total - garajes
+    circ_pct = 100 * circ / base if base else 0.0
+    sobrante_pct = 100 * sobrante / base if base else 0.0
+    c_circ = max(0.0, min(1.0, 1 - (circ_pct + sobrante_pct) / cfg.circulacion_max_pct))
 
     pesos_area = sum(area(r) for r in rects.values())
     c_comp = sum(area(r) * min(r[2], r[3]) / max(r[2], r[3]) for r in rects.values()) / pesos_area
 
-    garaje = [rects[i] for i, e in ctx.espacios.items() if e.tipo == "garaje" and i in rects]
-    lados_garaje = set().union(*(bordes(r, huellas[ctx.espacios[i].planta]) for i, r in
-                                 ((i, rects[i]) for i, e in ctx.espacios.items() if e.tipo == "garaje" and i in rects))) \
-        if garaje else set()
+    lados_garaje = set()
+    for i, e in ctx.espacios.items():
+        if e.tipo == "garaje" and i in rects:
+            lados_garaje |= bordes(rects[i], huellas[e.planta])
     cumplidas = []
     for eid, fachada in ctx.fachadas:
         if eid not in rects:
@@ -79,7 +87,7 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
     suma = sum(cfg.pesos[k] for k in usados)
     puntaje = 100 * sum(cfg.pesos[k] * v for k, v in usados.items()) / suma if suma else 0.0
     evaluacion = {"puntaje": r1(puntaje), "compacidad": r3(c_comp)}
-    medido = {"muros_pct": r1(muros_pct), "circulacion_pct": r1(circ_pct),
+    medido = {"muros_pct": r1(muros_pct), "circulacion_pct": r1(circ_pct), "sobrante_pct": r1(sobrante_pct),
               "relaciones_directas_cumplidas_pct": None if c_directas is None else r1(100 * c_directas),
               "negativas_adyacentes": n_neg,
               "fachadas_cumplidas_pct": None if c_fach is None else r1(100 * c_fach),

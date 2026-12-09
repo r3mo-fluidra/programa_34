@@ -41,10 +41,11 @@ formas_escalera:                # [lado_corto_m, lado_largo_m] del rectángulo d
 #   de egreso, IRC R310); en sala, comedor, estudio y loft es criterio (R303 admite luz artificial y ventilación
 #   mecánica). proporcion_max: lado largo / lado corto. formas: solo la escalera (nombres de formas_escalera).
 # en_suite: tipo dueño; el recinto se comunica con él y nunca con la circulación (regla `suite`).
+# fachada_04: la fachada que el 04 le asignó a este espacio (implantación) es regla dura, no solo puntaje.
 # Un fusionado del 04 (great_room, bano_vestier, ...) toma exige_fachada de cualquiera de sus partes y la mayor
 # proporcion_max de ellas (D-M5-13).
 espacios:
-  entrada:         {exige_fachada: true, proporcion_max: 3.0}    # la puerta principal da a la vía
+  entrada:         {exige_fachada: true, proporcion_max: 3.0, fachada_04: true}    # la puerta principal da a la vía
   sala:            {exige_fachada: true, proporcion_max: 2.0}
   comedor:         {exige_fachada: true, proporcion_max: 2.0}
   cocina:          {exige_fachada: false, proporcion_max: 2.5}   # criterio: cocina interior con isla es habitual en California
@@ -64,7 +65,7 @@ espacios:
   cuarto_maquinas: {exige_fachada: false, proporcion_max: 4.0}
   closet_abrigos:  {exige_fachada: false, proporcion_max: 4.0}
   closet_blancos:  {exige_fachada: false, proporcion_max: 4.0}
-  garaje:          {exige_fachada: true, proporcion_max: 2.0}    # el portón da a una fachada
+  garaje:          {exige_fachada: true, proporcion_max: 2.0, fachada_04: true}    # el portón, a la fachada del 04
   escalera:        {exige_fachada: false, formas: [u]}           # la U arranca y llega por el mismo lado corto (un descanso
                                                                  #   hacia el pasillo); la recta necesita descansos en los dos extremos, que la v1 no dibuja
 

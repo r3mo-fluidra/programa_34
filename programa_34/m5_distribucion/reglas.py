@@ -202,8 +202,12 @@ def _reglas_recinto(ctx: Contexto, e, r, huella) -> list:
         fallas.append(("lado_min", f"{e.id}: lado {min(w, h):.2f} m contra {e.lado_min_m} m"))
     if min(w, h) <= EPS or max(w, h) / min(w, h) > ctx.proporcion_max(e) + EPS:
         fallas.append(("proporcion", f"{e.id}: {w:.2f} × {h:.2f} m"))
-    if ctx.exige_fachada(e) and not bordes(r, huella):
+    b = bordes(r, huella)
+    if ctx.exige_fachada(e) and not b:
         fallas.append(("fachada", f"{e.id} no toca el borde de la huella"))
+    lado = ctx.fachada_04(e)
+    if lado and not (b & ({"izquierda", "derecha"} if lado == "lateral" else {lado})):
+        fallas.append(("fachada", f"{e.id} no da a la fachada {lado} que le asignó el 04"))
     return fallas
 
 

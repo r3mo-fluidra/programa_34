@@ -13,6 +13,7 @@ class TipoDist:
     proporcion_max: float | None = None      # None: la de `algoritmo.proporcion_max`
     formas: tuple = ()                       # solo la escalera
     en_suite: str | None = None              # tipo dueño: solo se comunica con él (baño y vestier del principal)
+    fachada_04: bool = False                 # la fachada que le asignó el 04 (implantación) es regla dura
 
 
 @dataclass(frozen=True)
@@ -39,7 +40,7 @@ class Config:
 def config_desde_dict(d: dict) -> Config:
     a = d["algoritmo"]
     tipos = {t: TipoDist(bool(v.get("exige_fachada", False)), v.get("proporcion_max"), tuple(v.get("formas") or ()),
-                         v.get("en_suite"))
+                         v.get("en_suite"), bool(v.get("fachada_04", False)))
              for t, v in (d.get("espacios") or {}).items()}
     return Config(
         grilla_m=float(a["grilla_m"]), tolerancia_area_pct=float(a["tolerancia_area_pct"]),
@@ -107,6 +108,12 @@ class Contexto:
         """El tipo del que `e` es suite (baño o vestier del dormitorio principal), o None."""
         return next((self.config.tipos[t].en_suite for t in e.tipos
                      if t in self.config.tipos and self.config.tipos[t].en_suite), None)
+
+    def fachada_04(self, e: Espacio):
+        """La fachada del 04 (via, fondo, lateral) si para su tipo es regla dura (`fachada_04`); si no, None."""
+        if any(self.config.tipos.get(t, TipoDist()).fachada_04 for t in e.tipos):
+            return dict(self.fachadas).get(e.id)
+        return None
 
     def exige_fachada(self, e: Espacio) -> bool:
         return any(self.config.tipos.get(t, TipoDist()).exige_fachada for t in e.tipos)

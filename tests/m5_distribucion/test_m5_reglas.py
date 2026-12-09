@@ -203,3 +203,11 @@ def test_escalera_descanso_en_el_lado_corto(ejemplo, rect, falla):
                      [[0.0, 0.0, 1.2, 12.0]])
     claves = {k for k, _ in validar_planta(planta, ctx, {1: (0.0, 0.0, 20.0, 20.0)})}
     assert ("escalera" in claves) == falla
+
+
+def test_fachada_04_entrada_a_la_via(ejemplo):
+    """`fachada_04`: la entrada da a la fachada que le asignó el 04 (la vía), no a cualquier borde."""
+    ctx = Contexto("prueba", {"entrada_1": ENTRADA}, {}, [("entrada_1", "via")], {}, [], ejemplo["config"])
+    huella = (0.0, 0.0, 12.0, 12.0)
+    assert _reglas_recinto(ctx, ENTRADA, (0.0, 0.0, 3.0, 3.0), huella) == []
+    assert {k for k, _ in _reglas_recinto(ctx, ENTRADA, (0.0, 4.0, 3.0, 3.0), huella)} == {"fachada"}

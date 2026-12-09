@@ -96,6 +96,8 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
             c.falla(f"{r}.exige_fachada", "true o false", v.get("exige_fachada"))
         if "proporcion_max" in v and not (_num(v["proporcion_max"]) and v["proporcion_max"] >= 1):
             c.falla(f"{r}.proporcion_max", "número >= 1", v["proporcion_max"])
+        if not isinstance(v.get("fachada_04", False), bool):
+            c.falla(f"{r}.fachada_04", "true o false", v.get("fachada_04"))
         if "en_suite" in v and not (en(v["en_suite"], ids) and v["en_suite"] != tipo):
             c.falla(f"{r}.en_suite", "un id del catálogo distinto del propio tipo", v["en_suite"])
         if "formas" in v:

@@ -157,7 +157,8 @@ class Generador:
             for w, h in {(round(a / self.g), round(b / self.g)), (round(b / self.g), round(a / self.g))}:
                 if h > hmin:
                     continue
-                for y in sorted({y for y in (0, 2, 3, 4, (hmin - h) // 2, hmin - h) if 0 <= y <= hmin - h}):
+                # nunca en y = 0: la fila de la vía es para la entrada y el garaje (fachada_04)
+                for y in sorted({y for y in (2, 3, 4, (hmin - h) // 2, hmin - h) if 2 <= y <= hmin - h}):
                     for lado in ("izq", "der"):
                         salida.append((lado, w, h, y))
         return sorted(salida)

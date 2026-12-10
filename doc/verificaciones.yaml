@@ -1,0 +1,17 @@
+# Verificaciones de la meta de 10 días (las produce verificador-meta; las agrega el orquestador).
+# tokens en millones equivalentes, fecha local.
+- fecha: 2026-12-09   # día 0, línea base
+  commit: 2bea054
+  modulos:
+    m0: {promedio: null, minimo: null, contratos: rojo, dry_run: rojo}
+    m1: {promedio: null, minimo: null, contratos: rojo, dry_run: rojo}
+    m2: {promedio: null, minimo: null, contratos: rojo, dry_run: rojo}
+    m3: {promedio: null, minimo: null, contratos: verde, dry_run: verde}   # solo arq. 8.5 vieja; faltan normativa y código
+    m4: {promedio: null, minimo: null, contratos: verde, dry_run: verde}   # arq. 8.4 y cód. 8.4 viejas; faltan circulaciones y normativa
+    m5: {promedio: null, minimo: null, contratos: verde, dry_run: verde}   # 6.29 / 5.5 con notas viejas (e5c1667)
+    m6: {promedio: null, minimo: null, contratos: rojo, dry_run: rojo}
+    m7: {promedio: null, minimo: null, contratos: rojo, dry_run: rojo}
+  pruebas: {pasan: 492, fallan: 0}
+  m5_tiempo_s_mediana: 6.25
+  m5_plantas: 17
+  tokens: {hoy: 17.77, semana: 50.3}

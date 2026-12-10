@@ -5,9 +5,9 @@ Fecha: 2026-12-10. **Leer primero la sección «Empezar aquí (2026-12-10)».** 
 ## Empezar aquí (2026-12-10)
 
 **Dónde estamos.** Módulo 5 (distribución), etapa 3 cerrada y decisiones a, d, e, g aplicadas.
-- Rama de trabajo: **`m5-etapa3-decisiones`** (5 commits de una tarea en la nube sobre `m5-distribucion`, más este
-  handoff). **Sin unir** a `m5-distribucion`: lo decide el usuario (recomendado: sí, tras revisar p2-opt-v4).
-- `m5-distribucion` está con push (`4482daa`); PR #1 hacia `meta-v1` sigue sin unir.
+- Rama de trabajo: **`m5-distribucion`**, con push. Los 5 commits de la tarea en la nube (rama
+  `m5-etapa3-decisiones`) se unieron por fast-forward el 2026-12-10 y esa rama se borró.
+- PR #1 (`m5-distribucion` hacia `meta-v1`) sigue sin unir; ya incluye estos commits.
 - Verificado en la Mac el 2026-12-10: 492 pruebas pasan; el 05 sale igual al regenerarlo.
 
 **Nota del módulo 5: 6,5 medida** (7 críticos al cierre de la etapa 3: arquitectura 6,5, circulaciones 6,
@@ -40,7 +40,7 @@ estructura 5,5, carpintería 5,5, mobiliario 6,5, normativa 7, código 7). **~6,
   entrada del arnés), no tocar el catálogo, contratos aditivos, no hacer push sin permiso.
 
 **Siguiente, en orden:**
-1. Decidir la unión de `m5-etapa3-decisiones`. Antes, mirar p2-opt-v4 (con el paso a: circulación 32,9 → 21,3 %,
+1. Revisar p2-opt-v4 (con el paso a: circulación 32,9 → 21,3 %,
    directas 60 → 30 %).
 2. **Recuperar tiempo** (hoy en el límite): no llamar a `evaluar` cuando la cota del puntaje no puede superar a la
    mejor planta (propuesta de la crítica de código). Salida idéntica.
@@ -60,7 +60,7 @@ estructura 5,5, carpintería 5,5, mobiliario 6,5, normativa 7, código 7). **~6,
 **Verificar en 1 minuto:**
 
 ```bash
-git switch m5-etapa3-decisiones
+git switch m5-distribucion
 source .venv/bin/activate
 python -m pytest -q                                   # 492 pruebas
 python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # ~6,5 s, 17 plantas
@@ -76,7 +76,7 @@ vacíos y recorte, `reglas.py`, `metricas.py`, `recorridos.py` cruces, `metricas
 
 ## Corrida en la nube 2026-12-09 (decisiones a, d, e, g)
 
-Rama **`m5-etapa3-decisiones`** (desde `m5-distribucion`, con push, sin PR ni unir). Tarea programada sin
+Rama `m5-etapa3-decisiones` (desde `m5-distribucion`; unida a ella por fast-forward y borrada el 2026-12-10). Tarea programada sin
 supervisión. Un commit por paso; el 05 del ejemplo regenerado en cada uno; **492 pruebas** pasan.
 
 | Paso | Commit | Resultado |

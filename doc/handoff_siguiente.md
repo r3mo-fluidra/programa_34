@@ -1,6 +1,78 @@
 # Handoff para el próximo chat (programa_34)
 
-Fecha: 2026-12-09. **Leer esto primero.** Los detalles están en los documentos de la tabla final.
+Fecha: 2026-12-10. **Leer primero la sección «Empezar aquí (2026-12-10)».** Lo demás es historia y detalle.
+
+## Empezar aquí (2026-12-10)
+
+**Dónde estamos.** Módulo 5 (distribución), etapa 3 cerrada y decisiones a, d, e, g aplicadas.
+- Rama de trabajo: **`m5-etapa3-decisiones`** (5 commits de una tarea en la nube sobre `m5-distribucion`, más este
+  handoff). **Sin unir** a `m5-distribucion`: lo decide el usuario (recomendado: sí, tras revisar p2-opt-v4).
+- `m5-distribucion` está con push (`4482daa`); PR #1 hacia `meta-v1` sigue sin unir.
+- Verificado en la Mac el 2026-12-10: 492 pruebas pasan; el 05 sale igual al regenerarlo.
+
+**Nota del módulo 5: 6,5 medida** (7 críticos al cierre de la etapa 3: arquitectura 6,5, circulaciones 6,
+estructura 5,5, carpintería 5,5, mobiliario 6,5, normativa 7, código 7). **~6,7 estimada** con la rama de la nube
+(sin pasar críticos): mobiliario ~7, normativa ~7,5, código ~7,5. Meta: 8.
+
+**Métricas actuales** (mediana de 270/300/330 intentos con `herramientas/ruido_etapa3.py`):
+
+| Meta | Hoy | Objetivo |
+|---|---|---|
+| Plantas | 17 de 30 (p1-max 1 de 6) | ≥ 20; p1-max ≥ 3 |
+| Circulación | 26,5 % (1 piso 29,4 %) | 16–20 % |
+| Circulación sin puerta | 4,5 % | 0 |
+| Directas | 56,3 % | ≥ 70 % |
+| Construida sobre el 04 | +13,4 %, 9 plantas > 15 % | ≤ 15 % en todas |
+| Cruces (definición nueva / vieja) | 2 pisos 1 / 21; 1 piso 1 / 6 | 0 |
+| Baño compartido (puertas) | 3,0 m | ≤ 3 m en todas |
+| Apoyo muros altos / apoyo de carga | 54 % / 61,5 % | ≥ 90 % / 100 % |
+| Arriostramiento máx. | 7,2 m | ≤ 7,6 m (cumple) |
+| Tiempo de una corrida (Mac) | **6,44–6,61 s** | ≤ 6,45 s (**en el límite**) |
+
+**Decisiones del usuario vigentes** (además de D-M5-1 a 23 y `plantas@2`):
+- Sí a (a) lado/largo mínimo de dormitorios como aviso, (d) escalera solo por el muro del descanso, (e) apoyo del piso
+  alto (quedó como peso `apoyo: 0.1`: como regla perdía 6 plantas), (g) barrido de la reserva (no sirvió: 6–8 % no
+  suma p1-max; queda 4 %).
+- **No** a `norte_deg` (orientación norte): no agregarlo nunca.
+- (b) negativas sala–principal: solo medir `social_contiguo` (catálogo congelado). (c) posición de puertas en el 05:
+  etapa 4, junto con las composiciones de mobiliario (tras unir el PR #1).
+- Reglas de trabajo: avanzar por etapas, un commit por paso con tabla antes/después, revertir lo que empeora (regla de
+  entrada del arnés), no tocar el catálogo, contratos aditivos, no hacer push sin permiso.
+
+**Siguiente, en orden:**
+1. Decidir la unión de `m5-etapa3-decisiones`. Antes, mirar p2-opt-v4 (con el paso a: circulación 32,9 → 21,3 %,
+   directas 60 → 30 %).
+2. **Recuperar tiempo** (hoy en el límite): no llamar a `evaluar` cuando la cota del puntaje no puede superar a la
+   mejor planta (propuesta de la crítica de código). Salida idéntica.
+3. Lo que más sube la nota (lista completa en «Críticos de cierre», más abajo):
+   - circulación: pasada de cierre sobre circulación sin puerta (callejones, pasillos dobles); en planta baja de 2
+     pisos, pasillo solo hasta la franja social;
+   - cruces: definición intermedia (`tramo_privado_m` ≤ 0,6 para visitas y servicio; familia sin pasar por la sala
+     formal) y borrar la cláusula «todas las celdas de puerta»;
+   - baño compartido como regla (puerta a la circulación o a cada dormitorio; ≤ 2 puertas en baño < 6 m²);
+   - apoyo del piso alto desde la generación (recorte que coincida con un muro de abajo), no como regla;
+   - código: servicio por dato y no por texto; monotonía con la tupla (servicio, puntaje); dibujar `vacios_m`;
+   - carpintería y normativa: closets para colgar ≥ 0,72 m a ejes; citas CRC 2025; vacío interior no es egress.
+4. Pasar los 7 críticos (`doc/criticos.md`) y dar la nota.
+5. Después: análisis de los módulos 0, 1, 2, 6 y 7 para el plan de los próximos 10 días. Recordar al usuario la
+   propuesta de composiciones de mobiliario cuando se una el PR #1.
+
+**Verificar en 1 minuto:**
+
+```bash
+git switch m5-etapa3-decisiones
+source .venv/bin/activate
+python -m pytest -q                                   # 492 pruebas
+python -m programa_34.m5_distribucion proyectos/ejemplo --generado 2026-12-08T00:00:00Z   # ~6,5 s, 17 plantas
+git diff --exit-code proyectos/ejemplo/05_plantas.yaml   # sale igual
+python -I herramientas/ruido_etapa3.py /tmp/ruido --json /tmp/ruido/base.json   # línea base del arnés
+python -I herramientas/dibujar_plantas.py proyectos/ejemplo/05_plantas.yaml proyectos/ejemplo/04_variantes.yaml /tmp/png
+```
+
+**Archivos clave del módulo 5:** `programa_34/m5_distribucion/` (`generador.py` búsqueda y franjas, `casa_en_l.py`
+vacíos y recorte, `reglas.py`, `metricas.py`, `recorridos.py` cruces, `metricas_estructura.py`), datos en
+`datos/perfiles/california/distribucion.yaml`, contrato en `doc/handoff_modulo5.md` (§3.2, §7, §7 bis), críticos en
+`.claude/agents/` y `doc/criticos.md`.
 
 ## Corrida en la nube 2026-12-09 (decisiones a, d, e, g)
 

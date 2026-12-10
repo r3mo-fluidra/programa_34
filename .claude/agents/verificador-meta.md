@@ -57,9 +57,14 @@ En un temporal: copia `proyectos/ejemplo`, corre los módulos en orden (los que 
 - cuenta de plantas del 05 y los avisos nuevos frente al repo.
 
 ### 4. Presupuesto de tokens
-Los límites del plan no se pueden leer desde aquí: se **estima** el consumo con los registros locales y se compara con
-el presupuesto del usuario en `doc/presupuesto_tokens.yaml` (límites diario y semanal en tokens equivalentes, y, si
-lo hay, la última lectura de `/usage` que pegó el usuario para calibrar).
+**Regla del usuario: nunca usar créditos (uso extra).** Ante la duda, la recomendación es parar.
+
+La fuente de verdad es `/usage`, que solo el usuario puede correr; sus lecturas están en `calibracion_usage` de
+`doc/presupuesto_tokens.yaml`. Desde aquí solo se **estima**:
+- Con lectura de `/usage`: % actual ≈ % leído + (tokens equivalentes desde esa hora) × (% por token, calibrado con
+  las dos últimas lecturas; si hay una sola, con los límites `diario_m`/`semanal_m`).
+- Sin lectura de hoy, o con la última de hace más de 3 h: dilo y pide una lectura antes de cualquier actividad cara.
+- Si el estimado llega a `umbral_pct` (85 %) diario o semanal: **parar** y avisar.
 
 Mide así (en un archivo temporal, con `python3 -I`):
 - Recorre `~/.claude/projects/-Users-javierhernandez-Documents-MAGIC-usd-project-aec-ai/**/*.jsonl` (incluye
@@ -77,8 +82,8 @@ semana dejando un **margen del 15 %**. Si no hay presupuesto fijado, da solo el 
 A) **Semáforo** módulo × {nota, contratos, dry run}: verde / amarillo (cumple con notas viejas o a ≤ 0,5 de la meta) /
    rojo, con las cifras (promedio, mínimo y quién lo da).
 B) **Bloqueos de la meta**, por impacto, con el dato que lo muestra.
-C) **Tokens:** consumo de hoy y de 7 días contra el presupuesto, corridas que caben y recomendación (seguir / pasar
-   solo críticos necesarios / parar hasta el siguiente periodo).
+C) **Tokens:** % estimado del día y de la semana (con la hora de la última lectura de `/usage`), corridas que caben
+   antes del 85 % y recomendación (seguir / pasar solo críticos necesarios / parar hasta el siguiente periodo).
 D) **Diferencia con la verificación anterior** (si `doc/verificaciones.yaml` existe): qué subió, qué bajó.
 E) Al final, un bloque YAML listo para que el orquestador lo agregue a `doc/verificaciones.yaml`:
    `{fecha, commit, modulos: {mX: {promedio, minimo, contratos, dry_run}}, tokens: {hoy, semana}}`.

@@ -1,0 +1,7 @@
+# Presupuesto de tokens para el plan de 10 días (fijado por el usuario el 2026-12-10).
+# Unidad: tokens equivalentes = input + 1,25·cache_creation + 0,1·cache_read + 5·output.
+# Lo lee el agente verificador-meta; deja un margen del 15 %.
+diario_m: 25
+semanal_m: 120   # semana móvil de 7 días
+margen_pct: 15
+calibracion_usage: null   # opcional: {fecha, pct_dia, pct_semana} leído de /usage

@@ -62,9 +62,10 @@ En un temporal: copia `proyectos/ejemplo`, corre los módulos en orden (los que 
 La fuente de verdad es `/usage`, que solo el usuario puede correr; sus lecturas están en `calibracion_usage` de
 `doc/presupuesto_tokens.yaml`. Desde aquí solo se **estima**:
 - Con lectura de `/usage`: % actual ≈ % leído + (tokens equivalentes desde esa hora) × (% por token, calibrado con
-  las dos últimas lecturas; si hay una sola, con los límites `diario_m`/`semanal_m`).
+  las dos últimas lecturas; si hay una sola, con `sesion_5h_m`/`semanal_m`).
 - Sin lectura de hoy, o con la última de hace más de 3 h: dilo y pide una lectura antes de cualquier actividad cara.
-- Si el estimado llega a `umbral_pct` (85 %) diario o semanal: **parar** y avisar.
+- Los límites son la **sesión de 5 h** y la **semana** (ver reinicios en la última lectura). Si el estimado llega a
+  `umbral_pct` (85 %) en cualquiera: **parar** y avisar.
 
 Mide así (en un archivo temporal, con `python3 -I`):
 - Recorre `~/.claude/projects/-Users-javierhernandez-Documents-MAGIC-usd-project-aec-ai/**/*.jsonl` (incluye
@@ -82,7 +83,7 @@ semana dejando un **margen del 15 %**. Si no hay presupuesto fijado, da solo el 
 A) **Semáforo** módulo × {nota, contratos, dry run}: verde / amarillo (cumple con notas viejas o a ≤ 0,5 de la meta) /
    rojo, con las cifras (promedio, mínimo y quién lo da).
 B) **Bloqueos de la meta**, por impacto, con el dato que lo muestra.
-C) **Tokens:** % estimado del día y de la semana (con la hora de la última lectura de `/usage`), corridas que caben
+C) **Tokens:** % estimado de la sesión de 5 h y de la semana (con la hora de la última lectura de `/usage`), corridas que caben
    antes del 85 % y recomendación (seguir / pasar solo críticos necesarios / parar hasta el siguiente periodo).
 D) **Diferencia con la verificación anterior** (si `doc/verificaciones.yaml` existe): qué subió, qué bajó.
 E) Al final, un bloque YAML listo para que el orquestador lo agregue a `doc/verificaciones.yaml`:

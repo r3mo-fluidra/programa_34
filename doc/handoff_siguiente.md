@@ -37,7 +37,7 @@ estructura 5,5, carpintería 5,5, mobiliario 6,5, normativa 7, código 7). **~6,
 - (b) negativas sala–principal: solo medir `social_contiguo` (catálogo congelado). (c) posición de puertas en el 05:
   etapa 4, junto con las composiciones de mobiliario (tras unir el PR #1).
 - **Nunca usar créditos (uso extra).** El usuario pega `/usage` al empezar el día y antes de cada actividad cara;
-  se sigue programando mientras quede bajo el 85 % diario y semanal (`doc/presupuesto_tokens.yaml`, `verificador-meta`).
+  se sigue programando mientras quede bajo el 85 % de la sesión de 5 h y de la semana (`doc/presupuesto_tokens.yaml`, `verificador-meta`).
 - Reglas de trabajo: avanzar por etapas, un commit por paso con tabla antes/después, revertir lo que empeora (regla de
   entrada del arnés), no tocar el catálogo, contratos aditivos, no hacer push sin permiso.
 

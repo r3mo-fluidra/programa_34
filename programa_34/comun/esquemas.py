@@ -5,7 +5,10 @@ Es la única fuente de estas versiones: la usan los validadores (lo que se acept
 """
 from __future__ import annotations
 
-BRIEF = "brief@3"                # proyectos/<id>/00_brief.yaml (módulo 0)
+ENTRADA_BRIEF = "entrada_brief@1"  # proyectos/<id>/insumos/brief.yaml (lo que dijo el usuario; entrada del módulo 0)
+ESQUEMA_BRIEF = "esquema_brief@1"  # datos/esquema_brief.yaml (campos del brief; módulo 0)
+ARQUETIPOS = "arquetipos@1"      # datos/perfiles/<perfil>/arquetipos_familia.yaml (módulo 0)
+BRIEF = "brief@3"                # proyectos/<id>/00_brief.yaml (salida del módulo 0)
 ENVOLVENTE = "envolvente@1"      # proyectos/<id>/02_envolvente.yaml (módulo 2)
 CATALOGO = "catalogo@4"          # datos/perfiles/<perfil>/catalogo_espacios.yaml (módulos 3 y 4)
 FACTORES = "factores@1"          # datos/perfiles/<perfil>/factores.yaml (módulo 3)

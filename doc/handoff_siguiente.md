@@ -2,7 +2,23 @@
 
 Fecha: 2026-12-10. **Leer primero la sección «Empezar aquí (2026-12-10)».** Lo demás es historia y detalle.
 
-## Empezar aquí (2026-12-10)
+## Empezar aquí (2026-12-10, D1 del plan de 10 días)
+
+**Leer primero `doc/plan_10_dias.md`.** Decisión del usuario (2026-12-09): **un solo arquetipo** (`familia_tipo`) y
+**confirmar el pipeline completo primero**; las decisiones 1–7 del plan siguen pendientes (shapely, normativa
+sintética, pendiente fuera, puertas en m6, m7 sin escribir datos/, fuera de v1 de m7, críticos por módulo).
+Antes de trabajar: pedir `/usage` al usuario (nunca créditos; parar al 85 % de la sesión de 5 h o de la semana).
+
+**m0 hecho (sin pruebas todavía):** `programa_34/m0_brief/` (`brief.py` núcleo puro, `aplicacion.py`, CLI
+`python -m programa_34.m0_brief proyectos/ejemplo`), datos `datos/esquema_brief.yaml` y
+`datos/perfiles/california/arquetipos_familia.yaml`, entrada `proyectos/ejemplo/insumos/brief.yaml`. Con la entrada
+vacía reproduce los `briefs` del `00_brief.yaml` actual (verificado en un temporal). **El 00 del ejemplo NO se
+regeneró** a propósito: se regenera una sola vez cuando existan m0, m1 y m2 (cambian los hashes de 03/04/05).
+**Siguiente:** pruebas de m0 en `tests/m0_brief/` (vacío = 00 actual y valida con `m3_programa.validacion.validar_brief`;
+parcial conserva usuario; miembros → inferido; modo dado con faltantes = error; catalogo; desconocidos → advertencia;
+contradicciones; CLI código 2; m3 sobre la salida de m0 da el mismo 03 salvo `meta.entradas.brief`). Luego m1.
+
+## Empezar aquí (2026-12-10, estado de m5)
 
 **Dónde estamos.** Módulo 5 (distribución), etapa 3 cerrada y decisiones a, d, e, g aplicadas.
 - Rama de trabajo: **`m5-distribucion`**, con push. Los 5 commits de la tarea en la nube (rama

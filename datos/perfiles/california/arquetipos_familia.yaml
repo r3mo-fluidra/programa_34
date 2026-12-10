@@ -1,0 +1,10 @@
+# Arquetipos de hogar del perfil california: completan los campos que el usuario no dio (módulo 0).
+# v1: un solo arquetipo (decisión del usuario, 2026-12-09). `por_defecto` es el que usa el modo default.
+meta:
+  esquema: arquetipos@1
+perfil: california
+por_defecto: familia_tipo
+arquetipos:
+  familia_tipo:       # 2 adultos + 2 hijos, 2 autos (garaje de 2 plazas típico de un tract home)
+    campos: {adultos: 2, hijos: 2, mayores: 0, vehiculos: 2, teletrabajo: 0, visitas: 0, movilidad_reducida: 0, servicio_interno: 0}
+    fuente: supuesto

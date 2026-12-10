@@ -9,3 +9,4 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
 - Plan aprobado (`doc/plan_10_dias.md`).
 - **m0 v1** (`a899370`): núcleo, caso de uso y CLI; reproduce los briefs del 00 actual. 492 pruebas pasan.
 - **Pendiente para el D1:** pruebas de m0 en `tests/m0_brief/` (lista en `doc/handoff_siguiente.md`); luego m1.
+- Tarea diaria en la nube creada y **cancelada** el mismo día (desactivada): el plan se sigue en sesiones con el usuario.

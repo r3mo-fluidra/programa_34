@@ -1,7 +1,9 @@
 # Plan de 10 días (2026-12-10 a 2026-12-19)
 
 **Aprobado por el usuario el 2026-12-09** (un solo arquetipo; decisiones 1–7 de §4 según la recomendación; corre
-solo en la nube, una tarea al día, con Sonnet; push autorizado a `m5-distribucion`). Meta y reglas: `doc/presupuesto_tokens.yaml`,
+solo en la nube, una tarea al día, con Sonnet; push autorizado a `m5-distribucion`).
+**Cancelado lo programado (2026-12-09):** el usuario decidió no dejar el trabajo programado. La tarea en la nube está
+desactivada; el plan se trabaja en sesiones con el usuario. §5 queda solo como referencia. Meta y reglas: `doc/presupuesto_tokens.yaml`,
 `.claude/agents/verificador-meta.md`. Orden decidido: **pipeline completo primero** (m0, m1, m2, m6, m7 en versión
 básica con contratos y dry run) y después subir las notas.
 

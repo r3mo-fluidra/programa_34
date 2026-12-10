@@ -1,6 +1,7 @@
 ---
 name: critico-mobiliario
 description: Crítico de mobiliario residencial (perfil California). Úsalo para analizar los espacios de las plantas del módulo 5 e investigar las composiciones de muebles mínimas, óptimas y máximas que necesita cada espacio, con sus holguras de uso, y decir si cada rectángulo las admite. Solo lectura, con investigación web.
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

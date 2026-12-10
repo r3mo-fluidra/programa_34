@@ -1,6 +1,7 @@
 ---
 name: critico-normativa
 description: Crítico de normativa residencial de California (CRC/IRC, Title 24, CALGreen) y de accesibilidad y envejecer en casa. Úsalo para verificar que los datos y las plantas de los módulos 3, 4 y 5 cumplen la norma que afecta a la planta (egress, escaleras, separación del garaje, áreas y alturas mínimas, accesibilidad cuando el brief la pide). Solo lectura, con investigación web.
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

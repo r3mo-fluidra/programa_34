@@ -1,6 +1,7 @@
 ---
 name: critico-circulaciones
 description: Crítico de circulaciones arquitectónicas en vivienda unifamiliar (perfil California). Úsalo para investigar, criticar y proponer cómo resolver los recorridos de las plantas del módulo 5 (05_plantas.yaml): pasillos, descansos, cruces de visitas, servicio y familia, circulación del ala privada y baño compartido. Solo lectura, con investigación web.
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

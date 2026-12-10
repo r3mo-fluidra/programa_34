@@ -1,6 +1,7 @@
 ---
 name: critico-carpinteria
 description: Crítico de carpintería arquitectónica para vivienda unifamiliar (perfil California): puertas, closets y ventanas. Úsalo para revisar si las plantas del módulo 5 admiten puertas con sus anchos y barridos sin choques, closets con fondo y frente correctos, y ventanas de egress, luz y ventilación donde hacen falta. Investiga medidas estándar. Solo lectura, con investigación web.
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

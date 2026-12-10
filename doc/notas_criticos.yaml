@@ -1,0 +1,20 @@
+# Notas de los críticos por módulo. Las escribe el orquestador tras cada pase; las lee verificador-meta.
+# Una nota es vieja si su commit es anterior al último commit que tocó el módulo.
+# commit: null = no se registró; cuenta como vieja.
+m3_programa:
+  - {critico: arquitectura, nota: 8.5, fecha: 2026-12-08, commit: null}   # meta_v1 v1
+  - {critico: normativa, nota: 7.0, fecha: 2026-12-09, commit: 463ec60}
+  - {critico: codigo, nota: 7.5, fecha: 2026-12-09, commit: 463ec60}
+m4_variantes:
+  - {critico: arquitectura, nota: 8.4, fecha: 2026-12-08, commit: null}   # meta_v1 v3
+  - {critico: codigo, nota: 8.4, fecha: 2026-12-08, commit: null}
+  - {critico: circulaciones, nota: 6.0, fecha: 2026-12-09, commit: 463ec60}
+  - {critico: normativa, nota: 6.5, fecha: 2026-12-09, commit: 463ec60}
+m5_distribucion:   # críticos de cierre de la etapa 3
+  - {critico: arquitectura, nota: 6.5, fecha: 2026-12-09, commit: e5c1667}
+  - {critico: circulaciones, nota: 6.0, fecha: 2026-12-09, commit: e5c1667}
+  - {critico: estructural, nota: 5.5, fecha: 2026-12-09, commit: e5c1667}
+  - {critico: carpinteria, nota: 5.5, fecha: 2026-12-09, commit: e5c1667}
+  - {critico: mobiliario, nota: 6.5, fecha: 2026-12-09, commit: e5c1667}
+  - {critico: normativa, nota: 7.0, fecha: 2026-12-09, commit: e5c1667}
+  - {critico: codigo, nota: 7.0, fecha: 2026-12-09, commit: e5c1667}

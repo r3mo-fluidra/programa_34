@@ -1,0 +1,19 @@
+# Presupuesto de tokens para el plan de 10 días.
+#
+# REGLA: NUNCA USAR CRÉDITOS (uso extra). Al llegar al umbral se para y se espera al siguiente periodo.
+#
+# Plan Claude Team: dos límites, la SESIÓN de 5 h y la SEMANA (7 días, se reinicia el miércoles a las 3:00).
+# Fuente de verdad: `/usage`, que solo el usuario puede correr: lo pega al empezar a trabajar y antes de cada actividad
+# cara. Entre dos lecturas, verificador-meta estima con los registros locales
+# (tokens equivalentes = input + 1,25·cache_creation + 0,1·cache_read + 5·output; solo esta máquina, no la nube).
+#
+# Seguimos programando mientras la última lectura + lo estimado desde ella quede bajo los umbrales.
+creditos: prohibido
+umbral_pct: {sesion_5h: 85, semanal: 85}
+# Calibración con la lectura del 2026-12-09 21:56: sesión 23 % ≈ 2,7 M (desde 20:30) → ~11,7 M por sesión;
+# semana 27 % ≈ 18,9 M (desde el mié 09 03:00) → ~70 M por semana. Revisar con cada lectura nueva.
+sesion_5h_m: 11.7
+semanal_m: 70
+calibracion_usage:
+  - {fecha_hora: "2026-12-09T21:56-05:00", sesion_pct: 23, sesion_reinicio: "2026-12-10T01:30-05:00",
+     semanal_pct: 27, semanal_reinicio: "2026-12-16T03:00-05:00"}

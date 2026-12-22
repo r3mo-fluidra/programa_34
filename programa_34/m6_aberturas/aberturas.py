@@ -113,13 +113,13 @@ class _Planta:
             k += 1
         return salida
 
-    def _ubicar_hoja(self, piso, muro, ancho, operacion, hacia, rect_destino, bolsillo=False):
+    def _ubicar_hoja(self, piso, muro, ancho, operacion, hacia, rect_destino, bolsillo=False, marco=None):
         """Posición de una puerta sobre el muro, o (None, motivo).
 
         Batiente: muro libre de `manija_m` al menos de un lado (el de la manija) y barrido sin choques dentro del
         recinto al que abre. Corrediza de bolsillo: muro libre de ancho + `bolsillo_m` a un costado, que se reserva.
         """
-        candidatos = self._candidatos(muro, ancho, self.gen["marco_m"])
+        candidatos = self._candidatos(muro, ancho, self.gen["marco_m"] if marco is None else marco)
         if not candidatos:
             return None, "no_cabe"
         motivo = "barrido"
@@ -248,11 +248,15 @@ class _Planta:
         return (2 if tipo is None else 1 if tipo == "garaje" else 0, 0)
 
     def _ancho_puerta(self, e: dict, muro) -> float:
-        """Ancho de la hoja: el de la fila del tipo, o (closets y despensas) un % del frente hasta un tope."""
+        """Ancho de la hoja: el de la fila del tipo, o (closets y despensas) un % del frente hasta un tope; si así
+        queda más angosta que una corrediza de dos hojas, todo el frente libre (va plegable)."""
         if "puerta_frente_pct" not in e:
             return e["puerta_m"]
-        frente = e["puerta_frente_pct"] / 100 * g.largo(muro)
-        return r2(min(e["puerta_max_m"], max(e["puerta_m"], frente), g.largo(muro) - 2 * self.gen["marco_m"]))
+        libre = g.largo(muro) - 2 * self.gen["marco_m"]
+        ancho = min(e["puerta_max_m"], max(e["puerta_m"], e["puerta_frente_pct"] / 100 * g.largo(muro)), libre)
+        if ancho < self.cfg["puertas"]["dos_hojas_min_m"] - g.EPS:
+            ancho = min(e["puerta_max_m"], libre)
+        return r2(ancho)
 
     def _interior(self, a: str, b: str, clase: str):
         """Ubica la abertura entre `a` y `b`; None si se pudo, o (regla, recinto, detalle) si no."""
@@ -278,6 +282,8 @@ class _Planta:
         # puerta: abre hacia el recinto (desde la circulación) o hacia el menor de los dos (sin contar el garaje)
         rb = self.recintos.get(b)
         garaje = "garaje" in (ra["tipo"], rb["tipo"] if rb else None)
+        if garaje and rb is None:
+            return self._cortafuego_a_circulacion(a, b)
         if rb is None:
             destino = a
         else:
@@ -289,6 +295,11 @@ class _Planta:
             e = {"puerta_m": self.cfg["puertas"]["cortafuego"]["ancho_m"]}
         else:
             operacion = e["operacion"]
+            if rb is not None and "puerta_frente_pct" not in e:
+                # entre dos recintos manda la puerta más ancha de los dos (baño–vestier: la del baño)
+                otro = self.esp((rb if destino == a else ra)["tipo"])
+                if "puerta_frente_pct" not in otro:
+                    e = {**e, "puerta_m": max(e["puerta_m"], otro["puerta_m"])}
         # si la hoja batiente no cabe sin chocar, una corrediza de bolsillo en el mismo muro; nunca la cortafuego.
         # La corrediza de un closet ancho (puerta_frente_pct) es de dos hojas que se cruzan: sin bolsillo
         operaciones = [operacion] + (["corrediza"] if operacion == "batiente" and not garaje else [])
@@ -301,6 +312,8 @@ class _Planta:
                                               bolsillo=op == "corrediza" and "puerta_frente_pct" not in e)
                 if t is not None:
                     montaje = None if op != "corrediza" else "dos_hojas" if "puerta_frente_pct" in e else "bolsillo"
+                    if montaje == "dos_hojas" and ancho < self.cfg["puertas"]["dos_hojas_min_m"] - g.EPS:
+                        montaje = "plegable"
                     self._registrar(piso, muro, t, ancho, clase, (a, b), destino if op == "batiente" else None, op,
                                     montaje)
                     return None
@@ -310,6 +323,31 @@ class _Planta:
             "bolsillo": "no queda muro libre para el bolsillo de la corrediza",
             "ocupado": "el muro compartido ya está ocupado por otras aberturas",
         }.get(motivo, "todas las posiciones chocan con otra hoja o salen del recinto"))
+
+    def _cortafuego_a_circulacion(self, garaje: str, cid: str):
+        """La cortafuego entre el garaje y la circulación abre hacia la casa (cierra sola contra el marco y no pega
+        contra el auto); si su barrido no cabe en la circulación, hacia el garaje, con aviso."""
+        ra = self.recintos[garaje]
+        piso = ra["piso"]
+        cf = self.cfg["puertas"]["cortafuego"]
+        ancho, op = cf["ancho_m"], cf["operacion"]
+        tramos = [(letra, muro, rect) for rect in self.circ[cid][1] for letra, muro in g.compartido(ra["rect"], rect)]
+        tramos.sort(key=lambda t: -g.largo(t[1]))
+        for letra, muro, rect in tramos:
+            t, _ = self._ubicar_hoja(piso, muro, ancho, op, letra, rect)
+            if t is not None:
+                self._registrar(piso, muro, t, ancho, "cortafuego", (garaje, cid), cid, op)
+                return None
+        for letra, muro, _ in tramos:
+            t, motivo = self._ubicar_hoja(piso, muro, ancho, op, g.OPUESTA[letra], ra["rect"])
+            if t is not None:
+                self._registrar(piso, muro, t, ancho, "cortafuego", (garaje, cid), garaje, op)
+                self.avisos.append(f"{self.id}: la cortafuego {garaje}–{cid} abre hacia el garaje (su barrido no "
+                                   "cabe en la circulación)")
+                return None
+        if not tramos:
+            return ("sin_muro", garaje, f"no hay muro compartido utilizable con {cid}")
+        return ("puerta_no_cabe", garaje, f"cortafuego de {r2(ancho)} m hacia {cid}: muros ocupados o cortos")
 
     # --- exteriores ---
 
@@ -335,10 +373,11 @@ class _Planta:
         for letra, muro, fach in muros:
             if fach["lindero_m"] < self.gen["separacion_lindero"]["sin_aberturas_m"]:
                 continue
+            marco = self.gen["marco_exterior_m"]
             if operacion == "batiente":
-                t, _ = self._ubicar_hoja(r["piso"], muro, ancho, operacion, g.OPUESTA[letra], r["rect"])
+                t, _ = self._ubicar_hoja(r["piso"], muro, ancho, operacion, g.OPUESTA[letra], r["rect"], marco=marco)
             else:
-                c = self._candidatos(muro, ancho, self.gen["marco_m"])
+                c = self._candidatos(muro, ancho, marco)
                 if centrar and c:                              # el centro exacto primero; si no, el más cercano
                     medio = (muro[2] + muro[3]) / 2
                     c = [medio - ancho / 2] + sorted(c, key=lambda x: (round(abs(x + ancho / 2 - medio), 6), x))
@@ -444,6 +483,9 @@ class _Planta:
             ancho = max(v["ancho_min_m"], _techo(falta / v["alto_m"]) if falta > 0 else 0.0)
             if not hechas and e.get("egreso"):
                 ancho = max(ancho, egreso_min)
+                n = self._hojas(e["ventana"], ancho)
+                if ancho / n < egreso_min - g.EPS:          # repartida en hojas, cada una debe servir de escape
+                    ancho = _techo(n * egreso_min)
             if ancho <= cap:
                 desde = (sub[2] + sub[3] - ancho) / 2          # una sola ventana basta: centrada
             else:
@@ -457,8 +499,8 @@ class _Planta:
             de, a = g.puntos(sub, desde, desde + ancho)
             self.ocupados[r["piso"]].append((sub[0], sub[1], desde, desde + ancho))
             self.exteriores_por_piso[r["piso"]].append((sub[0], sub[1], desde, desde + ancho, v["alto_m"]))
-            egreso = bool(e.get("egreso")) and ancho >= egreso_min - g.EPS and v["antepecho_m"] <= \
-                v["egreso"]["antepecho_max_m"]
+            egreso = bool(e.get("egreso")) and ancho / self._hojas(e["ventana"], ancho) >= egreso_min - g.EPS \
+                and v["antepecho_m"] <= v["egreso"]["antepecho_max_m"]
             fila = {"id": None, "piso": r["piso"], "recinto": rid, "fachada": fach["tipo"], "posicion": fach["posicion"],
                     "de_m": [r2(x) for x in de], "a_m": [r2(x) for x in a], "ancho_m": r2(ancho),
                     "alto_m": v["alto_m"], "antepecho_m": v["antepecho_m"], "operacion": e["ventana"],
@@ -497,6 +539,11 @@ class _Planta:
                      if eje == muro[0] and abs(f - muro[1]) < g.EPS and min(h, muro[3]) > max(d, muro[2]))
         return max(0.0, sl["limitado_pct"] / 100 * g.largo(muro) * self.gen["altura_muro_m"] - hechas) / v["alto_m"]
 
+    def _hojas(self, operacion: str, ancho: float) -> int:
+        """Número de hojas iguales de una ventana (`ventanas.hoja_max_m` por operación; sin dato, una)."""
+        tope = self.vent.get("hoja_max_m", {}).get(operacion)
+        return max(1, math.ceil(ancho / tope - 1e-9)) if tope else 1
+
     def _ancho_egreso(self, e: dict, piso: int) -> float:
         v = self.vent
         eg, (fa, fh) = v["egreso"], v["neto"][e["ventana"]]
@@ -518,6 +565,7 @@ class _Planta:
                 self.falla("sin_acceso", rid, "ninguna puerta, vano o abertura lo comunica")
             elif rid not in llega:
                 self.falla("sin_acceso", rid, "no se llega desde la entrada: sus aberturas solo dan a recintos aislados")
+        self._avisos_garaje()
         for rid in recorridos.dormitorios_sin_bano(self.aberturas, tipos, piso_de, self.cfg["bano_de_dormitorio"]):
             self.falla("sin_bano", rid, "no llega a un baño completo sin pasar por otro dormitorio o la suite")
         filas = recorridos.medir(self.aberturas, tipos, piso_de, self.cfg)
@@ -525,6 +573,23 @@ class _Planta:
                 "cumplimiento": self.cumplimiento, "ventilacion_mecanica": self.ventilacion_mecanica(),
                 "recorridos": filas, "cruces": sum(len(f["cruza"]) for f in filas),
                 "fallas": self.fallas}, self.avisos + avisos
+
+    def _avisos_garaje(self) -> None:
+        """CRC R302.6: cielo de yeso de 5/8 in tipo X bajo habitables sobre el garaje, y 1/2 in en los muros del
+        garaje contra la casa; se avisa cuando un dormitorio comparte muro con el garaje o hay habitable encima."""
+        for gid, gr in ((k, r) for k, r in self.recintos.items() if r["tipo"] == "garaje"):
+            x, y, w, h = gr["rect"]
+            encima = [k for k, r in self.recintos.items() if r["piso"] == gr["piso"] + 1
+                      and min(x + w, r["rect"][0] + r["rect"][2]) - max(x, r["rect"][0]) > g.EPS
+                      and min(y + h, r["rect"][1] + r["rect"][3]) - max(y, r["rect"][1]) > g.EPS]
+            if encima:
+                self.avisos.append(f"{self.id}: {', '.join(sorted(encima))} sobre {gid}: cielo del garaje de yeso "
+                                   "5/8 in tipo X (CRC R302.6)")
+            junto = sorted(k for k, r in self.recintos.items() if r["piso"] == gr["piso"]
+                           and self.esp(r["tipo"]).get("egreso") and g.compartido(r["rect"], gr["rect"]))
+            if junto:
+                self.avisos.append(f"{self.id}: {', '.join(junto)} comparte muro con {gid}: muro con yeso "
+                                   "(CRC R302.6) y sin abertura (R302.5.1)")
 
     def ventilacion_mecanica(self) -> list:
         """Cocinas (campana) y baños (extractor): la extracción local se pide con o sin ventana."""

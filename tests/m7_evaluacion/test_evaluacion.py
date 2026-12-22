@@ -163,7 +163,9 @@ def test_escalera():
     plantas = copy.deepcopy(_DATOS["plantas"])
     pid = "familia_tipo-p2-max-v3-d1"
     p = _planta05(plantas, pid)
-    p["pisos"][2]["recintos"] = [r for r in p["pisos"][2]["recintos"] if r["tipo"] != "escalera"]
+    quitar = {r["id"] for r in p["pisos"][2]["recintos"] if r["tipo"] == "escalera"}
+    p["pisos"][2]["recintos"] = [r for r in p["pisos"][2]["recintos"] if r["id"] not in quitar]
+    p["adyacencias"] = [a for a in p["adyacencias"] if not {a[0], a[1]} & quitar]
     assert "escalera" in _codigos(_evaluar(_datos(plantas=plantas)), pid)
     plantas = copy.deepcopy(_DATOS["plantas"])
     esc = [r for q in _planta05(plantas, pid)["pisos"].values() for r in q["recintos"] if r["tipo"] == "escalera"]

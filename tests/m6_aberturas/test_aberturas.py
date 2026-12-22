@@ -1,5 +1,6 @@
 """Módulo 6: puertas, vanos y ventanas (06_aberturas.yaml, aberturas@1)."""
 import copy
+import math
 import shutil
 from pathlib import Path
 
@@ -101,14 +102,15 @@ def test_ejemplo_aberturas_interiores_sobre_su_muro_y_barridos_sin_choques(ejemp
             if y != "exterior":
                 assert _sobre_muro(a, piezas[x], piezas[y]), (p["id"], a)
             if a["operacion"] == "batiente":
-                destino = piezas[a["abre_hacia"]][0]
+                destinos = piezas[a["abre_hacia"]]      # la circulación (cortafuego hacia la casa) tiene varios
                 (x1, y1), (x2, y2) = a["de_m"], a["a_m"]
                 w = a["ancho_m"]
                 if y1 == y2:
                     cuadros = [[min(x1, x2), y1, w, w], [min(x1, x2), y1 - w, w, w]]
                 else:
                     cuadros = [[x1, min(y1, y2), w, w], [x1 - w, min(y1, y2), w, w]]
-                cuadro = next(c for c in cuadros if g.dentro(c, [v + d for v, d in zip(destino, (-.006, -.006, .012, .012))]))
+                cuadro = next(c for c in cuadros for destino in destinos
+                              if g.dentro(c, [v + d for v, d in zip(destino, (-.006, -.006, .012, .012))]))
                 assert not any(g.solapan(cuadro, b) for b in barridos.get(a["piso"], [])), (p["id"], a)
                 barridos.setdefault(a["piso"], []).append(cuadro)
 
@@ -216,7 +218,9 @@ def test_sintetica_exteriores():
     ext = {a["clase"]: a for a in p["aberturas"] if a["entre"][1] == "exterior"}
     assert ext["principal"]["entre"][0] == "entrada_1" and ext["principal"]["de_m"][1] == 6.0
     assert ext["porton"]["entre"][0] == "garaje_1" and ext["porton"]["ancho_m"] == 2.44
-    assert ext["exterior"]["entre"][0] == "sala_1" and ext["exterior"]["de_m"][1] == 12.0     # al patio (fondo)
+    # al patio (fondo): la sala de 2,4 m no admite la corrediza de 1,83 m con 0,30 m de marco exterior a cada lado
+    # (2,43 m), así que la lleva el mudroom (puerta_patio_servicio)
+    assert ext["exterior"]["entre"][0] == "mudroom_1" and ext["exterior"]["de_m"][1] == 12.0
     assert p["fallas"] == []
 
 
@@ -508,3 +512,76 @@ def test_recorridos_del_ejemplo(ejemplo):
         dos_pisos = any(x.endswith("_p2") for f in familia for x in f["pasa_por"])
         assert dos_pisos == p["id"].split("-")[1].startswith("p2")
     assert ejemplo["resumen"]["plantas_con_cruces"] == sum(1 for p in ejemplo["plantas"] if p["cruces"])
+
+
+# --- ronda 3 (críticos de carpintería y normativa) -------------------------------------------------------------
+
+def _tipos(pid):
+    return {x["id"]: x["tipo"] for q in _planta05(pid)["pisos"].values() for x in q["recintos"]}
+
+
+def test_ejemplo_cortafuego_abre_hacia_la_casa(ejemplo):
+    for p in ejemplo["plantas"]:
+        tipos = _tipos(p["id"])
+        for a in p["aberturas"]:
+            if a["clase"] == "cortafuego":
+                assert tipos.get(a["abre_hacia"]) != "garaje", (p["id"], a)
+
+
+def test_ejemplo_dos_hojas_desde_1_m_y_puertas_de_bano_desde_076(ejemplo):
+    minimo = _CFG["puertas"]["dos_hojas_min_m"]
+    for p in ejemplo["plantas"]:
+        tipos = _tipos(p["id"])
+        for a in p["aberturas"]:
+            assert a["montaje"] != "dos_hojas" or a["ancho_m"] >= minimo, (p["id"], a)
+            extremos = [tipos.get(e, "") for e in a["entre"]]
+            if a["clase"] == "puerta" and not any("closet" in t or t == "despensa" for t in extremos) \
+                    and any(t.startswith("bano") for t in extremos):
+                assert a["ancho_m"] >= 0.76, (p["id"], a)
+
+
+def test_ejemplo_puertas_exteriores_lejos_de_las_esquinas(ejemplo):
+    marco = _CFG["general"]["marco_exterior_m"]
+    for p in ejemplo["plantas"]:
+        planta = _planta05(p["id"])
+        rects = {x["id"]: x["rect_m"] for q in planta["pisos"].values() for x in q["recintos"]}
+        for a in p["aberturas"]:
+            if "exterior" not in a["entre"] or a["clase"] == "porton" or a["entre"][0] not in rects:
+                continue
+            x, y, w, h = rects[a["entre"][0]]
+            (x1, y1), (x2, y2) = a["de_m"], a["a_m"]
+            if y1 == y2:
+                assert min(x1, x2) - x >= marco - 0.011 and x + w - max(x1, x2) >= marco - 0.011, (p["id"], a)
+            else:
+                assert min(y1, y2) - y >= marco - 0.011 and y + h - max(y1, y2) >= marco - 0.011, (p["id"], a)
+
+
+def test_ejemplo_egreso_medido_en_una_hoja(ejemplo):
+    hoja = _CFG["ventanas"]["hoja_max_m"]["abatible"]
+    for p in ejemplo["plantas"]:
+        for v in p["ventanas"]:
+            if v["egreso"] and v["operacion"] == "abatible":
+                n = math.ceil(v["ancho_m"] / hoja - 1e-9)
+                assert v["ancho_m"] / n * 0.9 >= 0.51 - 0.005, (p["id"], v)
+
+
+@pytest.mark.parametrize("cambio, campo", [
+    (lambda c: c["general"].update(paso_m=1e-9), "general.paso_m"),
+    (lambda c: c["recorridos"]["visitas"].update(desde=["principla"]), "recorridos.visitas.desde"),
+])
+def test_datos_mal_formados_de_aberturas(cambio, campo):
+    from programa_34.m6_aberturas.datos import validar_aberturas
+    cfg = copy.deepcopy(_CFG)
+    cambio(cfg)
+    assert campo in [f.campo for f in validar_aberturas(cfg, DATOS, "california")]
+
+
+def test_05_con_ids_repetidos_o_adyacencias_desconocidas_es_error():
+    from programa_34.comun.plantas import validar_plantas
+    d = copy.deepcopy(_05)
+    p = d["plantas"][0]
+    p["adyacencias"].append(["no_existe_1", p["adyacencias"][0][1], 1.0, "puerta"])
+    q = next(iter(p["pisos"].values()))
+    q["recintos"].append(copy.deepcopy(q["recintos"][0]))
+    campos = [f.campo for f in validar_plantas(d, "05.yaml")]
+    assert any(c.endswith(".pisos") for c in campos) and any(".adyacencias[" in c for c in campos)

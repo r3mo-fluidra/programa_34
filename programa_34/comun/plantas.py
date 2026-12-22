@@ -76,14 +76,29 @@ def validar_plantas(d, archivo: str) -> list:
                 and isinstance(p.get("adyacencias"), list)):
             c.falla(r, "{id, pisos (no vacío), adyacencias}", p if not isinstance(p, dict) else sorted(map(str, p)))
             continue
+        numeros, ids = [], []
         for k, q in p["pisos"].items():
             if numero_piso(k) is None:
                 c.falla(f"{r}.pisos.{k}", "clave entera >= 1 (número de piso)", k)
                 continue
+            numeros.append(numero_piso(k))
             _piso(c, f"{r}.pisos.{k}", q)
+            if isinstance(q, dict):
+                ids += [x.get("id") for x in q.get("recintos") or [] if isinstance(x, dict)]
+                if isinstance(q.get("circulacion"), dict):
+                    ids.append(q["circulacion"].get("id"))
+        if len(set(numeros)) != len(numeros):
+            c.falla(f"{r}.pisos", "un número por piso (1 y \"1\" son el mismo)", sorted(map(str, p["pisos"])))
+        repetidos = sorted({i for i in ids if ids.count(i) > 1 and es_texto(i)})
+        if repetidos:
+            c.falla(f"{r}.pisos", "ids de recintos y circulaciones únicos en la planta", repetidos)
+        conocidos = set(ids)
         for j, a in enumerate(p["adyacencias"]):
             if not (isinstance(a, list) and len(a) == 4 and es_texto(a[0]) and es_texto(a[1]) and a[3] in VINCULOS):
                 c.falla(f"{r}.adyacencias[{j}]", "[a, b, largo_m, puerta|vano|abierto|null]", a)
+            elif not {a[0], a[1]} <= conocidos:
+                c.falla(f"{r}.adyacencias[{j}]", "ids de recintos o circulaciones de la planta",
+                        sorted({a[0], a[1]} - conocidos))
         for k in ("evaluacion", "medido"):
             if not isinstance(p.get(k, {}), dict):
                 c.falla(f"{r}.{k}", "mapa", p.get(k))

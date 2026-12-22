@@ -3,6 +3,24 @@
 Pausa en los demás módulos. El trabajo se centra solo en el m5 (`programa_34/m5_distribucion`) hasta que tenga
 **promedio ≥ 8 y ≥ 7,5 en cada uno de sus 7 críticos**. Rama `m5-distribucion`, commit de partida `220978d`, sin push.
 
+## Empezar aquí (próximo chat)
+
+1. Leer, en este archivo, la sección «Decisiones del usuario sobre el rediseño», que está al final: R1–R9 están
+   aprobadas. Las críticas están en `doc/criticas_rediseno_m5_2026-12-22.md`.
+2. Rama de partida: `m5-distribucion` en `ce28fb2` (local, sin push). La base del arnés es `50f5ecf` (código igual).
+3. Paso 0:
+   - `git switch -c m5-rediseno`;
+   - sacar `buscar` y `probar` de `generador.py` a `busqueda.py`, con el 05 idéntico byte a byte;
+   - rehacer la base: `.venv/bin/python -I herramientas/medir_m4_m5.py <tmp>/arnes --json <tmp>/base_rediseno.json`.
+4. Después, en orden: R2 (medida de vigas) → R3 (`pasillo_pb.py`) → R4 (`crujias.py`) → corte (circulación de
+   1 piso < 25 %) → R1 → aceptación del paquete (criterios de R8) → R6 y R5 aparte → los 7 críticos con `/usage`.
+5. Reglas de siempre:
+   - un commit por paso con la suite en verde (824 pasan, 1 xfail);
+   - no tocar el catálogo;
+   - contratos aditivos;
+   - sin push sin permiso;
+   - `.venv/bin/python`.
+
 ## Dónde estamos
 
 **Notas registradas** (cierre de la etapa 3, commit `e5c1667`; vencidas desde los pasos A, A2 y B1):

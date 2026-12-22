@@ -52,12 +52,13 @@ def ejemplo():
 def test_ejemplo_resumen(ejemplo):
     # plan m4/m5, paso A: el m5 ya rechaza lo que el 06 rechazaba (circulación partida, satélite de paso, dormitorio
     # sin baño): ninguna planta cae por fallas duras del 06; blandas: lo que el 05 midió (mobiliario)
-    assert ejemplo["resumen"] == {"plantas": 12, "pasan": 12, "no_pasan": 0, "grupos_sin_planta": 0}
+    assert ejemplo["resumen"] == {"plantas": 14, "pasan": 14, "no_pasan": 0, "grupos_sin_planta": 0}
     assert all((f["score"] is not None) == f["pasa"] for f in ejemplo["ranking"])
     por_planta = {f["planta"]: sorted({(x["codigo"], x["severidad"]) for x in f["fallas"]}) for f in ejemplo["ranking"]
                   if f["fallas"]}
     b, d = "blanda", "dura"
     assert por_planta == {
+        "familia_tipo-p1-min-v4-d1": [("bajo_mobiliario", b)],
         "familia_tipo-p1-min-v5-d1": [("bajo_mobiliario", b)],
         "familia_tipo-p1-min-v6-d1": [("bajo_mobiliario", b)],
     }
@@ -68,7 +69,7 @@ def test_ejemplo_ranking_por_brief_y_nivel(ejemplo):
     claves = [(f["brief"], INDICE_NIVEL[f["nivel"]], not f["pasa"], -(f["score"] or 0)) for f in ejemplo["ranking"]]
     assert claves == sorted(claves)
     assert [(m["nivel"], m["planta"]) for m in ejemplo["mejores"]] == [
-        ("min", "familia_tipo-p1-min-v3-d1"), ("opt", "familia_tipo-p2-opt-v3-d1"), ("max", "familia_tipo-p2-max-v4-d1")]
+        ("min", "familia_tipo-p1-min-v4-d1"), ("opt", "familia_tipo-p2-opt-v4-d1"), ("max", "familia_tipo-p2-max-v4-d1")]
     for m in ejemplo["mejores"]:
         assert m["score"] == max(f["score"] for f in ejemplo["ranking"]
                                  if f["pasa"] and f["nivel"] == m["nivel"] and f["brief"] == m["brief"])
@@ -85,10 +86,10 @@ def test_ejemplo_metricas_entre_0_y_1(ejemplo):
 
 def test_ejemplo_factores_medidos_y_propuesta(ejemplo):
     medidos = {m["pisos"]: m for m in ejemplo["factores_medidos"]}
-    # solo las que pasan con circulación <= circulacion_alerta_pct (en el ejemplo, tres de 2 pisos tras D1)
+    # solo las que pasan con circulación <= circulacion_alerta_pct (en el ejemplo, dos de 2 pisos)
     alerta = _DATOS["pesos"]["normalizacion"]["circulacion_alerta_pct"]
     usables = [f for f in ejemplo["ranking"] if f["pasa"] and f["metricas"]["circulacion_pct"] <= alerta]
-    assert sum(m["plantas_usadas"] for m in medidos.values()) == len(usables) == 3
+    assert sum(m["plantas_usadas"] for m in medidos.values()) == len(usables) == 2
     altas = len(ejemplo["ranking"]) - len(usables)
     assert ejemplo["advertencias"] and ejemplo["advertencias"][0].startswith(f"{altas} plantas con circulación")
     alfa = _DATOS["factores"]["recalibracion"]["alfa"]
@@ -548,4 +549,4 @@ def test_cruzar_un_dormitorio_es_dura_y_los_cruces_tienen_tope():
 def test_pesos_sin_fachadas_siguen_validos():
     pesos = copy.deepcopy(_DATOS["pesos"])
     del pesos["pesos"]["fachadas"]
-    assert _evaluar(_datos(pesos=pesos))["resumen"]["plantas"] == 12
+    assert _evaluar(_datos(pesos=pesos))["resumen"]["plantas"] == 14

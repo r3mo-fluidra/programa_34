@@ -243,6 +243,10 @@ class Generador:
                      else self._repartir(orden, bandas, rng))
         if por_banda is None:
             return None
+        if p == ctx.pisos[0]:
+            # lo que el 04 puso a la vía (fachada_04: entrada y garaje) va primero en su franja, en la fila y = 0
+            via = {e.id for e in ctx.espacios.values() if ctx.fachada_04(e) == "via"}
+            por_banda = {lado: sorted(xs, key=lambda e: e.id not in via) for lado, xs in por_banda.items()}
         filas_esc = [e for v in self.verticales.values() for e in v if e.planta == p]
         if filas_esc and combo.escalera is None:
             return None

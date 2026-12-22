@@ -11,174 +11,162 @@ meta:
     distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: c237ba936ba0}
     aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: 25d3f301a1ce}
 perfil: california
-resumen: {variantes: 30, plantas: 12, sin_planta: 18}
-advertencias: ['7 plantas construyen más de 15 % sobre la construida del 04 (medido.construida_exceso_pct): familia_tipo-p2-opt-v4-d1, familia_tipo-p2-opt-v5-d1, familia_tipo-p2-opt-v6-d1, familia_tipo-p2-min-v3-d1, familia_tipo-p1-min-v3-d1, familia_tipo-p1-min-v5-d1, familia_tipo-p1-min-v6-d1']
+resumen: {variantes: 30, plantas: 14, sin_planta: 16}
+advertencias: ['9 plantas construyen más de 15 % sobre la construida del 04 (medido.construida_exceso_pct): familia_tipo-p2-opt-v3-d1, familia_tipo-p2-opt-v4-d1, familia_tipo-p2-opt-v5-d1, familia_tipo-p2-opt-v6-d1, familia_tipo-p2-min-v3-d1, familia_tipo-p1-min-v3-d1, familia_tipo-p1-min-v4-d1, familia_tipo-p1-min-v5-d1, familia_tipo-p1-min-v6-d1']
 plantas:
 - id: familia_tipo-p2-max-v1-d1
   variante: familia_tipo-p2-max-v1
   grilla_m: 0.6
-  evaluacion: {puntaje: 56.9, compacidad: 0.685}
+  evaluacion: {puntaje: 57.7, compacidad: 0.684}
   pisos:
     1:
-      huella_m: [1.52, 6.1, 12.0, 17.4]
+      huella_m: [1.52, 6.1, 12.0, 18.6]
       recintos:
       - {id: entrada_1, tipo: entrada, rect_m: [9.92, 6.1, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
-      - {id: sala_1, tipo: sala, rect_m: [9.92, 12.1, 3.6, 7.2], area_m2: 25.92, area_objetivo_m2: 26.0}
-      - {id: comedor_1, tipo: comedor, rect_m: [9.92, 19.3, 3.6, 4.2], area_m2: 15.12, area_objetivo_m2: 15.0}
-      - {id: cocina_1, tipo: cocina, rect_m: [1.52, 15.1, 7.2, 3.0], area_m2: 21.6, area_objetivo_m2: 20.0}
-      - {id: lavanderia_1, tipo: lavanderia, rect_m: [1.52, 13.3, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
-      - {id: mudroom_1, tipo: mudroom, rect_m: [5.12, 13.3, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
-      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [6.92, 18.1, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.5}
-      - {id: escalera_1_p1, tipo: escalera, rect_m: [9.92, 8.5, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
-      - {id: medio_bano_1, tipo: medio_bano, rect_m: [4.52, 18.1, 2.4, 1.2], area_m2: 2.88, area_objetivo_m2: 3.0}
-      - {id: garaje_1, tipo: garaje, rect_m: [1.52, 6.1, 7.2, 7.2], area_m2: 51.84, area_objetivo_m2: 48.0}
-      - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [1.52, 19.3, 7.2, 3.6], area_m2: 25.92, area_objetivo_m2: 26.0}
-      - {id: despensa_1, tipo: despensa, rect_m: [1.52, 18.1, 3.0, 1.2], area_m2: 3.6, area_objetivo_m2: 4.0}
-      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [12.32, 10.9, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
-      circulacion: {id: circulacion_p1, area_m2: 23.76, rects_m: [[8.72, 6.1, 1.2, 17.4], [9.92, 10.9, 2.4, 1.2]]}
-      sobrante: {area_m2: 6.48, rects_m: [[9.92, 7.9, 3.6, 0.6], [1.52, 22.9, 7.2, 0.6]]}
+      - {id: sala_1, tipo: sala, rect_m: [1.52, 12.7, 7.2, 3.6], area_m2: 25.92, area_objetivo_m2: 26.0}
+      - {id: comedor_1, tipo: comedor, rect_m: [1.52, 21.1, 4.2, 3.6], area_m2: 15.12, area_objetivo_m2: 15.0}
+      - {id: cocina_1, tipo: cocina, rect_m: [1.52, 16.3, 5.4, 3.6], area_m2: 19.44, area_objetivo_m2: 20.0}
+      - {id: lavanderia_1, tipo: lavanderia, rect_m: [5.72, 21.1, 1.8, 3.6], area_m2: 6.48, area_objetivo_m2: 6.0}
+      - {id: mudroom_1, tipo: mudroom, rect_m: [6.92, 16.3, 1.8, 3.6], area_m2: 6.48, area_objetivo_m2: 6.0}
+      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [1.52, 19.9, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.5}
+      - {id: escalera_1_p1, tipo: escalera, rect_m: [9.92, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: medio_bano_1, tipo: medio_bano, rect_m: [11.12, 10.3, 2.4, 1.2], area_m2: 2.88, area_objetivo_m2: 3.0}
+      - {id: garaje_1, tipo: garaje, rect_m: [1.52, 6.1, 7.2, 6.6], area_m2: 47.52, area_objetivo_m2: 48.0}
+      - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [9.92, 11.5, 3.6, 7.2], area_m2: 25.92, area_objetivo_m2: 26.0}
+      - {id: despensa_1, tipo: despensa, rect_m: [7.52, 21.1, 1.2, 3.6], area_m2: 4.32, area_objetivo_m2: 4.0}
+      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [9.92, 10.3, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
+      circulacion: {id: circulacion_p1, area_m2: 25.92, rects_m: [[8.72, 6.1, 1.2, 16.2], [3.32, 19.9, 5.4, 1.2]]}
+      sobrante: {area_m2: 0.0, rects_m: []}
+      vacios_m:
+      - [9.92, 18.7, 3.6, 6.0]
+      - [8.72, 22.3, 1.2, 2.4]
     2:
       huella_m: [2.72, 6.1, 10.8, 10.8]
       recintos:
       - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [2.72, 10.3, 6.0, 3.6], area_m2: 21.6, area_objetivo_m2: 22.0}
       - {id: bano_principal_1, tipo: bano_principal, rect_m: [5.12, 13.9, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 11.0}
-      - {id: dorm_1, tipo: dorm, rect_m: [9.92, 10.9, 3.6, 4.2], area_m2: 15.12, area_objetivo_m2: 14.0}
-      - id: dorm_2
-        tipo: dorm
-        rect_m: [2.72, 7.3, 4.8, 3.0]
-        area_m2: 14.4
-        area_objetivo_m2: 14.0
-        anexos:
-        - {rect_m: [7.52, 7.3, 1.2, 3.0], area_m2: 3.6, uso: guardado}
-      - {id: bano_1, tipo: bano, rect_m: [9.92, 15.1, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
-      - {id: escalera_1_p2, tipo: escalera, rect_m: [9.92, 8.5, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: dorm_1, tipo: dorm, rect_m: [9.92, 10.3, 3.6, 4.2], area_m2: 15.12, area_objetivo_m2: 14.0}
+      - {id: dorm_2, tipo: dorm, rect_m: [2.72, 6.1, 4.8, 3.0], area_m2: 14.4, area_objetivo_m2: 14.0}
+      - {id: bano_1, tipo: bano, rect_m: [9.92, 14.5, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
+      - {id: escalera_1_p2, tipo: escalera, rect_m: [9.92, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
       - {id: vestier_1, tipo: vestier, rect_m: [2.72, 13.9, 2.4, 3.0], area_m2: 7.2, area_objetivo_m2: 7.0}
-      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [2.72, 6.1, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
-      circulacion: {id: circulacion_p2, area_m2: 27.36, rects_m: [[8.72, 6.1, 1.2, 10.8], [3.92, 6.1, 4.8, 1.2], [9.92, 6.1, 3.6, 2.4]]}
-      sobrante: {area_m2: 0.0, rects_m: []}
+      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [2.72, 9.1, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
+      circulacion: {id: circulacion_p2, area_m2: 28.8, rects_m: [[8.72, 6.1, 1.2, 10.8], [7.52, 6.1, 1.2, 3.0], [3.92, 9.1, 4.8, 1.2], [9.92, 6.1, 3.6, 1.8]]}
+      sobrante: {area_m2: 2.16, rects_m: [[9.92, 16.3, 3.6, 0.6]]}
   adyacencias:
+  - [entrada_1, escalera_1_p1, 3.6, null]
   - [entrada_1, circulacion_p1, 1.8, puerta]
-  - [sala_1, comedor_1, 3.6, abierto]
-  - [sala_1, closet_abrigos_1, 1.2, null]
-  - [sala_1, circulacion_p1, 9.6, puerta]
-  - [comedor_1, circulacion_p1, 4.2, puerta]
-  - [cocina_1, lavanderia_1, 3.6, null]
+  - [sala_1, cocina_1, 5.4, null]
+  - [sala_1, mudroom_1, 1.8, null]
+  - [sala_1, garaje_1, 7.2, null]
+  - [sala_1, circulacion_p1, 3.6, puerta]
+  - [comedor_1, lavanderia_1, 3.6, null]
+  - [comedor_1, cuarto_maquinas_1, 1.8, null]
+  - [comedor_1, circulacion_p1, 2.4, puerta]
   - [cocina_1, mudroom_1, 3.6, vano]
   - [cocina_1, cuarto_maquinas_1, 1.8, null]
-  - [cocina_1, medio_bano_1, 2.4, null]
-  - [cocina_1, despensa_1, 3.0, puerta]
-  - [cocina_1, circulacion_p1, 3.0, puerta]
-  - [lavanderia_1, mudroom_1, 1.8, vano]
-  - [lavanderia_1, garaje_1, 3.6, null]
-  - [mudroom_1, garaje_1, 3.6, puerta]
-  - [mudroom_1, circulacion_p1, 1.8, puerta]
-  - [cuarto_maquinas_1, medio_bano_1, 1.2, null]
-  - [cuarto_maquinas_1, sala_familiar_1, 1.8, null]
+  - [cocina_1, circulacion_p1, 3.6, puerta]
+  - [lavanderia_1, despensa_1, 3.6, null]
+  - [lavanderia_1, circulacion_p1, 1.8, puerta]
+  - [mudroom_1, circulacion_p1, 5.4, puerta]
   - [cuarto_maquinas_1, circulacion_p1, 1.2, puerta]
+  - [escalera_1_p1, medio_bano_1, 2.4, null]
   - [escalera_1_p1, closet_abrigos_1, 1.2, null]
   - [escalera_1_p1, circulacion_p1, 2.4, puerta]
-  - [escalera_1_p1, circulacion_p1, 2.4, null]
   - [medio_bano_1, sala_familiar_1, 2.4, puerta]
-  - [medio_bano_1, despensa_1, 1.2, null]
-  - [garaje_1, circulacion_p1, 7.2, puerta]
-  - [sala_familiar_1, despensa_1, 3.0, null]
-  - [sala_familiar_1, circulacion_p1, 3.6, puerta]
+  - [medio_bano_1, closet_abrigos_1, 1.2, null]
+  - [garaje_1, circulacion_p1, 6.6, puerta]
+  - [sala_familiar_1, closet_abrigos_1, 1.2, null]
+  - [sala_familiar_1, circulacion_p1, 7.2, puerta]
+  - [despensa_1, circulacion_p1, 2.4, puerta]
   - [closet_abrigos_1, circulacion_p1, 1.2, puerta]
   - [dorm_principal_1, bano_principal_1, 3.6, null]
-  - [dorm_principal_1, dorm_2, 4.8, null]
   - [dorm_principal_1, vestier_1, 2.4, vano]
-  - [dorm_principal_1, circulacion_p2, 3.6, puerta]
+  - [dorm_principal_1, closet_blancos_1, 1.2, null]
+  - [dorm_principal_1, circulacion_p2, 8.4, puerta]
   - [bano_principal_1, vestier_1, 3.0, puerta]
   - [bano_principal_1, circulacion_p2, 3.0, null]
   - [dorm_1, bano_1, 3.6, puerta]
   - [dorm_1, escalera_1_p2, 3.6, null]
   - [dorm_1, circulacion_p2, 4.2, puerta]
   - [dorm_2, closet_blancos_1, 1.2, null]
-  - [dorm_2, circulacion_p2, 3.6, puerta]
+  - [dorm_2, circulacion_p2, 6.6, puerta]
   - [bano_1, circulacion_p2, 1.8, puerta]
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.6, null]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 10.7, circulacion_pct: 18.7, sobrante_pct: 2.4, circulacion_sin_puerta_m2: 8.64, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 53.3, negativas_adyacentes: 1, construida_exceso_pct: 7.8, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 10.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 49.7, apoyo_carga_pct: 62.7, arriostramiento_max_m: 3.6}
+  medido: {muros_pct: 11.6, circulacion_pct: 20.4, sobrante_pct: 0.8, circulacion_sin_puerta_m2: 10.08, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 33.3, negativas_adyacentes: 0, construida_exceso_pct: 4.4, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 7.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 45.7, apoyo_carga_pct: 60.2, arriostramiento_max_m: 3.6}
 - id: familia_tipo-p2-max-v2-d1
   variante: familia_tipo-p2-max-v2
   grilla_m: 0.6
-  evaluacion: {puntaje: 65.5, compacidad: 0.678}
+  evaluacion: {puntaje: 58.1, compacidad: 0.676}
   pisos:
     1:
-      huella_m: [1.52, 6.1, 12.0, 16.8]
+      huella_m: [1.52, 6.1, 12.0, 18.0]
       recintos:
-      - {id: entrada_1, tipo: entrada, rect_m: [1.52, 6.1, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
-      - {id: sala_1, tipo: sala, rect_m: [1.52, 11.5, 3.6, 7.2], area_m2: 25.92, area_objetivo_m2: 26.0}
-      - {id: comedor_1, tipo: comedor, rect_m: [1.52, 18.7, 3.6, 4.2], area_m2: 15.12, area_objetivo_m2: 15.0}
-      - id: cocina_1
-        tipo: cocina
-        rect_m: [6.32, 12.7, 6.0, 3.6]
-        area_m2: 21.6
-        area_objetivo_m2: 20.0
-        anexos:
-        - {rect_m: [6.32, 16.3, 2.4, 1.8], area_m2: 4.32, uso: guardado}
-      - {id: mudroom_1, tipo: mudroom, rect_m: [8.72, 16.3, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
-      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [12.32, 16.3, 1.2, 1.8], area_m2: 2.16, area_objetivo_m2: 2.5}
-      - {id: escalera_1_p1, tipo: escalera, rect_m: [1.52, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
-      - {id: medio_bano_1, tipo: medio_bano, rect_m: [11.12, 18.1, 2.4, 1.2], area_m2: 2.88, area_objetivo_m2: 3.0}
-      - {id: garaje_1, tipo: garaje, rect_m: [6.32, 6.1, 7.2, 6.6], area_m2: 47.52, area_objetivo_m2: 48.0}
-      - id: sala_familiar_1
-        tipo: sala_familiar
-        rect_m: [6.32, 19.3, 7.2, 3.6]
-        area_m2: 25.92
-        area_objetivo_m2: 26.0
-        anexos:
-        - {rect_m: [6.32, 18.1, 4.8, 1.2], area_m2: 5.76, uso: guardado}
-      - {id: despensa_1, tipo: despensa, rect_m: [12.32, 12.7, 1.2, 3.6], area_m2: 4.32, area_objetivo_m2: 4.0}
-      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [1.52, 10.3, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
-      circulacion: {id: circulacion_p1, area_m2: 23.04, rects_m: [[5.12, 6.1, 1.2, 16.8], [2.72, 10.3, 2.4, 1.2]]}
+      - {id: entrada_1, tipo: entrada, rect_m: [9.92, 6.1, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
+      - {id: sala_1, tipo: sala, rect_m: [1.52, 12.7, 7.2, 3.6], area_m2: 25.92, area_objetivo_m2: 26.0}
+      - {id: comedor_1, tipo: comedor, rect_m: [1.52, 21.1, 4.8, 3.0], area_m2: 14.4, area_objetivo_m2: 15.0}
+      - {id: cocina_1, tipo: cocina, rect_m: [1.52, 16.3, 5.4, 3.6], area_m2: 19.44, area_objetivo_m2: 20.0}
+      - {id: mudroom_1, tipo: mudroom, rect_m: [6.92, 16.3, 1.8, 3.6], area_m2: 6.48, area_objetivo_m2: 6.0}
+      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [1.52, 19.9, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.5}
+      - {id: escalera_1_p1, tipo: escalera, rect_m: [9.92, 9.1, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: medio_bano_1, tipo: medio_bano, rect_m: [7.52, 21.1, 1.2, 3.0], area_m2: 3.6, area_objetivo_m2: 3.0}
+      - {id: garaje_1, tipo: garaje, rect_m: [1.52, 6.1, 7.2, 6.6], area_m2: 47.52, area_objetivo_m2: 48.0}
+      - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [9.92, 11.5, 3.6, 7.2], area_m2: 25.92, area_objetivo_m2: 26.0}
+      - {id: despensa_1, tipo: despensa, rect_m: [6.32, 21.1, 1.2, 3.0], area_m2: 3.6, area_objetivo_m2: 4.0}
+      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [12.32, 7.9, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
+      circulacion: {id: circulacion_p1, area_m2: 28.8, rects_m: [[8.72, 6.1, 1.2, 16.2], [3.32, 19.9, 5.4, 1.2], [9.92, 7.9, 2.4, 1.2]]}
       sobrante: {area_m2: 0.0, rects_m: []}
+      vacios_m:
+      - [9.92, 18.7, 3.6, 5.4]
+      - [8.72, 22.3, 1.2, 1.8]
     2:
-      huella_m: [1.52, 6.1, 10.8, 10.8]
+      huella_m: [2.72, 6.1, 10.8, 10.8]
       recintos:
-      - {id: lavanderia_1, tipo: lavanderia, rect_m: [1.52, 6.1, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
-      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [6.32, 10.3, 6.0, 3.6], area_m2: 21.6, area_objetivo_m2: 22.0}
-      - {id: bano_principal_1, tipo: bano_principal, rect_m: [6.32, 13.9, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 11.0}
+      - {id: lavanderia_1, tipo: lavanderia, rect_m: [9.92, 6.1, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
+      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [2.72, 10.3, 6.0, 3.6], area_m2: 21.6, area_objetivo_m2: 22.0}
+      - {id: bano_principal_1, tipo: bano_principal, rect_m: [5.12, 13.9, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 11.0}
       - id: dorm_1
         tipo: dorm
-        rect_m: [7.52, 7.3, 4.8, 3.0]
+        rect_m: [2.72, 7.3, 4.8, 3.0]
         area_m2: 14.4
         area_objetivo_m2: 14.0
         anexos:
-        - {rect_m: [6.32, 7.3, 1.2, 3.0], area_m2: 3.6, uso: guardado}
-      - {id: dorm_2, tipo: dorm, rect_m: [1.52, 12.1, 3.6, 4.2], area_m2: 15.12, area_objetivo_m2: 14.0}
-      - {id: bano_1, tipo: bano, rect_m: [1.52, 10.3, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
-      - {id: escalera_1_p2, tipo: escalera, rect_m: [1.52, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
-      - {id: vestier_1, tipo: vestier, rect_m: [9.92, 13.9, 2.4, 3.0], area_m2: 7.2, area_objetivo_m2: 7.0}
-      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [11.12, 6.1, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
-      circulacion: {id: circulacion_p2, area_m2: 18.72, rects_m: [[5.12, 6.1, 1.2, 10.8], [6.32, 6.1, 4.8, 1.2]]}
-      sobrante: {area_m2: 2.16, rects_m: [[1.52, 16.3, 3.6, 0.6]]}
+        - {rect_m: [7.52, 7.3, 1.2, 3.0], area_m2: 3.6, uso: guardado}
+      - {id: dorm_2, tipo: dorm, rect_m: [9.92, 13.3, 3.6, 3.6], area_m2: 12.96, area_objetivo_m2: 14.0}
+      - {id: bano_1, tipo: bano, rect_m: [9.92, 11.5, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
+      - {id: escalera_1_p2, tipo: escalera, rect_m: [9.92, 9.1, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: vestier_1, tipo: vestier, rect_m: [2.72, 13.9, 2.4, 3.0], area_m2: 7.2, area_objetivo_m2: 7.0}
+      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [2.72, 6.1, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
+      circulacion: {id: circulacion_p2, area_m2: 23.04, rects_m: [[8.72, 6.1, 1.2, 10.8], [3.92, 6.1, 4.8, 1.2], [9.92, 7.9, 3.6, 1.2]]}
+      sobrante: {area_m2: 0.0, rects_m: []}
   adyacencias:
-  - [entrada_1, escalera_1_p1, 3.6, null]
-  - [entrada_1, circulacion_p1, 1.8, puerta]
-  - [sala_1, comedor_1, 3.6, abierto]
-  - [sala_1, closet_abrigos_1, 1.2, null]
-  - [sala_1, circulacion_p1, 9.6, puerta]
-  - [comedor_1, circulacion_p1, 4.2, puerta]
+  - [entrada_1, closet_abrigos_1, 1.2, puerta]
+  - [entrada_1, circulacion_p1, 4.2, puerta]
+  - [sala_1, cocina_1, 5.4, null]
+  - [sala_1, mudroom_1, 1.8, null]
+  - [sala_1, garaje_1, 7.2, null]
+  - [sala_1, circulacion_p1, 3.6, puerta]
+  - [comedor_1, cuarto_maquinas_1, 1.8, null]
+  - [comedor_1, despensa_1, 3.0, null]
+  - [comedor_1, circulacion_p1, 3.0, puerta]
   - [cocina_1, mudroom_1, 3.6, vano]
-  - [cocina_1, garaje_1, 6.0, null]
-  - [cocina_1, despensa_1, 3.6, puerta]
+  - [cocina_1, cuarto_maquinas_1, 1.8, null]
   - [cocina_1, circulacion_p1, 3.6, puerta]
-  - [mudroom_1, cuarto_maquinas_1, 1.8, puerta]
-  - [mudroom_1, medio_bano_1, 1.2, null]
-  - [cuarto_maquinas_1, medio_bano_1, 1.2, null]
-  - [cuarto_maquinas_1, despensa_1, 1.2, null]
+  - [mudroom_1, circulacion_p1, 5.4, puerta]
+  - [cuarto_maquinas_1, circulacion_p1, 1.2, puerta]
+  - [escalera_1_p1, sala_familiar_1, 3.6, null]
   - [escalera_1_p1, closet_abrigos_1, 1.2, null]
   - [escalera_1_p1, circulacion_p1, 2.4, puerta]
   - [escalera_1_p1, circulacion_p1, 2.4, null]
-  - [medio_bano_1, sala_familiar_1, 2.4, puerta]
-  - [garaje_1, despensa_1, 1.2, null]
+  - [medio_bano_1, despensa_1, 3.0, null]
+  - [medio_bano_1, circulacion_p1, 2.4, puerta]
   - [garaje_1, circulacion_p1, 6.6, puerta]
-  - [sala_familiar_1, circulacion_p1, 3.6, puerta]
+  - [sala_familiar_1, circulacion_p1, 7.2, puerta]
+  - [despensa_1, circulacion_p1, 1.2, puerta]
   - [closet_abrigos_1, circulacion_p1, 1.2, puerta]
-  - [lavanderia_1, escalera_1_p2, 3.6, null]
-  - [lavanderia_1, circulacion_p2, 1.8, puerta]
+  - [lavanderia_1, circulacion_p2, 5.4, puerta]
   - [dorm_principal_1, bano_principal_1, 3.6, null]
   - [dorm_principal_1, dorm_1, 4.8, null]
   - [dorm_principal_1, vestier_1, 2.4, vano]
@@ -188,12 +176,13 @@ plantas:
   - [dorm_1, closet_blancos_1, 1.2, null]
   - [dorm_1, circulacion_p2, 3.6, puerta]
   - [dorm_2, bano_1, 3.6, puerta]
-  - [dorm_2, circulacion_p2, 4.2, puerta]
+  - [dorm_2, circulacion_p2, 3.6, puerta]
   - [bano_1, escalera_1_p2, 3.6, null]
   - [bano_1, circulacion_p2, 1.8, puerta]
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
+  - [escalera_1_p2, circulacion_p2, 3.6, null]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 10.5, circulacion_pct: 15.4, sobrante_pct: 0.8, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 50.0, negativas_adyacentes: 0, construida_exceso_pct: 5.4, fachadas_cumplidas_pct: 75.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 6.0, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 52.1, apoyo_carga_pct: 70.8, arriostramiento_max_m: 3.6}
+  medido: {muros_pct: 11.6, circulacion_pct: 19.7, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 7.2, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 35.7, negativas_adyacentes: 0, construida_exceso_pct: 3.0, fachadas_cumplidas_pct: 50.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 7.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 52.1, apoyo_carga_pct: 65.4, arriostramiento_max_m: 3.6}
 - id: familia_tipo-p2-max-v4-d1
   variante: familia_tipo-p2-max-v4
   grilla_m: 0.6
@@ -356,41 +345,136 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 3.6, null]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
   medido: {muros_pct: 11.3, circulacion_pct: 20.2, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 6.48, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 54.5, negativas_adyacentes: 0, construida_exceso_pct: 2.0, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 1.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 59.9, apoyo_carga_pct: 72.4, arriostramiento_max_m: 3.6}
+- id: familia_tipo-p2-max-v6-d1
+  variante: familia_tipo-p2-max-v6
+  grilla_m: 0.6
+  evaluacion: {puntaje: 59.5, compacidad: 0.677}
+  pisos:
+    1:
+      huella_m: [1.52, 6.1, 12.0, 18.6]
+      recintos:
+      - {id: entrada_1, tipo: entrada, rect_m: [1.52, 6.1, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
+      - {id: sala_1, tipo: sala, rect_m: [6.32, 19.9, 7.2, 3.6], area_m2: 25.92, area_objetivo_m2: 26.0}
+      - {id: cocina_comedor_1, tipo: cocina_comedor, rect_m: [6.32, 12.7, 7.2, 4.8], area_m2: 34.56, area_objetivo_m2: 35.0}
+      - id: lavanderia_mudroom_1
+        tipo: lavanderia_mudroom
+        rect_m: [7.52, 17.5, 4.8, 2.4]
+        area_m2: 11.52
+        area_objetivo_m2: 12.0
+        anexos:
+        - {rect_m: [6.32, 17.5, 1.2, 2.4], area_m2: 2.88, uso: guardado}
+      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [12.32, 17.5, 1.2, 2.4], area_m2: 2.88, area_objetivo_m2: 2.5}
+      - {id: escalera_1_p1, tipo: escalera, rect_m: [1.52, 7.9, 2.4, 3.6], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: medio_bano_1, tipo: medio_bano, rect_m: [1.52, 11.5, 2.4, 1.2], area_m2: 2.88, area_objetivo_m2: 3.0}
+      - {id: garaje_1, tipo: garaje, rect_m: [6.32, 6.1, 7.2, 6.6], area_m2: 47.52, area_objetivo_m2: 48.0}
+      - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [1.52, 12.7, 3.6, 7.2], area_m2: 25.92, area_objetivo_m2: 26.0}
+      - {id: despensa_1, tipo: despensa, rect_m: [9.92, 23.5, 3.6, 1.2], area_m2: 4.32, area_objetivo_m2: 4.0}
+      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [3.92, 11.5, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
+      circulacion: {id: circulacion_p1, area_m2: 30.96, rects_m: [[5.12, 6.1, 1.2, 18.6], [6.32, 23.5, 3.6, 1.2], [3.92, 7.9, 1.2, 3.6]]}
+      sobrante: {area_m2: 0.0, rects_m: []}
+      vacios_m:
+      - [1.52, 19.9, 3.6, 4.8]
+    2:
+      huella_m: [1.52, 6.1, 10.8, 10.8]
+      recintos:
+      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [6.32, 7.3, 6.0, 3.6], area_m2: 21.6, area_objetivo_m2: 22.0}
+      - {id: bano_principal_1, tipo: bano_principal, rect_m: [6.32, 10.9, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 11.0}
+      - {id: dorm_1, tipo: dorm, rect_m: [1.52, 11.5, 3.6, 3.6], area_m2: 12.96, area_objetivo_m2: 14.0}
+      - {id: dorm_2, tipo: dorm, rect_m: [7.52, 13.9, 4.8, 3.0], area_m2: 14.4, area_objetivo_m2: 14.0}
+      - {id: bano_1, tipo: bano, rect_m: [1.52, 15.1, 3.6, 1.8], area_m2: 6.48, area_objetivo_m2: 6.0}
+      - {id: escalera_1_p2, tipo: escalera, rect_m: [1.52, 7.9, 2.4, 3.6], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: vestier_1, tipo: vestier, rect_m: [9.92, 10.9, 2.4, 3.0], area_m2: 7.2, area_objetivo_m2: 7.0}
+      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [11.12, 6.1, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.2}
+      circulacion: {id: circulacion_p2, area_m2: 33.12, rects_m: [[5.12, 6.1, 1.2, 10.8], [1.52, 6.1, 3.6, 1.8], [3.92, 7.9, 1.2, 3.6], [6.32, 6.1, 4.8, 1.2], [6.32, 13.9, 1.2, 3.0]]}
+      sobrante: {area_m2: 0.0, rects_m: []}
+  adyacencias:
+  - [entrada_1, escalera_1_p1, 2.4, puerta]
+  - [entrada_1, circulacion_p1, 3.0, puerta]
+  - [sala_1, lavanderia_mudroom_1, 4.8, null]
+  - [sala_1, cuarto_maquinas_1, 1.2, null]
+  - [sala_1, despensa_1, 3.6, null]
+  - [sala_1, circulacion_p1, 7.2, puerta]
+  - [cocina_comedor_1, lavanderia_mudroom_1, 4.8, vano]
+  - [cocina_comedor_1, cuarto_maquinas_1, 1.2, null]
+  - [cocina_comedor_1, garaje_1, 7.2, null]
+  - [cocina_comedor_1, circulacion_p1, 4.8, puerta]
+  - [lavanderia_mudroom_1, cuarto_maquinas_1, 2.4, puerta]
+  - [escalera_1_p1, medio_bano_1, 2.4, null]
+  - [escalera_1_p1, circulacion_p1, 3.6, null]
+  - [medio_bano_1, sala_familiar_1, 2.4, puerta]
+  - [medio_bano_1, closet_abrigos_1, 1.2, null]
+  - [garaje_1, circulacion_p1, 6.6, puerta]
+  - [sala_familiar_1, closet_abrigos_1, 1.2, null]
+  - [sala_familiar_1, circulacion_p1, 7.2, puerta]
+  - [despensa_1, circulacion_p1, 1.2, puerta]
+  - [closet_abrigos_1, circulacion_p1, 2.4, puerta]
+  - [dorm_principal_1, bano_principal_1, 3.6, null]
+  - [dorm_principal_1, vestier_1, 2.4, vano]
+  - [dorm_principal_1, closet_blancos_1, 1.2, null]
+  - [dorm_principal_1, circulacion_p2, 8.4, puerta]
+  - [bano_principal_1, dorm_2, 2.4, null]
+  - [bano_principal_1, vestier_1, 3.0, puerta]
+  - [bano_principal_1, circulacion_p2, 4.2, null]
+  - [dorm_1, bano_1, 3.6, puerta]
+  - [dorm_1, escalera_1_p2, 2.4, null]
+  - [dorm_1, circulacion_p2, 4.8, puerta]
+  - [dorm_2, vestier_1, 2.4, null]
+  - [dorm_2, circulacion_p2, 3.0, puerta]
+  - [bano_1, circulacion_p2, 1.8, puerta]
+  - [escalera_1_p2, circulacion_p2, 2.4, puerta]
+  - [escalera_1_p2, circulacion_p2, 3.6, null]
+  - [closet_blancos_1, circulacion_p2, 1.2, puerta]
+  medido: {muros_pct: 11.0, circulacion_pct: 23.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 8.64, circulacion_exceso_m2: 2.16, relaciones_directas_cumplidas_pct: 41.7, negativas_adyacentes: 0, construida_exceso_pct: 6.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0, cruces: 3, cruces_detalle: ['familia:dorm_1: sin camino permitido', 'familia:dorm_2: sin camino permitido', 'familia:dorm_principal_1: sin camino permitido'], puertas_privadas_m: 1.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 46.2, apoyo_carga_pct: 60.2, arriostramiento_max_m: 4.8}
 - id: familia_tipo-p2-opt-v3-d1
   variante: familia_tipo-p2-opt-v3
   grilla_m: 0.6
-  evaluacion: {puntaje: 65.1, compacidad: 0.817}
+  evaluacion: {puntaje: 65.1, compacidad: 0.816}
   pisos:
     1:
       huella_m: [1.52, 6.1, 10.8, 15.0]
       recintos:
-      - {id: entrada_1, tipo: entrada, rect_m: [8.72, 6.1, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
-      - {id: planta_abierta_1, tipo: planta_abierta, rect_m: [1.52, 12.7, 6.0, 7.2], area_m2: 43.2, area_objetivo_m2: 43.0}
-      - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, rect_m: [8.72, 17.5, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 8.5}
-      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [11.12, 19.9, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.5}
-      - {id: escalera_1_p1, tipo: escalera, rect_m: [8.72, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
-      - {id: medio_bano_1, tipo: medio_bano, rect_m: [11.12, 6.1, 1.2, 1.8], area_m2: 2.16, area_objetivo_m2: 2.2}
-      - {id: garaje_1, tipo: garaje, rect_m: [1.52, 6.1, 6.0, 6.6], area_m2: 39.6, area_objetivo_m2: 40.0}
-      - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [8.72, 11.5, 3.6, 6.0], area_m2: 21.6, area_objetivo_m2: 21.0}
-      - {id: despensa_1, tipo: despensa, rect_m: [1.52, 19.9, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.5}
-      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [11.72, 10.3, 0.6, 1.2], area_m2: 0.72, area_objetivo_m2: 0.9}
-      circulacion: {id: circulacion_p1, area_m2: 29.52, rects_m: [[7.52, 6.1, 1.2, 15.0], [3.32, 19.9, 4.2, 1.2], [8.72, 10.3, 3.0, 1.2], [8.72, 19.9, 2.4, 1.2]]}
+      - {id: entrada_1, tipo: entrada, rect_m: [2.72, 6.1, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
+      - {id: planta_abierta_1, tipo: planta_abierta, rect_m: [6.32, 12.7, 6.0, 7.2], area_m2: 43.2, area_objetivo_m2: 43.0}
+      - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, rect_m: [1.52, 17.5, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 8.5}
+      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [1.52, 19.9, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.5}
+      - {id: escalera_1_p1, tipo: escalera, rect_m: [1.52, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: medio_bano_1, tipo: medio_bano, rect_m: [1.52, 6.1, 1.2, 1.8], area_m2: 2.16, area_objetivo_m2: 2.2}
+      - {id: garaje_1, tipo: garaje, rect_m: [6.32, 6.1, 6.0, 6.6], area_m2: 39.6, area_objetivo_m2: 40.0}
+      - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [1.52, 11.5, 3.6, 6.0], area_m2: 21.6, area_objetivo_m2: 21.0}
+      - {id: despensa_1, tipo: despensa, rect_m: [10.52, 19.9, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.5}
+      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [1.52, 10.3, 0.6, 1.2], area_m2: 0.72, area_objetivo_m2: 0.9}
+      circulacion: {id: circulacion_p1, area_m2: 29.52, rects_m: [[5.12, 6.1, 1.2, 15.0], [2.12, 10.3, 3.0, 1.2], [2.72, 19.9, 2.4, 1.2], [6.32, 19.9, 4.2, 1.2]]}
       sobrante: {area_m2: 0.0, rects_m: []}
     2:
-      huella_m: [3.92, 6.1, 8.4, 12.6]
+      huella_m: [1.52, 6.1, 9.6, 12.6]
       recintos:
-      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [8.72, 10.3, 3.6, 4.8], area_m2: 17.28, area_objetivo_m2: 18.0}
-      - {id: bano_vestier_1, tipo: bano_vestier, rect_m: [8.72, 15.1, 3.6, 3.6], area_m2: 12.96, area_objetivo_m2: 13.0}
-      - {id: dorm_1, tipo: dorm, rect_m: [3.92, 6.1, 3.6, 3.6], area_m2: 12.96, area_objetivo_m2: 12.0}
-      - {id: dorm_2, tipo: dorm, rect_m: [3.92, 9.7, 3.6, 3.6], area_m2: 12.96, area_objetivo_m2: 12.0}
-      - {id: bano_1, tipo: bano, rect_m: [3.92, 13.3, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.5}
-      - {id: escalera_1_p2, tipo: escalera, rect_m: [8.72, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
-      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [11.72, 6.1, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.9}
-      circulacion: {id: circulacion_p2, area_m2: 19.8, rects_m: [[7.52, 6.1, 1.2, 10.2], [8.72, 6.1, 3.0, 1.8], [6.32, 13.3, 1.2, 1.8]]}
+      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [1.52, 10.3, 3.6, 4.8], area_m2: 17.28, area_objetivo_m2: 18.0}
+      - {id: bano_vestier_1, tipo: bano_vestier, rect_m: [1.52, 15.1, 3.6, 3.6], area_m2: 12.96, area_objetivo_m2: 13.0}
+      - id: dorm_1
+        tipo: dorm
+        rect_m: [7.52, 8.5, 3.6, 3.6]
+        area_m2: 12.96
+        area_objetivo_m2: 12.0
+        anexos:
+        - {rect_m: [6.32, 8.5, 1.2, 3.6], area_m2: 4.32, uso: guardado}
+      - id: dorm_2
+        tipo: dorm
+        rect_m: [7.52, 13.9, 3.6, 3.6]
+        area_m2: 12.96
+        area_objetivo_m2: 12.0
+        anexos:
+        - {rect_m: [6.32, 17.5, 4.8, 1.2], area_m2: 5.76, uso: guardado}
+      - id: bano_1
+        tipo: bano
+        rect_m: [8.72, 12.1, 2.4, 1.8]
+        area_m2: 4.32
+        area_objetivo_m2: 4.5
+        anexos:
+        - {rect_m: [6.32, 12.1, 2.4, 1.8], area_m2: 4.32, uso: guardado}
+      - {id: escalera_1_p2, tipo: escalera, rect_m: [1.52, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [10.52, 6.1, 0.6, 2.4], area_m2: 1.44, area_objetivo_m2: 0.9}
+      circulacion: {id: circulacion_p2, area_m2: 36.0, rects_m: [[5.12, 6.1, 1.2, 12.6], [1.52, 6.1, 3.6, 1.8], [6.32, 6.1, 4.2, 2.4], [6.32, 13.9, 1.2, 3.6]]}
       sobrante: {area_m2: 0.0, rects_m: []}
-      vacios_m:
-      - [3.92, 15.1, 3.6, 3.6]
-      - [7.52, 16.3, 1.2, 2.4]
   adyacencias:
   - [entrada_1, escalera_1_p1, 2.4, null]
   - [entrada_1, medio_bano_1, 1.8, puerta]
@@ -414,34 +498,27 @@ plantas:
   - [dorm_principal_1, bano_vestier_1, 3.6, vano]
   - [dorm_principal_1, escalera_1_p2, 3.6, null]
   - [dorm_principal_1, circulacion_p2, 4.8, puerta]
-  - [bano_vestier_1, circulacion_p2, 1.2, null]
-  - [dorm_1, dorm_2, 3.6, null]
-  - [dorm_1, circulacion_p2, 3.6, puerta]
+  - [bano_vestier_1, circulacion_p2, 3.6, null]
+  - [dorm_1, bano_1, 2.4, puerta]
+  - [dorm_1, closet_blancos_1, 0.6, null]
+  - [dorm_1, circulacion_p2, 3.0, puerta]
   - [dorm_2, bano_1, 2.4, puerta]
-  - [dorm_2, circulacion_p2, 4.8, puerta]
-  - [bano_1, circulacion_p2, 1.8, puerta]
-  - [escalera_1_p2, closet_blancos_1, 0.6, null]
+  - [dorm_2, circulacion_p2, 3.6, puerta]
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
-  - [escalera_1_p2, circulacion_p2, 3.0, null]
-  - [closet_blancos_1, circulacion_p2, 1.8, puerta]
-  medido: {muros_pct: 12.1, circulacion_pct: 23.2, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 7.92, circulacion_exceso_m2: 1.8, relaciones_directas_cumplidas_pct: 40.0, negativas_adyacentes: 0, construida_exceso_pct: 7.2, fachadas_cumplidas_pct: 75.0, apilados_pct: 100.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 5.4, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 58.3, apoyo_carga_pct: 65.7, arriostramiento_max_m: 4.8}
+  - [escalera_1_p2, circulacion_p2, 3.6, null]
+  - [closet_blancos_1, circulacion_p2, 2.4, puerta]
+  medido: {muros_pct: 10.9, circulacion_pct: 26.9, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 14.4, circulacion_exceso_m2: 5.04, relaciones_directas_cumplidas_pct: 50.0, negativas_adyacentes: 0, construida_exceso_pct: 20.4, fachadas_cumplidas_pct: 75.0, apilados_pct: 100.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: null, bano_compartido_sin_circulacion: true, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 48.4, apoyo_carga_pct: 58.7, arriostramiento_max_m: 4.8}
 - id: familia_tipo-p2-opt-v4-d1
   variante: familia_tipo-p2-opt-v4
   grilla_m: 0.6
-  evaluacion: {puntaje: 70.1, compacidad: 0.798}
+  evaluacion: {puntaje: 69.2, compacidad: 0.798}
   pisos:
     1:
       huella_m: [1.52, 6.1, 12.0, 13.8]
       recintos:
       - {id: entrada_1, tipo: entrada, rect_m: [10.52, 6.1, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
-      - {id: estudio_1, tipo: estudio, rect_m: [9.92, 16.9, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 11.0}
-      - id: cocina_comedor_1
-        tipo: cocina_comedor
-        rect_m: [8.72, 10.3, 4.8, 5.4]
-        area_m2: 25.92
-        area_objetivo_m2: 27.0
-        anexos:
-        - {rect_m: [8.72, 15.7, 3.0, 1.2], area_m2: 3.6, uso: guardado}
+      - {id: estudio_1, tipo: estudio, rect_m: [9.92, 10.3, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 11.0}
+      - {id: cocina_comedor_1, tipo: cocina_comedor, rect_m: [8.72, 13.3, 4.8, 5.4], area_m2: 25.92, area_objetivo_m2: 27.0}
       - {id: lavanderia_1, tipo: lavanderia, rect_m: [1.52, 16.9, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.5}
       - {id: mudroom_1, tipo: mudroom, rect_m: [5.12, 16.9, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
       - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [1.52, 18.7, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.5}
@@ -449,9 +526,9 @@ plantas:
       - {id: medio_bano_1, tipo: medio_bano, rect_m: [3.92, 16.9, 1.2, 1.8], area_m2: 2.16, area_objetivo_m2: 2.2}
       - {id: garaje_1, tipo: garaje, rect_m: [1.52, 6.1, 6.0, 6.6], area_m2: 39.6, area_objetivo_m2: 40.0}
       - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [1.52, 12.7, 6.0, 4.2], area_m2: 25.2, area_objetivo_m2: 26.0}
-      - {id: despensa_1, tipo: despensa, rect_m: [11.72, 15.7, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.5}
+      - {id: despensa_1, tipo: despensa, rect_m: [11.72, 18.7, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.5}
       - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [12.92, 6.1, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.9}
-      circulacion: {id: circulacion_p1, area_m2: 32.04, rects_m: [[7.52, 6.1, 1.2, 13.8], [2.72, 18.7, 4.8, 1.2], [8.72, 6.1, 1.8, 1.8], [8.72, 7.9, 1.2, 2.4], [8.72, 16.9, 1.2, 3.0]]}
+      circulacion: {id: circulacion_p1, area_m2: 35.64, rects_m: [[7.52, 6.1, 1.2, 13.8], [2.72, 18.7, 4.8, 1.2], [8.72, 6.1, 1.8, 1.8], [8.72, 7.9, 1.2, 2.4], [8.72, 10.3, 1.2, 3.0], [8.72, 18.7, 3.0, 1.2]]}
       sobrante: {area_m2: 0.0, rects_m: []}
     2:
       huella_m: [1.52, 6.1, 12.0, 11.4]
@@ -466,18 +543,18 @@ plantas:
         - {rect_m: [8.72, 13.9, 1.2, 3.6], area_m2: 4.32, uso: guardado}
       - id: dorm_1
         tipo: dorm
-        rect_m: [1.52, 6.1, 4.2, 3.0]
-        area_m2: 12.6
-        area_objetivo_m2: 12.0
-        anexos:
-        - {rect_m: [5.72, 6.1, 1.8, 3.0], area_m2: 5.4, uso: guardado}
-      - id: dorm_2
-        tipo: dorm
         rect_m: [1.52, 10.9, 4.2, 3.0]
         area_m2: 12.6
         area_objetivo_m2: 12.0
         anexos:
         - {rect_m: [5.72, 10.9, 1.8, 3.0], area_m2: 5.4, uso: guardado}
+      - id: dorm_2
+        tipo: dorm
+        rect_m: [1.52, 6.1, 4.2, 3.0]
+        area_m2: 12.6
+        area_objetivo_m2: 12.0
+        anexos:
+        - {rect_m: [5.72, 6.1, 1.8, 3.0], area_m2: 5.4, uso: guardado}
       - {id: bano_1, tipo: bano, rect_m: [1.52, 9.1, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.5}
       - {id: escalera_1_p2, tipo: escalera, rect_m: [9.92, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
       - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [12.92, 6.1, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.9}
@@ -490,11 +567,11 @@ plantas:
   - [entrada_1, escalera_1_p1, 2.4, null]
   - [entrada_1, closet_abrigos_1, 1.8, puerta]
   - [entrada_1, circulacion_p1, 1.8, puerta]
-  - [estudio_1, despensa_1, 1.8, null]
+  - [estudio_1, cocina_comedor_1, 3.6, null]
+  - [estudio_1, escalera_1_p1, 3.6, null]
   - [estudio_1, circulacion_p1, 3.0, puerta]
-  - [cocina_comedor_1, escalera_1_p1, 3.6, null]
   - [cocina_comedor_1, despensa_1, 1.8, puerta]
-  - [cocina_comedor_1, circulacion_p1, 6.6, puerta]
+  - [cocina_comedor_1, circulacion_p1, 9.6, puerta]
   - [lavanderia_1, cuarto_maquinas_1, 1.2, null]
   - [lavanderia_1, medio_bano_1, 1.8, null]
   - [lavanderia_1, sala_familiar_1, 2.4, null]
@@ -511,6 +588,7 @@ plantas:
   - [garaje_1, sala_familiar_1, 6.0, null]
   - [garaje_1, circulacion_p1, 6.6, puerta]
   - [sala_familiar_1, circulacion_p1, 4.2, puerta]
+  - [despensa_1, circulacion_p1, 1.2, puerta]
   - [dorm_principal_1, bano_vestier_1, 3.6, vano]
   - [dorm_principal_1, escalera_1_p2, 3.6, null]
   - [dorm_principal_1, circulacion_p2, 4.8, puerta]
@@ -523,68 +601,56 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.0, null]
   - [closet_blancos_1, circulacion_p2, 1.8, puerta]
-  medido: {muros_pct: 11.0, circulacion_pct: 25.1, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 5.76, relaciones_directas_cumplidas_pct: 60.0, negativas_adyacentes: 0, construida_exceso_pct: 18.3, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 0.6, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 64.9, apoyo_carga_pct: 79.0, arriostramiento_max_m: 3.6}
+  medido: {muros_pct: 11.3, circulacion_pct: 26.6, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 3.6, circulacion_exceso_m2: 5.76, relaciones_directas_cumplidas_pct: 60.0, negativas_adyacentes: 0, construida_exceso_pct: 18.3, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 0.6, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 60.8, apoyo_carga_pct: 75.0, arriostramiento_max_m: 3.6}
 - id: familia_tipo-p2-opt-v5-d1
   variante: familia_tipo-p2-opt-v5
   grilla_m: 0.6
-  evaluacion: {puntaje: 70.1, compacidad: 0.819}
+  evaluacion: {puntaje: 62.5, compacidad: 0.819}
   pisos:
     1:
       huella_m: [1.52, 6.1, 12.0, 14.4]
       recintos:
-      - {id: entrada_1, tipo: entrada, rect_m: [10.52, 6.1, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
-      - {id: sala_1, tipo: sala, rect_m: [8.72, 10.3, 4.8, 3.6], area_m2: 17.28, area_objetivo_m2: 18.0}
-      - {id: cocina_comedor_1, tipo: cocina_comedor, rect_m: [8.72, 13.9, 4.8, 5.4], area_m2: 25.92, area_objetivo_m2: 25.0}
-      - {id: mudroom_1, tipo: mudroom, rect_m: [1.52, 12.7, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
-      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [1.52, 14.5, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.5}
-      - {id: escalera_1_p1, tipo: escalera, rect_m: [9.92, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
-      - {id: medio_bano_1, tipo: medio_bano, rect_m: [1.52, 19.3, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.2}
-      - {id: garaje_1, tipo: garaje, rect_m: [1.52, 6.1, 6.0, 6.6], area_m2: 39.6, area_objetivo_m2: 40.0}
+      - {id: entrada_1, tipo: entrada, rect_m: [2.12, 6.1, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
+      - {id: sala_1, tipo: sala, rect_m: [1.52, 10.3, 4.8, 3.6], area_m2: 17.28, area_objetivo_m2: 18.0}
+      - {id: cocina_comedor_1, tipo: cocina_comedor, rect_m: [1.52, 13.9, 4.8, 5.4], area_m2: 25.92, area_objetivo_m2: 25.0}
+      - {id: mudroom_1, tipo: mudroom, rect_m: [11.12, 12.7, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
+      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [12.32, 14.5, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.5}
+      - {id: escalera_1_p1, tipo: escalera, rect_m: [1.52, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: medio_bano_1, tipo: medio_bano, rect_m: [11.72, 19.3, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.2}
+      - {id: garaje_1, tipo: garaje, rect_m: [7.52, 6.1, 6.0, 6.6], area_m2: 39.6, area_objetivo_m2: 40.0}
       - id: sala_familiar_1
         tipo: sala_familiar
-        rect_m: [1.52, 15.7, 6.0, 3.6]
+        rect_m: [7.52, 15.7, 6.0, 3.6]
         area_m2: 21.6
         area_objetivo_m2: 21.0
         anexos:
-        - {rect_m: [2.72, 14.5, 4.8, 1.2], area_m2: 5.76, uso: guardado}
-      - {id: despensa_1, tipo: despensa, rect_m: [11.72, 19.3, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.5}
-      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [12.92, 6.1, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.9}
-      circulacion: {id: circulacion_p1, area_m2: 38.52, rects_m: [[7.52, 6.1, 1.2, 14.4], [3.92, 12.7, 3.6, 1.8], [3.32, 19.3, 4.2, 1.2], [8.72, 6.1, 1.8, 1.8], [8.72, 7.9, 1.2, 2.4], [8.72, 19.3, 3.0, 1.2]]}
+        - {rect_m: [7.52, 14.5, 4.8, 1.2], area_m2: 5.76, uso: guardado}
+      - {id: despensa_1, tipo: despensa, rect_m: [1.52, 19.3, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 2.5}
+      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [1.52, 6.1, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.9}
+      circulacion: {id: circulacion_p1, area_m2: 38.52, rects_m: [[6.32, 6.1, 1.2, 14.4], [4.52, 6.1, 1.8, 1.8], [5.12, 7.9, 1.2, 2.4], [3.32, 19.3, 3.0, 1.2], [7.52, 12.7, 3.6, 1.8], [7.52, 19.3, 4.2, 1.2]]}
       sobrante: {area_m2: 0.0, rects_m: []}
     2:
-      huella_m: [2.72, 6.1, 10.8, 13.2]
+      huella_m: [1.52, 6.1, 10.8, 11.4]
       recintos:
-      - {id: lavanderia_1, tipo: lavanderia, rect_m: [2.72, 6.1, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.5}
-      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [2.72, 7.9, 4.8, 3.6], area_m2: 17.28, area_objetivo_m2: 18.0}
+      - {id: lavanderia_1, tipo: lavanderia, rect_m: [1.52, 6.1, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.5}
+      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [1.52, 10.3, 4.8, 3.6], area_m2: 17.28, area_objetivo_m2: 18.0}
       - id: bano_vestier_1
         tipo: bano_vestier
-        rect_m: [2.72, 11.5, 3.6, 3.6]
+        rect_m: [1.52, 13.9, 3.6, 3.6]
         area_m2: 12.96
         area_objetivo_m2: 13.0
         anexos:
-        - {rect_m: [6.32, 11.5, 1.2, 3.6], area_m2: 4.32, uso: guardado}
-      - id: dorm_1
-        tipo: dorm
-        rect_m: [9.92, 10.3, 3.6, 3.6]
-        area_m2: 12.96
-        area_objetivo_m2: 12.0
-        anexos:
-        - {rect_m: [8.72, 10.3, 1.2, 3.6], area_m2: 4.32, uso: guardado}
-      - id: dorm_2
-        tipo: dorm
-        rect_m: [9.92, 15.7, 3.6, 3.6]
-        area_m2: 12.96
-        area_objetivo_m2: 12.0
-        anexos:
-        - {rect_m: [8.72, 15.7, 1.2, 3.6], area_m2: 4.32, uso: guardado}
-      - {id: bano_1, tipo: bano, rect_m: [11.12, 13.9, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.5}
-      - {id: escalera_1_p2, tipo: escalera, rect_m: [9.92, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
-      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [12.92, 6.1, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.9}
-      circulacion: {id: circulacion_p2, area_m2: 32.04, rects_m: [[7.52, 6.1, 1.2, 10.8], [8.72, 6.1, 4.2, 1.8], [8.72, 7.9, 1.2, 2.4], [8.72, 13.9, 2.4, 1.8], [5.12, 6.1, 2.4, 1.8]]}
+        - {rect_m: [5.12, 13.9, 1.2, 3.6], area_m2: 4.32, uso: guardado}
+      - {id: dorm_1, tipo: dorm, rect_m: [8.72, 9.7, 3.6, 3.6], area_m2: 12.96, area_objetivo_m2: 12.0}
+      - {id: dorm_2, tipo: dorm, rect_m: [8.72, 6.1, 3.6, 3.6], area_m2: 12.96, area_objetivo_m2: 12.0}
+      - {id: bano_1, tipo: bano, rect_m: [9.32, 13.3, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.5}
+      - {id: escalera_1_p2, tipo: escalera, rect_m: [1.52, 7.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 5.5}
+      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [11.72, 13.3, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.9}
+      circulacion: {id: circulacion_p2, area_m2: 29.88, rects_m: [[6.32, 6.1, 1.2, 9.0], [3.92, 6.1, 2.4, 1.8], [5.12, 7.9, 1.2, 2.4], [7.52, 6.1, 1.2, 3.6], [7.52, 9.7, 1.2, 3.6], [7.52, 13.3, 1.8, 1.8]]}
       sobrante: {area_m2: 0.0, rects_m: []}
       vacios_m:
-      - [2.72, 15.1, 4.8, 4.2]
-      - [7.52, 16.9, 1.2, 2.4]
+      - [7.52, 15.1, 4.8, 2.4]
+      - [6.32, 15.1, 1.2, 2.4]
   adyacencias:
   - [entrada_1, escalera_1_p1, 2.4, null]
   - [entrada_1, closet_abrigos_1, 1.8, puerta]
@@ -606,21 +672,21 @@ plantas:
   - [garaje_1, circulacion_p1, 10.2, puerta]
   - [sala_familiar_1, circulacion_p1, 7.8, puerta]
   - [despensa_1, circulacion_p1, 1.2, puerta]
-  - [lavanderia_1, dorm_principal_1, 2.4, null]
+  - [lavanderia_1, escalera_1_p2, 2.4, null]
   - [lavanderia_1, circulacion_p2, 1.8, puerta]
   - [dorm_principal_1, bano_vestier_1, 3.6, vano]
-  - [dorm_principal_1, circulacion_p2, 6.0, puerta]
+  - [dorm_principal_1, escalera_1_p2, 3.6, null]
+  - [dorm_principal_1, circulacion_p2, 4.8, puerta]
+  - [dorm_1, dorm_2, 3.6, null]
   - [dorm_1, bano_1, 2.4, puerta]
-  - [dorm_1, escalera_1_p2, 3.6, null]
-  - [dorm_1, circulacion_p2, 1.2, puerta]
-  - [dorm_2, bano_1, 2.4, puerta]
-  - [dorm_2, circulacion_p2, 1.2, puerta]
+  - [dorm_1, closet_blancos_1, 0.6, null]
+  - [dorm_1, circulacion_p2, 4.2, puerta]
+  - [dorm_2, circulacion_p2, 3.6, puerta]
+  - [bano_1, closet_blancos_1, 1.8, puerta]
   - [bano_1, circulacion_p2, 1.8, puerta]
-  - [escalera_1_p2, closet_blancos_1, 0.6, null]
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
-  - [escalera_1_p2, circulacion_p2, 3.0, null]
-  - [closet_blancos_1, circulacion_p2, 1.8, puerta]
-  medido: {muros_pct: 10.6, circulacion_pct: 27.9, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 8.64, circulacion_exceso_m2: 8.64, relaciones_directas_cumplidas_pct: 72.7, negativas_adyacentes: 0, construida_exceso_pct: 24.4, fachadas_cumplidas_pct: 50.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 0.6, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 59.1, apoyo_carga_pct: 74.0, arriostramiento_max_m: 3.6}
+  - [escalera_1_p2, circulacion_p2, 1.2, null]
+  medido: {muros_pct: 10.9, circulacion_pct: 28.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 8.64, circulacion_exceso_m2: 5.76, relaciones_directas_cumplidas_pct: 63.6, negativas_adyacentes: 0, construida_exceso_pct: 19.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 4.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 48.2, apoyo_carga_pct: 55.1, arriostramiento_max_m: 3.6}
 - id: familia_tipo-p2-opt-v6-d1
   variante: familia_tipo-p2-opt-v6
   grilla_m: 0.6
@@ -777,56 +843,126 @@ plantas:
 - id: familia_tipo-p1-min-v3-d1
   variante: familia_tipo-p1-min-v3
   grilla_m: 0.6
-  evaluacion: {puntaje: 64.8, compacidad: 0.88}
+  evaluacion: {puntaje: 64.9, compacidad: 0.838}
   pisos:
     1:
-      huella_m: [1.52, 6.1, 10.8, 16.2]
+      huella_m: [1.52, 6.1, 10.8, 16.8]
       recintos:
-      - {id: entrada_1, tipo: entrada, rect_m: [9.92, 6.1, 1.8, 1.8], area_m2: 3.24, area_objetivo_m2: 2.5}
-      - {id: cocina_comedor_1, tipo: cocina_comedor, rect_m: [1.52, 15.7, 4.2, 4.2], area_m2: 17.64, area_objetivo_m2: 19.0}
-      - {id: lavanderia_mudroom_1, tipo: lavanderia_mudroom, rect_m: [5.72, 16.9, 1.8, 3.0], area_m2: 5.4, area_objetivo_m2: 5.5}
-      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [1.52, 19.9, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.0}
-      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [8.72, 15.7, 3.6, 4.2], area_m2: 15.12, area_objetivo_m2: 14.0}
-      - {id: bano_vestier_1, tipo: bano_vestier, rect_m: [8.72, 19.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 9.0}
-      - {id: dorm_1, tipo: dorm, rect_m: [8.72, 10.9, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 10.0}
-      - {id: dorm_2, tipo: dorm, rect_m: [8.72, 7.9, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 10.0}
-      - {id: bano_1, tipo: bano, rect_m: [9.92, 13.9, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
-      - {id: garaje_1, tipo: garaje, rect_m: [1.52, 6.1, 6.0, 6.0], area_m2: 36.0, area_objetivo_m2: 36.0}
-      - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [1.52, 12.1, 4.2, 3.6], area_m2: 15.12, area_objetivo_m2: 16.0}
-      - {id: despensa_1, tipo: despensa, rect_m: [5.72, 15.7, 1.8, 1.2], area_m2: 2.16, area_objetivo_m2: 1.5}
-      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [11.72, 6.1, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.6}
-      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [1.52, 21.1, 0.6, 1.2], area_m2: 0.72, area_objetivo_m2: 0.6}
-      circulacion: {id: circulacion_p1, area_m2: 42.48, rects_m: [[7.52, 6.1, 1.2, 16.2], [5.72, 12.1, 1.8, 3.6], [2.72, 19.9, 4.8, 1.2], [2.12, 21.1, 5.4, 1.2], [8.72, 6.1, 1.2, 1.8], [8.72, 13.9, 1.2, 1.8]]}
+      - {id: entrada_1, tipo: entrada, rect_m: [2.12, 6.1, 1.8, 1.8], area_m2: 3.24, area_objetivo_m2: 2.5}
+      - {id: cocina_comedor_1, tipo: cocina_comedor, rect_m: [1.52, 19.3, 5.4, 3.6], area_m2: 19.44, area_objetivo_m2: 19.0}
+      - id: lavanderia_mudroom_1
+        tipo: lavanderia_mudroom
+        rect_m: [9.32, 12.1, 3.0, 1.8]
+        area_m2: 5.4
+        area_objetivo_m2: 5.5
+        anexos:
+        - {rect_m: [6.32, 13.9, 4.8, 1.2], area_m2: 5.76, uso: guardado}
+      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [11.12, 13.9, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.0}
+      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [1.52, 12.7, 3.6, 4.2], area_m2: 15.12, area_objetivo_m2: 14.0}
+      - {id: bano_vestier_1, tipo: bano_vestier, rect_m: [1.52, 16.9, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 9.0}
+      - {id: dorm_1, tipo: dorm, rect_m: [8.72, 16.3, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 10.0}
+      - {id: dorm_2, tipo: dorm, rect_m: [1.52, 7.9, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 10.0}
+      - {id: bano_1, tipo: bano, rect_m: [1.52, 10.9, 2.4, 1.8], area_m2: 4.32, area_objetivo_m2: 4.0}
+      - {id: garaje_1, tipo: garaje, rect_m: [6.32, 6.1, 6.0, 6.0], area_m2: 36.0, area_objetivo_m2: 36.0}
+      - {id: sala_familiar_1, tipo: sala_familiar, rect_m: [8.12, 19.3, 4.2, 3.6], area_m2: 15.12, area_objetivo_m2: 16.0}
+      - {id: despensa_1, tipo: despensa, rect_m: [6.92, 21.7, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.5}
+      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [1.52, 6.1, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.6}
+      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [11.72, 15.1, 0.6, 1.2], area_m2: 0.72, area_objetivo_m2: 0.6}
+      circulacion: {id: circulacion_p1, area_m2: 42.12, rects_m: [[5.12, 6.1, 1.2, 13.2], [6.32, 12.1, 3.0, 1.8], [6.32, 15.1, 5.4, 1.2], [6.32, 16.3, 2.4, 3.0], [3.92, 6.1, 1.2, 1.8], [3.92, 10.9, 1.2, 1.8], [6.92, 19.3, 1.2, 2.4]]}
       sobrante: {area_m2: 0.0, rects_m: []}
   adyacencias:
   - [entrada_1, dorm_2, 1.8, null]
   - [entrada_1, closet_abrigos_1, 1.8, puerta]
   - [entrada_1, circulacion_p1, 1.8, puerta]
-  - [cocina_comedor_1, lavanderia_mudroom_1, 3.0, vano]
-  - [cocina_comedor_1, cuarto_maquinas_1, 1.2, null]
-  - [cocina_comedor_1, sala_familiar_1, 4.2, abierto]
+  - [cocina_comedor_1, bano_vestier_1, 3.6, null]
   - [cocina_comedor_1, despensa_1, 1.2, puerta]
-  - [cocina_comedor_1, circulacion_p1, 3.0, puerta]
-  - [lavanderia_mudroom_1, despensa_1, 1.8, null]
-  - [lavanderia_mudroom_1, circulacion_p1, 4.8, puerta]
+  - [cocina_comedor_1, circulacion_p1, 4.2, puerta]
+  - [lavanderia_mudroom_1, cuarto_maquinas_1, 1.2, puerta]
+  - [lavanderia_mudroom_1, garaje_1, 3.0, puerta]
+  - [lavanderia_mudroom_1, circulacion_p1, 1.8, puerta]
   - [cuarto_maquinas_1, closet_blancos_1, 0.6, null]
-  - [cuarto_maquinas_1, circulacion_p1, 1.8, puerta]
+  - [cuarto_maquinas_1, circulacion_p1, 0.6, null]
   - [dorm_principal_1, bano_vestier_1, 3.6, vano]
   - [dorm_principal_1, bano_1, 2.4, null]
   - [dorm_principal_1, circulacion_p1, 5.4, puerta]
   - [bano_vestier_1, circulacion_p1, 2.4, null]
-  - [dorm_1, dorm_2, 3.6, null]
-  - [dorm_1, bano_1, 2.4, puerta]
-  - [dorm_1, circulacion_p1, 4.2, puerta]
+  - [dorm_1, sala_familiar_1, 3.6, null]
+  - [dorm_1, closet_blancos_1, 0.6, null]
+  - [dorm_1, circulacion_p1, 6.0, puerta]
+  - [dorm_2, bano_1, 2.4, puerta]
   - [dorm_2, closet_abrigos_1, 0.6, null]
-  - [dorm_2, circulacion_p1, 4.2, puerta]
+  - [dorm_2, circulacion_p1, 5.4, puerta]
   - [bano_1, circulacion_p1, 1.8, puerta]
-  - [garaje_1, sala_familiar_1, 4.2, null]
-  - [garaje_1, circulacion_p1, 7.8, puerta]
-  - [sala_familiar_1, circulacion_p1, 3.6, puerta]
-  - [despensa_1, circulacion_p1, 3.0, puerta]
+  - [garaje_1, circulacion_p1, 9.0, puerta]
+  - [sala_familiar_1, despensa_1, 1.2, null]
+  - [sala_familiar_1, circulacion_p1, 3.0, puerta]
+  - [despensa_1, circulacion_p1, 1.2, puerta]
   - [closet_blancos_1, circulacion_p1, 1.2, puerta]
-  medido: {muros_pct: 11.2, circulacion_pct: 30.6, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 2.16, relaciones_directas_cumplidas_pct: 75.0, negativas_adyacentes: 0, construida_exceso_pct: 16.4, fachadas_cumplidas_pct: 75.0, apilados_pct: null, cruces: 1, cruces_detalle: ['visitas: pasa por la puerta de dorm_2'], puertas_privadas_m: 4.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 3.0}
+  medido: {muros_pct: 10.8, circulacion_pct: 29.0, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 5.4, relaciones_directas_cumplidas_pct: 62.5, negativas_adyacentes: 0, construida_exceso_pct: 20.7, fachadas_cumplidas_pct: 75.0, apilados_pct: null, cruces: 0, cruces_detalle: [], puertas_privadas_m: 8.4, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 3.0}
+- id: familia_tipo-p1-min-v4-d1
+  variante: familia_tipo-p1-min-v4
+  grilla_m: 0.6
+  evaluacion: {puntaje: 64.9, compacidad: 0.894}
+  pisos:
+    1:
+      huella_m: [1.52, 6.1, 10.8, 16.8]
+      recintos:
+      - {id: entrada_1, tipo: entrada, rect_m: [2.12, 6.1, 1.8, 1.8], area_m2: 3.24, area_objetivo_m2: 2.5}
+      - id: great_room_1
+        tipo: great_room
+        rect_m: [6.32, 12.7, 6.0, 6.0]
+        area_m2: 36.0
+        area_objetivo_m2: 35.0
+        anexos:
+        - {rect_m: [6.32, 18.7, 4.8, 1.2], area_m2: 5.76, uso: guardado}
+      - id: lavanderia_mudroom_1
+        tipo: lavanderia_mudroom
+        rect_m: [9.32, 19.9, 3.0, 1.8]
+        area_m2: 5.4
+        area_objetivo_m2: 5.5
+        anexos:
+        - {rect_m: [6.32, 19.9, 3.0, 1.8], area_m2: 5.4, uso: guardado}
+      - {id: cuarto_maquinas_1, tipo: cuarto_maquinas, rect_m: [11.12, 21.7, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.0}
+      - {id: dorm_principal_1, tipo: dorm_principal, rect_m: [1.52, 16.9, 3.6, 3.6], area_m2: 12.96, area_objetivo_m2: 14.0}
+      - {id: bano_vestier_1, tipo: bano_vestier, rect_m: [1.52, 20.5, 3.6, 2.4], area_m2: 8.64, area_objetivo_m2: 9.0}
+      - {id: dorm_1, tipo: dorm, rect_m: [1.52, 9.1, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 10.0}
+      - {id: dorm_2, tipo: dorm, rect_m: [1.52, 13.9, 3.6, 3.0], area_m2: 10.8, area_objetivo_m2: 10.0}
+      - id: bano_1
+        tipo: bano
+        rect_m: [1.52, 12.1, 2.4, 1.8]
+        area_m2: 4.32
+        area_objetivo_m2: 4.0
+        anexos:
+        - {rect_m: [3.92, 12.1, 1.2, 1.8], area_m2: 2.16, uso: guardado}
+      - {id: garaje_1, tipo: garaje, rect_m: [6.32, 6.1, 6.0, 6.6], area_m2: 39.6, area_objetivo_m2: 36.0}
+      - {id: despensa_1, tipo: despensa, rect_m: [11.12, 18.7, 1.2, 1.2], area_m2: 1.44, area_objetivo_m2: 1.5}
+      - {id: closet_abrigos_1, tipo: closet_abrigos, rect_m: [1.52, 6.1, 0.6, 1.8], area_m2: 1.08, area_objetivo_m2: 0.6}
+      - {id: closet_blancos_1, tipo: closet_blancos, rect_m: [1.52, 7.9, 0.6, 1.2], area_m2: 0.72, area_objetivo_m2: 0.6}
+      circulacion: {id: circulacion_p1, area_m2: 31.68, rects_m: [[5.12, 6.1, 1.2, 16.8], [3.92, 6.1, 1.2, 1.8], [2.12, 7.9, 3.0, 1.2], [6.32, 21.7, 4.8, 1.2]]}
+      sobrante: {area_m2: 0.0, rects_m: []}
+  adyacencias:
+  - [entrada_1, closet_abrigos_1, 1.8, puerta]
+  - [entrada_1, circulacion_p1, 3.6, puerta]
+  - [great_room_1, garaje_1, 6.0, null]
+  - [great_room_1, despensa_1, 1.2, puerta]
+  - [great_room_1, circulacion_p1, 6.0, puerta]
+  - [lavanderia_mudroom_1, cuarto_maquinas_1, 1.2, puerta]
+  - [lavanderia_mudroom_1, despensa_1, 1.2, null]
+  - [lavanderia_mudroom_1, circulacion_p1, 1.8, puerta]
+  - [cuarto_maquinas_1, circulacion_p1, 1.2, puerta]
+  - [dorm_principal_1, bano_vestier_1, 3.6, vano]
+  - [dorm_principal_1, dorm_2, 3.6, null]
+  - [dorm_principal_1, circulacion_p1, 3.6, puerta]
+  - [bano_vestier_1, circulacion_p1, 2.4, null]
+  - [dorm_1, bano_1, 2.4, puerta]
+  - [dorm_1, closet_blancos_1, 0.6, null]
+  - [dorm_1, circulacion_p1, 6.0, puerta]
+  - [dorm_2, bano_1, 2.4, puerta]
+  - [dorm_2, circulacion_p1, 3.0, puerta]
+  - [garaje_1, circulacion_p1, 6.6, puerta]
+  - [closet_abrigos_1, closet_blancos_1, 0.6, null]
+  - [closet_blancos_1, circulacion_p1, 1.2, puerta]
+  medido: {muros_pct: 10.1, circulacion_pct: 22.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 2.16, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 71.4, negativas_adyacentes: 0, construida_exceso_pct: 20.7, fachadas_cumplidas_pct: 50.0, apilados_pct: null, cruces: 0, cruces_detalle: [], puertas_privadas_m: null, bano_compartido_sin_circulacion: true, bajo_lado_mobiliario: [dorm_principal_1], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 4.8}
 - id: familia_tipo-p1-min-v5-d1
   variante: familia_tipo-p1-min-v5
   grilla_m: 0.6
@@ -972,25 +1108,21 @@ sin_planta:
   intentos: 300
   fallas: {conexion: 160, reparto: 98, envolvente: 47, fachada: 46, bano: 45, escalera: 32, circulacion: 18, suite: 9}
   mejor_intento: {reglas_duras: 0, reglas_de_forma: 1}
-- variante: familia_tipo-p2-max-v6
-  intentos: 300
-  fallas: {conexion: 158, reparto: 109, suite: 84, circulacion: 72, bano: 58, envolvente: 47, escalera: 37, fachada: 27}
-  mejor_intento: {reglas_duras: 0, reglas_de_forma: 1}
 - variante: familia_tipo-p2-opt-v1
   intentos: 300
-  fallas: {fachada: 202, conexion: 174, suite: 134, construida: 121, reparto: 83, escalera: 49, bano: 48, envolvente: 43, circulacion: 42}
+  fallas: {fachada: 183, conexion: 180, suite: 152, construida: 120, reparto: 80, escalera: 52, circulacion: 46, bano: 41, envolvente: 38}
   mejor_intento: {reglas_duras: 0, reglas_de_forma: 1}
 - variante: familia_tipo-p2-opt-v2
   intentos: 300
-  fallas: {fachada: 228, conexion: 188, suite: 149, construida: 131, bano: 77, reparto: 66, circulacion: 53, escalera: 48, envolvente: 42}
+  fallas: {conexion: 184, fachada: 171, suite: 158, construida: 128, reparto: 66, bano: 60, envolvente: 58, circulacion: 34, escalera: 33}
   mejor_intento: {reglas_duras: 0, reglas_de_forma: 2}
 - variante: familia_tipo-p2-min-v1
   intentos: 300
-  fallas: {construida: 224, fachada: 167, conexion: 123, lado_min: 107, suite: 98, reparto: 74, bano: 28, escalera: 26, circulacion: 24}
+  fallas: {construida: 224, fachada: 165, conexion: 123, lado_min: 107, suite: 98, reparto: 74, bano: 28, escalera: 26, circulacion: 24}
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p2-min-v2
   intentos: 300
-  fallas: {construida: 212, fachada: 134, conexion: 105, reparto: 88, suite: 86, lado_min: 44, circulacion: 40, bano: 35, escalera: 34, envolvente: 2}
+  fallas: {construida: 211, fachada: 133, conexion: 108, reparto: 89, suite: 88, lado_min: 44, escalera: 34, bano: 34, circulacion: 31, envolvente: 2}
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p2-min-v4
   intentos: 300
@@ -998,7 +1130,7 @@ sin_planta:
   mejor_intento: {reglas_duras: 3, reglas_de_forma: 1}
 - variante: familia_tipo-p2-min-v5
   intentos: 300
-  fallas: {construida: 230, reparto: 70, conexion: 64, fachada: 45, escalera: 32, bano: 27, suite: 14, envolvente: 8}
+  fallas: {construida: 230, reparto: 70, conexion: 56, fachada: 45, escalera: 32, bano: 27, suite: 14, envolvente: 8}
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p2-min-v6
   intentos: 300
@@ -1006,11 +1138,11 @@ sin_planta:
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 1}
 - variante: familia_tipo-p1-max-v1
   intentos: 300
-  fallas: {envolvente: 162, reparto: 138, fachada: 64, conexion: 57, bano: 33, suite: 9, circulacion: 6}
+  fallas: {envolvente: 157, reparto: 143, conexion: 51, bano: 32, fachada: 8, circulacion: 6, suite: 5}
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-max-v2
   intentos: 300
-  fallas: {envolvente: 201, circulacion: 112, conexion: 93, reparto: 93, fachada: 63, bano: 48, suite: 38}
+  fallas: {envolvente: 184, circulacion: 112, reparto: 110, conexion: 87, bano: 51, fachada: 36, suite: 24}
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-max-v3
   intentos: 300
@@ -1018,25 +1150,21 @@ sin_planta:
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-max-v4
   intentos: 300
-  fallas: {reparto: 166, envolvente: 134, conexion: 63, bano: 47, suite: 43, fachada: 42, circulacion: 18}
+  fallas: {reparto: 172, envolvente: 128, conexion: 57, bano: 48, suite: 37, fachada: 36, circulacion: 14}
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-max-v5
   intentos: 300
-  fallas: {reparto: 181, envolvente: 119, fachada: 82, conexion: 77, bano: 25, circulacion: 16}
-  mejor_intento: {reglas_duras: 1, reglas_de_forma: 1}
+  fallas: {reparto: 205, envolvente: 95, fachada: 60, conexion: 53, bano: 40, circulacion: 13}
+  mejor_intento: {reglas_duras: 1, reglas_de_forma: 2}
 - variante: familia_tipo-p1-max-v6
   intentos: 300
   fallas: {reparto: 153, envolvente: 147, conexion: 49, fachada: 33, bano: 27, suite: 5}
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-min-v1
   intentos: 300
-  fallas: {construida: 257, fachada: 97, conexion: 68, lado_min: 61, bano: 59, envolvente: 58, suite: 32, reparto: 32, circulacion: 28}
+  fallas: {construida: 254, fachada: 92, conexion: 72, bano: 63, lado_min: 61, envolvente: 59, suite: 33, reparto: 32, circulacion: 28}
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
 - variante: familia_tipo-p1-min-v2
   intentos: 300
-  fallas: {construida: 276, conexion: 192, suite: 167, fachada: 67, bano: 57, envolvente: 44, reparto: 17}
+  fallas: {construida: 279, conexion: 190, suite: 166, fachada: 65, bano: 59, envolvente: 52, reparto: 17}
   mejor_intento: {reglas_duras: 1, reglas_de_forma: 0}
-- variante: familia_tipo-p1-min-v4
-  intentos: 300
-  fallas: {fachada: 282, construida: 175, reparto: 16, bano: 9, envolvente: 2}
-  mejor_intento: {reglas_duras: 0, reglas_de_forma: 1}

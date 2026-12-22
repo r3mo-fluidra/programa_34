@@ -42,7 +42,7 @@ def ejemplo():
 
 def test_ejemplo_resumen(ejemplo):
     assert ejemplo["meta"]["esquema"] == "aberturas@1" and ejemplo["meta"]["modulo"] == 6
-    assert ejemplo["resumen"]["plantas"] == 12 and ejemplo["resumen"]["sin_fallas"] == 12
+    assert ejemplo["resumen"]["plantas"] == 14 and ejemplo["resumen"]["sin_fallas"] == 14
     # todas con puerta al patio (de lo social, de servicio o, en último caso, desde la circulación del piso 1)
     assert not [x for x in ejemplo["advertencias"] if "sin puerta al patio" in x]
     # una sola cortafuego por garaje, salvo que el garaje sirva a un satélite (cuarto de máquinas)

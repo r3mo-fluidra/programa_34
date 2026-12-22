@@ -89,3 +89,12 @@ def test_escalera_con_vinculo_solo_en_el_lado_del_descanso(corrida):
                 if r["tipo"] == "escalera":
                     con_vinculo = sum(m for a, b, m, v in p["adyacencias"] if r["id"] in (a, b) and v is not None)
                     assert abs(con_vinculo - min(r["rect_m"][2:])) < 1e-6, (p["id"], r["id"])
+
+
+def test_entrada_y_garaje_en_la_fila_de_la_via(corrida):
+    """fachada_04: lo que el 04 puso a la vía va primero en su franja (y = borde de la vía de la huella)."""
+    for p in _plantas(corrida)["plantas"]:
+        bajo = p["pisos"][min(p["pisos"])]
+        for r in bajo["recintos"]:
+            if r["tipo"] in ("entrada", "garaje"):
+                assert abs(r["rect_m"][1] - bajo["huella_m"][1]) < 1e-6, (p["id"], r["id"])

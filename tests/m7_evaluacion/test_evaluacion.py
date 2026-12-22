@@ -50,21 +50,25 @@ def ejemplo():
 
 def test_ejemplo_resumen(ejemplo):
     # ronda 3: cinco plantas caen por fallas duras del 06 (baño sin acceso, dormitorio sin baño, recinto al que no se
-    # llega caminando por dentro); cuatro con un cruce de recorrido (falla blanda)
+    # llega caminando por dentro); blandas: cruces del 06 y lo que el 05 midió (negativas adyacentes, mobiliario)
     assert ejemplo["resumen"] == {"plantas": 17, "pasan": 12, "no_pasan": 5, "grupos_sin_planta": 0}
     assert all((f["score"] is not None) == f["pasa"] for f in ejemplo["ranking"])
     por_planta = {f["planta"]: sorted({(x["codigo"], x["severidad"]) for x in f["fallas"]}) for f in ejemplo["ranking"]
                   if f["fallas"]}
+    b, d = "blanda", "dura"
     assert por_planta == {
-        "familia_tipo-p2-max-v6-d1": [("cruce_recorrido", "blanda")],
-        "familia_tipo-p2-min-v3-d1": [("cruce_recorrido", "blanda")],
-        "familia_tipo-p1-min-v3-d1": [("cruce_recorrido", "blanda")],
-        "familia_tipo-p1-min-v5-d1": [("cruce_recorrido", "blanda")],
-        "familia_tipo-p2-opt-v4-d1": [("sin_acceso", "dura"), ("sin_bano", "dura")],
-        "familia_tipo-p1-max-v2-d1": [("sin_bano", "dura")],
-        "familia_tipo-p2-max-v3-d1": [("sin_recorrido", "dura")],
-        "familia_tipo-p2-opt-v3-d1": [("sin_recorrido", "dura")],
-        "familia_tipo-p2-min-v2-d1": [("sin_recorrido", "dura")],
+        "familia_tipo-p1-min-v3-d1": [("cruce_recorrido", b)],
+        "familia_tipo-p2-min-v3-d1": [("cruce_recorrido", b)],
+        "familia_tipo-p1-min-v5-d1": [("bajo_mobiliario", b), ("cruce_recorrido", b)],
+        "familia_tipo-p2-min-v1-d1": [("bajo_mobiliario", b)],
+        "familia_tipo-p1-min-v6-d1": [("bajo_mobiliario", b)],
+        "familia_tipo-p2-min-v2-d1": [("bajo_mobiliario", b), ("sin_recorrido", d)],
+        "familia_tipo-p2-opt-v3-d1": [("sin_recorrido", d)],
+        "familia_tipo-p2-opt-v4-d1": [("negativa_adyacente", b), ("sin_acceso", d), ("sin_bano", d)],
+        "familia_tipo-p2-max-v1-d1": [("negativa_adyacente", b)],
+        "familia_tipo-p2-max-v6-d1": [("cruce_recorrido", b)],
+        "familia_tipo-p1-max-v2-d1": [("sin_bano", d)],
+        "familia_tipo-p2-max-v3-d1": [("negativa_adyacente", b), ("sin_recorrido", d)],
     }
 
 
@@ -118,7 +122,7 @@ def test_salida_del_ejemplo_esta_al_dia(ejemplo):
 def test_falla_del_06_no_pasa():
     # p. ej. una ventana en un muro medianero: el 06 la deja en fallas y el 07 la filtra
     ab = copy.deepcopy(_DATOS["aberturas"])
-    pid = "familia_tipo-p2-max-v1-d1"   # una planta que pasa sin fallas
+    pid = "familia_tipo-p2-max-v4-d1"   # una planta que pasa sin fallas
     next(p for p in ab["plantas"] if p["id"] == pid)["fallas"].append(
         {"regla": "separacion_lindero", "recinto": "dorm_1", "detalle": "x"})
     ev = _evaluar(_datos(aberturas=ab))
@@ -322,7 +326,7 @@ def test_pisos_max_y_huella_de_todos_los_pisos():
 
 
 def test_severidad_dura_y_blanda():
-    pid = "familia_tipo-p2-max-v1-d1"   # una planta que pasa sin fallas
+    pid = "familia_tipo-p2-max-v4-d1"   # una planta que pasa sin fallas
     datos = copy.deepcopy(_DATOS)
     sev = datos["pesos"]["severidad"]
     base = _fila(_evaluar(datos), pid)["score"]
@@ -337,3 +341,97 @@ def test_severidad_dura_y_blanda():
     sev["blandas"] = []
     fila = _fila(_evaluar(datos), pid)
     assert not fila["pasa"] and fila["score"] is None and fila["fallas"][0]["severidad"] == "dura"
+
+
+# --- ronda 3 (críticos de código, normativa y arquitectura) ----------------------------------------------------
+
+def test_puntaje_exacto_de_una_planta(ejemplo):
+    """score = Σ métrica × peso / Σ pesos − descuento × blandas, con piso en 0 (p1-min-v5: dos blandas)."""
+    w = _DATOS["pesos"]["pesos"]
+    desc = _DATOS["pesos"]["severidad"]["descuento_blanda"]
+    for f in ejemplo["ranking"]:
+        if not f["pasa"]:
+            continue
+        n = sum(1 for x in f["fallas"] if x["severidad"] == "blanda")
+        esperado = max(0.0, sum(f["metricas"][k] * w[k] for k in w) / sum(w.values()) - desc * n)
+        assert f["score"] == pytest.approx(esperado, abs=0.0011), f["planta"]
+
+
+def test_codigos_emitidos_estan_en_el_registro():
+    """Todo código que emiten el 06 y el 07 está en comun/codigos_falla.py (la severidad se valida contra él)."""
+    import re
+    from programa_34.comun.codigos_falla import DEL_06, DEL_07
+    fuente6 = (RAIZ / "programa_34/m6_aberturas/aberturas.py").read_text()
+    del6 = set(re.findall(r'falla\("([a-z_]+)"', fuente6)) | set(re.findall(r'return \("([a-z_]+)"', fuente6))
+    del6 |= {"barrido"}       # (regla, ...) armada con una variable
+    fuente7 = (RAIZ / "programa_34/m7_evaluacion/evaluacion.py").read_text()
+    del7 = set(re.findall(r'"codigo": "([a-z_]+)"', fuente7))
+    assert del6 <= set(DEL_06) and del7 <= set(DEL_07)
+
+
+def test_blanda_con_errata_es_error_de_validacion():
+    pesos = copy.deepcopy(_DATOS["pesos"])
+    pesos["severidad"]["blandas"] = ["lado_catalgo"]
+    with pytest.raises(ErrorValidacion) as e:
+        _evaluar(_datos(pesos=pesos))
+    assert "severidad.blandas" in [f.campo for f in e.value.fallas]
+
+
+def test_lado_de_escalera_bajo_el_catalogo_es_dura():
+    datos = copy.deepcopy(_DATOS)
+    pid = "familia_tipo-p2-max-v4-d1"
+    planta = _planta05(datos["plantas"], pid)
+    variante = next(v for v in datos["variantes"]["variantes"] if v["id"] == planta["variante"])
+    esc = next(r["id"] for q in planta["pisos"].values() for r in q["recintos"] if r["tipo"] == "escalera")
+    for e in variante["espacios"]:
+        if e["id"] == esc:
+            e["lado_min_m"] = 9.0
+    fila = _fila(_evaluar(datos), pid)
+    assert not fila["pasa"] and ("lado_catalogo", "dura") in {(x["codigo"], x["severidad"]) for x in fila["fallas"]}
+
+
+def test_escalera_corta_y_pasillo_angosto_no_pasan():
+    pid = "familia_tipo-p2-max-v4-d1"
+    plantas = copy.deepcopy(_DATOS["plantas"])
+    for q in _planta05(plantas, pid)["pisos"].values():
+        for r in q["recintos"]:
+            if r["tipo"] == "escalera":
+                r["rect_m"] = r["rect_m"][:2] + [2.4, 2.0]
+    assert "escalera" in _codigos(_evaluar(_datos(plantas=plantas)), pid)
+    plantas = copy.deepcopy(_DATOS["plantas"])
+    q = next(iter(_planta05(plantas, pid)["pisos"].values()))
+    t = q["circulacion"]["rects_m"][0]
+    q["circulacion"]["rects_m"][0] = t[:2] + ([0.8, t[3]] if t[2] <= t[3] else [t[2], 0.8])
+    assert "pasillo" in _codigos(_evaluar(_datos(plantas=plantas)), pid)
+
+
+@pytest.mark.parametrize("ruta, valor", [
+    (("plantas", "medido", "circulacion_pct"), "x"),
+    (("plantas", "evaluacion", "puntaje"), "a"),
+    (("variantes", "espacios"), 5),
+    (("brief", "campos"), [1]),
+    (("variantes", "espacios", 0, "lado_min_m"), "2"),
+    (("programa", "pisos"), "2"),
+])
+def test_campos_leidos_mal_formados_son_error_de_validacion(ruta, valor):
+    datos = copy.deepcopy(_DATOS)
+    lista = {"plantas": ("plantas", "plantas"), "variantes": ("variantes", "variantes"),
+             "programa": ("programa", "programas"), "brief": ("brief", "briefs")}[ruta[0]]
+    x = datos[lista[0]][lista[1]][0]
+    for k in ruta[1:-1]:
+        x = x[k]
+    x[ruta[-1]] = valor
+    with pytest.raises(ErrorValidacion):
+        _evaluar(datos)
+
+
+def test_generado_mal_formado_es_error():
+    with pytest.raises(ErrorValidacion):
+        evaluar(_datos(), "x", {}, ARCHIVOS)
+
+
+def test_circulacion_sin_dato_avisa():
+    plantas = copy.deepcopy(_DATOS["plantas"])
+    plantas["plantas"][0]["medido"]["circulacion_pct"] = None
+    ev = _evaluar(_datos(plantas=plantas))
+    assert any("sin circulacion_pct" in a for a in ev["advertencias"])

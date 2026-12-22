@@ -33,7 +33,19 @@ minimos:                      # CRC R312 (antes R304): habitable >= 70 sq ft (6,
 escalera:                     # CRC R318, antes R311.7.1: ancho libre >= 36 in (0,91 m); la U tiene dos tramos lado a lado
   ancho_min_m: 0.91
   tramos: 2
+  largo_min_m: 2.70           # criterio: U de ~16 contrahuellas de <= 7 3/4 in (8 por tramo) con huella de >= 10 in
+                              # (R318) = 7 × 0,254 + descanso de 0,91 ≈ 2,70 m; a revisar cuando se fije el piso a piso
+circulacion:                  # CRC R318 (pasillos, antes R311.6): ancho >= 36 in; el m5 lo garantiza, aquí se verifica
+  ancho_min_m: 0.91
+accesibilidad:                # con movilidad_reducida: un dormitorio y un baño completo de estos tipos en el piso 1
+  dormitorios: [dorm, dorm_principal, dorm_huespedes]
+  banos_completos: [bano, bano_principal, bano_vestier]
 severidad:                    # dura (todo código que no esté aquí): la planta no pasa; blanda: pasa y pierde
-  blandas: [lado_catalogo, cruce_recorrido]   # descuento_blanda del puntaje por cada una. lado_catalogo: lado mínimo
-  descuento_blanda: 0.03      # del catálogo (criterio, no R312); cruce_recorrido: un cruce de los recorridos del 06
+  # descuento_blanda del puntaje por cada una. lado_catalogo: lado mínimo del catálogo (criterio, no R312);
+  # cruce_recorrido: un cruce de los recorridos del 06; negativa_adyacente: una relación negativa del 04 que el 05
+  # dejó como muro compartido; bajo_mobiliario: un recinto bajo el lado mínimo de su mobiliario (05)
+  blandas: [lado_catalogo, cruce_recorrido, negativa_adyacente, bajo_mobiliario]
+  descuento_blanda: 0.03
+  dura_por_tipo: [escalera]   # en estos tipos el lado del catálogo sale de una norma: lado_catalogo es dura
 tolerancia_m2: 0.05           # holgura de redondeo al comparar áreas con los topes de la norma
+tolerancia_m: 0.005           # holgura de redondeo al comparar lados con los mínimos

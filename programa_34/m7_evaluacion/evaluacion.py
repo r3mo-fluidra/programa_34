@@ -15,25 +15,29 @@ Fuera de la v1: costo, asoleamiento (sin norte, decisión del usuario) y DXF.
 """
 from __future__ import annotations
 
+import re
+
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 from programa_34.comun import esquemas
 from programa_34.comun.envolvente import validar_envolvente
-from programa_34.comun.errores import Colector, ErrorValidacion
+from programa_34.comun.errores import Colector, ErrorValidacion, Falla
 from programa_34.comun.factores import validar_factores
 from programa_34.comun.meta import construir_meta
 from programa_34.comun.numeros import INDICE_NIVEL, r1, r3
 from programa_34.comun.plantas import pisos as pisos_de
 from programa_34.comun.plantas import validar_plantas
 from programa_34.comun.recalibrar import recalibrar
+from programa_34.comun.codigos_falla import TODOS as CODIGOS
 from programa_34.comun.sitio import punto
 from programa_34.comun.validacion import es_numero, es_texto, validar_esquema
 
 METRICAS = ("relaciones", "eficiencia", "circulacion", "ajuste_area", "compacidad", "ventilacion_cruzada", "programa",
             "distribucion")
-BANOS_COMPLETOS = ("bano", "bano_principal", "bano_vestier")
-DORMITORIOS = ("dorm", "dorm_principal", "dorm_huespedes")
+GENERADO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+MEDIDOS = ("circulacion_pct", "construida_exceso_pct", "relaciones_directas_cumplidas_pct", "muros_pct",
+           "negativas_adyacentes")
 
 
 # --- validación ------------------------------------------------------------------------------------------------
@@ -69,17 +73,30 @@ def validar_pesos(d, archivo: str, perfil: str) -> list:
     if not (isinstance(m.get("habitables"), list) and all(es_texto(x) for x in m["habitables"])):
         c.falla("minimos.habitables", "lista de tipos", m.get("habitables"))
     esc = _mapa(c, d, "escalera")
-    if not (es_numero(esc.get("ancho_min_m")) and esc["ancho_min_m"] > 0):
-        c.falla("escalera.ancho_min_m", "número > 0", esc.get("ancho_min_m"))
+    for k in ("ancho_min_m", "largo_min_m"):
+        if not (es_numero(esc.get(k)) and esc[k] > 0):
+            c.falla(f"escalera.{k}", "número > 0", esc.get(k))
+    circ = _mapa(c, d, "circulacion")
+    if not (es_numero(circ.get("ancho_min_m")) and circ["ancho_min_m"] > 0):
+        c.falla("circulacion.ancho_min_m", "número > 0", circ.get("ancho_min_m"))
+    acc = _mapa(c, d, "accesibilidad")
+    for k in ("dormitorios", "banos_completos"):
+        if not (isinstance(acc.get(k), list) and acc[k] and all(es_texto(x) for x in acc[k])):
+            c.falla(f"accesibilidad.{k}", "lista de tipos", acc.get(k))
     if not (isinstance(esc.get("tramos"), int) and esc["tramos"] in (1, 2)):
         c.falla("escalera.tramos", "1 o 2", esc.get("tramos"))
     sev = _mapa(c, d, "severidad")
     if not (isinstance(sev.get("blandas"), list) and all(es_texto(x) for x in sev["blandas"])):
         c.falla("severidad.blandas", "lista de códigos de falla", sev.get("blandas"))
+    elif set(sev["blandas"]) - set(CODIGOS):
+        c.falla("severidad.blandas", "códigos conocidos (comun/codigos_falla.py)", sorted(set(sev["blandas"]) - set(CODIGOS)))
+    if not (isinstance(sev.get("dura_por_tipo", []), list) and all(es_texto(x) for x in sev.get("dura_por_tipo", []))):
+        c.falla("severidad.dura_por_tipo", "lista de tipos (opcional)", sev.get("dura_por_tipo"))
     if not (es_numero(sev.get("descuento_blanda")) and 0 <= sev["descuento_blanda"] <= 1):
         c.falla("severidad.descuento_blanda", "número entre 0 y 1", sev.get("descuento_blanda"))
-    if not (es_numero(d.get("tolerancia_m2")) and d["tolerancia_m2"] >= 0):
-        c.falla("tolerancia_m2", "número >= 0", d.get("tolerancia_m2"))
+    for k in ("tolerancia_m2", "tolerancia_m"):
+        if not (es_numero(d.get(k)) and d[k] >= 0):
+            c.falla(k, "número >= 0", d.get(k))
     return c.fallas
 
 
@@ -102,8 +119,9 @@ def _validar_aberturas(d, archivo: str) -> list:
         for clave, ok, esperado in (
                 ("fallas", lambda f: all(es_texto(f.get(k)) for k in ("regla", "recinto", "detalle")),
                  "{regla, recinto, detalle}"),
-                ("ventanas", lambda v: es_texto(v.get("recinto")) and punto(v.get("de_m")) and punto(v.get("a_m")),
-                 "{recinto, de_m: [x, y], a_m: [x, y]}"),
+                ("ventanas", lambda v: es_texto(v.get("recinto")) and punto(v.get("de_m")) and punto(v.get("a_m"))
+                 and (v["de_m"][0] == v["a_m"][0] or v["de_m"][1] == v["a_m"][1]),
+                 "{recinto, de_m: [x, y], a_m: [x, y]} sobre un muro horizontal o vertical"),
                 ("cumplimiento", lambda x: es_texto(x.get("recinto")) and es_numero(x.get("luz_req_m2")),
                  "{recinto, luz_req_m2}")):
             lista = p.get(clave)
@@ -137,7 +155,8 @@ def _validar_salida(d, archivo: str, esquema: str, modulo: int, lista: str) -> l
 
 
 def validar_entradas(datos: dict, archivos: dict) -> list:
-    """Estructura mínima de lo que generaron los módulos 0 a 6 (cada uno ya validó lo suyo al escribirlo)."""
+    """Estructura mínima de lo que generaron los módulos 0 a 6 (cada uno ya validó lo suyo al escribirlo), y los
+    campos que el módulo 7 lee de cada uno."""
     fallas = _validar_aberturas(datos["aberturas"], archivos["aberturas"])
     fallas += validar_plantas(datos["plantas"], archivos["plantas"])
     fallas += _validar_salida(datos["variantes"], archivos["variantes"], esquemas.VARIANTES, 4, "variantes")
@@ -145,7 +164,44 @@ def validar_entradas(datos: dict, archivos: dict) -> list:
     fallas += _validar_salida(datos["brief"], archivos["brief"], esquemas.BRIEF, 0, "briefs")
     fallas += validar_envolvente(datos["envolvente"], archivos["envolvente"])
     fallas += validar_factores(datos["factores"], archivos["factores"])
+    if not fallas:
+        fallas += _validar_campos_leidos(datos, archivos)
     return fallas
+
+
+def _num_o_nulo(v) -> bool:
+    return v is None or es_numero(v)
+
+
+def _validar_campos_leidos(datos: dict, archivos: dict) -> list:
+    """Los campos sueltos que lee el 7: medido y puntaje del 05, espacios y puntaje del 04, pisos del 03, campos
+    del 00. Sin esto un texto donde va un número termina en TypeError en vez de ErrorValidacion."""
+    c5, c4, c3, c0 = (Colector(archivos[k]) for k in ("plantas", "variantes", "programa", "brief"))
+    for i, p in enumerate(datos["plantas"]["plantas"]):
+        medido = p.get("medido") or {}
+        for k in MEDIDOS:
+            if not _num_o_nulo(medido.get(k)):
+                c5.falla(f"plantas[{i}].medido.{k}", "número o null", medido.get(k))
+        bajo = medido.get("bajo_lado_mobiliario", [])
+        if not (bajo is None or isinstance(bajo, list) and all(es_texto(x) for x in bajo)):
+            c5.falla(f"plantas[{i}].medido.bajo_lado_mobiliario", "lista de recintos", bajo)
+        if not _num_o_nulo((p.get("evaluacion") or {}).get("puntaje")):
+            c5.falla(f"plantas[{i}].evaluacion.puntaje", "número o null", p["evaluacion"].get("puntaje"))
+    for i, v in enumerate(datos["variantes"]["variantes"]):
+        esp = v.get("espacios", [])
+        if not (isinstance(esp, list) and all(isinstance(e, dict) and es_texto(e.get("id"))
+                                              and _num_o_nulo(e.get("lado_min_m")) for e in esp)):
+            c4.falla(f"variantes[{i}].espacios", "lista de {id, lado_min_m: número o null}", esp)
+        if not _num_o_nulo((v.get("evaluacion") or {}).get("puntaje")):
+            c4.falla(f"variantes[{i}].evaluacion.puntaje", "número o null", v["evaluacion"].get("puntaje"))
+    for i, p in enumerate(datos["programa"]["programas"]):
+        if not (p.get("pisos") is None or isinstance(p["pisos"], int) and not isinstance(p["pisos"], bool)
+                and p["pisos"] >= 1):
+            c3.falla(f"programas[{i}].pisos", "entero >= 1", p.get("pisos"))
+    for i, b in enumerate(datos["brief"]["briefs"]):
+        if not isinstance(b.get("campos", {}), dict):
+            c0.falla(f"briefs[{i}].campos", "un mapa", b.get("campos"))
+    return c5.fallas + c4.fallas + c3.fallas + c0.fallas
 
 
 def _validar_referencias(datos: dict, archivos: dict) -> list:
@@ -217,21 +273,36 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
             fallas.append({"codigo": "retiros", "recinto": "-", "detalle": f"la huella del piso {k} sale del polígono edificable"})
     # área y lado mínimos: catálogo (lado_min_m del 04) y R312 (antes R304) en habitables
     lado_min = {e["id"]: e.get("lado_min_m") for e in variante.get("espacios") or []}
-    m = pesos["minimos"]
+    m, tm = pesos["minimos"], pesos["tolerancia_m"]
+    duros = set(pesos["severidad"].get("dura_por_tipo") or [])
     for q in pisos.values():
         for r in q["recintos"]:
             corto, area = min(r["rect_m"][2], r["rect_m"][3]), r["rect_m"][2] * r["rect_m"][3]
             minimo = lado_min.get(r["id"])
-            if es_numero(minimo) and corto < minimo - 0.005:
+            if es_numero(minimo) and corto < minimo - tm:
                 fallas.append({"codigo": "lado_catalogo", "recinto": r["id"],
-                               "detalle": f"lado {corto} m < {minimo} m (catálogo)"})
+                               "detalle": f"lado {corto} m < {minimo} m (catálogo)",
+                               **({"severidad": "dura"} if r["tipo"] in duros else {})})
             if r["tipo"] in m["habitables"]:
-                if area < m["habitable_area_m2"] - 0.005:
+                if area < m["habitable_area_m2"] - tm:
                     fallas.append({"codigo": "area_min", "recinto": r["id"],
                                    "detalle": f"{r1(area)} m² < {m['habitable_area_m2']} m² (R312, antes R304.1)"})
-                if corto < m["habitable_lado_m"] - 0.005:
+                if corto < m["habitable_lado_m"] - tm:
                     fallas.append({"codigo": "lado_min", "recinto": r["id"],
                                    "detalle": f"lado {corto} m < {m['habitable_lado_m']} m (R312, antes R304.2)"})
+        ancho_circ = pesos["circulacion"]["ancho_min_m"]
+        for t in q["circulacion"]["rects_m"]:
+            if min(t[2], t[3]) < ancho_circ - tm:
+                fallas.append({"codigo": "pasillo", "recinto": q["circulacion"]["id"],
+                               "detalle": f"tramo de {min(t[2], t[3])} m < {ancho_circ} m (R318, pasillos)"})
+    # lo que el 05 ya midió y un arquitecto castiga (blandas)
+    medido = p5.get("medido") or {}
+    for _ in range(int(medido.get("negativas_adyacentes") or 0)):
+        fallas.append({"codigo": "negativa_adyacente", "recinto": "-",
+                       "detalle": "una relación negativa del 04 quedó con muro compartido (05)"})
+    for rid in medido.get("bajo_lado_mobiliario") or []:
+        fallas.append({"codigo": "bajo_mobiliario", "recinto": rid,
+                       "detalle": "lado menor que el mínimo de su mobiliario (05)"})
     # escalera: en todos los pisos, apilada y con ancho para sus tramos
     if len(pisos) > 1:
         esc = {k: [r["rect_m"] for r in q["recintos"] if r["tipo"] == "escalera"] for k, q in pisos.items()}
@@ -240,13 +311,17 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
             fallas.append({"codigo": "escalera", "recinto": "-", "detalle": "falta la escalera en algún piso"})
         elif any(esc[k][0] != esc[min(esc)][0] for k in esc):
             fallas.append({"codigo": "escalera", "recinto": "-", "detalle": "la escalera no está apilada entre pisos"})
-        elif min(esc[min(esc)][0][2:]) < e["ancho_min_m"] * e["tramos"] - 0.005:
+        elif min(esc[min(esc)][0][2:]) < e["ancho_min_m"] * e["tramos"] - tm:
             fallas.append({"codigo": "escalera", "recinto": "-",
                            "detalle": f"ancho menor que {e['tramos']} × {e['ancho_min_m']} m (R318, antes R311.7.1)"})
+        elif max(esc[min(esc)][0][2:]) < e["largo_min_m"] - tm:
+            fallas.append({"codigo": "escalera", "recinto": "-",
+                           "detalle": f"largo menor que {e['largo_min_m']} m (huellas, contrahuellas y descanso, R318)"})
     # accesibilidad: con movilidad reducida, dormitorio y baño completo en el piso 1
     if (brief.get("campos") or {}).get("movilidad_reducida") == 1:
         tipos1 = {r["tipo"] for r in pisos[min(pisos)]["recintos"]}
-        if not (tipos1 & set(DORMITORIOS) and tipos1 & set(BANOS_COMPLETOS)):
+        acc = pesos["accesibilidad"]
+        if not (tipos1 & set(acc["dormitorios"]) and tipos1 & set(acc["banos_completos"])):
             fallas.append({"codigo": "accesibilidad", "recinto": "-",
                            "detalle": "movilidad reducida sin dormitorio y baño completo en el piso 1"})
     return fallas
@@ -298,6 +373,8 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
     """
     perfil = datos["plantas"].get("perfil") if isinstance(datos["plantas"], dict) else None
     fallas = validar_entradas(datos, archivos) + validar_pesos(datos["pesos"], archivos["pesos"], perfil)
+    if not (isinstance(generado, str) and GENERADO.fullmatch(generado)):
+        fallas.append(Falla("--generado", "generado", "fecha ISO AAAA-MM-DDTHH:MM:SSZ", generado))
     if fallas:
         raise ErrorValidacion(fallas)
     fallas = _validar_referencias(datos, archivos)
@@ -319,7 +396,8 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
         brief = briefs[prog["brief"]]
         fallas_p = _fallas_planta(p, p6[p["id"]], variante, datos["envolvente"], brief, pesos)
         for f in fallas_p:
-            f["severidad"] = "blanda" if f["codigo"] in blandas else "dura"
+            sev = f.pop("severidad", None)
+            f["severidad"] = sev or ("blanda" if f["codigo"] in blandas else "dura")
         metricas = _metricas(p, p6[p["id"]], variante, pesos)
         pasa = not any(f["severidad"] == "dura" for f in fallas_p)
         n_blandas = sum(1 for f in fallas_p if f["severidad"] == "blanda")
@@ -361,6 +439,10 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
     altas = [f["planta"] for f in filas if (f["metricas"]["circulacion_pct"] or 0) > alerta]
     advertencias = [f"{len(altas)} plantas con circulación > {alerta} % (volver al módulo 5; no entran en los "
                     f"factores medidos): {', '.join(altas)}"] if altas else []
+    sin_dato = [f["planta"] for f in filas if f["metricas"]["circulacion_pct"] is None]
+    if sin_dato:
+        advertencias.append(f"{len(sin_dato)} plantas sin circulacion_pct en el 05 (la métrica de circulación vale "
+                            f"1 y no entran en los factores medidos): {', '.join(sin_dato)}")
     mediciones = [{"pisos": f["pisos"], "muros_pct": f["metricas"]["muros_pct"],
                    "circulacion_pct": f["metricas"]["circulacion_pct"]}
                   for f in filas if f["pasa"] and f["metricas"]["muros_pct"] is not None

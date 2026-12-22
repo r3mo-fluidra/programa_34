@@ -16,8 +16,10 @@ general:
   manija_m: 0.15             # muro libre del lado de la manija de una puerta batiente (la mano no choca con el muro)
   bolsillo_m: 0.05           # una corrediza de bolsillo pide muro libre de ancho de hoja + esto a un costado
   tramo_escalera_m: 4.0      # largo que suma subir un piso por la escalera en los recorridos; criterio
-  paso_min_m: 0.60           # en los recorridos, dos rectángulos de la circulación se comunican si comparten al
-                             # menos esto de borde (24 in, un cuerpo de perfil); criterio
+  paso_min_m: 0.914          # en los recorridos, dos rectángulos de la circulación (pasillos) se comunican si
+                             # comparten al menos esto de borde: 36 in de pasillo (CRC 2025 R318.6, antes R311.6),
+                             # norma. El 06 solo camina por dentro de la circulación; un paso abierto entre recintos
+                             # (sala-comedor) usaría 0,60 como criterio
   ventilacion_mecanica_norma: "CRC R325.2.1 (extractor en baños con tina o ducha, con o sin ventana); CALGreen 4.506.1; Title 24 parte 6, 150.0(o): extracción local (ASHRAE 62.2)"   # norma
   luz_pct: 8                 # vidrio >= 8 % del área del recinto (CRC R325, antes R303.1), norma
   ventilacion_pct: 4         # parte operable >= 4 % del área (CRC R325, antes R303.1), norma

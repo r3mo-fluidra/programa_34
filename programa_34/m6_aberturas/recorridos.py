@@ -2,9 +2,9 @@
 
 Grafo: un nodo por abertura (su punto medio); dos aberturas del mismo recinto se unen con la distancia ortogonal
 (|dx| + |dy|) entre sus puntos medios, exacta dentro de un rectángulo. En un espacio de varios rectángulos (la
-circulación) se camina por dentro: de un rectángulo a otro solo por un borde compartido de al menos `paso_min_m`, así
-que dos piezas que se tocan por una esquina no se comunican y el largo no atraviesa muros. Las escaleras de pisos
-seguidos se unen sumando `tramo_escalera_m`.
+circulación) se camina por dentro: de un rectángulo a otro solo por un borde compartido de al menos `paso_min_m`,
+cruzándolo por el punto que acorte el camino; así dos piezas que se tocan por una esquina no se comunican y el largo no
+atraviesa muros. Las escaleras de pisos seguidos se unen sumando `tramo_escalera_m`.
 Cada recorrido sale de la primera puerta exterior de sus clases `desde` (en orden) y llega a cada recinto de sus tipos
 `hacia` por el camino más corto; `cruza` son los recintos atravesados cuyo tipo está en `evitar`.
 """
@@ -77,15 +77,24 @@ def _manhattan(p, q) -> float:
     return abs(p[0] - q[0]) + abs(p[1] - q[1])
 
 
-def _portales(rects: list, paso_min: float) -> list:
-    """[(i, j, punto medio)] de los bordes compartidos de al menos `paso_min` entre rectángulos del espacio."""
+def _portales(rects: list, paso_min: float, puntos=()) -> list:
+    """[(i, j, punto)] de los pasos por los bordes compartidos de al menos `paso_min` entre rectángulos del espacio.
+
+    Cada borde da varios candidatos: su punto medio, sus extremos recortados en `paso_min / 2` y la proyección de cada
+    punto de `puntos` (las aberturas del espacio) sobre él; el camino más corto elige el que le sirve."""
     salida = []
     for i, a in enumerate(rects):
         for j in range(i + 1, len(rects)):
             for _, muro in geo.compartido(a, rects[j]):
-                if geo.largo(muro) >= paso_min - geo.EPS:
-                    de, b = geo.puntos(muro, muro[2], muro[3])
-                    salida.append((i, j, ((de[0] + b[0]) / 2, (de[1] + b[1]) / 2)))
+                if geo.largo(muro) < paso_min - geo.EPS:
+                    continue
+                eje, d, h = muro[0], muro[2], muro[3]
+                lo, hi = d + paso_min / 2, h - paso_min / 2
+                pos = {round((d + h) / 2, 6), round(lo, 6), round(hi, 6)}
+                for q in puntos:
+                    pos.add(round(min(hi, max(lo, q[0] if eje == "x" else q[1])), 6))
+                for t in sorted(pos):
+                    salida.append((i, j, tuple(geo.puntos(muro, t, t)[0])))
     return salida
 
 
@@ -100,7 +109,7 @@ def piezas(rects: list, paso_min: float) -> int:
 def _distancias(puntos: dict, rects: list, paso_min: float) -> dict:
     """{(u, v): largo} del camino por dentro de los rectángulos entre las aberturas `puntos` = {id: (x, y)}."""
     h = nx.Graph()
-    portales = _portales(rects, paso_min)
+    portales = _portales(rects, paso_min, list(puntos.values()))
     for k, (i, j, p) in enumerate(portales):
         h.add_node(("p", k), punto=p, rects={i, j})
     for u, p in puntos.items():

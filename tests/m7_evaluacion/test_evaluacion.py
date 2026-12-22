@@ -435,3 +435,25 @@ def test_circulacion_sin_dato_avisa():
     plantas["plantas"][0]["medido"]["circulacion_pct"] = None
     ev = _evaluar(_datos(plantas=plantas))
     assert any("sin circulacion_pct" in a for a in ev["advertencias"])
+
+
+def test_minimos_de_norma_a_luz_libre():
+    """Un dormitorio de 2,24 m a ejes deja 2,12 m libres (< 7 ft): lado_min; sin muro_interior_m pasaría."""
+    plantas = copy.deepcopy(_DATOS["plantas"])
+    pid = "familia_tipo-p2-max-v4-d1"
+    dorm = next(r for q in _planta05(plantas, pid)["pisos"].values() for r in q["recintos"] if r["tipo"] == "dorm")
+    dorm["rect_m"] = dorm["rect_m"][:2] + [2.24, 4.0]
+    fallas = [(x["codigo"], x["recinto"]) for x in _fila(_evaluar(_datos(plantas=plantas)), pid)["fallas"]]
+    assert ("lado_min", dorm["id"]) in fallas
+    pesos = copy.deepcopy(_DATOS["pesos"])
+    pesos["muro_interior_m"] = 0
+    fallas = [(x["codigo"], x["recinto"]) for x in _fila(_evaluar(_datos(plantas=plantas, pesos=pesos)), pid)["fallas"]]
+    assert ("lado_min", dorm["id"]) not in fallas
+
+
+def test_muro_interior_fuera_de_rango_es_error():
+    pesos = copy.deepcopy(_DATOS["pesos"])
+    pesos["muro_interior_m"] = 2
+    with pytest.raises(ErrorValidacion) as e:
+        _evaluar(_datos(pesos=pesos))
+    assert "muro_interior_m" in [f.campo for f in e.value.fallas]

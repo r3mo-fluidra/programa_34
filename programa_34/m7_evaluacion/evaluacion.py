@@ -2,8 +2,8 @@
 
 Sin I/O y sin reloj. Pasos (spec del workflow, módulo 7; decisiones 5 y 6 del plan):
 1. filtro: fallas del 06 (acceso, puertas, luz, ventilación, egreso, lindero), norma del 02 (huella, índice de
-   construcción, retiros), área y lado mínimos (catálogo del 04 y CRC R312, antes R304), escalera (R318, antes
-   R311.7), si el brief pide movilidad reducida, dormitorio y baño completo en el piso 1, y los cruces de los
+   construcción, retiros), área y lado mínimos (catálogo del 04 a ejes; CRC R312 a luz libre: lado menos
+   `muro_interior_m`), escalera y pasillos (R318.7 y R318.6, a luz libre), si el brief pide movilidad reducida, dormitorio y baño completo en el piso 1, y los cruces de los
    recorridos del 06; cada falla con su código, recinto y severidad: una dura y la planta no pasa, cada blanda
    (`severidad.blandas`) resta `descuento_blanda` del puntaje;
 2. métricas blandas de 0 a 1 y puntaje con los pesos de `pesos_evaluacion.yaml`;
@@ -97,6 +97,8 @@ def validar_pesos(d, archivo: str, perfil: str) -> list:
     for k in ("tolerancia_m2", "tolerancia_m"):
         if not (es_numero(d.get(k)) and d[k] >= 0):
             c.falla(k, "número >= 0", d.get(k))
+    if not (es_numero(d.get("muro_interior_m", 0)) and 0 <= d.get("muro_interior_m", 0) <= 0.5):
+        c.falla("muro_interior_m", "número entre 0 y 0,5 (opcional)", d.get("muro_interior_m"))
     return c.fallas
 
 
@@ -274,27 +276,29 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
     # área y lado mínimos: catálogo (lado_min_m del 04) y R312 (antes R304) en habitables
     lado_min = {e["id"]: e.get("lado_min_m") for e in variante.get("espacios") or []}
     m, tm = pesos["minimos"], pesos["tolerancia_m"]
+    t = pesos.get("muro_interior_m", 0)         # los mínimos de norma van a luz libre; el 05 dibuja a ejes
     duros = set(pesos["severidad"].get("dura_por_tipo") or [])
     for q in pisos.values():
         for r in q["recintos"]:
-            corto, area = min(r["rect_m"][2], r["rect_m"][3]), r["rect_m"][2] * r["rect_m"][3]
+            corto = min(r["rect_m"][2], r["rect_m"][3])
+            libre, area = r3(corto - t), (r["rect_m"][2] - t) * (r["rect_m"][3] - t)
             minimo = lado_min.get(r["id"])
             if es_numero(minimo) and corto < minimo - tm:
                 fallas.append({"codigo": "lado_catalogo", "recinto": r["id"],
                                "detalle": f"lado {corto} m < {minimo} m (catálogo)",
                                **({"severidad": "dura"} if r["tipo"] in duros else {})})
             if r["tipo"] in m["habitables"]:
-                if area < m["habitable_area_m2"] - tm:
+                if area < m["habitable_area_m2"] - pesos["tolerancia_m2"]:
                     fallas.append({"codigo": "area_min", "recinto": r["id"],
-                                   "detalle": f"{r1(area)} m² < {m['habitable_area_m2']} m² (R312, antes R304.1)"})
-                if corto < m["habitable_lado_m"] - tm:
+                                   "detalle": f"{r1(area)} m² libres < {m['habitable_area_m2']} m² (R312.1)"})
+                if libre < m["habitable_lado_m"] - tm:
                     fallas.append({"codigo": "lado_min", "recinto": r["id"],
-                                   "detalle": f"lado {corto} m < {m['habitable_lado_m']} m (R312, antes R304.2)"})
+                                   "detalle": f"lado libre {libre} m < {m['habitable_lado_m']} m (R312.2)"})
         ancho_circ = pesos["circulacion"]["ancho_min_m"]
-        for t in q["circulacion"]["rects_m"]:
-            if min(t[2], t[3]) < ancho_circ - tm:
+        for tr in q["circulacion"]["rects_m"]:
+            if min(tr[2], tr[3]) - t < ancho_circ - tm:
                 fallas.append({"codigo": "pasillo", "recinto": q["circulacion"]["id"],
-                               "detalle": f"tramo de {min(t[2], t[3])} m < {ancho_circ} m (R318, pasillos)"})
+                               "detalle": f"tramo de {r3(min(tr[2], tr[3]) - t)} m libres < {ancho_circ} m (R318.6)"})
     # lo que el 05 ya midió y un arquitecto castiga (blandas)
     medido = p5.get("medido") or {}
     for _ in range(int(medido.get("negativas_adyacentes") or 0)):
@@ -311,9 +315,9 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
             fallas.append({"codigo": "escalera", "recinto": "-", "detalle": "falta la escalera en algún piso"})
         elif any(esc[k][0] != esc[min(esc)][0] for k in esc):
             fallas.append({"codigo": "escalera", "recinto": "-", "detalle": "la escalera no está apilada entre pisos"})
-        elif min(esc[min(esc)][0][2:]) < e["ancho_min_m"] * e["tramos"] - tm:
+        elif min(esc[min(esc)][0][2:]) - t < e["ancho_min_m"] * e["tramos"] - tm:
             fallas.append({"codigo": "escalera", "recinto": "-",
-                           "detalle": f"ancho menor que {e['tramos']} × {e['ancho_min_m']} m (R318, antes R311.7.1)"})
+                           "detalle": f"ancho libre menor que {e['tramos']} × {e['ancho_min_m']} m (R318.7)"})
         elif max(esc[min(esc)][0][2:]) < e["largo_min_m"] - tm:
             fallas.append({"codigo": "escalera", "recinto": "-",
                            "detalle": f"largo menor que {e['largo_min_m']} m (huellas, contrahuellas y descanso, R318)"})

@@ -607,3 +607,18 @@ def test_recorrido_por_dentro_de_una_circulacion_en_u():
     esquina = [[0, 0, 2, 2], [2, 2, 2, 2]]
     assert piezas(esquina, 0.6) == 2 and piezas(u, 0.6) == 1
     assert ("A", "B") not in _distancias({"A": (1.0, 0.0), "B": (3.0, 4.0)}, esquina, 0.6)
+
+
+def test_el_paso_entre_piezas_cruza_por_donde_acorta():
+    """Dos franjas largas una sobre otra con puertas en x = 0,5 a cada lado: el camino cruza el borde junto a las
+    puertas (no por su punto medio, que lo alargaría unos 9 m)."""
+    from programa_34.m6_aberturas.recorridos import _distancias
+    d = _distancias({"A": (0.5, 0.0), "B": (0.5, 2.0)}, [[0, 0, 10, 1], [0, 1, 10, 1]], 0.914)
+    assert d[("A", "B")] <= 2.1
+
+
+def test_paso_min_fuera_de_rango_es_error():
+    from programa_34.m6_aberturas.datos import validar_aberturas
+    cfg = copy.deepcopy(_CFG)
+    cfg["general"]["paso_min_m"] = 50
+    assert "general.paso_min_m" in [f.campo for f in validar_aberturas(cfg, DATOS, "california")]

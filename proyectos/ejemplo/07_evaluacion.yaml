@@ -5,13 +5,13 @@ meta:
   modulo: 7
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: b4c9654f5ba1}
+    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: 7bf8c5c734ca}
     plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 1353b2dae95f}
     variantes: {archivo: proyectos/ejemplo/04_variantes.yaml, sha256_12: 7862f26c2513}
     programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: dd46a237a1b2}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 5edcd67a75d8}
     brief: {archivo: proyectos/ejemplo/00_brief.yaml, sha256_12: 2d59a72f652b}
-    pesos: {archivo: datos/perfiles/california/pesos_evaluacion.yaml, sha256_12: c2f01508f625}
+    pesos: {archivo: datos/perfiles/california/pesos_evaluacion.yaml, sha256_12: d609daf85832}
     factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: c2c12d119e1c}
 perfil: california
 resumen: {plantas: 17, pasan: 12, no_pasan: 5, grupos_sin_planta: 0}
@@ -45,7 +45,7 @@ ranking:
   pasa: true
   score: 0.363
   fallas:
-  - {codigo: cruce_recorrido, recinto: dorm_2, detalle: familia hacia dorm_1 atraviesa dorm_2, severidad: blanda}
+  - {codigo: cruce_recorrido, recinto: mudroom_1, detalle: visitas hacia sala_familiar_1 atraviesa mudroom_1, severidad: blanda}
   - {codigo: bajo_mobiliario, recinto: dorm_principal_1, detalle: lado menor que el mínimo de su mobiliario (05), severidad: blanda}
   metricas: {relaciones: 0.556, eficiencia: 0.335, circulacion: 0.003, ajuste_area: 0.172, compacidad: 0.953, ventilacion_cruzada: 0.0, programa: 0.944, distribucion: 0.681, eficiencia_pct: 70.1, circulacion_pct: 29.9, muros_pct: 11.6, construida_exceso_pct: 20.7}
 - planta: familia_tipo-p2-min-v1-d1

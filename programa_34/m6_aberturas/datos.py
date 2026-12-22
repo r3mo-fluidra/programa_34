@@ -36,6 +36,8 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
                                  "ventilacion_pct"))
     if isinstance(g, dict) and es_numero(g.get("paso_m")) and not 0.05 <= g["paso_m"] <= 1.0:
         c.falla("general.paso_m", "entre 0,05 y 1,0 m (más fino no termina; más grueso pierde posiciones)", g["paso_m"])
+    if isinstance(g, dict) and es_numero(g.get("paso_min_m")) and not 0.3 <= g["paso_min_m"] <= 1.5:
+        c.falla("general.paso_min_m", "entre 0,3 y 1,5 m (el ancho de un paso por la circulación)", g["paso_min_m"])
     if not (isinstance(g, dict) and es_texto(g.get("ventilacion_mecanica_norma"))):
         c.falla("general.ventilacion_mecanica_norma", "texto (la norma que pide la extracción local)",
                 g.get("ventilacion_mecanica_norma") if isinstance(g, dict) else None)

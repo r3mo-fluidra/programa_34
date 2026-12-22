@@ -25,18 +25,18 @@ normalizacion:
   eficiencia: [0.60, 0.90]    # eficiencia de 0,60 vale 0 y de 0,90 vale 1 (lineal, recortada)
 
 # Filtro duro: una planta con cualquiera de estas fallas no pasa. Las del 06 entran todas (sus `regla`).
-minimos:                      # CRC R312 (antes R304): habitable >= 70 sq ft (6,5 m²) y ningún lado < 7 ft (2,13 m), norma
-  habitable_area_m2: 6.5
-  habitable_lado_m: 2.13
+minimos:                      # CRC R312 (antes R304): habitable >= 70 sq ft (6,503 m²) y ningún lado < 7 ft (2,1336 m),
+  habitable_area_m2: 6.503    # norma; la tolerancia de abajo es solo de redondeo
+  habitable_lado_m: 2.1336
   habitables: [sala, comedor, cocina_comedor, sala_familiar, great_room, planta_abierta, estudio, loft,
                dorm_principal, dorm, dorm_huespedes]     # sin cocina: R312.1 la exceptúa del área y el lado mínimos
-escalera:                     # CRC R318, antes R311.7.1: ancho libre >= 36 in (0,91 m); la U tiene dos tramos lado a lado
-  ancho_min_m: 0.91
+escalera:                     # CRC R318.7 (antes R311.7.1): ancho libre >= 36 in (0,914 m); la U tiene dos tramos lado a lado
+  ancho_min_m: 0.914
   tramos: 2
   largo_min_m: 2.70           # criterio: U de ~16 contrahuellas de <= 7 3/4 in (8 por tramo) con huella de >= 10 in
                               # (R318) = 7 × 0,254 + descanso de 0,91 ≈ 2,70 m; a revisar cuando se fije el piso a piso
-circulacion:                  # CRC R318 (pasillos, antes R311.6): ancho >= 36 in; el m5 lo garantiza, aquí se verifica
-  ancho_min_m: 0.91
+circulacion:                  # CRC R318.6 (pasillos, antes R311.6): ancho >= 36 in; el m5 lo garantiza, aquí se verifica
+  ancho_min_m: 0.914
 accesibilidad:                # con movilidad_reducida: un dormitorio y un baño completo de estos tipos en el piso 1
   dormitorios: [dorm, dorm_principal, dorm_huespedes]
   banos_completos: [bano, bano_principal, bano_vestier]
@@ -49,3 +49,6 @@ severidad:                    # dura (todo código que no esté aquí): la plant
   dura_por_tipo: [escalera]   # en estos tipos el lado del catálogo sale de una norma: lado_catalogo es dura
 tolerancia_m2: 0.05           # holgura de redondeo al comparar áreas con los topes de la norma
 tolerancia_m: 0.005           # holgura de redondeo al comparar lados con los mínimos
+muro_interior_m: 0.12         # opcional (0 si falta): el 05 dibuja a ejes de muro; los mínimos de norma (lado de
+                              # habitable, ancho de escalera y de pasillo) se comparan a luz libre: lado - este espesor.
+                              # Igual que muro_interior_m de distribucion.yaml; el lado del catálogo sigue a ejes

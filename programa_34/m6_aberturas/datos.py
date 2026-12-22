@@ -10,7 +10,8 @@ OPERACIONES = ("batiente", "corrediza")
 VENTANAS = ("corrediza", "abatible")
 LUZ = ("requerida", "opcional", "ninguna")
 CLAVES_ESPACIO = {"hacia_circulacion", "puerta_m", "operacion", "una_abertura", "luz", "egreso", "ventana",
-                  "solo_lado_corto", "anfitriones", "puerta_frente_pct", "puerta_max_m"}
+                  "solo_lado_corto", "anfitriones", "puerta_frente_pct", "puerta_max_m", "ventilacion_mecanica"}
+VENTILACION_MECANICA = ("cocina", "bano")
 
 
 def _positivos(c: Colector, d, ruta: str, claves) -> None:
@@ -31,6 +32,9 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
     g = d.get("general")
     _positivos(c, g, "general", ("marco_m", "paso_m", "altura_muro_m", "altura_puerta_m", "manija_m", "bolsillo_m",
                                  "luz_pct", "ventilacion_pct"))
+    if not (isinstance(g, dict) and es_texto(g.get("ventilacion_mecanica_norma"))):
+        c.falla("general.ventilacion_mecanica_norma", "texto (la norma que pide la extracción local)",
+                g.get("ventilacion_mecanica_norma") if isinstance(g, dict) else None)
     sl = g.get("separacion_lindero") if isinstance(g, dict) else None
     _positivos(c, sl, "general.separacion_lindero", ("sin_aberturas_m", "limitado_m", "limitado_pct"))
     p = d.get("puertas")
@@ -92,7 +96,8 @@ def _espacio(c: Colector, e, ruta: str, completo: bool) -> None:
     for k in requeridas:
         if k not in e:
             c.falla(f"{ruta}.{k}", "presente")
-    reglas = {"hacia_circulacion": CLASES_CIRCULACION, "operacion": OPERACIONES, "luz": LUZ, "ventana": VENTANAS}
+    reglas = {"hacia_circulacion": CLASES_CIRCULACION, "operacion": OPERACIONES, "luz": LUZ, "ventana": VENTANAS,
+              "ventilacion_mecanica": VENTILACION_MECANICA}
     for k, ok in reglas.items():
         if k in e and e[k] not in ok:
             c.falla(f"{ruta}.{k}", " | ".join(ok), e[k])

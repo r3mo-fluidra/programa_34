@@ -148,12 +148,18 @@ class _Planta:
             return t, None
         return None, motivo
 
-    def _registrar(self, piso, muro, desde, ancho, clase, entre, abre_hacia, operacion) -> None:
+    def _registrar(self, piso, muro, desde, ancho, clase, entre, abre_hacia, operacion, montaje=None) -> None:
+        """Agrega la abertura. `bisagra` (batientes): el extremo (de o a) con menos muro libre, contra el que se
+        apoya la hoja; la manija queda del otro lado. `montaje` (corredizas): bolsillo, dos_hojas o panel_fijo."""
         self.ocupados[piso].append((muro[0], muro[1], desde, desde + ancho))
         de, a = g.puntos(muro, desde, desde + ancho)
+        bisagra = None
+        if operacion == "batiente":
+            bisagra = "de" if desde - muro[2] <= muro[3] - desde - ancho + g.EPS else "a"
         self.aberturas.append({"id": f"A{len(self.aberturas) + 1}", "piso": piso, "clase": clase,
                                "entre": list(entre), "ancho_m": r2(ancho), "de_m": [r2(v) for v in de],
-                               "a_m": [r2(v) for v in a], "abre_hacia": abre_hacia, "operacion": operacion})
+                               "a_m": [r2(v) for v in a], "abre_hacia": abre_hacia, "operacion": operacion,
+                               "bisagra": bisagra, "montaje": montaje})
         self.conectados.update(x for x in entre if x in self.recintos)
         if EXTERIOR in entre:
             alto = self.cfg["puertas"]["porton_alto_m"] if clase == "porton" else self.gen["altura_puerta_m"]
@@ -293,7 +299,9 @@ class _Planta:
                 t, motivo = self._ubicar_hoja(piso, muro, ancho, op, hacia, self.recintos[destino]["rect"],
                                               bolsillo=op == "corrediza" and "puerta_frente_pct" not in e)
                 if t is not None:
-                    self._registrar(piso, muro, t, ancho, clase, (a, b), destino if op == "batiente" else None, op)
+                    montaje = None if op != "corrediza" else "dos_hojas" if "puerta_frente_pct" in e else "bolsillo"
+                    self._registrar(piso, muro, t, ancho, clase, (a, b), destino if op == "batiente" else None, op,
+                                    montaje)
                     return None
         regla = "barrido" if motivo == "barrido" else "puerta_no_cabe"
         return (regla, a, f"puerta de {r2(ancho)} m hacia {b}: " + {
@@ -336,7 +344,8 @@ class _Planta:
                 t = next((x for x in c if self._libre(r["piso"], muro, x, x + ancho)), None)
             if t is not None:
                 self._registrar(r["piso"], muro, t, ancho, clase, (rid, EXTERIOR),
-                                rid if operacion == "batiente" else None, operacion)
+                                rid if operacion == "batiente" else None, operacion,
+                                "panel_fijo" if operacion == "corrediza" else None)
                 if vidriada:
                     self.vidrio_puertas[rid] = self.vidrio_puertas.get(rid, 0.0) + ancho * self.gen["altura_puerta_m"]
                 return True
@@ -504,7 +513,19 @@ class _Planta:
             if rid not in self.conectados:
                 self.falla("sin_acceso", rid, "ninguna puerta, vano o abertura lo comunica")
         return {"id": self.id, "aberturas": self.aberturas, "ventanas": self.ventanas,
-                "cumplimiento": self.cumplimiento, "fallas": self.fallas}, self.avisos + avisos
+                "cumplimiento": self.cumplimiento, "ventilacion_mecanica": self.ventilacion_mecanica(),
+                "fallas": self.fallas}, self.avisos + avisos
+
+    def ventilacion_mecanica(self) -> list:
+        """Cocinas (campana) y baños (extractor): la extracción local se pide con o sin ventana."""
+        con_ventana = {v["recinto"] for v in self.ventanas}
+        salida = []
+        for rid, r in self.recintos.items():
+            uso = self.esp(r["tipo"]).get("ventilacion_mecanica")
+            if uso:
+                salida.append({"recinto": rid, "equipo": "campana" if uso == "cocina" else "extractor",
+                               "con_ventana": rid in con_ventana})
+        return salida
 
 
 # --- todo el 05 ------------------------------------------------------------------------------------------------
@@ -560,5 +581,6 @@ def ubicar_aberturas(plantas: dict, sitio: dict, envolvente: dict, cfg: dict, ge
                     "ventanas": sum(len(p["ventanas"]) for p in filas),
                     "fallas_por_regla": dict(sorted(por_regla.items()))},
         "advertencias": avisos,
+        "ventilacion_mecanica_norma": cfg["general"]["ventilacion_mecanica_norma"],
         "plantas": filas,
     }

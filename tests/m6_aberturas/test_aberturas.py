@@ -423,3 +423,25 @@ def test_luz_cuenta_solo_el_vidrio(ejemplo):
         for c in (c for c in p["cumplimiento"] if c["recinto"].startswith("dorm")):
             bruto = sum(v["ancho_m"] * v["alto_m"] for v in p["ventanas"] if v["recinto"] == c["recinto"])
             assert c["luz_m2"] == pytest.approx(bruto * vf, abs=0.006)
+
+
+def test_bisagra_y_montaje(ejemplo):
+    for p in ejemplo["plantas"]:
+        for a in p["aberturas"]:
+            assert (a["bisagra"] in ("de", "a")) == (a["operacion"] == "batiente")
+            assert (a["montaje"] is not None) == (a["operacion"] == "corrediza")
+            if a["montaje"] == "panel_fijo":
+                assert a["entre"][1] == "exterior"
+            if a["montaje"] == "dos_hojas":
+                assert any(x.startswith(("closet", "despensa")) for x in a["entre"])
+
+
+def test_ventilacion_mecanica_en_cocinas_y_banos(ejemplo):
+    assert "150.0(o)" in ejemplo["ventilacion_mecanica_norma"]
+    for p in ejemplo["plantas"]:
+        filas = {v["recinto"]: v for v in p["ventilacion_mecanica"]}
+        assert any(v["equipo"] == "campana" for v in filas.values())
+        for rid, v in filas.items():
+            assert v["equipo"] == ("campana" if rid.startswith(("cocina", "great_room", "planta_abierta"))
+                                   else "extractor")
+            assert v["con_ventana"] == any(w["recinto"] == rid for w in p["ventanas"])

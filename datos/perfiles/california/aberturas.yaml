@@ -13,6 +13,7 @@ general:
   altura_puerta_m: 2.03      # 80 in: alto de una puerta (cuenta en el límite de aberturas cerca del lindero)
   manija_m: 0.15             # muro libre del lado de la manija de una puerta batiente (la mano no choca con el muro)
   bolsillo_m: 0.05           # una corrediza de bolsillo pide muro libre de ancho de hoja + esto a un costado
+  ventilacion_mecanica_norma: "Title 24 parte 6, 150.0(o): extracción local (ASHRAE 62.2)"   # norma
   luz_pct: 8                 # vidrio >= 8 % del área del recinto (CRC R325, antes R303.1), norma
   ventilacion_pct: 4         # parte operable >= 4 % del área (CRC R325, antes R303.1), norma
   separacion_lindero:        # CRC R302.1 (tabla R302.1(1)): aberturas según la distancia del muro al lindero, norma
@@ -55,6 +56,7 @@ ventanas:                    # tamaño de cada ventana: alto fijo y ancho según
 # solo_lado_corto: abre solo por un lado corto (la escalera en U, por su descanso).
 # anfitriones: a qué tipos abre primero un satélite (el garaje: una sola cortafuego, al mudroom o la lavandería;
 #   si no, a la circulación; R302.5.1 prohíbe abrir el garaje a un dormitorio).
+# ventilacion_mecanica: cocina (campana) o bano (extractor): el 06 lo deja anotado, con o sin ventana.
 # puerta_frente_pct y puerta_max_m: closets y despensas: puerta (corrediza de dos hojas, sin bolsillo) de al menos
 #   este % del frente, hasta este ancho.
 por_defecto: {hacia_circulacion: puerta, puerta_m: 0.81, operacion: batiente, una_abertura: false, luz: ninguna}
@@ -62,20 +64,20 @@ espacios:
   entrada:            {hacia_circulacion: abierto, luz: opcional, ventana: corrediza}
   sala:               {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
   comedor:            {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
-  cocina:             {hacia_circulacion: vano, luz: opcional, ventana: corrediza}
-  cocina_comedor:     {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
+  cocina:             {hacia_circulacion: vano, luz: opcional, ventana: corrediza, ventilacion_mecanica: cocina}
+  cocina_comedor:     {hacia_circulacion: vano, luz: requerida, ventana: corrediza, ventilacion_mecanica: cocina}
   sala_familiar:      {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
-  great_room:         {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
-  planta_abierta:     {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
+  great_room:         {hacia_circulacion: vano, luz: requerida, ventana: corrediza, ventilacion_mecanica: cocina}
+  planta_abierta:     {hacia_circulacion: vano, luz: requerida, ventana: corrediza, ventilacion_mecanica: cocina}
   estudio:            {puerta_m: 0.81, luz: requerida, ventana: corrediza}
   loft:               {hacia_circulacion: abierto, luz: requerida, ventana: corrediza}
   dorm_principal:     {puerta_m: 0.81, luz: requerida, egreso: true, ventana: abatible}
   dorm:               {puerta_m: 0.81, luz: requerida, egreso: true, ventana: abatible}
   dorm_huespedes:     {puerta_m: 0.81, luz: requerida, egreso: true, ventana: abatible}
-  bano_principal:     {puerta_m: 0.76, luz: opcional, ventana: abatible}     # ventilación mecánica si no hay (R325, antes R303.3)
-  bano:               {puerta_m: 0.76, luz: opcional, ventana: abatible}
-  bano_vestier:       {puerta_m: 0.76, luz: opcional, ventana: abatible}
-  medio_bano:         {puerta_m: 0.71, una_abertura: true, luz: ninguna}
+  bano_principal:     {puerta_m: 0.76, luz: opcional, ventana: abatible, ventilacion_mecanica: bano}     # ventilación mecánica si no hay (R325, antes R303.3)
+  bano:               {puerta_m: 0.76, luz: opcional, ventana: abatible, ventilacion_mecanica: bano}
+  bano_vestier:       {puerta_m: 0.76, luz: opcional, ventana: abatible, ventilacion_mecanica: bano}
+  medio_bano:         {puerta_m: 0.71, una_abertura: true, luz: ninguna, ventilacion_mecanica: bano}
   vestier:            {puerta_m: 0.71, luz: ninguna}
   lavanderia:         {puerta_m: 0.76, luz: opcional, ventana: corrediza}
   mudroom:            {puerta_m: 0.81, luz: opcional, ventana: corrediza}

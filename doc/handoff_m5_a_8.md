@@ -220,3 +220,19 @@ Los ajustes ya probados lo muestran. Hace falta rediseñar el generador:
 - (a) planta baja sin pasillo (M1): el vestíbulo reparte a la sala grande;
 - (b) los dos pisos comparten las líneas de crujía (filas alineadas entre franjas y entre pisos), para que el piso
   alto apoye por construcción.
+
+## Decisiones propuestas para el rediseño (2026-12-22, por aprobar)
+
+| Id | Decisión | Recomendación | Qué ataca |
+|---|---|---|---|
+| R1 | **El piso alto se arma sobre las líneas de la planta baja.** Su borde lateral (el recorte) y su fondo solo pueden caer donde abajo hay un muro continuo en ese tramo. Si no hay línea, el intento no sirve. | Sí, como regla del generador; se mide la pérdida de plantas y se compensa con R3 y R4. | estructura (5,5) |
+| R2 | **Una viga declarada por piso**, como en la meta M6: el tramo recto sin apoyo más largo, hasta 6,6 m (la luz de un garaje), cuenta como viga. Se publica en `medido.vigas` con largo y piso. Lo demás tiene que apoyar. | Sí; tope de 6,6 m como dato en `distribucion.yaml`. | estructura |
+| R3 | **Planta baja sin pasillo largo (M1).** En 2 pisos, la planta baja lleva siempre franja social al fondo y el pasillo solo llega hasta ella; la sala grande reparte. En 1 piso, el pasillo solo recorre el ala privada; entrada, social y servicio se comunican por el vestíbulo y la sala grande. | Sí. Se acepta solo con la circulación en una pieza y 0 cruces de visitas en el 06. | circulación de 1 piso (25 → ≤ 16 %), construida, cobertura |
+| R4 | **Filas alineadas entre las dos franjas (crujías).** El largo de cada fila es el mismo en las dos franjas, así las líneas de muro cruzan la casa de lado a lado. El sobrante de cada fila va a guardado (D1) o al recinto si cabe en su tolerancia. | Sí, pero solo en las filas donde el piso alto apoya (las que pide R1), no en toda la planta. | estructura y arriostramiento |
+| R5 | **p1-max (tu D3):** si la huella no cabe en la envolvente, el m5 lo informa con el área que sobra y el m3 recorta opcionales (prioridad más baja) hasta que quepa. Cambia el m3 de forma aditiva: un campo `recorte_por_envolvente`. | Sí, al final del paquete, porque toca el m3. | cobertura (6 variantes) |
+| R6 | **Closet de abrigos con fondo para colgar:** sube a 1,2 m² el mínimo del catálogo (hoy 0,6) y vuelve la regla de 1,2 m de fondo. | Sí (es catálogo: necesita tu aprobación explícita). | carpintería (5,5), mobiliario |
+| R7 | **Tiempo:** el tope sube de 8 s a 10 s mientras dure el rediseño. Al final se vuelve a bajar con optimización. | Sí. | — |
+| R8 | **Cómo se acepta el rediseño:** como paquete, no paso a paso, porque R1 baja la cobertura antes de que R3 y R4 la recuperen. Se compara contra la base de hoy (`50f5ecf`). Condiciones: plantas ≥ 14, apoyo de carga ≥ 90 % con la viga de R2, circulación de 1 piso ≤ 20 %, 2 pisos ≤ 20 % de mediana, 0 caen en el 06. Cada paso sigue con su commit y su medición; si el paquete no llega, se revierte entero a `50f5ecf`. | Sí. | método |
+| R9 | **Al final:** los 7 críticos del m5 sobre el commit final, con `/usage` del usuario antes. | Sí. | nota |
+
+Orden propuesto: R7 → R2 (medida) → R3 → R4 → R1 → R6 → R5 → críticos (R9).

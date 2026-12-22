@@ -49,6 +49,7 @@ def ejemplo():
 # --- el ejemplo ------------------------------------------------------------------------------------------------
 
 def test_ejemplo_resumen(ejemplo):
+    # ronda 4: los recorridos rodean lo que deben evitar si hay otro camino (p1-min-v3 y p2-min-v3 sin cruces)
     # ronda 3: cinco plantas caen por fallas duras del 06 (baño sin acceso, dormitorio sin baño, recinto al que no se
     # llega caminando por dentro); blandas: cruces del 06 y lo que el 05 midió (negativas adyacentes, mobiliario)
     assert ejemplo["resumen"] == {"plantas": 17, "pasan": 12, "no_pasan": 5, "grupos_sin_planta": 0}
@@ -57,14 +58,13 @@ def test_ejemplo_resumen(ejemplo):
                   if f["fallas"]}
     b, d = "blanda", "dura"
     assert por_planta == {
-        "familia_tipo-p1-min-v3-d1": [("cruce_recorrido", b)],
-        "familia_tipo-p2-min-v3-d1": [("cruce_recorrido", b)],
         "familia_tipo-p1-min-v5-d1": [("bajo_mobiliario", b), ("cruce_recorrido", b)],
         "familia_tipo-p2-min-v1-d1": [("bajo_mobiliario", b)],
         "familia_tipo-p1-min-v6-d1": [("bajo_mobiliario", b)],
         "familia_tipo-p2-min-v2-d1": [("bajo_mobiliario", b), ("sin_recorrido", d)],
         "familia_tipo-p2-opt-v3-d1": [("sin_recorrido", d)],
-        "familia_tipo-p2-opt-v4-d1": [("negativa_adyacente", b), ("sin_acceso", d), ("sin_bano", d)],
+        "familia_tipo-p2-opt-v4-d1": [("habitable_sin_bano", b), ("negativa_adyacente", b), ("sin_acceso", d),
+                                      ("sin_bano", d)],
         "familia_tipo-p2-max-v1-d1": [("negativa_adyacente", b)],
         "familia_tipo-p2-max-v6-d1": [("cruce_recorrido", b)],
         "familia_tipo-p1-max-v2-d1": [("sin_bano", d)],

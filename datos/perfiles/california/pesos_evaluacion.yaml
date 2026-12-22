@@ -49,15 +49,16 @@ accesibilidad:                # con movilidad_reducida: un dormitorio y un baño
 severidad:                    # dura (todo código que no esté aquí): la planta no pasa; blanda: pasa y pierde
   # descuento_blanda del puntaje por cada una. lado_catalogo: lado mínimo del catálogo (criterio, no R312);
   # cruce_recorrido: un cruce de los recorridos del 06; negativa_adyacente: una relación negativa del 04 que el 05
-  # dejó como muro compartido; bajo_mobiliario: un recinto bajo el lado mínimo de su mobiliario (05)
-  blandas: [lado_catalogo, cruce_recorrido, negativa_adyacente, bajo_mobiliario]
+  # dejó como muro compartido; bajo_mobiliario: un recinto bajo el lado mínimo de su mobiliario (05);
+  # habitable_sin_bano: un estudio o loft que no llega a un baño completo sin cruzar un dormitorio (06)
+  blandas: [lado_catalogo, cruce_recorrido, negativa_adyacente, bajo_mobiliario, habitable_sin_bano]
   descuento_blanda: 0.03      # por cada blanda que no sea un cruce
   cruces:                     # opcional (decisión 19): cruce_recorrido según el recorrido y el recinto atravesado
     descuento: {visitas: 0.06, servicio: 0.03, familia: 0.02}   # por cruce; los demás recorridos, descuento_blanda
     tope: 0.10                # suma máxima que restan los cruces de una planta
     dura_en: [dorm_principal, dorm, dorm_huespedes, bano_principal, bano, bano_vestier]   # atravesar uno de estos
                               # (ajeno: el 06 no cuenta el destino) es falla dura: privacidad, no comodidad
-    solo_blanda: []           # recorridos cuyos cruces nunca son duros
+    solo_blanda: [evacuacion] # recorridos cuyos cruces nunca son duros (la evacuación es criterio, no norma)
   dura_por_tipo: [escalera]   # en estos tipos el lado del catálogo sale de una norma: lado_catalogo es dura
 tolerancia_m2: 0.05           # holgura de redondeo al comparar áreas con los topes de la norma
 tolerancia_m: 0.005           # holgura de redondeo al comparar lados con los mínimos

@@ -568,6 +568,10 @@ class _Planta:
         self._avisos_garaje()
         for rid in recorridos.dormitorios_sin_bano(self.aberturas, tipos, piso_de, self.cfg["bano_de_dormitorio"]):
             self.falla("sin_bano", rid, "no llega a un baño completo sin pasar por otro dormitorio o la suite")
+        if "bano_de_habitable" in self.cfg:
+            for rid in recorridos.dormitorios_sin_bano(self.aberturas, tipos, piso_de, self.cfg["bano_de_habitable"]):
+                self.falla("habitable_sin_bano", rid, "no llega a un baño completo sin cruzar un dormitorio (baño "
+                                                      "compartido entre dormitorios)")
         rects_de = {c: rects for c, (_, rects) in self.circ.items()}
         for c, (piso, rects) in sorted(self.circ.items()):
             n = recorridos.piezas(rects, self.gen["paso_min_m"])

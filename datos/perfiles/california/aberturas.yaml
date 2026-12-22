@@ -115,11 +115,20 @@ bano_de_dormitorio:
   dormitorios: [dorm, dorm_huespedes]
   banos: [bano]
   no_cruzar: [dorm_principal, dorm, dorm_huespedes, bano_principal, bano_vestier, vestier]
+# Baño compartido entre dos dormitorios sin puerta a la circulación (Jack-and-Jill): se acepta (práctica habitual en
+# California); el 06 avisa con `habitable_sin_bano` (blanda en el 07) si un habitable de estos tipos no llega a un
+# baño completo sin cruzar un dormitorio o la suite. Criterio (decisión aprobada el 2026-12-22)
+bano_de_habitable:
+  dormitorios: [estudio, loft]
+  banos: [bano]
+  no_cruzar: [dorm_principal, dorm, dorm_huespedes, bano_principal, bano_vestier, vestier]
 
-# Recorridos que mide el 06 con las aberturas (camino más corto entre puntos medios, distancia ortogonal). Cada uno
-# sale de la primera puerta exterior de las clases `desde` y llega a cada recinto de los tipos `hacia`; `cruza` lista
-# los recintos atravesados de los tipos `evitar` (criterio: la visita no entra a lo privado ni al servicio, las
-# compras no atraviesan lo social, y nadie llega a su dormitorio por la sala o por otro dormitorio).
+# Recorridos que mide el 06 con las aberturas (camino más corto entre puntos medios, distancia ortogonal). Con
+# `desde`, sale de la primera puerta exterior de esas clases y llega a cada recinto de los tipos `hacia`; con
+# `desde_tipos`, sale de cada recinto de esos tipos hacia el destino más cercano: un recinto de `hacia` o una puerta
+# exterior de las clases `hacia_salidas`. `cruza` lista los recintos atravesados de los tipos `evitar` (criterio: la
+# visita no entra a lo privado ni al servicio, las compras no atraviesan lo social, y nadie llega a su dormitorio por
+# la sala o por otro dormitorio).
 recorridos:
   visitas:
     desde: [principal]
@@ -135,3 +144,11 @@ recorridos:
     desde: [porton, principal]
     hacia: [dorm_principal, dorm, dorm_huespedes]
     evitar: [sala, comedor, estudio, dorm_principal, dorm, dorm_huespedes, bano_principal, bano_vestier, vestier]
+  familia_dormitorios:        # decisión 23: de cada dormitorio a la cocina o el estar más cercano; en planta abierta
+    desde_tipos: [dorm_principal, dorm, dorm_huespedes]   # se pasa por el estar, así que no se evita sala ni comedor
+    hacia: [cocina, cocina_comedor, great_room, planta_abierta, sala_familiar]
+    evitar: [dorm_principal, dorm, dorm_huespedes, bano_principal, bano, bano_vestier, vestier, garaje]
+  evacuacion:                 # decisión 27: de cada dormitorio a la puerta exterior más cercana sin pasar por el
+    desde_tipos: [dorm_principal, dorm, dorm_huespedes]   # garaje (R302.5.1: no es salida); el escape exigido por la
+    hacia_salidas: [principal, exterior]                  # norma es la ventana (R319); esto es criterio, falla blanda
+    evitar: [dorm_principal, dorm, dorm_huespedes, garaje, cuarto_maquinas]

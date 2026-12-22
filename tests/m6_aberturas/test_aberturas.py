@@ -132,6 +132,7 @@ def test_ejemplo_fallas_de_acceso_y_bano_conocidas(ejemplo):
         ("familia_tipo-p2-opt-v4-d1", "sin_acceso", "closet_blancos_1"),
         ("familia_tipo-p2-opt-v4-d1", "sin_bano", "dorm_1"),
         ("familia_tipo-p2-opt-v4-d1", "sin_bano", "dorm_2"),
+        ("familia_tipo-p2-opt-v4-d1", "habitable_sin_bano", "estudio_1"),
         ("familia_tipo-p1-max-v2-d1", "sin_bano", "dorm_2"),
         # circulación en piezas que solo se tocan por una esquina: no se llega caminando desde la entrada
         ("familia_tipo-p2-max-v3-d1", "sin_recorrido", "sala_familiar_1"),
@@ -578,6 +579,14 @@ def test_ejemplo_egreso_medido_en_una_hoja(ejemplo):
 @pytest.mark.parametrize("cambio, campo", [
     (lambda c: c["general"].update(paso_m=1e-9), "general.paso_m"),
     (lambda c: c["recorridos"]["visitas"].update(desde=["principla"]), "recorridos.visitas.desde"),
+    (lambda c: c["bano_de_dormitorio"].update(dormitorios=["dormitorioo"]), "bano_de_dormitorio.dormitorios"),
+    (lambda c: c["bano_de_dormitorio"].update(banos=["banoo"]), "bano_de_dormitorio.banos"),
+    (lambda c: c["recorridos"]["visitas"].update(hacia=["salaa"]), "recorridos.visitas.hacia"),
+    (lambda c: c["recorridos"]["familia"].update(evitar=["dormm"]), "recorridos.familia.evitar"),
+    (lambda c: c.update(puerta_patio=["salaa"]), "puerta_patio"),
+    (lambda c: c["bano_de_habitable"].update(dormitorios=["estudo"]), "bano_de_habitable.dormitorios"),
+    (lambda c: c["recorridos"]["evacuacion"].update(hacia_salidas=["porton_x"]), "recorridos.evacuacion.hacia_salidas"),
+    (lambda c: c["recorridos"]["visitas"].update(desde_tipos=["sala"]), "recorridos.visitas"),
 ])
 def test_datos_mal_formados_de_aberturas(cambio, campo):
     from programa_34.m6_aberturas.datos import validar_aberturas
@@ -622,3 +631,37 @@ def test_paso_min_fuera_de_rango_es_error():
     cfg = copy.deepcopy(_CFG)
     cfg["general"]["paso_min_m"] = 50
     assert "general.paso_min_m" in [f.campo for f in validar_aberturas(cfg, DATOS, "california")]
+
+
+def _cfg_recorrido(**recorridos):
+    return {"general": {"tramo_escalera_m": 4.0, "paso_min_m": 0.914}, "recorridos": recorridos}
+
+
+def _ab_rec(i, a, b, x, y, clase="puerta"):
+    return {"id": i, "entre": [a, b], "clase": clase, "piso": 1, "de_m": [x, y], "a_m": [x + 0.9, y]}
+
+
+def test_el_recorrido_rodea_lo_que_debe_evitar_si_puede():
+    """Del dormitorio a la salida: por su baño es más corto, pero tiene puerta propia al pasillo."""
+    from programa_34.m6_aberturas.recorridos import medir
+    tipos = {"d": "dorm", "b": "bano", "c": "circ"}
+    ab = [_ab_rec("A1", "d", "b", 0, 0), _ab_rec("A2", "b", "c", 0, 1), _ab_rec("A3", "d", "c", 8, 0),
+          _ab_rec("A4", "c", "exterior", 0, 2, "principal")]
+    cfg = _cfg_recorrido(evacuacion={"desde_tipos": ["dorm"], "hacia_salidas": ["principal"], "evitar": ["bano"]})
+    (fila,) = medir(ab, tipos, {k: 1 for k in tipos}, cfg)
+    assert fila["desde"] == "d" and fila["hacia"] == "exterior" and fila["salida"] == "A4"
+    assert fila["pasa_por"] == ["d", "c", "exterior"] and fila["cruza"] == []
+    assert fila["largo_m"] == pytest.approx(10.0)                    # largo real, sin el castigo del rodeo
+    sin_puerta = [a for a in ab if a["id"] != "A3"]
+    (fila,) = medir(sin_puerta, tipos, {k: 1 for k in tipos}, cfg)
+    assert fila["cruza"] == ["b"]                                      # sin otro camino, lo cruza
+
+
+def test_familia_desde_cada_dormitorio_al_destino_mas_cercano(ejemplo):
+    for p in ejemplo["plantas"]:
+        filas = [r for r in p["recorridos"] if r["recorrido"] == "familia_dormitorios"]
+        dorms = {r["id"] for q in _planta05(p["id"])["pisos"].values() for r in q["recintos"]
+                 if r["tipo"] in ("dorm_principal", "dorm", "dorm_huespedes")}
+        assert {r["desde"] for r in filas} == dorms, p["id"]
+        evac = [r for r in p["recorridos"] if r["recorrido"] == "evacuacion"]
+        assert all("garaje_1" not in r["pasa_por"] for r in evac), p["id"]

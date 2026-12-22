@@ -1,12 +1,14 @@
-"""Recorridos de una planta medidos con sus aberturas (06): visitas, servicio y familia.
+"""Recorridos de una planta medidos con sus aberturas (06): desde la entrada (visitas, servicio, familia) y desde cada
+dormitorio (a la cocina o el estar, y a la salida).
 
 Grafo: un nodo por abertura (su punto medio); dos aberturas del mismo recinto se unen con la distancia ortogonal
 (|dx| + |dy|) entre sus puntos medios, exacta dentro de un rectángulo. En un espacio de varios rectángulos (la
 circulación) se camina por dentro: de un rectángulo a otro solo por un borde compartido de al menos `paso_min_m`,
 cruzándolo por el punto que acorte el camino; así dos piezas que se tocan por una esquina no se comunican y el largo no
 atraviesa muros. Las escaleras de pisos seguidos se unen sumando `tramo_escalera_m`.
-Cada recorrido sale de la primera puerta exterior de sus clases `desde` (en orden) y llega a cada recinto de sus tipos
-`hacia` por el camino más corto; `cruza` son los recintos atravesados cuyo tipo está en `evitar`.
+Cada recorrido va por el camino más corto que no pase por recintos de sus tipos `evitar` (si no hay otro, los cruza: el
+camino paga `RODEO` por cada tramo dentro de uno de ellos); `cruza` son los recintos atravesados de esos tipos y
+`largo_m` es el largo real del camino.
 """
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ from programa_34.comun.numeros import r1
 from programa_34.m6_aberturas import geometria as geo
 
 EXTERIOR = "exterior"
+RODEO = 1000.0          # costo extra de pasar por un recinto a evitar: se cruza solo si no hay otro camino
 
 
 def _medio(a: dict) -> tuple:
@@ -168,20 +171,47 @@ def _grafo(aberturas: list, tipos: dict, piso_de: dict, tramo: float, rects_de: 
     return g, por_espacio
 
 
+def _peso(tipos: dict, evitar, propio: str):
+    """Peso de Dijkstra que castiga los tramos dentro de un recinto a evitar (salvo `propio`, el de salida)."""
+    malos = {e for e, t in tipos.items() if t in evitar} - {propio}
+    return lambda u, v, d: d["peso"] + (RODEO if d["via"] in malos else 0.0)
+
+
+def _largo(g, camino: list) -> float:
+    return sum(g.edges[u, v]["peso"] for u, v in zip(camino, camino[1:]))
+
+
+def _pasa_por(g, camino: list, origen: str, destino: str) -> list:
+    pasa = [origen]
+    for u, v in zip(camino, camino[1:]):
+        via = g.edges[u, v]["via"]
+        if via != pasa[-1]:
+            pasa.append(via)
+    if pasa[-1] != destino:
+        pasa.append(destino)
+    return pasa
+
+
 def medir(aberturas: list, tipos: dict, piso_de: dict, cfg: dict, rects_de: dict | None = None) -> list:
-    """Filas {recorrido, hacia, largo_m, pasa_por, cruza} de una planta (largo_m null si no se llega)."""
-    reglas = cfg["recorridos"]
+    """Filas {recorrido, hacia, largo_m, pasa_por, cruza} de una planta (largo_m null si no se llega).
+
+    Un recorrido con `desde` sale de la primera puerta exterior de esas clases y da una fila por destino de `hacia`.
+    Uno con `desde_tipos` da una fila por recinto de esos tipos (campo `desde`), hacia el destino más cercano: un
+    recinto de `hacia` o, con `hacia_salidas`, una puerta exterior de esas clases (`hacia: exterior`, `salida`)."""
     g, por_espacio = _grafo(aberturas, tipos, piso_de, cfg["general"]["tramo_escalera_m"], rects_de,
                             cfg["general"]["paso_min_m"])
     filas = []
-    for nombre, r in reglas.items():
+    for nombre, r in cfg["recorridos"].items():
+        if "desde_tipos" in r:
+            filas += _desde_recintos(g, por_espacio, aberturas, tipos, nombre, r)
+            continue
         inicio = next((a for clase in r["desde"] for a in aberturas
                        if a["clase"] == clase and EXTERIOR in a["entre"]), None)
         destinos = [e for e in tipos if tipos[e] in r["hacia"]]
         if inicio is None or not destinos:
             continue
-        dist, caminos = nx.single_source_dijkstra(g, inicio["id"], weight="peso")
         adentro = next(e for e in inicio["entre"] if e != EXTERIOR)
+        dist, caminos = nx.single_source_dijkstra(g, inicio["id"], weight=_peso(tipos, r["evitar"], adentro))
         for destino in sorted(destinos, key=lambda e: (r["hacia"].index(tipos[e]), e)):
             llegadas = [u for u in por_espacio.get(destino, []) if u in dist]
             if destino == adentro:
@@ -190,15 +220,34 @@ def medir(aberturas: list, tipos: dict, piso_de: dict, cfg: dict, rects_de: dict
                 filas.append({"recorrido": nombre, "hacia": destino, "largo_m": None, "pasa_por": [], "cruza": []})
                 continue
             fin = min(llegadas, key=lambda u: (dist[u], u))
-            camino = caminos[fin]
-            pasa = [adentro]
-            for u, v in zip(camino, camino[1:]):
-                via = g.edges[u, v]["via"]
-                if via != pasa[-1]:
-                    pasa.append(via)
-            if pasa[-1] != destino:
-                pasa.append(destino)
+            pasa = _pasa_por(g, caminos[fin], adentro, destino)
             cruza = [e for e in pasa[:-1] if tipos.get(e) in r["evitar"]]
-            filas.append({"recorrido": nombre, "hacia": destino, "largo_m": r1(dist[fin]), "pasa_por": pasa,
-                          "cruza": cruza})
+            filas.append({"recorrido": nombre, "hacia": destino, "largo_m": r1(_largo(g, caminos[fin])),
+                          "pasa_por": pasa, "cruza": cruza})
+    return filas
+
+
+def _desde_recintos(g, por_espacio: dict, aberturas: list, tipos: dict, nombre: str, r: dict) -> list:
+    """Una fila por recinto de `desde_tipos`, hacia su destino más cercano (ver `medir`)."""
+    if "hacia_salidas" in r:
+        metas = {a["id"]: EXTERIOR for a in aberturas if a["clase"] in r["hacia_salidas"] and EXTERIOR in a["entre"]}
+    else:
+        metas = {u: e for e in tipos if tipos[e] in r["hacia"] for u in por_espacio.get(e, [])}
+    filas = []
+    for origen in sorted(e for e in tipos if tipos[e] in r["desde_tipos"]):
+        salidas = [u for u in por_espacio.get(origen, []) if u in g]
+        fila = {"recorrido": nombre, "desde": origen, "hacia": None, "largo_m": None, "pasa_por": [], "cruza": []}
+        if salidas and metas:
+            dist, caminos = nx.multi_source_dijkstra(g, set(salidas), weight=_peso(tipos, r["evitar"], origen))
+            llegadas = [u for u in metas if u in dist and metas[u] != origen]
+            if llegadas:
+                fin = min(llegadas, key=lambda u: (dist[u], u))
+                destino = metas[fin]
+                pasa = _pasa_por(g, caminos[fin], origen, destino)
+                fila.update(hacia=destino, largo_m=r1(_largo(g, caminos[fin])), pasa_por=pasa,
+                            cruza=[e for e in pasa[1:-1] if tipos.get(e) in r["evitar"]],
+                            **({"salida": fin} if destino == EXTERIOR else {}))
+        if fila["hacia"] is None:
+            fila["hacia"] = "exterior" if "hacia_salidas" in r else "-"
+        filas.append(fila)
     return filas

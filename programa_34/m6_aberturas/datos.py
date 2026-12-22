@@ -87,31 +87,42 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
             _espacio(c, e, f"espacios.{k}", completo=False)
             if isinstance(e, dict) and isinstance(defecto, dict):
                 _ventana(c, {**defecto, **e}, f"espacios.{k}")
+    conocidos = set(esp) if isinstance(esp, dict) else set()     # los tipos de las listas deben estar en espacios
+
+    def tipos(ruta: str, lista, vacia: bool = False) -> None:
+        if not (isinstance(lista, list) and all(es_texto(x) for x in lista) and (lista or vacia)):
+            c.falla(ruta, "lista de tipos", lista)
+        elif conocidos and set(lista) - conocidos:
+            c.falla(ruta, "tipos de espacios (una errata apagaría la regla sin aviso)", sorted(set(lista) - conocidos))
+
     rec = d.get("recorridos")
     if not isinstance(rec, dict):
-        c.falla("recorridos", "mapa {nombre: {desde, hacia, evitar}}", rec)
+        c.falla("recorridos", "mapa {nombre: {desde | desde_tipos, hacia | hacia_salidas, evitar}}", rec)
     else:
         for nombre, r in rec.items():
-            if not isinstance(r, dict):
-                c.falla(f"recorridos.{nombre}", "mapa {desde, hacia, evitar}", r)
+            ruta = f"recorridos.{nombre}"
+            if not isinstance(r, dict) or ("desde" in r) == ("desde_tipos" in r) or ("hacia" in r) == (
+                    "hacia_salidas" in r) or ("hacia_salidas" in r and "desde" in r):
+                c.falla(ruta, "mapa con desde o desde_tipos, hacia o hacia_salidas (solo con desde_tipos) y evitar", r)
                 continue
-            for k in ("desde", "hacia", "evitar"):
-                if not (isinstance(r.get(k), list) and all(es_texto(x) for x in r[k]) and (r[k] or k == "evitar")):
-                    c.falla(f"recorridos.{nombre}.{k}", "lista de " + ("clases de puerta exterior" if k == "desde"
-                                                                       else "tipos"), r.get(k))
-                elif k == "desde" and not set(r[k]) <= set(CLASES_SALIDA):
-                    c.falla(f"recorridos.{nombre}.desde", " | ".join(CLASES_SALIDA), r[k])
-    bd = d.get("bano_de_dormitorio")
-    if not isinstance(bd, dict):
-        c.falla("bano_de_dormitorio", "mapa {dormitorios, banos, no_cruzar}", bd)
-    else:
+            for k in ("desde", "hacia_salidas"):
+                if k in r and not (isinstance(r[k], list) and r[k] and set(r[k]) <= set(CLASES_SALIDA)):
+                    c.falla(f"{ruta}.{k}", "lista de clases de puerta exterior: " + " | ".join(CLASES_SALIDA), r[k])
+            for k in ("desde_tipos", "hacia"):
+                if k in r:
+                    tipos(f"{ruta}.{k}", r[k])
+            tipos(f"{ruta}.evitar", r.get("evitar"), vacia=True)
+    for regla in ("bano_de_dormitorio", "bano_de_habitable"):
+        bd = d.get(regla)
+        if bd is None and regla == "bano_de_habitable":
+            continue
+        if not isinstance(bd, dict):
+            c.falla(regla, "mapa {dormitorios, banos, no_cruzar}", bd)
+            continue
         for k in ("dormitorios", "banos", "no_cruzar"):
-            if not (isinstance(bd.get(k), list) and bd[k] and all(es_texto(x) for x in bd[k])):
-                c.falla(f"bano_de_dormitorio.{k}", "lista de tipos", bd.get(k))
+            tipos(f"{regla}.{k}", bd.get(k))
     for k in ("puerta_patio", "puerta_patio_servicio"):
-        pp = d.get(k)
-        if not (isinstance(pp, list) and all(es_texto(x) for x in pp)):
-            c.falla(k, "lista de tipos", pp)
+        tipos(k, d.get(k), vacia=True)
     return c.fallas
 
 

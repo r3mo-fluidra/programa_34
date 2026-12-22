@@ -162,3 +162,10 @@ for m in m5_distribucion m6_aberturas m7_evaluacion; do
 - Un commit por paso, con la suite en verde y la tabla antes/después en el mensaje.
 - Lo que sale PEOR que la base se revierte sin commit y va a la bitácora con sus números.
 - No tocar el catálogo. Contratos solo aditivos. Sin push sin permiso.
+
+## Decisiones del usuario (2026-12-22)
+
+- **D1 sí:** los bolsillos junto al pasillo pueden ser closets de guardado (tipo de espacio nuevo).
+- **D2 sí:** se adelanta la medida de tramos de puerta (tramo libre por vínculo de puerta).
+- **D3 sí:** la p1-max entra en esta pausa, aunque su causa está en el m3.
+- Tokens: el usuario confirma que hay presupuesto para seguir.

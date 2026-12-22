@@ -3,6 +3,7 @@ import shutil
 
 import pytest
 
+from programa_34.comun.yaml_io import cargar, volcar
 from programa_34.m5_distribucion import __main__ as cli
 from programa_34.m5_distribucion import aplicacion
 
@@ -52,11 +53,9 @@ def test_m5_10_determinista_con_otro_hashseed(corrida, tmp_path):
 def test_sin_planta_no_falla_la_corrida():
     """Un polígono diminuto: todas las variantes van a sin_planta, con aviso, y el 05 se escribe igual."""
     almacen = almacen_ejemplo()
-    texto = almacen.archivos[ARCHIVOS["envolvente"]].decode()
-    for piso in ("1", "2"):
-        texto = texto.replace(f"  {piso}: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]",
-                              f"  {piso}: [[1.52, 6.1], [4.52, 6.1], [4.52, 9.1], [1.52, 9.1]]")
-    almacen.archivos[ARCHIVOS["envolvente"]] = texto.encode()
+    env = cargar(almacen.archivos[ARCHIVOS["envolvente"]])
+    env["poligonos_por_piso_m"] = {p: [[1.52, 6.1], [4.52, 6.1], [4.52, 9.1], [1.52, 9.1]] for p in (1, 2)}
+    almacen.archivos[ARCHIVOS["envolvente"]] = volcar(env).encode()
     r = aplicacion.ejecutar(almacen, PROYECTO, GENERADO, aceptar_desactualizado=True)
     assert r.plantas["resumen"]["plantas"] == 0 and len(r.plantas["sin_planta"]) == r.plantas["resumen"]["variantes"]
     assert any("ninguna variante" in a for a in r.advertencias)

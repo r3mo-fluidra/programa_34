@@ -11,7 +11,7 @@ from programa_34.m5_distribucion.validacion import poligonos_por_piso
 
 RAIZ = Path(__file__).resolve().parents[2]
 PROYECTO = "proyectos/ejemplo"
-GENERADO = "2026-12-08T00:00:00Z"
+GENERADO = "2026-12-22T00:00:00Z"   # el de los 03, 04 y 05 del ejemplo (regenerados el 2026-12-22)
 ARCHIVOS = {
     "variantes": f"{PROYECTO}/04_variantes.yaml",
     "programa": f"{PROYECTO}/03_programa.yaml",

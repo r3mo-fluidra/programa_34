@@ -29,4 +29,7 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
   ancho < `ancho_min_habitable_m`, nuevo en la normativa: 4,0 m supuesto); `advertencias` aditivo. Verifica que la
   normativa sea la que leyó el m1 (hash). Sobre el ejemplo reproduce todos los valores del 02 actual y m3 da el
   mismo 03. 28 pruebas en `tests/m2_envolvente/`; suite: 599 pasan.
-- **Siguiente:** regenerar 00 y 02 del ejemplo una sola vez y, en el mismo commit, 03, 04 y 05 (solo debe cambiar `meta`).
+- **Ejemplo regenerado una sola vez** (m0 → m5, `generado` 2026-12-22): 03, 04 y 05 con el cuerpo idéntico; solo cambian
+  `meta.generado` y `meta.entradas`. Dry run 0 → 5 sin errores (m5 en ~6 s). Dos pruebas de m5 ajustadas (editaban el
+  02 como texto; `GENERADO` del conftest). Suite: 599 pasan.
+- **Siguiente:** m6 (aberturas).

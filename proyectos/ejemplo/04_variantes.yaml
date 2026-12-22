@@ -2,10 +2,10 @@
 meta:
   esquema: variantes@5
   modulo: 4
-  generado: '2026-12-08T00:00:00Z'
+  generado: '2026-12-22T00:00:00Z'
   entradas:
-    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: adfc9dea4127}
-    envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: f1a7c01b7647}
+    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: cbdb4f328ca8}
+    envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: afefce3d062f}
     catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
     alternativas: {archivo: datos/perfiles/california/alternativas.yaml, sha256_12: af02f913b27c}
 perfil: california

@@ -90,6 +90,13 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
                 if not (isinstance(r.get(k), list) and all(es_texto(x) for x in r[k]) and (r[k] or k == "evitar")):
                     c.falla(f"recorridos.{nombre}.{k}", "lista de " + ("clases de puerta exterior" if k == "desde"
                                                                        else "tipos"), r.get(k))
+    bd = d.get("bano_de_dormitorio")
+    if not isinstance(bd, dict):
+        c.falla("bano_de_dormitorio", "mapa {dormitorios, banos, no_cruzar}", bd)
+    else:
+        for k in ("dormitorios", "banos", "no_cruzar"):
+            if not (isinstance(bd.get(k), list) and bd[k] and all(es_texto(x) for x in bd[k])):
+                c.falla(f"bano_de_dormitorio.{k}", "lista de tipos", bd.get(k))
     for k in ("puerta_patio", "puerta_patio_servicio"):
         pp = d.get(k)
         if not (isinstance(pp, list) and all(es_texto(x) for x in pp)):

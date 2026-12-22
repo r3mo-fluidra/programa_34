@@ -8,15 +8,15 @@ meta:
     plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: fda81ece312e}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: c23eb9cc4e4e}
     sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: c3fdf0f0da22}
-    aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: 44484084e2fa}
+    aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: 70eb35b3f4d3}
 perfil: california
 resumen:
   plantas: 17
-  sin_fallas: 17
+  sin_fallas: 15
   aberturas: 393
   ventanas: 141
   plantas_con_cruces: 3
-  fallas_por_regla: {}
+  fallas_por_regla: {sin_acceso: 2, sin_bano: 3}
 advertencias: []
 ventilacion_mecanica_norma: 'Title 24 parte 6, 150.0(o): extracción local (ASHRAE 62.2)'
 plantas:
@@ -483,7 +483,11 @@ plantas:
   - {recorrido: familia, hacia: dorm_1, largo_m: 16.1, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
   - {recorrido: familia, hacia: dorm_2, largo_m: 13.5, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
   cruces: 0
-  fallas: []
+  fallas:
+  - {regla: sin_acceso, recinto: bano_1, detalle: 'no se llega desde la entrada: sus aberturas solo dan a recintos aislados'}
+  - {regla: sin_acceso, recinto: closet_blancos_1, detalle: 'no se llega desde la entrada: sus aberturas solo dan a recintos aislados'}
+  - {regla: sin_bano, recinto: dorm_1, detalle: no llega a un baño completo sin pasar por otro dormitorio o la suite}
+  - {regla: sin_bano, recinto: dorm_2, detalle: no llega a un baño completo sin pasar por otro dormitorio o la suite}
 - id: familia_tipo-p2-opt-v5-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, mudroom_1], ancho_m: 0.71, de_m: [12.42, 14.5], a_m: [13.13, 14.5], abre_hacia: cuarto_maquinas_1, operacion: batiente, bisagra: de, montaje: null}
@@ -815,7 +819,8 @@ plantas:
   - {recorrido: familia, hacia: dorm_1, largo_m: 18.7, pasa_por: [garaje_1, mudroom_1, circulacion_p1, dorm_1], cruza: []}
   - {recorrido: familia, hacia: dorm_2, largo_m: 15.7, pasa_por: [garaje_1, mudroom_1, circulacion_p1, dorm_2], cruza: []}
   cruces: 0
-  fallas: []
+  fallas:
+  - {regla: sin_bano, recinto: dorm_2, detalle: no llega a un baño completo sin pasar por otro dormitorio o la suite}
 - id: familia_tipo-p1-min-v3-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [2.72, 20.0], a_m: [2.72, 20.71], abre_hacia: cuarto_maquinas_1, operacion: batiente, bisagra: de, montaje: null}

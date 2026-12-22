@@ -49,20 +49,28 @@ def ejemplo():
 # --- el ejemplo ------------------------------------------------------------------------------------------------
 
 def test_ejemplo_resumen(ejemplo):
-    # con el 06 de la ronda 1 las 17 plantas pasan; tres con un cruce de recorrido (falla blanda)
-    assert ejemplo["resumen"] == {"plantas": 17, "pasan": 17, "no_pasan": 0, "grupos_sin_planta": 0}
-    assert all(f["score"] is not None for f in ejemplo["ranking"])
-    blandas = {f["planta"]: [x["codigo"] for x in f["fallas"]] for f in ejemplo["ranking"] if f["fallas"]}
-    assert blandas == {"familia_tipo-p2-max-v6-d1": ["cruce_recorrido"], "familia_tipo-p2-min-v3-d1": ["cruce_recorrido"],
-                       "familia_tipo-p1-min-v3-d1": ["cruce_recorrido"]}
-    assert all(x["severidad"] == "blanda" for f in ejemplo["ranking"] for x in f["fallas"])
+    # ronda 3: dos plantas caen por fallas duras del 06 (baño sin acceso o dormitorio sin baño propio o compartido);
+    # tres con un cruce de recorrido (falla blanda)
+    assert ejemplo["resumen"] == {"plantas": 17, "pasan": 15, "no_pasan": 2, "grupos_sin_planta": 0}
+    assert all((f["score"] is not None) == f["pasa"] for f in ejemplo["ranking"])
+    por_planta = {f["planta"]: sorted({(x["codigo"], x["severidad"]) for x in f["fallas"]}) for f in ejemplo["ranking"]
+                  if f["fallas"]}
+    assert por_planta == {
+        "familia_tipo-p2-max-v6-d1": [("cruce_recorrido", "blanda")],
+        "familia_tipo-p2-min-v3-d1": [("cruce_recorrido", "blanda")],
+        "familia_tipo-p1-min-v3-d1": [("cruce_recorrido", "blanda")],
+        "familia_tipo-p2-opt-v4-d1": [("sin_acceso", "dura"), ("sin_bano", "dura")],
+        "familia_tipo-p1-max-v2-d1": [("sin_bano", "dura")],
+    }
+    assert {f["planta"] for f in ejemplo["ranking"] if not f["pasa"]} == {"familia_tipo-p2-opt-v4-d1",
+                                                                         "familia_tipo-p1-max-v2-d1"}
 
 
 def test_ejemplo_ranking_por_brief_y_nivel(ejemplo):
     claves = [(f["brief"], INDICE_NIVEL[f["nivel"]], not f["pasa"], -(f["score"] or 0)) for f in ejemplo["ranking"]]
     assert claves == sorted(claves)
     assert [(m["nivel"], m["planta"]) for m in ejemplo["mejores"]] == [
-        ("min", "familia_tipo-p1-min-v3-d1"), ("opt", "familia_tipo-p2-opt-v4-d1"), ("max", "familia_tipo-p2-max-v5-d1")]
+        ("min", "familia_tipo-p1-min-v3-d1"), ("opt", "familia_tipo-p2-opt-v5-d1"), ("max", "familia_tipo-p2-max-v5-d1")]
     for m in ejemplo["mejores"]:
         assert m["score"] == max(f["score"] for f in ejemplo["ranking"]
                                  if f["pasa"] and f["nivel"] == m["nivel"] and f["brief"] == m["brief"])

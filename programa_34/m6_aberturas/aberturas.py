@@ -510,11 +510,16 @@ class _Planta:
         avisos = self.exteriores()
         for rid in self.recintos:
             self.ventanas_recinto(rid)
+        tipos = {rid: r["tipo"] for rid, r in self.recintos.items()}
+        piso_de = {**{rid: r["piso"] for rid, r in self.recintos.items()}, **{c: p for c, (p, _) in self.circ.items()}}
+        llega = recorridos.alcanzables(self.aberturas, tipos, piso_de)
         for rid in self.recintos:
             if rid not in self.conectados:
                 self.falla("sin_acceso", rid, "ninguna puerta, vano o abertura lo comunica")
-        tipos = {rid: r["tipo"] for rid, r in self.recintos.items()}
-        piso_de = {**{rid: r["piso"] for rid, r in self.recintos.items()}, **{c: p for c, (p, _) in self.circ.items()}}
+            elif rid not in llega:
+                self.falla("sin_acceso", rid, "no se llega desde la entrada: sus aberturas solo dan a recintos aislados")
+        for rid in recorridos.dormitorios_sin_bano(self.aberturas, tipos, piso_de, self.cfg["bano_de_dormitorio"]):
+            self.falla("sin_bano", rid, "no llega a un baño completo sin pasar por otro dormitorio o la suite")
         filas = recorridos.medir(self.aberturas, tipos, piso_de, self.cfg)
         return {"id": self.id, "aberturas": self.aberturas, "ventanas": self.ventanas,
                 "cumplimiento": self.cumplimiento, "ventilacion_mecanica": self.ventilacion_mecanica(),

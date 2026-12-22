@@ -99,6 +99,14 @@ espacios:
 puerta_patio: [sala_familiar, great_room, planta_abierta, cocina_comedor, comedor, sala, cocina, estudio]
 puerta_patio_servicio: [mudroom, lavanderia_mudroom, lavanderia]
 
+# Baño de cada dormitorio (criterio): todo dormitorio de `dormitorios` debe llegar a un baño de `banos` sin pasar por
+# un recinto de `no_cruzar` (otro dormitorio o la suite principal). Un baño entre dos dormitorios (Jack-and-Jill) o
+# junto a la circulación cumple; uno que solo abre a otro dormitorio no. Si falla: `sin_bano` en el dormitorio.
+bano_de_dormitorio:
+  dormitorios: [dorm, dorm_huespedes]
+  banos: [bano]
+  no_cruzar: [dorm_principal, dorm, dorm_huespedes, bano_principal, bano_vestier, vestier]
+
 # Recorridos que mide el 06 con las aberturas (camino más corto entre puntos medios, distancia ortogonal). Cada uno
 # sale de la primera puerta exterior de las clases `desde` y llega a cada recinto de los tipos `hacia`; `cruza` lista
 # los recintos atravesados de los tipos `evitar` (criterio: la visita no entra a lo privado ni al servicio, las

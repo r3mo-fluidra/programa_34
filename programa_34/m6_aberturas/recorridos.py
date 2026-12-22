@@ -18,6 +18,52 @@ def _medio(a: dict) -> tuple:
     return ((a["de_m"][0] + a["a_m"][0]) / 2, (a["de_m"][1] + a["a_m"][1]) / 2)
 
 
+def alcanzables(aberturas: list, tipos: dict, piso_de: dict) -> set:
+    """Espacios (recintos y circulaciones) a los que se llega desde el exterior pasando por aberturas; las escaleras de
+    pisos seguidos se comunican entre sí."""
+    g = nx.Graph()
+    g.add_node(EXTERIOR)
+    for a in aberturas:
+        u, v = a["entre"]
+        g.add_edge(u, v)
+    escaleras = [(piso_de[e], e) for e in g.nodes if tipos.get(e) == "escalera"]
+    for pa, ea in escaleras:
+        for pb, eb in escaleras:
+            if pb == pa + 1:
+                g.add_edge(ea, eb)
+    return nx.node_connected_component(g, EXTERIOR)
+
+
+def dormitorios_sin_bano(aberturas: list, tipos: dict, piso_de: dict, regla: dict) -> list:
+    """Dormitorios de `regla.dormitorios` que no llegan a un baño de `regla.banos` sin pasar por un recinto de
+    `regla.no_cruzar` (aparte de sí mismos)."""
+    g = nx.Graph()
+    for a in aberturas:
+        u, v = a["entre"]
+        g.add_edge(u, v)
+    escaleras = [(piso_de[e], e) for e in g.nodes if tipos.get(e) == "escalera"]
+    for pa, ea in escaleras:
+        for pb, eb in escaleras:
+            if pb == pa + 1:
+                g.add_edge(ea, eb)
+    sin = []
+    for d in sorted(e for e in g.nodes if tipos.get(e) in regla["dormitorios"]):
+        visto, pila, llega = {d}, [d], False
+        while pila and not llega:
+            for v in g.neighbors(pila.pop()):
+                if v in visto:
+                    continue
+                visto.add(v)
+                if tipos.get(v) in regla["banos"]:
+                    llega = True
+                    break
+                if v != EXTERIOR and tipos.get(v) not in regla["no_cruzar"]:
+                    pila.append(v)
+        if not llega:
+            sin.append(d)
+    return sin
+
+
 def _grafo(aberturas: list, tipos: dict, piso_de: dict, tramo: float) -> tuple:
     """`tipos` = {recinto: tipo}; `piso_de` = {recinto o circulación: piso}."""
     g = nx.Graph()

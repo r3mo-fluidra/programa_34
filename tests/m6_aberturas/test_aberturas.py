@@ -41,7 +41,7 @@ def ejemplo():
 
 def test_ejemplo_resumen(ejemplo):
     assert ejemplo["meta"]["esquema"] == "aberturas@1" and ejemplo["meta"]["modulo"] == 6
-    assert ejemplo["resumen"]["plantas"] == 17 and ejemplo["resumen"]["sin_fallas"] == 17
+    assert ejemplo["resumen"]["plantas"] == 17 and ejemplo["resumen"]["sin_fallas"] == 15
     # todas con puerta al patio (de lo social, de servicio o, en último caso, desde la circulación del piso 1)
     assert not [x for x in ejemplo["advertencias"] if "sin puerta al patio" in x]
     # una sola cortafuego por garaje, salvo que el garaje sirva a un satélite (cuarto de máquinas)
@@ -119,7 +119,47 @@ def test_ejemplo_todo_recinto_comunicado_salvo_la_falla(ejemplo):
         sin = {f["recinto"] for f in p["fallas"] if f["regla"] == "sin_acceso"}
         for q in _planta05(p["id"])["pisos"].values():
             for x in q["recintos"]:
-                assert (x["id"] in tocados) != (x["id"] in sin), (p["id"], x["id"])
+                assert x["id"] in tocados or x["id"] in sin, (p["id"], x["id"])
+
+
+def test_ejemplo_fallas_de_acceso_y_bano_conocidas(ejemplo):
+    """p2-opt-v4: el baño compartido solo abre a un closet sin otra puerta; p1-max-v2: el baño solo abre a dorm_1."""
+    fallas = {(p["id"], f["regla"], f["recinto"]) for p in ejemplo["plantas"] for f in p["fallas"]}
+    assert fallas == {
+        ("familia_tipo-p2-opt-v4-d1", "sin_acceso", "bano_1"),
+        ("familia_tipo-p2-opt-v4-d1", "sin_acceso", "closet_blancos_1"),
+        ("familia_tipo-p2-opt-v4-d1", "sin_bano", "dorm_1"),
+        ("familia_tipo-p2-opt-v4-d1", "sin_bano", "dorm_2"),
+        ("familia_tipo-p1-max-v2-d1", "sin_bano", "dorm_2"),
+    }
+
+
+def _ab(*pares):
+    return [{"entre": list(e)} for e in pares]
+
+
+def test_alcanzables_desde_el_exterior_y_por_la_escalera():
+    from programa_34.m6_aberturas.recorridos import alcanzables
+    tipos = {"e1": "escalera", "e2": "escalera", "bano": "bano", "closet": "closet_blancos", "dorm": "dorm"}
+    piso = {"c1": 1, "e1": 1, "e2": 2, "c2": 2, "bano": 2, "closet": 2, "dorm": 2}
+    ab = _ab(("c1", "exterior"), ("e1", "c1"), ("e2", "c2"), ("dorm", "c2"), ("bano", "closet"))
+    llega = alcanzables(ab, tipos, piso)
+    assert {"c1", "e1", "e2", "c2", "dorm"} <= llega and not {"bano", "closet"} & llega
+
+
+def test_dormitorios_sin_bano_jack_and_jill_cumple_y_bano_ajeno_no():
+    from programa_34.m6_aberturas.recorridos import dormitorios_sin_bano
+    regla = _CFG["bano_de_dormitorio"]
+    tipos = {"d1": "dorm", "d2": "dorm", "b": "bano", "dp": "dorm_principal", "bp": "bano_principal"}
+    piso = {k: 1 for k in ("c", "d1", "d2", "b", "dp", "bp")}
+    jack = _ab(("c", "exterior"), ("d1", "c"), ("d2", "c"), ("b", "d1"), ("b", "d2"))
+    assert dormitorios_sin_bano(jack, tipos, piso, regla) == []
+    pasillo = _ab(("c", "exterior"), ("d1", "c"), ("d2", "c"), ("b", "c"))
+    assert dormitorios_sin_bano(pasillo, tipos, piso, regla) == []
+    ajeno = _ab(("c", "exterior"), ("d1", "c"), ("d2", "c"), ("b", "d1"))
+    assert dormitorios_sin_bano(ajeno, tipos, piso, regla) == ["d2"]
+    suite = _ab(("c", "exterior"), ("d1", "c"), ("dp", "c"), ("bp", "dp"))  # el de la suite no le sirve a d1
+    assert dormitorios_sin_bano(suite, {**tipos, "b": None}, piso, regla) == ["d1"]
 
 
 def test_ejemplo_garaje_con_cortafuego_batiente(ejemplo):

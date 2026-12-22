@@ -1,8 +1,62 @@
 # Handoff para el próximo chat (programa_34)
 
-Fecha: 2026-12-22. **Leer primero la sección «Empezar aquí (2026-12-22)».** Lo demás es historia y detalle.
+Fecha: 2026-12-22. **Leer primero la sección «Empezar aquí (2026-12-22, noche)».** Lo demás es historia y detalle.
 
-## Empezar aquí (2026-12-22, tarde): tras la ronda 3
+## Empezar aquí (2026-12-22, noche): tras la ronda 4
+
+**Reglas de siempre:** español, por etapas, nunca créditos (pedir `/usage` antes de algo caro; trabajar bajo el
+85 %), no tocar el catálogo sin aprobación, contratos solo aditivos, commit por paso con la suite en verde, push
+solo a `m5-distribucion` cuando el usuario lo pida (los commits de hoy están solo en local). Python:
+`.venv/bin/python`.
+
+**Estado.** Rama `m5-distribucion`, último commit `d8acef5`. Suite: `.venv/bin/python -m pytest -q -m "lento or
+not lento"` → **799 pasan**. Ejemplo regenerado con `--generado 2026-12-22T00:00:00Z`: 17 plantas, **12 pasan**.
+Mejores: p1-min-v3 (0,607), p2-opt-v5 (0,527), p2-max-v5 (0,68).
+
+**Hecho:** tercera vuelta de críticos (`doc/criticas_m0_m1_m2_m6_m7_2026-12-22c.md`) y ronda 4: decisiones 17–27
+aprobadas, más los S de m7, m6 y m0. El detalle está en `doc/bitacora_10_dias.md` y `doc/decisiones_pendientes.md`.
+
+**Meta: no cumplida.** Notas antes de la ronda 4:
+
+| módulo | nota | estado |
+|---|---|---|
+| m0 | 7,85 | — |
+| m1 | 8,03 | cumple |
+| m2 | 8,27 | cumple |
+| m3 | 7,67 | nota vieja |
+| m4 | 7,33 | — |
+| m5 | 6,29 | nota vieja |
+| m6 | 7,83 | — |
+| m7 | 7,5 | arquitectura 7,0 |
+
+**Siguiente:**
+1. Con `/usage`, cuarta vuelta de críticos de m0, m6 y m7 para medir la ronda 4.
+2. S que quedan:
+   - m6:
+     - partir `aberturas.py` (745 líneas) en muros, puertas y ventanas;
+     - un validador común del 06 con el m7;
+     - carpintería: `acceso_min` 0,6 con plegables, dos hojas con mínimo 1,2, la hoja de la cortafuego que
+       bloquea el pasillo, el barrido contra el mueble.
+   - m2:
+     - huecos interiores en `_normalizar`;
+     - coherencia de edificable y pisos en `validar_envolvente`;
+     - el aviso del garaje contra 6,40 y uno de «frente justo»;
+     - el ancho útil por el mayor lado corto;
+     - que m4 use el largo de `borde_m`.
+   - m1: pruebas propias de `validar_sitio`, con las zonas.
+   - m7: partir `evaluar` y `_fallas_planta` (GeomPlanta).
+3. Sesiones de **m5** (lo que más arrastra):
+   - circulación > 20 % en 16 de 17 plantas;
+   - circulación en piezas;
+   - 25b (retiros de 15/20 ft);
+   - garaje de 6,6 × 6,6.
+
+   Después, **m3/m4**: las decisiones de catálogo 1–5 y las citas CRC 2025 del catálogo.
+4. Decisión 20, segundo nivel (`movilidad_reducida` en el 06); 15 y 28 siguen pospuestas (la 28 es solo un aviso
+   del m0).
+5. Normas citadas con fuentes secundarias: R328, R309 y R318. Confirmarlas con el texto oficial.
+
+## Historia: Empezar aquí (2026-12-22, tarde): tras la ronda 3
 
 **Reglas de siempre:** español, por etapas, nunca créditos (pedir `/usage` antes de algo caro; trabajar bajo el
 85 %), no tocar el catálogo sin aprobación, contratos solo aditivos, commit por paso con la suite en verde, push

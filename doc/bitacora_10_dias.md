@@ -99,3 +99,31 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
     Suite: 745 pasan.
 - **Siguiente:** pase de críticos de m0, m1, m2, m6 y m7 (con `/usage`); después, sesiones de m5 (circulación en
   piezas y > 20 %, baños) y m4, que es donde está lo que falta para la meta.
+
+## 2026-12-22 (noche, local, con el usuario): tercera vuelta de críticos y ronda 4
+- Tercera vuelta sobre `8b709d0` (`10782f6`). Notas: m0 7,85 · m1 8,03 · m2 8,27 · m6 7,83 · m7 7,5. **m1 y m2
+  cumplen la meta.** Las recomendaciones pasaron por cinco críticos y el usuario aprobó las cuatro que quedaban
+  (`cc98a30`): Jack-and-Jill según arquitectura, evacuación como falla blanda, puerta R328 de 0,91 y tope de
+  circulación 40 % provisional (alerta 20, dura 45).
+- Ronda 4, un commit por paso, con la suite en verde:
+  - `29b095d` mínimos de norma a luz libre (m7); paso de pasillo 0,914; portales que acortan (m6).
+  - `863e5bc` m7: alertas del mejor, tope 40, dura sobre 45, `fachadas`, cruces graduados con tope.
+  - `5d3c38b` m6: recorridos desde cada dormitorio (familia y evacuación), rodeo de lo que se evita,
+    `habitable_sin_bano`, listas de tipos validadas.
+  - `6017df2` m1/m2: calles por tramos seguidos, `frente` opcional, retiro de frente en toda la calle,
+    `fondo_via`, `norma_ref` y `rociadores`, aviso R302.1 por tabla.
+  - `8f28422` m6: tabla R302.1(2), avisos R302.6 y R302.5.1 separados, herrajes, `paso_libre_m`, `cavidad_m`,
+    egreso abatible 0,85 con hoja mínima, normas de extracción por tipo.
+  - `b0d42fb` R328.1.3: puerta accesible en un dormitorio y un baño del nivel de entrada.
+  - `893404f` m7: negativas solo con abertura, ventilación cruzada por la planta, tipos validados contra el
+    catálogo, reglas del 06 registradas.
+  - `ddf3ed4` citas CRC 2025 en m5 (el catálogo queda para m3/m4).
+  - `ceb1ab3` m0: rangos de lo inferido, `true`/`false` solo en binarios, ids de arquetipo de texto, validación
+    completa con un perfil inválido, avisos (campos sin efecto, choque usuario/miembros, más de dos adultos:
+    decisión 28 solo aviso) y README.
+  - `d8acef5` m6: los tramos de escalera se arman una sola vez, sin `conectados`, avisos en `self.avisos` y README
+    con el contrato del 06.
+- Ejemplo: pasan 12 de 17. Mejores: min p1-min-v3 (0,607), opt p2-opt-v5 (0,527), max p2-max-v5 (0,68). Las dos
+  primeras con alerta: circulación > 20 % y construida > 10 %. Suite: 799 pasan.
+- **Siguiente:** cuarta vuelta de críticos de m0, m6 y m7 (con `/usage`); S que quedan (abajo, en el handoff);
+  sesiones de m5 y m4.

@@ -169,3 +169,54 @@ for m in m5_distribucion m6_aberturas m7_evaluacion; do
 - **D2 sí:** se adelanta la medida de tramos de puerta (tramo libre por vínculo de puerta).
 - **D3 sí:** la p1-max entra en esta pausa, aunque su causa está en el m3.
 - Tokens: el usuario confirma que hay presupuesto para seguir.
+
+## Avance (2026-12-22, tarde)
+
+Commits, cada uno con el arnés contra la base del anterior:
+
+| commit | paso | efecto principal |
+|---|---|---|
+| `b664142` | D1: bolsillos de circulación como guardado (`anexos`); el m5 aplica `bano_de_habitable` | circulación de 2 pisos 22,6 → 21,6 %, máximo 34,5 → 27,9; sin puerta 8,6 → 0 m²; directas 55,6 → 60 |
+| `41a3346` | E4: entrada y garaje primero en su franja (fila de la vía) | plantas 13 → 14 en las tres semillas; 1 piso 29,0 → 26,1 % |
+| `384739c` | E2: closets de 0,6 m abren por su lado largo (preferencia, `medido.closets_por_la_punta`) | 13 de 14 plantas sin closets por la punta |
+| `f3a93da` | M2 como guardado: la cola del pasillo pasa a ser anexo | 1 piso 26,1 → 25,1 %; sin puerta 5,0 → 1,8 m² |
+
+**Medidas de hoy** (mediana de 3 semillas, contra el inicio de la pausa):
+
+| medida | inicio | hoy | meta |
+|---|---|---|---|
+| plantas | 13 de 30 | 14 de 30 | ≥ 27 |
+| circulación, 2 pisos (mediana / máximo) | 22,6 / 34,5 % | 21,9 / 27,7 % | ≤ 20 / ≤ 24 |
+| circulación, 1 piso | 30,6 % | 25,1 % | ≤ 16 |
+| sin puerta | 8,6 m² | 1,8 m² | ≤ 3 |
+| directas | 55,6 % | 57,8 % | críticas 100, resto ≥ 60 |
+| apoyo de carga | 67,4 % | 67,4 % | 100 |
+| caen en el 06 | 0 | 0 | 0 |
+| tiempo del m5 | 6,7 s | 7,8 s | ≤ 8 |
+
+**Probado y revertido** (todo medido con el arnés):
+- **Estructura:**
+  - sin recorte del piso alto: 13 → 10 plantas;
+  - peso del apoyo de 0,1 a 0,4 o a 0,3 con 360 intentos: no cambia el apoyo;
+  - piso alto estirado hasta una línea de abajo: 13 → 10 plantas;
+  - vacío sobre el garaje en vez de recortar sobre él: apoyo de carga 67 → 79 %, pero 13 → 9 plantas;
+  - caja de dos pisos (piso alto hasta el muro de la franja social): apoyo +2–4 puntos, marginal.
+- **Carpintería:** fondo de 1,2 m del closet de abrigos como regla: 14 → 10 plantas. El nivel mínimo del catálogo
+  pide 0,6 m², y 1,44 m² se sale de su tolerancia. Es una **decisión del usuario** (catálogo).
+
+**Lo que frena la cobertura.** Diagnóstico del intento más cercano de cada variante sin planta:
+- 6 p1-max con la huella entre 230 y 238 m², sobre el máximo de 209;
+- 6 casas mínimas que construyen más de 25 % sobre el 04;
+- el resto, una regla de fachada.
+
+Las dos primeras piden bajar área, es decir, circulación de planta baja.
+
+**Lo que queda y por qué es grande.** Lo que falta para la meta no sale de ajustes locales:
+- apoyo al 100 %, que hoy está en 67;
+- circulación de 1 piso de 16 %, que hoy está en 25;
+- cobertura del 90 %, que hoy está en 47.
+
+Los ajustes ya probados lo muestran. Hace falta rediseñar el generador:
+- (a) planta baja sin pasillo (M1): el vestíbulo reparte a la sala grande;
+- (b) los dos pisos comparten las líneas de crujía (filas alineadas entre franjas y entre pisos), para que el piso
+  alto apoye por construcción.

@@ -148,3 +148,11 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
   3. grilla de 0,3 m: 13 → 8 plantas, 2 caen en el 06, directas 55,6 → 50 %.
   Conclusión: el límite es el modelo (franjas + pasillo central + filas). Los bolsillos son satélites
   (closets, cuarto de máquinas, despensa, medio baño: ~200 m² en 12 plantas) que quedan solos en su fila.
+- Pausa «solo m5 a 8» (doc/handoff_m5_a_8.md), 2026-12-22 tarde. Commits:
+  - b664142: D1, bolsillos como guardado, y bano_de_habitable en el m5;
+  - 41a3346: entrada y garaje primero en su franja;
+  - 384739c: closets por el lado largo;
+  - f3a93da: cola del pasillo como guardado.
+  Resultado: 13 → 14 plantas; circulación de 2 pisos 22,6 → 21,9 % (máximo 34,5 → 27,7); 1 piso 30,6 → 25,1 %; sin
+  puerta 8,6 → 1,8 m². El apoyo no se movió: 5 intentos estructurales revertidos. Para la meta hace falta rediseñar el
+  generador: planta baja sin pasillo y crujías compartidas entre franjas y pisos.

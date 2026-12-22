@@ -12,9 +12,10 @@ R3 → R4 → R1 de abajo; R2 (medida de vigas) ya está hecho y se mantiene.
 1. Rama `m5-rediseno` (local, sin push), último commit del plan. Base del arnés: tabla de «Paso 0 hecho».
 2. Leer `doc/plan_m5_zonas_ejes.md` entero. El diagnóstico y las fuentes están en
    `doc/estrategia_m5_2026-12-22.md`.
-3. **Siguiente tarea: Z1, el esquema de zonas y ejes.** Proponer al usuario el diseño del módulo `esquema` (entrada,
-   salida, reglas, tipologías) y preguntarle las decisiones abiertas 1–3 del plan **antes de escribir código**. El
-   usuario prefiere ver primero el diseño y aprobarlo.
+3. **Siguiente tarea: Z1, el esquema de zonas y ejes.** El plan ya pasó por cinco críticos y el usuario aprobó
+   las reglas S1–S12, la cocina anclada a un acceso y las decisiones D1–D4 (2026-12-22). Proponer al usuario el
+   diseño del módulo `esquema` (entrada, salida, reglas, tipologías) **antes de escribir código**. El usuario
+   prefiere ver primero el diseño y aprobarlo.
 4. Primer entregable de Z1: los esquemas dibujados de las tres plantas testigo (p1-min-v4, p2-min-v3, p2-opt-v5),
    para que el usuario los revise. Z1 no cambia ninguna planta.
 5. Dibujos de hoy (el «antes»): `herramientas/dibujar_plantas.py` sobre el 05 del ejemplo; las tres testigo se

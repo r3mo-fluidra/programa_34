@@ -3,6 +3,11 @@
 Aprobado por el usuario el 2026-12-22. Reemplaza el orden R3 → R4 → R1 del rediseño y las capas de
 `doc/estrategia_m5_2026-12-22.md` (esa estrategia queda como diagnóstico y fuentes). R2 (medida de vigas) se mantiene.
 
+Revisado el 2026-12-22 con cinco críticos (arquitectura, circulaciones, estructura, normativa y carpintería). El
+usuario aprobó todo lo que proponen: las reglas S1–S12 de Z1, la cocina anclada a un acceso y las decisiones D1–D4
+del final. Las citas de norma de los críticos de normativa y estructura se tratan como criterio hasta cotejarlas con
+el texto vigente.
+
 ## La idea
 
 El m5 diseña como un arquitecto: primero lo grueso y después cada zona por separado.
@@ -63,16 +68,21 @@ polígonos por piso del 02, el frente (lado de la vía) y la grilla de 0,6 m.
   si `social_hacia: lateral`);
 - `envolvente`: `rectangular` o `escalonada`, con el recorte del piso alto sobre un eje;
 - `conexiones`: los bordes compartidos que tienen que llevar paso: entrada–social, garaje–servicio
-  (mudroom), social–patio, escalera–entrada o social en el piso bajo, escalera–privado en el alto.
+  (mudroom), **servicio–social (mudroom → cocina)**, social–patio, escalera–entrada o social en el piso bajo,
+  escalera–privado en el alto. Cada una con su largo mínimo (S4).
 
 **Reglas del esquema** (todas como dato en `distribucion.yaml`, sección nueva `esquema`):
-1. Área del bloque = suma de las áreas del programa de esa zona y ese piso × (1 + holgura de la zona). Holguras de
-   partida, a calibrar: privado 0,12 (pasillo del ala), social 0,05, servicio 0,08, entrada 0. El garaje sale del
-   servicio con su área del programa.
+1. Área del bloque = suma de las áreas del programa de esa zona y ese piso + su circulación **por partes** (D1):
+   pasillo = largo estimado por tipología × 1,0 m; escalera y descansos en su propio bloque; vestíbulo en el bloque
+   `entrada`; holgura residual ≤ 3 %. Meta de circulación total 16–20 %, calibrada con las tres plantas testigo.
+   El garaje sale del servicio con su área del programa. Qué bloque recibe cada tipo lo dice el mapa `bloque_de`
+   (S2), no la zona del catálogo.
 2. **Ejes:**
    - siempre los muros exteriores;
-   - longitudinales interiores de modo que ninguna crujía pase de `luz_max_m` (4,9 m; 6,6 m solo sobre el garaje,
-     con vigueta en I);
+   - longitudinales interiores de modo que ninguna crujía **con piso habitable encima** pase de `luz_max_m`
+     (4,9 m; 6,6 m solo sobre el garaje, con vigueta en I). Bajo cubierta (1 piso, o la parte baja que deja el
+     recorte) hay cerchas y no se fuerzan ejes (S8);
+   - líneas de arriostramiento a ≤ 7,6 m en **los dos sentidos** (S7);
    - transversales en los bordes de los bloques;
    - cada borde de bloque cae sobre un eje, con tolerancia de 0,6 m (R1).
 3. **Garaje (paso 4):** junto a la vía (`fachada_04`), contra un lateral, con su luz entre dos ejes. Nunca
@@ -89,17 +99,41 @@ polígonos por piso del 02, el frente (lado de la vía) y la grilla de 0,6 m.
 6. **Envolvente (paso 3):** rectangular si el área del piso alto ≥ 85 % de la baja; si no, escalonada, con el
    recorte sobre un eje transversal o longitudinal y nunca dentro de la luz del garaje.
 
+**Reglas añadidas por los críticos** (S1–S12, aprobadas; también como dato en `esquema`):
+
+| # | regla | criterio verificable |
+|---|---|---|
+| S1 | Conexión servicio–social obligatoria (mudroom → cocina) | borde servicio–social ≥ 2,7 m (lado mín. de la cocina) en el 100 % de los esquemas; sin él se descarta |
+| S2 | Mapa `esquema.bloque_de: {tipo: bloque}` en `distribucion.yaml`, sin tocar el catálogo | closet_abrigos y medio_bano → `entrada`; closet_blancos → `privado`; estudio y dorm_huespedes en piso 1 → `flex` junto a la entrada |
+| S3 | Forma de los bloques | lado ≥ el `lado_min` mayor de su programa; proporción 1:1 a 1:2,5; como máximo una L por piso (dos rectángulos sobre ejes) |
+| S4 | Largo mínimo de cada conexión, con la misma función de ancho + marcos + manija que usa el m6 | puerta interior ≥ 1,2 m en grilla; principal ≥ 1,51 m; patio ≥ 2,43 m; portón: frente − portón ≥ 2 × 0,6 m (4,9 m → 6,1 m); 0,6 m entre portón y puerta principal |
+| S5 | Garaje–vivienda | el garaje no comparte borde con `privado` (ni en planta ni debajo); su única puerta a la casa va a `servicio` |
+| S6 | Fachada | todo dormitorio con borde exterior ≥ 1,5 m a ≥ 0,9 m del lindero; bloque privado con N dormitorios → fachada libre ≥ N × 1,5 m; social con borde al patio ≥ 2,43 m que no sea cocina ni servicio; Z2 reserva los tramos de puertas sin quitárselos a los dormitorios |
+| S7 | Arriostramiento | ejes ≤ 7,6 m en ambos sentidos; por línea ≥ 2 paños llenos de ≥ 1,2 m, el primero a ≤ 3 m del extremo, ≤ 6,1 m entre paños; muro alto sobre muro bajo o vuelo ≤ 1,2 m |
+| S8 | Luz solo con entrepiso | `luz_max_m` se mide solo en crujías con bloque arriba; borde de bloque sin muro y con bloque arriba ⇒ viga declarada (≤ 6,6 m) o la crujía ≤ 4,9 m |
+| S9 | Escalera | hueco libre de voladizo y de la viga del garaje (headroom 2,03 m); ancho libre ≥ 0,914 m; lado del hueco perpendicular a las viguetas ≤ 3 m; chase ≥ 0,6 × 0,6 m junto a la escalera o al núcleo húmedo |
+| S10 | Grafo de bloques por recorrido | visitas (entrada → social) no pasan por `privado`; evacuación de cada dormitorio a la escalera o salida sin pasar por otro dormitorio |
+| S11 | Entrada | bloque `entrada` ≥ 2,25 m² (≥ 1,5 × 1,5 m), con salida a social sin pasar por privado |
+| S12 | Movilidad reducida | con `movilidad_reducida = 1` el esquema exige bloque privado en piso 1 |
+
+Húmedos: el eje húmedo superpuesto entre pisos lleva muro continuo; el apilado de baños se busca primero sobre
+mudroom, lavandería o medio baño, y solo sobre la cocina si no hay otra opción.
+
 **Cómo se genera:** se enumeran pocas tipologías, no una búsqueda al azar:
 - garaje a la izquierda o a la derecha;
 - social al fondo o al lateral (lo da el 04);
 - franja privada arriba completa o escalonada;
-- 1 o 2 ejes longitudinales interiores.
+- 1 o 2 ejes longitudinales interiores;
+- en 1 piso, una sola ala privada o split-bedroom (D4);
+- lote angosto (frente de 10–12 m) y garaje adelantado o al ras, si el 02 lo permite.
 
-Cada tipología se dimensiona con las áreas y se ajusta a la grilla y a los ejes. El puntaje castiga:
+Cada tipología se dimensiona con las áreas y se ajusta a la grilla y a los ejes. Las reglas S1, S5, S10–S12 y las
+conexiones obligatorias descartan el esquema; el resto puntúa. El puntaje castiga:
 - la diferencia de área de cada bloque;
-- una crujía mayor que la luz;
+- una crujía con piso encima mayor que la luz;
 - un muro alto sin eje debajo;
-- una conexión que falta.
+- una conexión más corta que su mínimo;
+- una línea de arriostramiento sin paños llenos.
 
 **Dibujo:** extender `herramientas/dibujar_plantas.py` (o un `dibujar_esquema.py`) para pintar bloques por zona,
 ejes como líneas de trazo y punto, conexiones como marcas, antejardín y patio.
@@ -107,8 +141,9 @@ ejes como líneas de trazo y punto, conexiones como marcas, antejardín y patio.
 **Criterio para pasar a Z2:**
 - el usuario mira los esquemas de las tres plantas testigo (p1-min-v4, p2-min-v3, p2-opt-v5) y los aprueba o
   corrige;
-- todas las variantes del ejemplo tienen al menos un esquema sin conexión faltante;
-- ninguna crujía pasa la luz.
+- todas las variantes del ejemplo tienen al menos un esquema sin conexión faltante ni regla de descarte;
+- ninguna crujía con piso encima pasa la luz;
+- ningún bloque es inviable por lado mínimo (se confirma en Z3).
 
 ### Z2. Accesos y conexiones
 
@@ -116,11 +151,21 @@ Posición concreta de cada acceso sobre su borde: puerta principal en la fachada
 puerta al patio, llegada de la escalera y los pasos entre bloques (`conexiones` de Z1). Son los datos de entrada de
 los módulos de zona.
 
+Cada acceso guarda además:
+- `tipo`: puerta batiente, corrediza o vano. Cocina–social es **vano** (o abierto si pasa de `vano_ancho_max_m`);
+  garaje–casa, puerta cortafuego de 0,81 m con autocierre;
+- `lado_barrido` y `zona_libre`: la puerta abre hacia el recinto que no lleva mueble principal contra ese borde, y
+  su barrido cae en un área libre ≥ 0,9 × 0,9 m que el módulo de zona no puede ocupar;
+- `margen_m`: ≥ 0,3 m de borde sobrante para poder deslizar el acceso sin cambiar de borde.
+
 ### Z3. Módulos de zona (paso 6)
 
 Un módulo por zona, con la misma interfaz:
 - **recibe** su bloque (rectángulo o L), su programa (los espacios de esa zona y piso) y sus accesos;
 - **devuelve** recintos, circulación interna y puertas, o un motivo de falla.
+
+Además recibe **anclas** (`anclas: {acceso_id: tipo}`): recintos que deben tocar un acceso concreto. El empaque
+coloca primero los recintos anclados; si no puede, devuelve un motivo de falla. Así se fija la cocina (ver abajo).
 
 | módulo | reglas propias |
 |---|---|
@@ -135,7 +180,20 @@ circulación genera hoy.
 ### Z4. Unión y validación
 
 Se juntan los bloques. Se verifica que cada conexión tenga su puerta en los dos lados y se corren las reglas
-(`reglas.py`), las métricas (`metricas.py`, con R2) y el m6. Lo que hoy hace `busqueda.py` pasa a buscar entre
+(`reglas.py`), las métricas (`metricas.py`, con R2) y el m6.
+
+**Segunda verificación, por recinto y no por bloque.** Lo que Z1 y Z2 prometen solo se sabe cumplido cuando las
+zonas están llenas. Métricas nuevas (en `medido`):
+- `cocina_toca_acceso_servicio = 1` y `cocina_adyacente_estar = 1` (con sala familiar, comedor o el recinto
+  fusionado);
+- garaje → cocina solo por garaje, mudroom y cocina (`servicio_pasa_social = 0`), ≤ 8 m;
+- cocina → comedor directo o ≤ 3 m; cocina → patio ≤ 8 m solo por social; entrada → cocina ≤ 10 m;
+- `visitas_pasan_privado = 0`, `evac_pasa_dormitorio = 0`;
+- el vano cocina–social deja ≥ 0,9 m de paso libre contra encimera o isla (≥ 1,07 m entre isla y encimera);
+- ninguna puerta barre sobre un mueble principal.
+
+Si algo falla, se reintenta Z3 con otro orden; si sigue fallando, cuenta como caída del esquema y se prueba el
+siguiente candidato de Z1. Lo que hoy hace `busqueda.py` pasa a buscar entre
 esquemas y variantes de cada zona.
 
 ### Z5. Aceptación y críticos
@@ -144,10 +202,30 @@ Criterios de R8 contra la base de `55aa3f5` (handoff): plantas ≥ 14 en la peor
 vigas ≥ 90 %, circulación ≤ 20 % en 1 y 2 pisos, `seg_m5` ≤ 10 s. Luego los 7 críticos del m5 con `/usage` antes
 (R9). R5 (`factor_util` por pisos) y R6 (closets) siguen aparte.
 
-## Decisiones abiertas (preguntar al usuario cuando toque)
+## La cocina entre servicio y social (aprobado 2026-12-22)
 
-1. Holguras de circulación por zona (0,12 / 0,05 / 0,08): ¿partir de esas?
-2. Patio: ¿área mínima propia en el perfil (hoy 0 en el 02) o solo «el fondo del lote»?
-3. Luz máxima: 4,9 m como regla y 6,6 m solo sobre el garaje (lo aprobado en R1/R2). ¿Se admiten columnas en lo
-   social para partir una luz?
-4. En 1 piso: ¿una sola ala privada o dos (split-bedroom, pedido por el crítico de arquitectura)?
+La cocina es zona `social` en el catálogo, pero tiene que tocar el servicio (garaje → mudroom → cocina). No es un
+bloque propio: multiplicaría combinaciones y choca con las fusiones (great room, planta abierta). Se resuelve así:
+
+1. **Z1:** la cocina (o el recinto fusionado que la cubre) pertenece al bloque social; el borde servicio–social
+   ≥ 2,7 m es obligatorio (S1).
+2. **Z2:** fija el acceso mudroom → cocina sobre ese borde, como vano, con margen de 0,3 m.
+3. **Z3:** el módulo social recibe el ancla «cocina toca ese acceso» y el de servicio «mudroom toca el mismo
+   acceso».
+4. **Z4:** re-verifica por recinto (métricas de arriba) y reintenta o descarta.
+
+Notas: una cocina interior es válida, pero la campana tiene que salir al exterior (muro exterior o ducto previsto;
+si no, falla blanda). Puerta directa garaje–cocina: no está prohibida, pero es falla blanda; se prefiere el
+mudroom. Muro cocina–garaje con yeso de 1/2 in.
+
+## Decisiones tomadas (2026-12-22, a partir de los críticos)
+
+- **D1. Circulación:** por partes, no por porcentaje fijo por zona (regla 1 de Z1). Meta 16–20 %.
+- **D2. Patio:** sin área mínima en el perfil. Lado mínimo `patio_lado_min_m` 4,5 m y borde con lo social
+  ≥ 2,43 m (criterio); el retiro posterior sigue viniendo del 02.
+- **D3. Luz:** 4,9 m y 6,6 m sobre el garaje, solo con piso encima. Sin columnas sueltas en lo social: viga
+  embutida (LVL o glulam) declarada como en R2, ≤ 6,6 m. Columna solo en el borde cocina–estar junto a la isla, y
+  cuenta como apoyo en `vigas.py`.
+- **D4. Un piso:** una sola ala por defecto. Split-bedroom es tipología enumerada cuando hay suite principal y
+  ≥ 2 dormitorios, y solo si la circulación queda ≤ 20 %. Cada núcleo húmedo a ≤ 9 m del calentador o con
+  recirculación.

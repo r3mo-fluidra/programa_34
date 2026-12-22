@@ -13,6 +13,7 @@ general:
   altura_puerta_m: 2.03      # 80 in: alto de una puerta (cuenta en el límite de aberturas cerca del lindero)
   manija_m: 0.15             # muro libre del lado de la manija de una puerta batiente (la mano no choca con el muro)
   bolsillo_m: 0.05           # una corrediza de bolsillo pide muro libre de ancho de hoja + esto a un costado
+  tramo_escalera_m: 4.0      # largo que suma subir un piso por la escalera en los recorridos; criterio
   ventilacion_mecanica_norma: "Title 24 parte 6, 150.0(o): extracción local (ASHRAE 62.2)"   # norma
   luz_pct: 8                 # vidrio >= 8 % del área del recinto (CRC R325, antes R303.1), norma
   ventilacion_pct: 4         # parte operable >= 4 % del área (CRC R325, antes R303.1), norma
@@ -97,3 +98,23 @@ espacios:
 # estudio, la corrediza `puertas.patio`; si ninguno, los de servicio, la batiente `puertas.exterior`
 puerta_patio: [sala_familiar, great_room, planta_abierta, cocina_comedor, comedor, sala, cocina, estudio]
 puerta_patio_servicio: [mudroom, lavanderia_mudroom, lavanderia]
+
+# Recorridos que mide el 06 con las aberturas (camino más corto entre puntos medios, distancia ortogonal). Cada uno
+# sale de la primera puerta exterior de las clases `desde` y llega a cada recinto de los tipos `hacia`; `cruza` lista
+# los recintos atravesados de los tipos `evitar` (criterio: la visita no entra a lo privado ni al servicio, las
+# compras no atraviesan lo social, y nadie llega a su dormitorio por la sala o por otro dormitorio).
+recorridos:
+  visitas:
+    desde: [principal]
+    hacia: [sala, comedor, sala_familiar, great_room, planta_abierta, cocina_comedor, medio_bano]
+    evitar: [dorm_principal, dorm, dorm_huespedes, bano_principal, bano, bano_vestier, vestier, estudio, cocina,
+             despensa, lavanderia, lavanderia_mudroom, mudroom, cuarto_maquinas, garaje]
+  servicio:
+    desde: [porton, principal]
+    hacia: [cocina, cocina_comedor, great_room, planta_abierta]
+    evitar: [sala, comedor, sala_familiar, estudio, dorm_principal, dorm, dorm_huespedes, bano_principal, bano,
+             bano_vestier, vestier]
+  familia:
+    desde: [porton, principal]
+    hacia: [dorm_principal, dorm, dorm_huespedes]
+    evitar: [sala, comedor, estudio, dorm_principal, dorm, dorm_huespedes, bano_principal, bano_vestier, vestier]

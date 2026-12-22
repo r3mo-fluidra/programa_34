@@ -445,3 +445,26 @@ def test_ventilacion_mecanica_en_cocinas_y_banos(ejemplo):
             assert v["equipo"] == ("campana" if rid.startswith(("cocina", "great_room", "planta_abierta"))
                                    else "extractor")
             assert v["con_ventana"] == any(w["recinto"] == rid for w in p["ventanas"])
+
+
+def test_recorridos_sinteticos():
+    p, _ = _ubicar()
+    filas = {(f["recorrido"], f["hacia"]): f for f in p["recorridos"]}
+    sala = filas[("visitas", "sala_1")]
+    assert sala["pasa_por"] == ["entrada_1", "sala_1"] and sala["cruza"] == [] and sala["largo_m"] > 0
+    # lo que está en `evitar` y se atraviesa cuenta como cruce (aquí, la entrada misma)
+    cfg = copy.deepcopy(_CFG)
+    cfg["recorridos"]["visitas"]["evitar"].append("entrada")
+    p, d = _ubicar(cfg=cfg)
+    sala = next(f for f in p["recorridos"] if f["hacia"] == "sala_1")
+    assert sala["cruza"] == ["entrada_1"] and p["cruces"] >= 1 and d["resumen"]["plantas_con_cruces"] == 1
+
+
+def test_recorridos_del_ejemplo(ejemplo):
+    for p in ejemplo["plantas"]:
+        assert p["cruces"] == sum(len(f["cruza"]) for f in p["recorridos"])
+        familia = [f for f in p["recorridos"] if f["recorrido"] == "familia"]
+        assert familia and all(f["largo_m"] is not None for f in familia)
+        dos_pisos = any(x.endswith("_p2") for f in familia for x in f["pasa_por"])
+        assert dos_pisos == p["id"].split("-")[1].startswith("p2")
+    assert ejemplo["resumen"]["plantas_con_cruces"] == sum(1 for p in ejemplo["plantas"] if p["cruces"])

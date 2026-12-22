@@ -26,6 +26,7 @@ from programa_34.comun.numeros import r1, r2
 from programa_34.comun.plantas import pisos, sobrante, validar_plantas
 from programa_34.comun.sitio import validar_sitio
 from programa_34.m6_aberturas import geometria as g
+from programa_34.m6_aberturas import recorridos
 from programa_34.m6_aberturas.datos import validar_aberturas
 
 EXTERIOR = "exterior"
@@ -512,8 +513,12 @@ class _Planta:
         for rid in self.recintos:
             if rid not in self.conectados:
                 self.falla("sin_acceso", rid, "ninguna puerta, vano o abertura lo comunica")
+        tipos = {rid: r["tipo"] for rid, r in self.recintos.items()}
+        piso_de = {**{rid: r["piso"] for rid, r in self.recintos.items()}, **{c: p for c, (p, _) in self.circ.items()}}
+        filas = recorridos.medir(self.aberturas, tipos, piso_de, self.cfg)
         return {"id": self.id, "aberturas": self.aberturas, "ventanas": self.ventanas,
                 "cumplimiento": self.cumplimiento, "ventilacion_mecanica": self.ventilacion_mecanica(),
+                "recorridos": filas, "cruces": sum(len(f["cruza"]) for f in filas),
                 "fallas": self.fallas}, self.avisos + avisos
 
     def ventilacion_mecanica(self) -> list:
@@ -579,6 +584,7 @@ def ubicar_aberturas(plantas: dict, sitio: dict, envolvente: dict, cfg: dict, ge
         "resumen": {"plantas": len(filas), "sin_fallas": sum(1 for p in filas if not p["fallas"]),
                     "aberturas": sum(len(p["aberturas"]) for p in filas),
                     "ventanas": sum(len(p["ventanas"]) for p in filas),
+                    "plantas_con_cruces": sum(1 for p in filas if p["cruces"]),
                     "fallas_por_regla": dict(sorted(por_regla.items()))},
         "advertencias": avisos,
         "ventilacion_mecanica_norma": cfg["general"]["ventilacion_mecanica_norma"],

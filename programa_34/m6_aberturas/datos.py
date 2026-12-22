@@ -31,7 +31,7 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
         c.falla("perfil", f"'{perfil}' (el perfil del 05)", d.get("perfil"))
     g = d.get("general")
     _positivos(c, g, "general", ("marco_m", "paso_m", "altura_muro_m", "altura_puerta_m", "manija_m", "bolsillo_m",
-                                 "luz_pct", "ventilacion_pct"))
+                                 "tramo_escalera_m", "luz_pct", "ventilacion_pct"))
     if not (isinstance(g, dict) and es_texto(g.get("ventilacion_mecanica_norma"))):
         c.falla("general.ventilacion_mecanica_norma", "texto (la norma que pide la extracción local)",
                 g.get("ventilacion_mecanica_norma") if isinstance(g, dict) else None)
@@ -78,6 +78,18 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
             _espacio(c, e, f"espacios.{k}", completo=False)
             if isinstance(e, dict) and isinstance(defecto, dict):
                 _ventana(c, {**defecto, **e}, f"espacios.{k}")
+    rec = d.get("recorridos")
+    if not isinstance(rec, dict):
+        c.falla("recorridos", "mapa {nombre: {desde, hacia, evitar}}", rec)
+    else:
+        for nombre, r in rec.items():
+            if not isinstance(r, dict):
+                c.falla(f"recorridos.{nombre}", "mapa {desde, hacia, evitar}", r)
+                continue
+            for k in ("desde", "hacia", "evitar"):
+                if not (isinstance(r.get(k), list) and all(es_texto(x) for x in r[k]) and (r[k] or k == "evitar")):
+                    c.falla(f"recorridos.{nombre}.{k}", "lista de " + ("clases de puerta exterior" if k == "desde"
+                                                                       else "tipos"), r.get(k))
     for k in ("puerta_patio", "puerta_patio_servicio"):
         pp = d.get(k)
         if not (isinstance(pp, list) and all(es_texto(x) for x in pp)):

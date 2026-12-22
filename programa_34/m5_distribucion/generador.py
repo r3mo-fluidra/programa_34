@@ -529,7 +529,7 @@ class Generador:
                 validos += 1
                 antes = planta
                 planta = guardar(planta, ctx.config.ancho_pasillo_m, ctx.config.puerta_min_m, lambda q: not validar_planta(
-                    q, ctx, self.poligonos, self.limites, grafo_comunicacion(q, ctx)))
+                    q, ctx, self.poligonos, self.limites, grafo_comunicacion(q, ctx)), self.g)
                 if planta is not antes:
                     g = grafo_comunicacion(planta, ctx)
                 evaluacion, medido, ady = evaluar(planta, ctx, g)

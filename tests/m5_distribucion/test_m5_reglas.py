@@ -518,3 +518,15 @@ def test_closet_que_abre_por_la_punta(ejemplo):
     assert closets_por_la_punta(ctx, grafo_comunicacion(planta, ctx)) == ["closet_blancos_1"]
     planta["pisos"][1]["recintos"][1]["rect_m"] = [1.2, 3.0, 0.6, 1.8]      # ahora da al pasillo por su lado largo
     assert closets_por_la_punta(ctx, grafo_comunicacion(planta, ctx)) == []
+
+
+def test_cola_del_pasillo_como_guardado():
+    """M2 como guardado: el tramo final del pasillo, de la más larga que cabe en 6 m² a dos celdas; en la planta
+    baja, si el pasillo llega al fondo, no (salida al patio)."""
+    from programa_34.m5_distribucion import bolsillos
+    q = _q_bolsillos()
+    colas = bolsillos.colas(q, 1.2, 0.6)
+    assert [c[2] for c in colas] == [[0.0, 7.2, 1.2, 4.8], [0.0, 8.4, 1.2, 3.6], [0.0, 9.6, 1.2, 2.4],
+                                     [0.0, 10.8, 1.2, 1.2]]
+    assert colas[0][1] == [0.0, 0.0, 1.2, 7.2]
+    assert bolsillos.colas(q, 1.2, 0.6, bajo=True) == []

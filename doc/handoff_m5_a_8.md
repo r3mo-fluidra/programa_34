@@ -21,6 +21,31 @@ Pausa en los demás módulos. El trabajo se centra solo en el m5 (`programa_34/m
    - sin push sin permiso;
    - `.venv/bin/python`.
 
+## Paso 0 hecho (2026-12-22)
+
+Rama `m5-rediseno`, commit `683b56c`: `buscar`, `probar`, `Resultado` y `distribuir` pasan a `busqueda.py`; el 05
+del ejemplo queda idéntico byte a byte y la suite sigue en verde (824 pasan, 1 xfail).
+
+**Base del rediseño** (arnés, semillas '', a, b; mediana):
+
+| medida | '' | a | b | mediana |
+|---|---|---|---|---|
+| plantas | 14 | 14 | 14 | 14 de 30 |
+| circulación 2 pisos (máx.) | 23,2 (25,9) | 21,9 (27,7) | 21,6 (29,8) | 21,9 (27,7) |
+| circulación 1 piso | 26,1 | 25,1 | 25,1 | 25,1 |
+| sin puerta (máx.) | 1,8 | 0,0 | 5,4 | 1,8 (25,9) |
+| exceso sobre el 04; plantas > 15 % | 18,5; 8 | 14,5; 7 | 15,4; 7 | 15,4; 7 |
+| directas | 55,0 | 60,0 | 57,8 | 57,8 |
+| caen en el 06; cruces del 06; partidas | 0; 0; 0 | 0; 0; 0 | 0; 3; 0 | 0; 0; 0 |
+| pasan el 07 | 14 | 14 | 14 | 14 |
+| apoyo de carga; muros altos con apoyo | 67,4; 57,8 | 62,4; 56,7 | 76,4; 57,6 | 67,4; 57,6 |
+| húmedos apilados | 50 | 50 | 50 | 50 |
+| `seg_m5` | 7,5 | 7,8 | 7,8 | 7,8 |
+
+Ojo: la circulación de 1 piso ya está en 25,1 % en la base, así que el corte de R8 («si no baja de 25 %, parar antes
+de R1») queda casi cumplido de partida. Conviene fijar el corte en una mejora real (propuesta: ≤ 20 %, que es el
+criterio de aceptación del paquete).
+
 ## Dónde estamos
 
 **Notas registradas** (cierre de la etapa 3, commit `e5c1667`; vencidas desde los pasos A, A2 y B1):

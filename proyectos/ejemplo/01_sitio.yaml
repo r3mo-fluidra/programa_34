@@ -6,7 +6,7 @@ meta:
   generado: '2026-12-21T00:00:00Z'
   entradas:
     lote: {archivo: proyectos/ejemplo/insumos/lote.yaml, sha256_12: 831a88f56ce4}
-    normativa: {archivo: datos/normativa/california_generico.yaml, sha256_12: 11d5492017dd}
+    normativa: {archivo: datos/normativa/california_generico.yaml, sha256_12: aebed00eda35}
 normativa: california_generico
 lote: {poligono_m: [[0.0, 0.0], [15.24, 0.0], [15.24, 30.48], [0.0, 30.48]], area_m2: 464.5, frente_m: 15.24, fondo_m: 30.48, ancho_min_m: 15.24}
 lados:

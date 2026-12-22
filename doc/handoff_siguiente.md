@@ -15,8 +15,8 @@ Antes de trabajar: pedir `/usage` al usuario (nunca créditos; parar al 85 % de 
 vacía reproduce los `briefs` del `00_brief.yaml` actual (verificado en un temporal). **El 00 del ejemplo NO se
 regeneró** a propósito: se regenera una sola vez cuando existan m0, m1 y m2 (cambian los hashes de 03/04/05).
 **Pruebas de m0 hechas (2026-12-21, 37 en `tests/m0_brief/test_brief.py`).**
-**m1 v1 hecho (2026-12-21):** ver `doc/bitacora_10_dias.md`. **Siguiente: m2 (envolvente)**, que lee `01_sitio.yaml`
-(`lados[].posicion` → `retiros_m` de la normativa) y debe reproducir el `02_envolvente.yaml` actual salvo `meta.entradas`.
+**m1 v1 hecho (2026-12-21):** ver `doc/bitacora_10_dias.md`. **m2 v1 hecho (2026-12-22).**
+**Siguiente: regenerar 00/02 del ejemplo una sola vez y, en el mismo commit, 03/04/05 (solo cambia `meta`).** Luego m6.
 
 ## Empezar aquí (2026-12-10, estado de m5)
 

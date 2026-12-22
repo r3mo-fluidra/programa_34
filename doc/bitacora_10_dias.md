@@ -23,4 +23,10 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
   árboles conservados (copa + margen de raíz) y servidumbres → zonas `no_construible` recortadas al lote; accesos y
   servicios verificados. Sin pendiente ni orientación (decisión 3, sin `norte_deg`). shapely en `pyproject.toml`.
   42 pruebas en `tests/m1_sitio/`; suite: 571 pasan. El lote del ejemplo da 464,5 m² y un lado `via`.
-- **Siguiente:** m2 (envolvente desde 01 + normativa; debe reproducir el 02 actual) y luego regenerar 00/02/03/04/05 una vez.
+- **m2 v1** (`programa_34/m2_envolvente/`, 2026-12-22): retiros por `posicion` del lado (franja a distancia del lado,
+  con shapely), resta de zonas `no_construible`, `costo_extra` recortadas, huella e IC, mismo polígono por piso,
+  `ancho_util_m` (exacto en rectángulos; raster de 0,05 m en otros), `edificable: false` con motivo (sin área o
+  ancho < `ancho_min_habitable_m`, nuevo en la normativa: 4,0 m supuesto); `advertencias` aditivo. Verifica que la
+  normativa sea la que leyó el m1 (hash). Sobre el ejemplo reproduce todos los valores del 02 actual y m3 da el
+  mismo 03. 28 pruebas en `tests/m2_envolvente/`; suite: 599 pasan.
+- **Siguiente:** regenerar 00 y 02 del ejemplo una sola vez y, en el mismo commit, 03, 04 y 05 (solo debe cambiar `meta`).

@@ -12,6 +12,7 @@ retiros_m:                  # por posición del lado (01_sitio.yaml, lados[].pos
 ocupacion_max_pct: 45       # lot coverage
 indice_construccion_max: 0.6  # FAR
 pisos_max: 2
+ancho_min_habitable_m: 4.0    # ancho útil mínimo para una vivienda; menos es edificable: false
 reglas_computo: {parqueadero_cuenta_ic: false, escalera_cuenta_ic: true}   # el garaje no cuenta en el FAR
 exigencias: {parqueaderos_min: 2, patio_min_m2: 0}                         # 2 estacionamientos cubiertos
 arboles:

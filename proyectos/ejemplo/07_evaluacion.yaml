@@ -5,7 +5,7 @@ meta:
   modulo: 7
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: a605dd0ae408}
+    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: c117d47ee6b0}
     plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 6224712715dd}
     variantes: {archivo: proyectos/ejemplo/04_variantes.yaml, sha256_12: a8b46daadfae}
     programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: cbdb4f328ca8}
@@ -14,7 +14,7 @@ meta:
     pesos: {archivo: datos/perfiles/california/pesos_evaluacion.yaml, sha256_12: aebaaa57500b}
     factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: c2c12d119e1c}
 perfil: california
-resumen: {plantas: 17, pasan: 16, no_pasan: 1, grupos_sin_planta: 0}
+resumen: {plantas: 17, pasan: 17, no_pasan: 0, grupos_sin_planta: 0}
 mejores:
 - {brief: familia_tipo, nivel: min, planta: familia_tipo-p1-min-v3-d1, pisos: 1, score: 0.574}
 - {brief: familia_tipo, nivel: opt, planta: familia_tipo-p2-opt-v3-d1, pisos: 2, score: 0.501}
@@ -96,11 +96,9 @@ ranking:
   brief: familia_tipo
   pisos: 2
   nivel: opt
-  pasa: false
-  score: null
-  fallas:
-  - {codigo: puerta_no_cabe, recinto: bano_1, detalle: 'puerta de 0.61 m hacia closet_blancos_1: el muro compartido es más corto que la hoja y los marcos'}
-  - {codigo: sin_acceso, recinto: closet_blancos_1, detalle: 'ninguna puerta, vano o abertura lo comunica'}
+  pasa: true
+  score: 0.445
+  fallas: []
   metricas: {relaciones: 0.444, eficiencia: 0.294, circulacion: 0.242, compacidad: 0.907, ventilacion_cruzada: 0.0, programa: 0.884, distribucion: 0.566, eficiencia_pct: 68.8, circulacion_pct: 30.3, muros_pct: 11.5}
 - planta: familia_tipo-p2-max-v3-d1
   brief: familia_tipo
@@ -115,9 +113,9 @@ ranking:
   pisos: 2
   nivel: max
   pasa: true
-  score: 0.627
+  score: 0.607
   fallas: []
-  metricas: {relaciones: 0.545, eficiencia: 0.694, circulacion: 0.542, compacidad: 0.827, ventilacion_cruzada: 0.2, programa: 0.892, distribucion: 0.759, eficiencia_pct: 80.8, circulacion_pct: 18.3, muros_pct: 11.3}
+  metricas: {relaciones: 0.545, eficiencia: 0.694, circulacion: 0.542, compacidad: 0.827, ventilacion_cruzada: 0.0, programa: 0.892, distribucion: 0.759, eficiencia_pct: 80.8, circulacion_pct: 18.3, muros_pct: 11.3}
 - planta: familia_tipo-p2-max-v2-d1
   brief: familia_tipo
   pisos: 2
@@ -155,18 +153,18 @@ ranking:
   pisos: 2
   nivel: max
   pasa: true
-  score: 0.529
+  score: 0.546
   fallas: []
-  metricas: {relaciones: 0.5, eficiencia: 0.504, circulacion: 0.397, compacidad: 0.978, ventilacion_cruzada: 0.0, programa: 0.889, distribucion: 0.584, eficiencia_pct: 75.1, circulacion_pct: 24.1, muros_pct: 10.4}
+  metricas: {relaciones: 0.5, eficiencia: 0.504, circulacion: 0.397, compacidad: 0.978, ventilacion_cruzada: 0.167, programa: 0.889, distribucion: 0.584, eficiencia_pct: 75.1, circulacion_pct: 24.1, muros_pct: 10.4}
 factores_medidos:
 - {pisos: 1, muros_pct: 11.3, circulacion_pct: 29.4, plantas_usadas: 4}
-- {pisos: 2, muros_pct: 11.558, circulacion_pct: 25.2, plantas_usadas: 12}
+- {pisos: 2, muros_pct: 11.554, circulacion_pct: 25.592, plantas_usadas: 13}
 factores_propuestos:
   cambios:
   - {fecha: '2026-12-22', pisos: 1, campo: muros_pct, antes: 8.0, medido: 11.3, despues: 8.66, plantas_usadas: 4}
   - {fecha: '2026-12-22', pisos: 1, campo: circulacion_pct, antes: 10.0, medido: 29.4, despues: 13.88, plantas_usadas: 4}
-  - {fecha: '2026-12-22', pisos: 2, campo: muros_pct, antes: 8.5, medido: 11.558, despues: 9.112, plantas_usadas: 12}
-  - {fecha: '2026-12-22', pisos: 2, campo: circulacion_pct, antes: 12.0, medido: 25.2, despues: 14.64, plantas_usadas: 12}
+  - {fecha: '2026-12-22', pisos: 2, campo: muros_pct, antes: 8.5, medido: 11.554, despues: 9.111, plantas_usadas: 13}
+  - {fecha: '2026-12-22', pisos: 2, campo: circulacion_pct, antes: 12.0, medido: 25.592, despues: 14.718, plantas_usadas: 13}
   nota: 'propuesta: no se aplica sola; el usuario la copia a factores.yaml'
 diagnostico: []
 advertencias: []

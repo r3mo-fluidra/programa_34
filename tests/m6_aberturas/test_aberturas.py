@@ -41,11 +41,13 @@ def ejemplo():
 
 def test_ejemplo_resumen(ejemplo):
     assert ejemplo["meta"]["esquema"] == "aberturas@1" and ejemplo["meta"]["modulo"] == 6
-    assert ejemplo["resumen"]["plantas"] == 17 and ejemplo["resumen"]["sin_fallas"] == 16
-    # la única falla es del 05: un closet que solo toca el baño por su lado de 0,6 m
-    fallas = [(p["id"], f["regla"], f["recinto"]) for p in ejemplo["plantas"] for f in p["fallas"]]
-    assert fallas == [("familia_tipo-p2-opt-v6-d1", "puerta_no_cabe", "bano_1"),
-                      ("familia_tipo-p2-opt-v6-d1", "sin_acceso", "closet_blancos_1")]
+    assert ejemplo["resumen"]["plantas"] == 17 and ejemplo["resumen"]["sin_fallas"] == 17
+    # todas con puerta al patio (de lo social, de servicio o, en último caso, desde la circulación del piso 1)
+    assert not [x for x in ejemplo["advertencias"] if "sin puerta al patio" in x]
+    # una sola cortafuego por garaje, salvo que el garaje sirva a un satélite (cuarto de máquinas)
+    for p in ejemplo["plantas"]:
+        cf = [a["entre"] for a in p["aberturas"] if a["clase"] == "cortafuego"]
+        assert len([e for e in cf if "cuarto_maquinas_1" not in e]) == 1, (p["id"], cf)
 
 
 def test_ejemplo_una_principal_y_un_porton_por_planta(ejemplo):
@@ -163,7 +165,7 @@ def _plantas(cambios=None, sobrante=(), ady_extra=()):
 
 
 def _ubicar(plantas=None, sitio=None, cfg=None, autos=1):
-    env = {**_ENV, "exigencias": {"parqueaderos_min": autos}}
+    env = {**_ENV, "exigencias": {"parqueaderos_min": autos}, "poligono_edificable_m": None}
     d = ubicar_aberturas(plantas or _plantas(), sitio or _sitio(), env,
                          copy.deepcopy(cfg or _CFG), GENERADO, {}, ARCHIVOS)
     return d["plantas"][0], d
@@ -226,9 +228,12 @@ def test_dormitorio_con_ventana_de_escape():
 
 
 def test_lindero_a_menos_de_3_ft_sin_ventanas():
-    # la sala tiene muro exterior al oeste (x = 2) y al norte (y = 12, con la puerta al patio)
-    cerca = _ubicar(sitio=_sitio([[1.3, 0], [12, 0], [12, 20], [1.3, 20]]))[0]
-    lejos = _ubicar(sitio=_sitio([[0, 0], [12, 0], [12, 20], [0, 20]]))[0]
+    # la sala tiene muro exterior al oeste (x = 2) y al norte (y = 12, con la puerta al patio, aquí sin vidrio para
+    # que la sala pida ventanas)
+    cfg = copy.deepcopy(_CFG)
+    cfg["puertas"]["patio"]["vidriada"] = False
+    cerca = _ubicar(sitio=_sitio([[1.3, 0], [12, 0], [12, 20], [1.3, 20]]), cfg=cfg)[0]
+    lejos = _ubicar(sitio=_sitio([[0, 0], [12, 0], [12, 20], [0, 20]]), cfg=cfg)[0]
     oeste = lambda p: [v for v in p["ventanas"] if v["recinto"] == "sala_1" and v["de_m"][0] == 2.0 == v["a_m"][0]]
     assert oeste(lejos) and not oeste(cerca)
 
@@ -258,9 +263,10 @@ def test_varias_ventanas_en_un_muro_largo():
     assert c["ok"] and c["luz_m2"] >= 0.08 * 4.8 * 12 - 0.005
 
 
-def test_hoja_que_choca_pasa_a_corrediza():
+def test_hoja_que_choca_pasa_a_corrediza_si_hay_muro_para_el_bolsillo():
     # baño de 2,4 × 1,2 (sala_1) con puertas a la entrada (sur), a un dormitorio (norte) y a la circulación (este):
-    # las hojas del sur y del norte ocupan los dos extremos y la del este choca con la del norte en cualquier posición
+    # las hojas del sur y del norte ocupan los dos extremos y la del este choca con la del norte en cualquier posición;
+    # la corrediza tampoco entra: el muro este (1,2 m) no deja 0,76 + 0,81 m para hoja y bolsillo
     cambios = {"sala_1": ("bano", [2, 8.4, 2.4, 1.2]), "closet_abrigos_1": ("dorm", [2, 9.6, 2.4, 2.4])}
     plantas = _plantas(cambios)
     plantas["plantas"][0]["adyacencias"] = [
@@ -272,8 +278,53 @@ def test_hoja_que_choca_pasa_a_corrediza():
     puertas = {frozenset(a["entre"]): a for a in p["aberturas"]}
     assert puertas[frozenset({"sala_1", "entrada_1"})]["operacion"] == "batiente"
     assert puertas[frozenset({"sala_1", "closet_abrigos_1"})]["operacion"] == "batiente"
-    assert puertas[frozenset({"sala_1", "circulacion_p1"})]["operacion"] == "corrediza"
-    assert not [f for f in p["fallas"] if f["regla"] in ("barrido", "puerta_no_cabe", "sin_acceso")]
+    assert frozenset({"sala_1", "circulacion_p1"}) not in puertas
+    falla = [f for f in p["fallas"] if f["regla"] == "puerta_no_cabe"]
+    assert len(falla) == 1 and "bolsillo" in falla[0]["detalle"]
+
+
+def test_corrediza_de_bolsillo_pide_muro_libre():
+    # mudroom con corrediza de bolsillo hacia la circulación por un muro de 2,4 m: entra la de 0,81 (0,81 + 0,86 de
+    # bolsillo) y no la de 1,2 (1,2 + 1,25 > 2,4 - marco)
+    for ancho, cabe in ((0.81, True), (1.2, False)):
+        cfg = copy.deepcopy(_CFG)
+        cfg["espacios"]["mudroom"].update(operacion="corrediza", puerta_m=ancho)
+        p, _ = _ubicar(cfg=cfg)
+        hacia_circ = [a for a in p["aberturas"] if set(a["entre"]) == {"mudroom_1", "circulacion_p1"}]
+        assert bool(hacia_circ) == cabe
+        if cabe:
+            assert hacia_circ[0]["operacion"] == "corrediza" and hacia_circ[0]["abre_hacia"] is None
+
+
+def test_closet_largo_lleva_puerta_de_medio_frente():
+    # el closet de abrigos comparte 2,4 m con el mudroom: corrediza de dos hojas de 1,2 m (50 %), no la de 0,61
+    p, _ = _ubicar()
+    puerta = next(a for a in p["aberturas"] if "closet_abrigos_1" in a["entre"])
+    assert puerta["ancho_m"] == 1.2 and puerta["operacion"] == "corrediza"
+    cfg = copy.deepcopy(_CFG)
+    cfg["espacios"]["closet_abrigos"]["puerta_max_m"] = 0.9
+    p, _ = _ubicar(cfg=cfg)
+    assert next(a for a in p["aberturas"] if "closet_abrigos_1" in a["entre"])["ancho_m"] == 0.9
+
+
+def test_garaje_abre_una_sola_cortafuego_y_al_mudroom():
+    p, _ = _ubicar()
+    cortafuegos = [a["entre"] for a in p["aberturas"] if a["clase"] == "cortafuego"]
+    assert cortafuegos == [["garaje_1", "mudroom_1"]]
+
+
+def test_garaje_no_abre_a_un_dormitorio():
+    plantas = _plantas({"mudroom_1": ("dorm", [5.6, 9.6, 2.4, 2.4])})
+    p, d = _ubicar(plantas)
+    assert not [a for a in p["aberturas"] if set(a["entre"]) == {"garaje_1", "mudroom_1"}]
+    assert any("R302.5.1" in x for x in d["advertencias"])
+    assert [a["entre"] for a in p["aberturas"] if a["clase"] == "cortafuego"] == [["garaje_1", "circulacion_p1"]]
+
+
+def test_porton_centrado():
+    p, _ = _ubicar()
+    porton = next(a for a in p["aberturas"] if a["clase"] == "porton")
+    assert porton["de_m"][0] + porton["a_m"][0] == pytest.approx(2 * (5.6 + 4.4 / 2))
 
 
 # --- validación y vigencia -------------------------------------------------------------------------------------
@@ -363,3 +414,12 @@ def test_cli_sin_datos_sale_con_2(tmp_path, capsys):
     (tmp_path / DATOS).unlink()
     assert cli.main([str(proyecto), "--raiz", str(tmp_path), "--generado", GENERADO]) == 2
     assert "aberturas.yaml" in capsys.readouterr().err
+
+
+def test_luz_cuenta_solo_el_vidrio(ejemplo):
+    # dormitorios (sin puertas al exterior): luz = ancho × alto de sus ventanas × vidrio_fraccion
+    vf = _CFG["ventanas"]["vidrio_fraccion"]
+    for p in ejemplo["plantas"]:
+        for c in (c for c in p["cumplimiento"] if c["recinto"].startswith("dorm")):
+            bruto = sum(v["ancho_m"] * v["alto_m"] for v in p["ventanas"] if v["recinto"] == c["recinto"])
+            assert c["luz_m2"] == pytest.approx(bruto * vf, abs=0.006)

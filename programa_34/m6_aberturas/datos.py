@@ -10,7 +10,7 @@ OPERACIONES = ("batiente", "corrediza")
 VENTANAS = ("corrediza", "abatible")
 LUZ = ("requerida", "opcional", "ninguna")
 CLAVES_ESPACIO = {"hacia_circulacion", "puerta_m", "operacion", "una_abertura", "luz", "egreso", "ventana",
-                  "solo_lado_corto"}
+                  "solo_lado_corto", "anfitriones", "puerta_frente_pct", "puerta_max_m"}
 
 
 def _positivos(c: Colector, d, ruta: str, claves) -> None:
@@ -29,22 +29,29 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
     if d.get("perfil") != perfil:
         c.falla("perfil", f"'{perfil}' (el perfil del 05)", d.get("perfil"))
     g = d.get("general")
-    _positivos(c, g, "general", ("marco_m", "paso_m", "altura_muro_m", "luz_pct", "ventilacion_pct"))
+    _positivos(c, g, "general", ("marco_m", "paso_m", "altura_muro_m", "altura_puerta_m", "manija_m", "bolsillo_m",
+                                 "luz_pct", "ventilacion_pct"))
     sl = g.get("separacion_lindero") if isinstance(g, dict) else None
     _positivos(c, sl, "general.separacion_lindero", ("sin_aberturas_m", "limitado_m", "limitado_pct"))
     p = d.get("puertas")
     if not isinstance(p, dict):
         c.falla("puertas", "mapa", p)
     else:
-        for k in ("principal", "exterior", "cortafuego"):
+        for k in ("principal", "exterior", "patio", "cortafuego"):
             _positivos(c, p.get(k), f"puertas.{k}", ("ancho_m",))
             if not (isinstance(p.get(k), dict) and p[k].get("operacion") in OPERACIONES):
                 c.falla(f"puertas.{k}.operacion", " | ".join(OPERACIONES), (p.get(k) or {}).get("operacion")
                         if isinstance(p.get(k), dict) else None)
-        _positivos(c, p, "puertas", ("porton_por_auto_m", "vano_ancho_max_m"))
+        for k in ("principal", "exterior", "patio", "cortafuego"):
+            vid = p[k].get("vidriada", False) if isinstance(p.get(k), dict) else False
+            if not isinstance(vid, bool):
+                c.falla(f"puertas.{k}.vidriada", "true o false (opcional)", vid)
+        _positivos(c, p, "puertas", ("porton_por_auto_m", "porton_alto_m", "vano_ancho_max_m"))
     v = d.get("ventanas")
     _positivos(c, v, "ventanas", ("alto_m", "antepecho_m", "ancho_min_m", "ancho_max_m", "marco_m"))
     if isinstance(v, dict):
+        if not (es_numero(v.get("vidrio_fraccion")) and 0 < v["vidrio_fraccion"] <= 1):
+            c.falla("ventanas.vidrio_fraccion", "fracción entre 0 y 1 (vidrio / ancho × alto)", v.get("vidrio_fraccion"))
         for k in ("fraccion_operable", "neto"):
             m = v.get(k)
             if not isinstance(m, dict) or set(m) != set(VENTANAS):
@@ -67,9 +74,10 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
             _espacio(c, e, f"espacios.{k}", completo=False)
             if isinstance(e, dict) and isinstance(defecto, dict):
                 _ventana(c, {**defecto, **e}, f"espacios.{k}")
-    pp = d.get("puerta_patio")
-    if not (isinstance(pp, list) and all(es_texto(x) for x in pp)):
-        c.falla("puerta_patio", "lista de tipos", pp)
+    for k in ("puerta_patio", "puerta_patio_servicio"):
+        pp = d.get(k)
+        if not (isinstance(pp, list) and all(es_texto(x) for x in pp)):
+            c.falla(k, "lista de tipos", pp)
     return c.fallas
 
 
@@ -90,6 +98,12 @@ def _espacio(c: Colector, e, ruta: str, completo: bool) -> None:
             c.falla(f"{ruta}.{k}", " | ".join(ok), e[k])
     if "puerta_m" in e and not (es_numero(e["puerta_m"]) and 0.4 <= e["puerta_m"] <= 1.5):
         c.falla(f"{ruta}.puerta_m", "número entre 0,4 y 1,5", e["puerta_m"])
+    if "anfitriones" in e and not (isinstance(e["anfitriones"], list) and all(es_texto(x) for x in e["anfitriones"])):
+        c.falla(f"{ruta}.anfitriones", "lista de tipos", e["anfitriones"])
+    if "puerta_frente_pct" in e and not (es_numero(e["puerta_frente_pct"]) and 0 < e["puerta_frente_pct"] <= 100):
+        c.falla(f"{ruta}.puerta_frente_pct", "número entre 0 (excluido) y 100", e["puerta_frente_pct"])
+    if "puerta_max_m" in e and not (es_numero(e["puerta_max_m"]) and 0.4 <= e["puerta_max_m"] <= 3):
+        c.falla(f"{ruta}.puerta_max_m", "número entre 0,4 y 3", e["puerta_max_m"])
     for k in ("una_abertura", "egreso", "solo_lado_corto"):
         if k in e and not isinstance(e[k], bool):
             c.falla(f"{ruta}.{k}", "true o false", e[k])

@@ -10,6 +10,9 @@ general:
   marco_m: 0.10              # muro mínimo entre una esquina (o un muro que llega) y el marco de una puerta o ventana
   paso_m: 0.30               # paso con que se prueban posiciones a lo largo de un muro
   altura_muro_m: 2.44        # piso a cielo (8 ft); área de muro para el límite de aberturas cerca del lindero
+  altura_puerta_m: 2.03      # 80 in: alto de una puerta (cuenta en el límite de aberturas cerca del lindero)
+  manija_m: 0.15             # muro libre del lado de la manija de una puerta batiente (la mano no choca con el muro)
+  bolsillo_m: 0.05           # una corrediza de bolsillo pide muro libre de ancho de hoja + esto a un costado
   luz_pct: 8                 # vidrio >= 8 % del área del recinto (CRC R325, antes R303.1), norma
   ventilacion_pct: 4         # parte operable >= 4 % del área (CRC R325, antes R303.1), norma
   separacion_lindero:        # CRC R302.1 (tabla R302.1(1)): aberturas según la distancia del muro al lindero, norma
@@ -19,8 +22,10 @@ general:
 
 puertas:                     # ancho de hoja (lo que se dibuja); el paso libre es menor por el tope y las bisagras
   principal: {ancho_m: 0.91, operacion: batiente}     # 36 in
-  exterior: {ancho_m: 0.81, operacion: batiente}      # 32 in (puerta al patio)
+  exterior: {ancho_m: 0.81, operacion: batiente}      # 32 in (puerta de servicio al patio)
+  patio: {ancho_m: 1.83, operacion: corrediza, vidriada: true}   # 72 in, de vidrio: cuenta como luz y ventilación
   porton_por_auto_m: 2.44                              # portón de garaje: 8 ft por auto (2 autos: 16 ft = 4,88 m)
+  porton_alto_m: 2.13                                  # 7 ft
   cortafuego: {ancho_m: 0.81, operacion: batiente}     # garaje–vivienda: sólida 1 3/8 in o 20 min (CRC R302.5.1), norma
   vano_ancho_max_m: 1.20     # un vano (sin puerta) ocupa el muro compartido hasta este ancho
 
@@ -31,13 +36,14 @@ ventanas:                    # tamaño de cada ventana: alto fijo y ancho según
   ancho_max_m: 2.40          # una ventana más ancha se parte en dos
   fraccion_operable: {corrediza: 0.5, abatible: 0.9}   # parte que abre (ventilación)
   marco_m: 0.30              # muro mínimo entre una esquina y una ventana
+  vidrio_fraccion: 0.85      # vidrio / (ancho × alto) de la ventana: el marco no da luz (R325 cuenta el vidrio)
   neto: {corrediza: [0.45, 0.95], abatible: [0.90, 0.90]}   # [fracción del ancho, fracción del alto] libres al abrir (egreso)
   egreso:                    # CRC R319, antes R310.2: una ventana de escape por dormitorio, norma
-    area_neta_min_m2: 0.53   # 5,7 sq ft (5,0 en planta a nivel del suelo: 0,46)
-    area_neta_min_suelo_m2: 0.46
+    area_neta_min_m2: 0.53   # 5,7 sq ft (5,0 en planta a nivel del suelo: 0,465)
+    area_neta_min_suelo_m2: 0.465
     ancho_neto_min_m: 0.51   # 20 in
     alto_neto_min_m: 0.61    # 24 in
-    antepecho_max_m: 1.12    # 44 in
+    antepecho_max_m: 1.11    # 44 in = 1,118 m, redondeado hacia abajo
 
 # Por tipo de recinto del 05 (incluye los fusionados del 04). Un tipo que no está aquí usa `por_defecto`.
 # hacia_circulacion: cómo abre a la circulación (puerta, vano o abierto: sin muro).
@@ -47,6 +53,10 @@ ventanas:                    # tamaño de cada ventana: alto fijo y ancho según
 # luz: requerida (habitable: falla sin ventana suficiente), opcional (si tiene fachada, una ventana mínima) o ninguna.
 # egreso: dormitorio (ventana de escape, R319, antes R310). ventana: corrediza | abatible.
 # solo_lado_corto: abre solo por un lado corto (la escalera en U, por su descanso).
+# anfitriones: a qué tipos abre primero un satélite (el garaje: una sola cortafuego, al mudroom o la lavandería;
+#   si no, a la circulación; R302.5.1 prohíbe abrir el garaje a un dormitorio).
+# puerta_frente_pct y puerta_max_m: closets y despensas: puerta (corrediza de dos hojas, sin bolsillo) de al menos
+#   este % del frente, hasta este ancho.
 por_defecto: {hacia_circulacion: puerta, puerta_m: 0.81, operacion: batiente, una_abertura: false, luz: ninguna}
 espacios:
   entrada:            {hacia_circulacion: abierto, luz: opcional, ventana: corrediza}
@@ -70,12 +80,18 @@ espacios:
   lavanderia:         {puerta_m: 0.76, luz: opcional, ventana: corrediza}
   mudroom:            {puerta_m: 0.81, luz: opcional, ventana: corrediza}
   lavanderia_mudroom: {puerta_m: 0.81, luz: opcional, ventana: corrediza}
-  despensa:           {puerta_m: 0.61, operacion: corrediza, una_abertura: true, luz: ninguna}
+  despensa:           {puerta_m: 0.61, operacion: corrediza, una_abertura: true, luz: ninguna,
+                       puerta_frente_pct: 50, puerta_max_m: 1.83}
   cuarto_maquinas:    {puerta_m: 0.71, una_abertura: true, luz: ninguna}
-  closet_abrigos:     {puerta_m: 0.61, operacion: corrediza, una_abertura: true, luz: ninguna}
-  closet_blancos:     {puerta_m: 0.61, operacion: corrediza, una_abertura: true, luz: ninguna}
-  garaje:             {puerta_m: 0.81, luz: ninguna}
+  closet_abrigos:     {puerta_m: 0.61, operacion: corrediza, una_abertura: true, luz: ninguna,
+                       puerta_frente_pct: 50, puerta_max_m: 1.83}
+  closet_blancos:     {puerta_m: 0.61, operacion: corrediza, una_abertura: true, luz: ninguna,
+                       puerta_frente_pct: 50, puerta_max_m: 1.83}
+  garaje:             {puerta_m: 0.81, una_abertura: true, anfitriones: [mudroom, lavanderia_mudroom, lavanderia],
+                       luz: ninguna}
   escalera:           {hacia_circulacion: abierto, solo_lado_corto: true, luz: ninguna}   # abre por el descanso (m5)
 
-puerta_patio: [sala_familiar, great_room, planta_abierta, cocina_comedor, comedor, sala, cocina]   # en este orden, el
-                             # primero con muro al fondo (o a un patio) lleva la puerta exterior al patio
+# en este orden, el primero del piso 1 con muro al fondo (o a un patio) lleva la puerta al patio: los sociales y el
+# estudio, la corrediza `puertas.patio`; si ninguno, los de servicio, la batiente `puertas.exterior`
+puerta_patio: [sala_familiar, great_room, planta_abierta, cocina_comedor, comedor, sala, cocina, estudio]
+puerta_patio_servicio: [mudroom, lavanderia_mudroom, lavanderia]

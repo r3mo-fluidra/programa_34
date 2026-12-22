@@ -8,26 +8,26 @@ meta:
     plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 6224712715dd}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: afefce3d062f}
     sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: 5f13251e32ce}
-    aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: f0cec109bfc1}
+    aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: 556270529c93}
 perfil: california
 resumen:
   plantas: 17
-  sin_fallas: 16
+  sin_fallas: 17
   aberturas: 393
-  ventanas: 152
-  fallas_por_regla: {puerta_no_cabe: 1, sin_acceso: 1}
-advertencias: ['familia_tipo-p2-opt-v5-d1: sin puerta al patio (ningún recinto de puerta_patio tiene muro al fondo)', 'familia_tipo-p2-opt-v6-d1: sin puerta al patio (ningún recinto de puerta_patio tiene muro al fondo)', 'familia_tipo-p2-min-v3-d1: sin puerta al patio (ningún recinto de puerta_patio tiene muro al fondo)', 'familia_tipo-p1-max-v2-d1: sin puerta al patio (ningún recinto de puerta_patio tiene muro al fondo)', 'familia_tipo-p1-min-v3-d1: sin puerta al patio (ningún recinto de puerta_patio tiene muro al fondo)']
+  ventanas: 141
+  fallas_por_regla: {}
+advertencias: []
 plantas:
 - id: familia_tipo-p2-max-v1-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, mudroom_1], ancho_m: 0.71, de_m: [6.42, 15.7], a_m: [7.13, 15.7], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, circulacion_p1], ancho_m: 0.71, de_m: [3.92, 19.4], a_m: [3.92, 20.11], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 0.61, de_m: [8.82, 16.9], a_m: [9.43, 16.9], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.72, 11.0], a_m: [2.72, 11.61], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [11.12, 9.2], a_m: [11.12, 9.81], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: abierto, entre: [cocina_1, sala_familiar_1], ancho_m: 6.0, de_m: [6.32, 20.5], a_m: [12.32, 20.5], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: vano, entre: [lavanderia_1, mudroom_1], ancho_m: 1.2, de_m: [9.32, 14.2], a_m: [9.32, 15.4], abre_hacia: null, operacion: null}
-  - {id: A8, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [6.42, 13.9], a_m: [7.23, 13.9], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [6.42, 13.9], a_m: [7.23, 13.9], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 1.8, de_m: [8.82, 16.9], a_m: [10.62, 16.9], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.72, 11.0], a_m: [2.72, 11.61], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [11.12, 9.2], a_m: [11.12, 9.81], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: abierto, entre: [cocina_1, sala_familiar_1], ancho_m: 6.0, de_m: [6.32, 20.5], a_m: [12.32, 20.5], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 1, clase: vano, entre: [lavanderia_1, mudroom_1], ancho_m: 1.2, de_m: [9.32, 14.2], a_m: [9.32, 15.4], abre_hacia: null, operacion: null}
   - {id: A9, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [10.52, 13.9], a_m: [11.72, 13.9], abre_hacia: null, operacion: null}
   - {id: A10, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [9.92, 14.0], a_m: [9.92, 14.71], abre_hacia: vestier_1, operacion: batiente}
   - {id: A11, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [1.62, 15.1], a_m: [2.38, 15.1], abre_hacia: bano_1, operacion: batiente}
@@ -37,55 +37,53 @@ plantas:
   - {id: A15, piso: 1, clase: vano, entre: [cocina_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 18.1], a_m: [6.32, 19.3], abre_hacia: null, operacion: null}
   - {id: A16, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 14.79], a_m: [6.32, 15.6], abre_hacia: mudroom_1, operacion: batiente}
   - {id: A17, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
-  - {id: A18, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: garaje_1, operacion: batiente}
-  - {id: A19, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 22.0], a_m: [6.32, 23.2], abre_hacia: null, operacion: null}
-  - {id: A20, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.42, 10.3], a_m: [7.23, 10.3], abre_hacia: dorm_principal_1, operacion: batiente}
-  - {id: A21, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [7.62, 9.1], a_m: [8.43, 9.1], abre_hacia: dorm_1, operacion: batiente}
-  - {id: A22, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [5.12, 11.0], a_m: [5.12, 11.81], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A23, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [5.12, 15.2], a_m: [5.12, 15.96], abre_hacia: bano_1, operacion: batiente}
-  - {id: A24, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
-  - {id: A25, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [1.62, 6.1], a_m: [2.53, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A26, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [6.42, 6.1], a_m: [11.3, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A27, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [6.42, 24.7], a_m: [7.23, 24.7], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A18, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 22.0], a_m: [6.32, 23.2], abre_hacia: null, operacion: null}
+  - {id: A19, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.42, 10.3], a_m: [7.23, 10.3], abre_hacia: dorm_principal_1, operacion: batiente}
+  - {id: A20, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [7.62, 9.1], a_m: [8.43, 9.1], abre_hacia: dorm_1, operacion: batiente}
+  - {id: A21, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [5.12, 11.0], a_m: [5.12, 11.81], abre_hacia: dorm_2, operacion: batiente}
+  - {id: A22, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [5.12, 15.2], a_m: [5.12, 15.96], abre_hacia: bano_1, operacion: batiente}
+  - {id: A23, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
+  - {id: A24, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [1.62, 6.1], a_m: [2.53, 6.1], abre_hacia: entrada_1, operacion: batiente}
+  - {id: A25, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [6.88, 6.1], a_m: [11.76, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A26, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [6.42, 24.7], a_m: [8.25, 24.7], abre_hacia: null, operacion: corrediza}
   ventanas:
   - {id: V1, piso: 1, recinto: entrada_1, fachada: via, posicion: frente, de_m: [3.68, 6.1], a_m: [4.28, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.8], a_m: [1.52, 16.6], ancho_m: 1.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V3, piso: 1, recinto: comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 22.05], a_m: [1.52, 23.15], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.65], a_m: [1.52, 16.75], ancho_m: 2.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V3, piso: 1, recinto: comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 22.0], a_m: [1.52, 23.2], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V4, piso: 1, recinto: cocina_1, fachada: vecino, posicion: lateral, de_m: [12.32, 18.4], a_m: [12.32, 19.0], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V5, piso: 1, recinto: lavanderia_1, fachada: vecino, posicion: lateral, de_m: [12.32, 14.5], a_m: [12.32, 15.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V6, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: fondo, de_m: [9.08, 24.7], a_m: [10.78, 24.7], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V7, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [12.32, 11.35], a_m: [12.32, 12.85], ancho_m: 1.5, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V8, piso: 2, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [7.82, 16.9], a_m: [8.42, 16.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V9, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [9.42, 6.1], a_m: [10.42, 6.1], ancho_m: 1.0, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V10, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [1.52, 12.45], a_m: [1.52, 13.55], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V11, piso: 2, recinto: bano_1, fachada: vecino, posicion: fondo, de_m: [3.02, 16.9], a_m: [3.62, 16.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V6, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [12.32, 11.25], a_m: [12.32, 12.95], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V7, piso: 2, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [7.82, 16.9], a_m: [8.42, 16.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V8, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [9.32, 6.1], a_m: [10.52, 6.1], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V9, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [1.52, 12.4], a_m: [1.52, 13.6], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V10, piso: 2, recinto: bano_1, fachada: vecino, posicion: fondo, de_m: [3.02, 16.9], a_m: [3.62, 16.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.16, vent_req_m2: 1.04, vent_m2: 1.08, egreso: null, ok: true}
-  - {recinto: comedor_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 0.66, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.2, luz_req_m2: 2.02, luz_m2: 2.04, vent_req_m2: 1.01, vent_m2: 1.02, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.8, vent_req_m2: 0.86, vent_m2: 1.62, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.2, vent_req_m2: 0.58, vent_m2: 1.08, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 1.19, egreso: true, ok: true}
+  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.14, vent_req_m2: 1.04, vent_m2: 1.07, egreso: null, ok: true}
+  - {recinto: comedor_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 0.61, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.2, luz_req_m2: 2.02, luz_m2: 3.16, vent_req_m2: 1.01, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.73, vent_req_m2: 0.86, vent_m2: 1.56, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.22, vent_req_m2: 0.58, vent_m2: 1.1, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 1.1, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-max-v2-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, mudroom_1], ancho_m: 0.71, de_m: [12.32, 16.4], a_m: [12.32, 17.11], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, sala_familiar_1], ancho_m: 0.71, de_m: [11.22, 19.3], a_m: [11.93, 19.3], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 0.61, de_m: [12.32, 12.8], a_m: [12.32, 13.41], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.72, 10.4], a_m: [2.72, 11.01], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [11.12, 6.2], a_m: [11.12, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: abierto, entre: [comedor_1, sala_1], ancho_m: 3.6, de_m: [1.52, 18.7], a_m: [5.12, 18.7], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: vano, entre: [cocina_1, mudroom_1], ancho_m: 1.2, de_m: [9.92, 16.3], a_m: [11.12, 16.3], abre_hacia: null, operacion: null}
-  - {id: A8, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [10.52, 13.9], a_m: [11.72, 13.9], abre_hacia: null, operacion: null}
-  - {id: A9, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [9.92, 14.0], a_m: [9.92, 14.71], abre_hacia: vestier_1, operacion: batiente}
-  - {id: A10, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [1.62, 12.1], a_m: [2.38, 12.1], abre_hacia: bano_1, operacion: batiente}
-  - {id: A11, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [5.12, 6.1], a_m: [5.12, 7.9], abre_hacia: null, operacion: null}
-  - {id: A12, piso: 1, clase: vano, entre: [sala_1, circulacion_p1], ancho_m: 1.2, de_m: [5.12, 14.5], a_m: [5.12, 15.7], abre_hacia: null, operacion: null}
-  - {id: A13, piso: 1, clase: vano, entre: [comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [5.12, 20.2], a_m: [5.12, 21.4], abre_hacia: null, operacion: null}
-  - {id: A14, piso: 1, clase: vano, entre: [cocina_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 13.9], a_m: [6.32, 15.1], abre_hacia: null, operacion: null}
-  - {id: A15, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [8.82, 18.1], a_m: [9.63, 18.1], abre_hacia: mudroom_1, operacion: batiente}
-  - {id: A16, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
-  - {id: A17, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 1.8, de_m: [12.32, 12.8], a_m: [12.32, 14.6], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.72, 10.4], a_m: [2.72, 11.01], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [11.12, 6.2], a_m: [11.12, 6.81], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: abierto, entre: [comedor_1, sala_1], ancho_m: 3.6, de_m: [1.52, 18.7], a_m: [5.12, 18.7], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 1, clase: vano, entre: [cocina_1, mudroom_1], ancho_m: 1.2, de_m: [9.92, 16.3], a_m: [11.12, 16.3], abre_hacia: null, operacion: null}
+  - {id: A9, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [10.52, 13.9], a_m: [11.72, 13.9], abre_hacia: null, operacion: null}
+  - {id: A10, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [9.92, 14.0], a_m: [9.92, 14.71], abre_hacia: vestier_1, operacion: batiente}
+  - {id: A11, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [1.62, 12.1], a_m: [2.38, 12.1], abre_hacia: bano_1, operacion: batiente}
+  - {id: A12, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [5.12, 6.1], a_m: [5.12, 7.9], abre_hacia: null, operacion: null}
+  - {id: A13, piso: 1, clase: vano, entre: [sala_1, circulacion_p1], ancho_m: 1.2, de_m: [5.12, 14.5], a_m: [5.12, 15.7], abre_hacia: null, operacion: null}
+  - {id: A14, piso: 1, clase: vano, entre: [comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [5.12, 20.2], a_m: [5.12, 21.4], abre_hacia: null, operacion: null}
+  - {id: A15, piso: 1, clase: vano, entre: [cocina_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 13.9], a_m: [6.32, 15.1], abre_hacia: null, operacion: null}
+  - {id: A16, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [8.82, 18.1], a_m: [9.63, 18.1], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A17, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
   - {id: A18, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [8.12, 19.3], a_m: [9.32, 19.3], abre_hacia: null, operacion: null}
   - {id: A19, piso: 2, clase: puerta, entre: [lavanderia_1, circulacion_p2], ancho_m: 0.76, de_m: [5.12, 6.2], a_m: [5.12, 6.96], abre_hacia: lavanderia_1, operacion: batiente}
   - {id: A20, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 10.4], a_m: [6.32, 11.21], abre_hacia: dorm_principal_1, operacion: batiente}
@@ -94,43 +92,42 @@ plantas:
   - {id: A23, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [5.12, 10.4], a_m: [5.12, 11.16], abre_hacia: bano_1, operacion: batiente}
   - {id: A24, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
   - {id: A25, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [1.62, 6.1], a_m: [2.53, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A26, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [6.42, 6.1], a_m: [11.3, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A27, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [6.42, 22.9], a_m: [7.23, 22.9], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A26, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [7.48, 6.1], a_m: [12.36, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A27, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [6.42, 22.9], a_m: [8.25, 22.9], abre_hacia: null, operacion: corrediza}
   ventanas:
   - {id: V1, piso: 1, recinto: entrada_1, fachada: via, posicion: frente, de_m: [3.68, 6.1], a_m: [4.28, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.2], a_m: [1.52, 16.0], ancho_m: 1.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V3, piso: 1, recinto: comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 20.25], a_m: [1.52, 21.35], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: fondo, de_m: [9.62, 22.9], a_m: [11.43, 22.9], ancho_m: 1.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 2, recinto: lavanderia_1, fachada: via, posicion: frente, de_m: [3.02, 6.1], a_m: [3.62, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V6, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [12.32, 11.35], a_m: [12.32, 12.85], ancho_m: 1.5, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V7, piso: 2, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [7.82, 16.9], a_m: [8.42, 16.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V8, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [12.32, 8.3], a_m: [12.32, 9.3], ancho_m: 1.0, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V9, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [1.52, 13.65], a_m: [1.52, 14.75], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V10, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [1.52, 10.9], a_m: [1.52, 11.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.05], a_m: [1.52, 16.15], ancho_m: 2.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V3, piso: 1, recinto: comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 20.2], a_m: [1.52, 21.4], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V4, piso: 2, recinto: lavanderia_1, fachada: via, posicion: frente, de_m: [3.02, 6.1], a_m: [3.62, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [12.32, 11.25], a_m: [12.32, 12.95], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 2, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [7.82, 16.9], a_m: [8.42, 16.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V7, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [12.32, 8.2], a_m: [12.32, 9.4], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [1.52, 13.6], a_m: [1.52, 14.8], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V9, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [1.52, 10.9], a_m: [1.52, 11.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.16, vent_req_m2: 1.04, vent_m2: 1.08, egreso: null, ok: true}
-  - {recinto: comedor_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 0.66, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.16, vent_req_m2: 1.04, vent_m2: 1.08, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.8, vent_req_m2: 0.86, vent_m2: 1.62, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.2, vent_req_m2: 0.58, vent_m2: 1.08, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 1.19, egreso: true, ok: true}
+  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.14, vent_req_m2: 1.04, vent_m2: 1.07, egreso: null, ok: true}
+  - {recinto: comedor_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 0.61, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 3.16, vent_req_m2: 1.04, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.73, vent_req_m2: 0.86, vent_m2: 1.56, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.22, vent_req_m2: 0.58, vent_m2: 1.1, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 1.1, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-max-v3-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, lavanderia_mudroom_1], ancho_m: 0.71, de_m: [11.82, 13.3], a_m: [12.53, 13.3], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, circulacion_p1], ancho_m: 0.71, de_m: [7.52, 14.0], a_m: [7.52, 14.71], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [despensa_1, planta_abierta_1], ancho_m: 0.61, de_m: [1.62, 15.1], a_m: [2.23, 15.1], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [12.92, 6.2], a_m: [12.92, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [12.32, 6.2], a_m: [12.32, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: abierto, entre: [planta_abierta_1, sala_familiar_1], ancho_m: 6.0, de_m: [9.32, 16.9], a_m: [9.32, 22.9], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [10.52, 15.7], a_m: [11.72, 15.7], abre_hacia: null, operacion: null}
-  - {id: A8, piso: 2, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [4.02, 10.3], a_m: [4.78, 10.3], abre_hacia: bano_1, operacion: batiente}
-  - {id: A9, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [4.02, 12.1], a_m: [4.78, 12.1], abre_hacia: bano_1, operacion: batiente}
-  - {id: A10, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 2.4, de_m: [10.52, 6.1], a_m: [10.52, 8.5], abre_hacia: null, operacion: null}
-  - {id: A11, piso: 1, clase: vano, entre: [planta_abierta_1, circulacion_p1], ancho_m: 1.2, de_m: [9.32, 15.4], a_m: [9.32, 16.6], abre_hacia: null, operacion: null}
-  - {id: A12, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [8.82, 13.3], a_m: [9.63, 13.3], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
-  - {id: A13, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [9.92, 8.5], a_m: [9.92, 10.9], abre_hacia: null, operacion: null}
-  - {id: A14, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [despensa_1, planta_abierta_1], ancho_m: 1.8, de_m: [1.62, 15.1], a_m: [3.42, 15.1], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 1.2, de_m: [12.92, 6.2], a_m: [12.92, 7.4], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [12.32, 6.2], a_m: [12.32, 6.81], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: abierto, entre: [planta_abierta_1, sala_familiar_1], ancho_m: 6.0, de_m: [9.32, 16.9], a_m: [9.32, 22.9], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [10.52, 15.7], a_m: [11.72, 15.7], abre_hacia: null, operacion: null}
+  - {id: A9, piso: 2, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [4.02, 10.3], a_m: [4.78, 10.3], abre_hacia: bano_1, operacion: batiente}
+  - {id: A10, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [4.02, 12.1], a_m: [4.78, 12.1], abre_hacia: bano_1, operacion: batiente}
+  - {id: A11, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 2.4, de_m: [10.52, 6.1], a_m: [10.52, 8.5], abre_hacia: null, operacion: null}
+  - {id: A12, piso: 1, clase: vano, entre: [planta_abierta_1, circulacion_p1], ancho_m: 1.2, de_m: [9.32, 15.4], a_m: [9.32, 16.6], abre_hacia: null, operacion: null}
+  - {id: A13, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [8.82, 13.3], a_m: [9.63, 13.3], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
+  - {id: A14, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [9.92, 8.5], a_m: [9.92, 10.9], abre_hacia: null, operacion: null}
   - {id: A15, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [10.82, 16.9], a_m: [12.02, 16.9], abre_hacia: null, operacion: null}
   - {id: A16, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 11.0], a_m: [8.72, 11.81], abre_hacia: dorm_principal_1, operacion: batiente}
   - {id: A17, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: dorm_1, operacion: batiente}
@@ -138,34 +135,33 @@ plantas:
   - {id: A19, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [7.52, 10.4], a_m: [7.52, 11.16], abre_hacia: bano_1, operacion: batiente}
   - {id: A20, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [9.92, 8.5], a_m: [9.92, 10.9], abre_hacia: null, operacion: null}
   - {id: A21, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [10.62, 6.1], a_m: [11.53, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A22, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [1.62, 6.1], a_m: [6.5, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A23, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [9.42, 22.9], a_m: [10.23, 22.9], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A22, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [2.08, 6.1], a_m: [6.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A23, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [9.42, 22.9], a_m: [11.25, 22.9], abre_hacia: null, operacion: corrediza}
   ventanas:
   - {id: V1, piso: 1, recinto: planta_abierta_1, fachada: vecino, posicion: fondo, de_m: [1.82, 22.9], a_m: [4.22, 22.9], ancho_m: 2.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: planta_abierta_1, fachada: vecino, posicion: lateral, de_m: [1.52, 18.15], a_m: [1.52, 19.85], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: planta_abierta_1, fachada: vecino, posicion: lateral, de_m: [1.52, 15.4], a_m: [1.52, 17.8], ancho_m: 2.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V3, piso: 1, recinto: lavanderia_mudroom_1, fachada: vecino, posicion: lateral, de_m: [13.52, 11.8], a_m: [13.52, 12.4], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [13.52, 19.05], a_m: [13.52, 20.75], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [13.52, 12.5], a_m: [13.52, 14.1], ancho_m: 1.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V6, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: fondo, de_m: [10.82, 19.3], a_m: [11.42, 19.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V7, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [3.92, 7.65], a_m: [3.92, 8.75], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V8, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [3.92, 13.65], a_m: [3.92, 14.75], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V9, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [3.92, 10.9], a_m: [3.92, 11.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V4, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [13.52, 12.35], a_m: [13.52, 14.25], ancho_m: 1.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V5, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: fondo, de_m: [10.82, 19.3], a_m: [11.42, 19.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V6, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [3.92, 7.6], a_m: [3.92, 8.8], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V7, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [3.92, 13.6], a_m: [3.92, 14.8], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [3.92, 10.9], a_m: [3.92, 11.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: planta_abierta_1, piso: 1, area_m2: 60.8, luz_req_m2: 4.87, luz_m2: 4.92, vent_req_m2: 2.43, vent_m2: 2.46, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.2, luz_req_m2: 2.02, luz_m2: 2.04, vent_req_m2: 1.01, vent_m2: 1.02, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 23.0, luz_req_m2: 1.84, luz_m2: 1.92, vent_req_m2: 0.92, vent_m2: 1.73, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 1.19, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 1.19, egreso: true, ok: true}
+  - {recinto: planta_abierta_1, piso: 1, area_m2: 60.8, luz_req_m2: 4.87, luz_m2: 4.9, vent_req_m2: 2.43, vent_m2: 2.45, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.2, luz_req_m2: 2.02, luz_m2: 3.16, vent_req_m2: 1.01, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 23.0, luz_req_m2: 1.84, luz_m2: 1.94, vent_req_m2: 0.92, vent_m2: 1.74, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 1.1, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 1.1, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-max-v4-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, mudroom_1], ancho_m: 0.71, de_m: [2.72, 12.8], a_m: [2.72, 13.51], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, circulacion_p1], ancho_m: 0.71, de_m: [11.12, 19.4], a_m: [11.12, 20.11], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 0.61, de_m: [1.62, 19.3], a_m: [2.23, 19.3], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [12.32, 11.0], a_m: [12.32, 11.61], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [5.12, 6.2], a_m: [5.12, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: vano, entre: [cocina_comedor_1, mudroom_1], ancho_m: 1.2, de_m: [3.92, 14.5], a_m: [5.12, 14.5], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [2.82, 12.7], a_m: [3.63, 12.7], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [2.82, 12.7], a_m: [3.63, 12.7], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 1.8, de_m: [1.62, 19.3], a_m: [3.42, 19.3], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [12.32, 11.0], a_m: [12.32, 11.61], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [5.12, 6.2], a_m: [5.12, 6.81], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: vano, entre: [cocina_comedor_1, mudroom_1], ancho_m: 1.2, de_m: [3.92, 14.5], a_m: [5.12, 14.5], abre_hacia: null, operacion: null}
   - {id: A8, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [5.72, 12.1], a_m: [6.92, 12.1], abre_hacia: null, operacion: null}
   - {id: A9, piso: 2, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [10.02, 16.3], a_m: [10.78, 16.3], abre_hacia: bano_1, operacion: batiente}
   - {id: A10, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 14.5], a_m: [10.78, 14.5], abre_hacia: bano_1, operacion: batiente}
@@ -174,45 +170,44 @@ plantas:
   - {id: A13, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [8.72, 16.3], a_m: [8.72, 17.5], abre_hacia: null, operacion: null}
   - {id: A14, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 12.8], a_m: [6.32, 13.61], abre_hacia: mudroom_1, operacion: batiente}
   - {id: A15, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [9.92, 8.5], a_m: [9.92, 10.9], abre_hacia: null, operacion: null}
-  - {id: A16, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 6.2], a_m: [8.72, 7.01], abre_hacia: garaje_1, operacion: batiente}
-  - {id: A17, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 20.5], a_m: [7.52, 20.5], abre_hacia: null, operacion: null}
-  - {id: A18, piso: 2, clase: puerta, entre: [lavanderia_1, circulacion_p2], ancho_m: 0.76, de_m: [7.52, 15.8], a_m: [7.52, 16.56], abre_hacia: lavanderia_1, operacion: batiente}
-  - {id: A19, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 7.4], a_m: [8.72, 8.21], abre_hacia: dorm_principal_1, operacion: batiente}
-  - {id: A20, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [9.92, 16.4], a_m: [9.92, 17.21], abre_hacia: dorm_1, operacion: batiente}
-  - {id: A21, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [9.92, 11.0], a_m: [9.92, 11.81], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A22, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [9.92, 14.6], a_m: [9.92, 15.36], abre_hacia: null, operacion: corrediza}
-  - {id: A23, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [9.92, 8.5], a_m: [9.92, 10.9], abre_hacia: null, operacion: null}
-  - {id: A24, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [10.02, 6.1], a_m: [10.93, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A25, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [1.62, 6.1], a_m: [6.5, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A26, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [1.62, 24.1], a_m: [2.43, 24.1], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A16, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 20.5], a_m: [7.52, 20.5], abre_hacia: null, operacion: null}
+  - {id: A17, piso: 2, clase: puerta, entre: [lavanderia_1, circulacion_p2], ancho_m: 0.76, de_m: [7.52, 15.8], a_m: [7.52, 16.56], abre_hacia: lavanderia_1, operacion: batiente}
+  - {id: A18, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 7.4], a_m: [8.72, 8.21], abre_hacia: dorm_principal_1, operacion: batiente}
+  - {id: A19, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [9.92, 16.4], a_m: [9.92, 17.21], abre_hacia: dorm_1, operacion: batiente}
+  - {id: A20, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [9.92, 11.0], a_m: [9.92, 11.81], abre_hacia: dorm_2, operacion: batiente}
+  - {id: A21, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [9.92, 14.6], a_m: [9.92, 15.36], abre_hacia: null, operacion: corrediza}
+  - {id: A22, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [9.92, 8.5], a_m: [9.92, 10.9], abre_hacia: null, operacion: null}
+  - {id: A23, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [10.02, 6.1], a_m: [10.93, 6.1], abre_hacia: entrada_1, operacion: batiente}
+  - {id: A24, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [2.68, 6.1], a_m: [7.56, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A25, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [1.62, 24.1], a_m: [3.45, 24.1], abre_hacia: null, operacion: corrediza}
   ventanas:
   - {id: V1, piso: 1, recinto: entrada_1, fachada: via, posicion: frente, de_m: [12.07, 6.1], a_m: [12.67, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [13.52, 14.8], a_m: [13.52, 16.6], ancho_m: 1.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [13.52, 14.65], a_m: [13.52, 16.75], ancho_m: 2.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V3, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.8], a_m: [1.52, 17.2], ancho_m: 2.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: fondo, de_m: [4.83, 24.1], a_m: [6.62, 24.1], ancho_m: 1.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V4, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 17.95], a_m: [1.52, 18.55], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V5, piso: 2, recinto: lavanderia_1, fachada: vecino, posicion: fondo, de_m: [5.42, 17.5], a_m: [6.02, 17.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V6, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [3.92, 8.9], a_m: [3.92, 10.5], ancho_m: 1.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [3.92, 8.75], a_m: [3.92, 10.65], ancho_m: 1.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V7, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: lateral, de_m: [3.92, 13.6], a_m: [3.92, 14.2], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V8, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [13.52, 17.65], a_m: [13.52, 18.55], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V9, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [13.52, 12.25], a_m: [13.52, 13.15], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [13.52, 17.55], a_m: [13.52, 18.65], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V9, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [13.52, 12.15], a_m: [13.52, 13.25], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V10, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [13.52, 15.1], a_m: [13.52, 15.7], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.16, vent_req_m2: 1.04, vent_m2: 1.08, egreso: null, ok: true}
-  - {recinto: cocina_comedor_1, piso: 1, area_m2: 34.6, luz_req_m2: 2.76, luz_m2: 2.88, vent_req_m2: 1.38, vent_m2: 1.44, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.16, vent_req_m2: 1.04, vent_m2: 1.08, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 23.0, luz_req_m2: 1.84, luz_m2: 1.92, vent_req_m2: 0.92, vent_m2: 1.73, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
+  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.14, vent_req_m2: 1.04, vent_m2: 1.07, egreso: null, ok: true}
+  - {recinto: cocina_comedor_1, piso: 1, area_m2: 34.6, luz_req_m2: 2.76, luz_m2: 3.06, vent_req_m2: 1.38, vent_m2: 1.53, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 3.16, vent_req_m2: 1.04, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 23.0, luz_req_m2: 1.84, luz_m2: 1.94, vent_req_m2: 0.92, vent_m2: 1.74, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-max-v5-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [11.72, 14.6], a_m: [11.72, 15.31], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, circulacion_p1], ancho_m: 0.71, de_m: [3.92, 18.8], a_m: [3.92, 19.51], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [despensa_1, circulacion_p1], ancho_m: 0.61, de_m: [4.02, 19.9], a_m: [4.63, 19.9], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.72, 10.4], a_m: [2.72, 11.01], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [2.72, 6.2], a_m: [2.72, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: vano, entre: [lavanderia_1, mudroom_1], ancho_m: 1.2, de_m: [9.92, 13.0], a_m: [9.92, 14.2], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [6.42, 12.7], a_m: [7.23, 12.7], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [6.42, 12.7], a_m: [7.23, 12.7], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [despensa_1, circulacion_p1], ancho_m: 0.61, de_m: [4.02, 19.9], a_m: [4.63, 19.9], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.72, 10.4], a_m: [2.72, 11.01], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [2.72, 6.2], a_m: [2.72, 6.81], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: vano, entre: [lavanderia_1, mudroom_1], ancho_m: 1.2, de_m: [9.92, 13.0], a_m: [9.92, 14.2], abre_hacia: null, operacion: null}
   - {id: A8, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [2.72, 16.3], a_m: [3.92, 16.3], abre_hacia: null, operacion: null}
   - {id: A9, piso: 2, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [7.62, 9.1], a_m: [8.38, 9.1], abre_hacia: bano_1, operacion: batiente}
   - {id: A10, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [7.62, 10.9], a_m: [8.38, 10.9], abre_hacia: bano_1, operacion: batiente}
@@ -222,43 +217,41 @@ plantas:
   - {id: A14, piso: 1, clase: puerta, entre: [lavanderia_1, circulacion_p1], ancho_m: 0.76, de_m: [10.02, 14.5], a_m: [10.78, 14.5], abre_hacia: lavanderia_1, operacion: batiente}
   - {id: A15, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [6.42, 14.5], a_m: [7.23, 14.5], abre_hacia: mudroom_1, operacion: batiente}
   - {id: A16, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
-  - {id: A17, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: garaje_1, operacion: batiente}
-  - {id: A18, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [5.12, 10.4], a_m: [5.12, 11.21], abre_hacia: dorm_principal_1, operacion: batiente}
-  - {id: A19, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: dorm_1, operacion: batiente}
-  - {id: A20, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 11.0], a_m: [6.32, 11.81], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A21, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [7.52, 9.2], a_m: [7.52, 9.96], abre_hacia: null, operacion: corrediza}
-  - {id: A22, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
-  - {id: A23, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [1.62, 6.1], a_m: [2.53, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A24, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [6.42, 6.1], a_m: [11.3, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A25, piso: 1, clase: exterior, entre: [great_room_1, exterior], ancho_m: 0.81, de_m: [6.42, 24.1], a_m: [7.23, 24.1], abre_hacia: great_room_1, operacion: batiente}
+  - {id: A17, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [5.12, 10.4], a_m: [5.12, 11.21], abre_hacia: dorm_principal_1, operacion: batiente}
+  - {id: A18, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: dorm_1, operacion: batiente}
+  - {id: A19, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 11.0], a_m: [6.32, 11.81], abre_hacia: dorm_2, operacion: batiente}
+  - {id: A20, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [7.52, 9.2], a_m: [7.52, 9.96], abre_hacia: null, operacion: corrediza}
+  - {id: A21, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
+  - {id: A22, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [1.62, 6.1], a_m: [2.53, 6.1], abre_hacia: entrada_1, operacion: batiente}
+  - {id: A23, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [7.48, 6.1], a_m: [12.36, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A24, piso: 1, clase: exterior, entre: [great_room_1, exterior], ancho_m: 1.83, de_m: [6.42, 24.1], a_m: [8.25, 24.1], abre_hacia: null, operacion: corrediza}
   ventanas:
   - {id: V1, piso: 1, recinto: entrada_1, fachada: via, posicion: frente, de_m: [3.68, 6.1], a_m: [4.28, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.2], a_m: [1.52, 16.0], ancho_m: 1.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V3, piso: 1, recinto: great_room_1, fachada: vecino, posicion: lateral, de_m: [13.52, 16.0], a_m: [13.52, 18.4], ancho_m: 2.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: great_room_1, fachada: vecino, posicion: fondo, de_m: [9.68, 24.1], a_m: [11.38, 24.1], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 1, recinto: lavanderia_1, fachada: vecino, posicion: lateral, de_m: [13.52, 13.3], a_m: [13.52, 13.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V6, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [1.52, 12.55], a_m: [1.52, 14.05], ancho_m: 1.5, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V7, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: lateral, de_m: [1.52, 18.4], a_m: [1.52, 19.0], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V8, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [8.22, 6.1], a_m: [9.22, 6.1], ancho_m: 1.0, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V9, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [8.22, 13.9], a_m: [9.22, 13.9], ancho_m: 1.0, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V10, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [11.12, 9.7], a_m: [11.12, 10.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.05], a_m: [1.52, 16.15], ancho_m: 2.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V3, piso: 1, recinto: great_room_1, fachada: vecino, posicion: lateral, de_m: [13.52, 19.05], a_m: [13.52, 20.75], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V4, piso: 1, recinto: lavanderia_1, fachada: vecino, posicion: lateral, de_m: [13.52, 13.3], a_m: [13.52, 13.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [1.52, 12.45], a_m: [1.52, 14.15], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: lateral, de_m: [1.52, 18.4], a_m: [1.52, 19.0], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V7, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [8.12, 6.1], a_m: [9.32, 6.1], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [8.12, 13.9], a_m: [9.32, 13.9], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V9, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [11.12, 9.7], a_m: [11.12, 10.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.16, vent_req_m2: 1.04, vent_m2: 1.08, egreso: null, ok: true}
-  - {recinto: great_room_1, piso: 1, area_m2: 60.5, luz_req_m2: 4.84, luz_m2: 4.92, vent_req_m2: 2.42, vent_m2: 2.46, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.8, vent_req_m2: 0.86, vent_m2: 1.62, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.2, vent_req_m2: 0.58, vent_m2: 1.08, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.2, vent_req_m2: 0.58, vent_m2: 1.08, egreso: true, ok: true}
+  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.14, vent_req_m2: 1.04, vent_m2: 1.07, egreso: null, ok: true}
+  - {recinto: great_room_1, piso: 1, area_m2: 60.5, luz_req_m2: 4.84, luz_m2: 4.89, vent_req_m2: 2.42, vent_m2: 2.45, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.73, vent_req_m2: 0.86, vent_m2: 1.56, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.22, vent_req_m2: 0.58, vent_m2: 1.1, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.22, vent_req_m2: 0.58, vent_m2: 1.1, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-max-v6-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, lavanderia_mudroom_1], ancho_m: 0.71, de_m: [11.12, 12.8], a_m: [11.12, 13.51], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, circulacion_p1], ancho_m: 0.71, de_m: [12.42, 15.1], a_m: [13.13, 15.1], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [despensa_1, circulacion_p1], ancho_m: 0.61, de_m: [1.62, 12.1], a_m: [2.23, 12.1], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [5.12, 11.0], a_m: [5.12, 11.61], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [11.12, 12.8], a_m: [11.12, 13.41], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: abierto, entre: [cocina_comedor_1, sala_1], ancho_m: 7.2, de_m: [1.52, 18.7], a_m: [8.72, 18.7], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: abierto, entre: [cocina_comedor_1, sala_familiar_1], ancho_m: 4.8, de_m: [8.72, 18.7], a_m: [8.72, 23.5], abre_hacia: null, operacion: null}
-  - {id: A8, piso: 1, clase: cortafuego, entre: [garaje_1, lavanderia_mudroom_1], ancho_m: 0.81, de_m: [6.42, 12.7], a_m: [7.23, 12.7], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, lavanderia_mudroom_1], ancho_m: 0.81, de_m: [6.42, 12.7], a_m: [7.23, 12.7], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [despensa_1, circulacion_p1], ancho_m: 1.5, de_m: [1.62, 12.1], a_m: [3.12, 12.1], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [5.12, 11.0], a_m: [5.12, 11.61], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [11.12, 12.8], a_m: [11.12, 13.41], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: abierto, entre: [cocina_comedor_1, sala_1], ancho_m: 7.2, de_m: [1.52, 18.7], a_m: [8.72, 18.7], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 1, clase: abierto, entre: [cocina_comedor_1, sala_familiar_1], ancho_m: 4.8, de_m: [8.72, 18.7], a_m: [8.72, 23.5], abre_hacia: null, operacion: null}
   - {id: A9, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [10.52, 9.7], a_m: [11.72, 9.7], abre_hacia: null, operacion: null}
   - {id: A10, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [9.92, 9.8], a_m: [9.92, 10.51], abre_hacia: vestier_1, operacion: batiente}
   - {id: A11, piso: 2, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [1.62, 15.1], a_m: [2.38, 15.1], abre_hacia: bano_1, operacion: batiente}
@@ -266,48 +259,47 @@ plantas:
   - {id: A13, piso: 1, clase: vano, entre: [sala_1, circulacion_p1], ancho_m: 1.2, de_m: [2.72, 15.1], a_m: [3.92, 15.1], abre_hacia: null, operacion: null}
   - {id: A14, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 14.19], a_m: [6.32, 15.0], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
   - {id: A15, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
-  - {id: A16, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: garaje_1, operacion: batiente}
-  - {id: A17, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [12.32, 19.3], a_m: [12.32, 20.5], abre_hacia: null, operacion: null}
-  - {id: A18, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: dorm_principal_1, operacion: batiente}
-  - {id: A19, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [5.12, 11.0], a_m: [5.12, 11.81], abre_hacia: dorm_1, operacion: batiente}
-  - {id: A20, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [7.62, 13.9], a_m: [8.43, 13.9], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A21, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [5.12, 15.2], a_m: [5.12, 15.96], abre_hacia: bano_1, operacion: batiente}
-  - {id: A22, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
-  - {id: A23, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [1.62, 6.1], a_m: [2.53, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A24, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [6.42, 6.1], a_m: [11.3, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A25, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [8.82, 23.5], a_m: [9.63, 23.5], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A16, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [12.32, 19.3], a_m: [12.32, 20.5], abre_hacia: null, operacion: null}
+  - {id: A17, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: dorm_principal_1, operacion: batiente}
+  - {id: A18, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [5.12, 11.0], a_m: [5.12, 11.81], abre_hacia: dorm_1, operacion: batiente}
+  - {id: A19, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [7.62, 13.9], a_m: [8.43, 13.9], abre_hacia: dorm_2, operacion: batiente}
+  - {id: A20, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [5.12, 15.2], a_m: [5.12, 15.96], abre_hacia: bano_1, operacion: batiente}
+  - {id: A21, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
+  - {id: A22, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [1.62, 6.1], a_m: [2.53, 6.1], abre_hacia: entrada_1, operacion: batiente}
+  - {id: A23, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [7.48, 6.1], a_m: [12.36, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A24, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [8.82, 23.5], a_m: [10.65, 23.5], abre_hacia: null, operacion: corrediza}
   ventanas:
   - {id: V1, piso: 1, recinto: entrada_1, fachada: via, posicion: frente, de_m: [3.68, 6.1], a_m: [4.28, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 16.0], a_m: [1.52, 17.8], ancho_m: 1.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 15.85], a_m: [1.52, 17.95], ancho_m: 2.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V3, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: fondo, de_m: [1.82, 23.5], a_m: [4.22, 23.5], ancho_m: 2.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: fondo, de_m: [10.23, 23.5], a_m: [12.02, 23.5], ancho_m: 1.79, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: via, posicion: frente, de_m: [8.57, 6.1], a_m: [10.07, 6.1], ancho_m: 1.5, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V6, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [1.52, 12.45], a_m: [1.52, 13.55], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V7, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [9.42, 16.9], a_m: [10.42, 16.9], ancho_m: 1.0, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V4, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 20.8], a_m: [1.52, 21.4], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: via, posicion: frente, de_m: [8.47, 6.1], a_m: [10.17, 6.1], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [1.52, 12.4], a_m: [1.52, 13.6], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V7, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [9.32, 16.9], a_m: [10.52, 16.9], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V8, piso: 2, recinto: bano_1, fachada: vecino, posicion: fondo, de_m: [3.02, 16.9], a_m: [3.62, 16.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.16, vent_req_m2: 1.04, vent_m2: 1.08, egreso: null, ok: true}
-  - {recinto: cocina_comedor_1, piso: 1, area_m2: 34.6, luz_req_m2: 2.76, luz_m2: 2.88, vent_req_m2: 1.38, vent_m2: 1.44, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.15, vent_req_m2: 1.04, vent_m2: 1.07, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.8, vent_req_m2: 0.86, vent_m2: 1.62, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 1.19, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.2, vent_req_m2: 0.58, vent_m2: 1.08, egreso: true, ok: true}
+  - {recinto: sala_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.14, vent_req_m2: 1.04, vent_m2: 1.07, egreso: null, ok: true}
+  - {recinto: cocina_comedor_1, piso: 1, area_m2: 34.6, luz_req_m2: 2.76, luz_m2: 3.06, vent_req_m2: 1.38, vent_m2: 1.53, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 3.16, vent_req_m2: 1.04, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.73, vent_req_m2: 0.86, vent_m2: 1.56, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 1.1, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 14.4, luz_req_m2: 1.15, luz_m2: 1.22, vent_req_m2: 0.58, vent_m2: 1.1, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-opt-v3-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, lavanderia_mudroom_1], ancho_m: 0.71, de_m: [1.62, 12.7], a_m: [2.33, 12.7], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, sala_familiar_1], ancho_m: 0.71, de_m: [12.32, 19.4], a_m: [12.32, 20.11], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [despensa_1, planta_abierta_1], ancho_m: 0.61, de_m: [7.52, 19.4], a_m: [7.52, 20.01], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [2.12, 6.2], a_m: [2.12, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [2.12, 6.2], a_m: [2.12, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [2.72, 13.9], a_m: [3.92, 13.9], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 2, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [10.02, 9.7], a_m: [10.78, 9.7], abre_hacia: bano_1, operacion: batiente}
-  - {id: A8, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 11.5], a_m: [10.78, 11.5], abre_hacia: bano_1, operacion: batiente}
-  - {id: A9, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [4.52, 6.1], a_m: [4.52, 7.9], abre_hacia: null, operacion: null}
-  - {id: A10, piso: 1, clase: vano, entre: [planta_abierta_1, circulacion_p1], ancho_m: 1.2, de_m: [7.52, 16.0], a_m: [7.52, 17.2], abre_hacia: null, operacion: null}
-  - {id: A11, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [5.12, 10.4], a_m: [5.12, 11.21], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
-  - {id: A12, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
-  - {id: A13, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [despensa_1, planta_abierta_1], ancho_m: 0.9, de_m: [7.52, 19.4], a_m: [7.52, 20.3], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.9, de_m: [2.12, 6.2], a_m: [2.12, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.9, de_m: [2.12, 6.2], a_m: [2.12, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [2.72, 13.9], a_m: [3.92, 13.9], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 2, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [10.02, 9.7], a_m: [10.78, 9.7], abre_hacia: bano_1, operacion: batiente}
+  - {id: A9, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 11.5], a_m: [10.78, 11.5], abre_hacia: bano_1, operacion: batiente}
+  - {id: A10, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [4.52, 6.1], a_m: [4.52, 7.9], abre_hacia: null, operacion: null}
+  - {id: A11, piso: 1, clase: vano, entre: [planta_abierta_1, circulacion_p1], ancho_m: 1.2, de_m: [7.52, 16.0], a_m: [7.52, 17.2], abre_hacia: null, operacion: null}
+  - {id: A12, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [5.12, 10.4], a_m: [5.12, 11.21], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
+  - {id: A13, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
   - {id: A14, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [8.72, 16.6], a_m: [8.72, 17.8], abre_hacia: null, operacion: null}
   - {id: A15, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 10.4], a_m: [6.32, 11.21], abre_hacia: dorm_principal_1, operacion: batiente}
   - {id: A16, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 6.2], a_m: [8.72, 7.01], abre_hacia: dorm_1, operacion: batiente}
@@ -315,76 +307,74 @@ plantas:
   - {id: A18, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [9.92, 9.8], a_m: [9.92, 10.56], abre_hacia: null, operacion: corrediza}
   - {id: A19, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
   - {id: A20, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [2.22, 6.1], a_m: [3.13, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A21, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [7.62, 6.1], a_m: [12.5, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A22, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [8.82, 21.1], a_m: [9.63, 21.1], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A21, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [8.08, 6.1], a_m: [12.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A22, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [8.82, 21.1], a_m: [10.65, 21.1], abre_hacia: null, operacion: corrediza}
   ventanas:
   - {id: V1, piso: 1, recinto: planta_abierta_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.2], a_m: [1.52, 16.6], ancho_m: 2.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: planta_abierta_1, fachada: vecino, posicion: fondo, de_m: [4.22, 21.1], a_m: [4.82, 21.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: planta_abierta_1, fachada: vecino, posicion: fondo, de_m: [4.02, 21.1], a_m: [5.02, 21.1], ancho_m: 1.0, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V3, piso: 1, recinto: lavanderia_mudroom_1, fachada: vecino, posicion: lateral, de_m: [1.52, 11.2], a_m: [1.52, 11.8], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: fondo, de_m: [10.38, 21.1], a_m: [11.88, 21.1], ancho_m: 1.5, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [1.52, 11.5], a_m: [1.52, 12.7], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V6, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: fondo, de_m: [3.02, 17.5], a_m: [3.62, 17.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V7, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [10.07, 6.1], a_m: [10.97, 6.1], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V8, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [10.07, 15.1], a_m: [10.97, 15.1], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V9, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [12.32, 10.3], a_m: [12.32, 10.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V4, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [1.52, 11.4], a_m: [1.52, 12.8], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V5, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: fondo, de_m: [3.02, 17.5], a_m: [3.62, 17.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V6, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [9.97, 6.1], a_m: [11.07, 6.1], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V7, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [9.97, 15.1], a_m: [11.07, 15.1], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [12.32, 10.3], a_m: [12.32, 10.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: planta_abierta_1, piso: 1, area_m2: 43.2, luz_req_m2: 3.46, luz_m2: 3.6, vent_req_m2: 1.73, vent_m2: 1.8, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.8, vent_req_m2: 0.86, vent_m2: 0.9, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 1.3, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
+  - {recinto: planta_abierta_1, piso: 1, area_m2: 43.2, luz_req_m2: 3.46, luz_m2: 3.47, vent_req_m2: 1.73, vent_m2: 1.73, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 3.16, vent_req_m2: 0.86, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.43, vent_req_m2: 0.69, vent_m2: 1.29, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-opt-v4-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [2.72, 20.0], a_m: [2.72, 20.71], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [entrada_1, medio_bano_1], ancho_m: 0.71, de_m: [11.12, 6.2], a_m: [11.12, 6.91], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 0.61, de_m: [4.02, 18.1], a_m: [4.63, 18.1], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [11.72, 11.0], a_m: [11.72, 11.61], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [bano_1, closet_blancos_1], ancho_m: 0.61, de_m: [10.52, 6.2], a_m: [10.52, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: vano, entre: [cocina_comedor_1, mudroom_1], ancho_m: 1.2, de_m: [5.72, 18.1], a_m: [6.92, 18.1], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [5.12, 14.5], a_m: [6.32, 14.5], abre_hacia: null, operacion: null}
-  - {id: A8, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [8.72, 6.1], a_m: [8.72, 7.9], abre_hacia: null, operacion: null}
-  - {id: A9, piso: 1, clase: puerta, entre: [estudio_1, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 12.2], a_m: [8.72, 13.01], abre_hacia: estudio_1, operacion: batiente}
-  - {id: A10, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [7.52, 15.1], a_m: [7.52, 16.3], abre_hacia: null, operacion: null}
-  - {id: A11, piso: 1, clase: puerta, entre: [lavanderia_1, circulacion_p1], ancho_m: 0.76, de_m: [2.82, 19.9], a_m: [3.58, 19.9], abre_hacia: lavanderia_1, operacion: batiente}
-  - {id: A12, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [5.22, 19.9], a_m: [6.03, 19.9], abre_hacia: mudroom_1, operacion: batiente}
-  - {id: A13, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [8.72, 8.5], a_m: [8.72, 10.9], abre_hacia: null, operacion: null}
-  - {id: A14, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 0.61, de_m: [4.02, 18.1], a_m: [4.63, 18.1], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [11.72, 11.0], a_m: [11.72, 11.61], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [bano_1, closet_blancos_1], ancho_m: 1.2, de_m: [10.52, 6.2], a_m: [10.52, 7.4], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: vano, entre: [cocina_comedor_1, mudroom_1], ancho_m: 1.2, de_m: [5.72, 18.1], a_m: [6.92, 18.1], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [5.12, 14.5], a_m: [6.32, 14.5], abre_hacia: null, operacion: null}
+  - {id: A9, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [8.72, 6.1], a_m: [8.72, 7.9], abre_hacia: null, operacion: null}
+  - {id: A10, piso: 1, clase: puerta, entre: [estudio_1, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 12.2], a_m: [8.72, 13.01], abre_hacia: estudio_1, operacion: batiente}
+  - {id: A11, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [7.52, 15.1], a_m: [7.52, 16.3], abre_hacia: null, operacion: null}
+  - {id: A12, piso: 1, clase: puerta, entre: [lavanderia_1, circulacion_p1], ancho_m: 0.76, de_m: [2.82, 19.9], a_m: [3.58, 19.9], abre_hacia: lavanderia_1, operacion: batiente}
+  - {id: A13, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [5.22, 19.9], a_m: [6.03, 19.9], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A14, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [8.72, 8.5], a_m: [8.72, 10.9], abre_hacia: null, operacion: null}
   - {id: A15, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [8.72, 18.1], a_m: [8.72, 19.3], abre_hacia: null, operacion: null}
   - {id: A16, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [7.52, 9.8], a_m: [7.52, 10.61], abre_hacia: dorm_principal_1, operacion: batiente}
   - {id: A17, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: dorm_1, operacion: batiente}
   - {id: A18, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 11.0], a_m: [8.72, 11.81], abre_hacia: dorm_2, operacion: batiente}
   - {id: A19, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [8.72, 8.5], a_m: [8.72, 10.9], abre_hacia: null, operacion: null}
   - {id: A20, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [8.82, 6.1], a_m: [9.73, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A21, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [1.62, 6.1], a_m: [6.5, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A22, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [8.82, 22.3], a_m: [9.63, 22.3], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A21, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [2.08, 6.1], a_m: [6.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A22, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [8.82, 22.3], a_m: [10.65, 22.3], abre_hacia: null, operacion: corrediza}
   ventanas:
-  - {id: V1, piso: 1, recinto: estudio_1, fachada: vecino, posicion: lateral, de_m: [12.32, 13.2], a_m: [12.32, 14.0], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.7], a_m: [1.52, 16.7], ancho_m: 2.0, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V1, piso: 1, recinto: estudio_1, fachada: vecino, posicion: lateral, de_m: [12.32, 13.15], a_m: [12.32, 14.05], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.55], a_m: [1.52, 16.85], ancho_m: 2.3, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V3, piso: 1, recinto: lavanderia_1, fachada: vecino, posicion: lateral, de_m: [1.52, 18.7], a_m: [1.52, 19.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [12.32, 17.8], a_m: [12.32, 19.6], ancho_m: 1.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [3.92, 11.5], a_m: [3.92, 12.7], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V6, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: lateral, de_m: [3.92, 16.0], a_m: [3.92, 16.6], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V7, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [5.27, 6.1], a_m: [6.17, 6.1], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V8, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [10.07, 14.5], a_m: [10.97, 14.5], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V9, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [12.32, 7.0], a_m: [12.32, 7.6], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V4, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [3.92, 11.4], a_m: [3.92, 12.8], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V5, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: lateral, de_m: [3.92, 16.0], a_m: [3.92, 16.6], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V6, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [5.17, 6.1], a_m: [6.27, 6.1], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V7, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [9.97, 14.5], a_m: [11.07, 14.5], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [12.32, 7.0], a_m: [12.32, 7.6], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: estudio_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.48, egreso: null, ok: true}
-  - {recinto: cocina_comedor_1, piso: 1, area_m2: 28.8, luz_req_m2: 2.3, luz_m2: 2.4, vent_req_m2: 1.15, vent_m2: 1.2, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.16, vent_req_m2: 1.04, vent_m2: 1.08, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 1.3, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
+  - {recinto: estudio_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.46, egreso: null, ok: true}
+  - {recinto: cocina_comedor_1, piso: 1, area_m2: 28.8, luz_req_m2: 2.3, luz_m2: 2.35, vent_req_m2: 1.15, vent_m2: 1.17, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 3.16, vent_req_m2: 1.04, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.43, vent_req_m2: 0.69, vent_m2: 1.29, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-opt-v5-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, mudroom_1], ancho_m: 0.71, de_m: [12.42, 14.5], a_m: [13.13, 14.5], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, sala_familiar_1], ancho_m: 0.71, de_m: [11.82, 19.3], a_m: [12.53, 19.3], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 0.61, de_m: [1.62, 19.3], a_m: [2.23, 19.3], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [2.12, 6.2], a_m: [2.12, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [bano_1, closet_blancos_1], ancho_m: 0.61, de_m: [9.92, 9.8], a_m: [9.92, 10.41], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: abierto, entre: [cocina_comedor_1, sala_1], ancho_m: 4.8, de_m: [1.52, 13.9], a_m: [6.32, 13.9], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [11.22, 12.7], a_m: [12.03, 12.7], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [11.22, 12.7], a_m: [12.03, 12.7], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 0.9, de_m: [1.62, 19.3], a_m: [2.52, 19.3], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.9, de_m: [2.12, 6.2], a_m: [2.12, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [bano_1, closet_blancos_1], ancho_m: 0.9, de_m: [9.92, 9.8], a_m: [9.92, 10.7], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: abierto, entre: [cocina_comedor_1, sala_1], ancho_m: 4.8, de_m: [1.52, 13.9], a_m: [6.32, 13.9], abre_hacia: null, operacion: null}
   - {id: A8, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [2.72, 13.9], a_m: [3.92, 13.9], abre_hacia: null, operacion: null}
   - {id: A9, piso: 2, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [10.02, 9.7], a_m: [10.78, 9.7], abre_hacia: bano_1, operacion: batiente}
   - {id: A10, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 11.5], a_m: [10.78, 11.5], abre_hacia: bano_1, operacion: batiente}
@@ -393,92 +383,91 @@ plantas:
   - {id: A13, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 16.0], a_m: [6.32, 17.2], abre_hacia: null, operacion: null}
   - {id: A14, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [11.12, 13.59], a_m: [11.12, 14.4], abre_hacia: mudroom_1, operacion: batiente}
   - {id: A15, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
-  - {id: A16, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
-  - {id: A17, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [9.32, 15.7], a_m: [10.52, 15.7], abre_hacia: null, operacion: null}
-  - {id: A18, piso: 2, clase: puerta, entre: [lavanderia_1, circulacion_p2], ancho_m: 0.76, de_m: [3.92, 6.2], a_m: [3.92, 6.96], abre_hacia: lavanderia_1, operacion: batiente}
-  - {id: A19, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 10.4], a_m: [6.32, 11.21], abre_hacia: dorm_principal_1, operacion: batiente}
-  - {id: A20, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 6.2], a_m: [8.72, 7.01], abre_hacia: dorm_1, operacion: batiente}
-  - {id: A21, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 11.6], a_m: [8.72, 12.41], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A22, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
-  - {id: A23, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [2.22, 6.1], a_m: [3.13, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A24, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [7.62, 6.1], a_m: [12.5, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A16, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [9.32, 15.7], a_m: [10.52, 15.7], abre_hacia: null, operacion: null}
+  - {id: A17, piso: 2, clase: puerta, entre: [lavanderia_1, circulacion_p2], ancho_m: 0.76, de_m: [3.92, 6.2], a_m: [3.92, 6.96], abre_hacia: lavanderia_1, operacion: batiente}
+  - {id: A18, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 10.4], a_m: [6.32, 11.21], abre_hacia: dorm_principal_1, operacion: batiente}
+  - {id: A19, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 6.2], a_m: [8.72, 7.01], abre_hacia: dorm_1, operacion: batiente}
+  - {id: A20, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 11.6], a_m: [8.72, 12.41], abre_hacia: dorm_2, operacion: batiente}
+  - {id: A21, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 7.9], a_m: [5.12, 10.3], abre_hacia: null, operacion: null}
+  - {id: A22, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [2.22, 6.1], a_m: [3.13, 6.1], abre_hacia: entrada_1, operacion: batiente}
+  - {id: A23, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [8.08, 6.1], a_m: [12.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A24, piso: 1, clase: exterior, entre: [circulacion_p1, exterior], ancho_m: 0.81, de_m: [6.42, 20.5], a_m: [7.23, 20.5], abre_hacia: circulacion_p1, operacion: batiente}
   ventanas:
-  - {id: V1, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 11.5], a_m: [1.52, 12.7], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 15.7], a_m: [1.52, 17.5], ancho_m: 1.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V1, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [1.52, 11.4], a_m: [1.52, 12.8], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 15.55], a_m: [1.52, 17.65], ancho_m: 2.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V3, piso: 1, recinto: mudroom_1, fachada: vecino, posicion: lateral, de_m: [13.52, 13.3], a_m: [13.52, 13.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [13.52, 16.75], a_m: [13.52, 18.25], ancho_m: 1.5, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V4, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [13.52, 16.65], a_m: [13.52, 18.35], ancho_m: 1.7, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V5, piso: 2, recinto: lavanderia_1, fachada: via, posicion: frente, de_m: [2.42, 6.1], a_m: [3.02, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V6, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [1.52, 11.5], a_m: [1.52, 12.7], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [1.52, 11.4], a_m: [1.52, 12.8], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V7, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: fondo, de_m: [3.02, 17.5], a_m: [3.62, 17.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V8, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [10.07, 6.1], a_m: [10.97, 6.1], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V9, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [10.07, 15.1], a_m: [10.97, 15.1], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [9.97, 6.1], a_m: [11.07, 6.1], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V9, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [9.97, 15.1], a_m: [11.07, 15.1], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V10, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [12.32, 10.3], a_m: [12.32, 10.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: sala_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 0.72, egreso: null, ok: true}
-  - {recinto: cocina_comedor_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.16, vent_req_m2: 1.04, vent_m2: 1.08, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.8, vent_req_m2: 0.86, vent_m2: 0.9, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 1.3, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
+  - {recinto: sala_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.43, vent_req_m2: 0.69, vent_m2: 0.71, egreso: null, ok: true}
+  - {recinto: cocina_comedor_1, piso: 1, area_m2: 25.9, luz_req_m2: 2.07, luz_m2: 2.14, vent_req_m2: 1.04, vent_m2: 1.07, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 21.6, luz_req_m2: 1.73, luz_m2: 1.73, vent_req_m2: 0.86, vent_m2: 0.87, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.43, vent_req_m2: 0.69, vent_m2: 1.29, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-opt-v6-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, lavanderia_mudroom_1], ancho_m: 0.71, de_m: [1.62, 15.7], a_m: [2.33, 15.7], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [entrada_1, medio_bano_1], ancho_m: 0.71, de_m: [2.72, 6.2], a_m: [2.72, 6.91], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [despensa_1, great_room_1], ancho_m: 0.61, de_m: [10.62, 21.7], a_m: [11.23, 21.7], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.12, 11.0], a_m: [2.12, 11.61], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [10.22, 9.7], a_m: [11.42, 9.7], abre_hacia: null, operacion: null}
-  - {id: A6, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [9.92, 9.8], a_m: [9.92, 10.51], abre_hacia: vestier_1, operacion: batiente}
-  - {id: A7, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 13.9], a_m: [10.78, 13.9], abre_hacia: bano_1, operacion: batiente}
-  - {id: A8, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [5.12, 6.1], a_m: [5.12, 7.9], abre_hacia: null, operacion: null}
-  - {id: A9, piso: 1, clase: puerta, entre: [estudio_1, circulacion_p1], ancho_m: 0.81, de_m: [5.12, 17.6], a_m: [5.12, 18.41], abre_hacia: estudio_1, operacion: batiente}
-  - {id: A10, piso: 1, clase: vano, entre: [great_room_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 16.6], a_m: [6.32, 17.8], abre_hacia: null, operacion: null}
-  - {id: A11, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [2.22, 13.3], a_m: [3.03, 13.3], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
-  - {id: A12, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
-  - {id: A13, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: garaje_1, operacion: batiente}
-  - {id: A14, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: dorm_principal_1, operacion: batiente}
-  - {id: A15, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [5.12, 11.0], a_m: [5.12, 11.81], abre_hacia: dorm_1, operacion: batiente}
-  - {id: A16, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [8.12, 14.0], a_m: [8.12, 14.81], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A17, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [9.92, 12.2], a_m: [9.92, 12.96], abre_hacia: bano_1, operacion: batiente}
-  - {id: A18, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
-  - {id: A19, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [2.82, 6.1], a_m: [3.73, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A20, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [6.42, 6.1], a_m: [11.3, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [despensa_1, great_room_1], ancho_m: 0.9, de_m: [10.62, 21.7], a_m: [11.52, 21.7], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, circulacion_p1], ancho_m: 1.2, de_m: [2.12, 11.0], a_m: [2.12, 12.2], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [bano_1, closet_blancos_1], ancho_m: 0.4, de_m: [11.82, 12.1], a_m: [12.22, 12.1], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [10.22, 9.7], a_m: [11.42, 9.7], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [9.92, 9.8], a_m: [9.92, 10.51], abre_hacia: vestier_1, operacion: batiente}
+  - {id: A9, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 13.9], a_m: [10.78, 13.9], abre_hacia: bano_1, operacion: batiente}
+  - {id: A10, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [5.12, 6.1], a_m: [5.12, 7.9], abre_hacia: null, operacion: null}
+  - {id: A11, piso: 1, clase: puerta, entre: [estudio_1, circulacion_p1], ancho_m: 0.81, de_m: [5.12, 17.6], a_m: [5.12, 18.41], abre_hacia: estudio_1, operacion: batiente}
+  - {id: A12, piso: 1, clase: vano, entre: [great_room_1, circulacion_p1], ancho_m: 1.2, de_m: [6.32, 16.6], a_m: [6.32, 17.8], abre_hacia: null, operacion: null}
+  - {id: A13, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [2.22, 13.3], a_m: [3.03, 13.3], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
+  - {id: A14, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
+  - {id: A15, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: dorm_principal_1, operacion: batiente}
+  - {id: A16, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [5.12, 11.0], a_m: [5.12, 11.81], abre_hacia: dorm_1, operacion: batiente}
+  - {id: A17, piso: 2, clase: puerta, entre: [dorm_2, circulacion_p2], ancho_m: 0.81, de_m: [8.12, 14.0], a_m: [8.12, 14.81], abre_hacia: dorm_2, operacion: batiente}
+  - {id: A18, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [9.92, 12.2], a_m: [9.92, 12.96], abre_hacia: bano_1, operacion: batiente}
+  - {id: A19, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [5.12, 8.5], a_m: [5.12, 10.9], abre_hacia: null, operacion: null}
+  - {id: A20, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [2.82, 6.1], a_m: [3.73, 6.1], abre_hacia: entrada_1, operacion: batiente}
+  - {id: A21, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [6.88, 6.1], a_m: [11.76, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A22, piso: 1, clase: exterior, entre: [estudio_1, exterior], ancho_m: 1.83, de_m: [1.62, 20.5], a_m: [3.45, 20.5], abre_hacia: null, operacion: corrediza}
   ventanas:
-  - {id: V1, piso: 1, recinto: estudio_1, fachada: vecino, posicion: fondo, de_m: [2.92, 20.5], a_m: [3.72, 20.5], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: great_room_1, fachada: vecino, posicion: lateral, de_m: [12.32, 13.0], a_m: [12.32, 15.4], ancho_m: 2.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V3, piso: 1, recinto: great_room_1, fachada: vecino, posicion: lateral, de_m: [12.32, 17.95], a_m: [12.32, 19.15], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: lavanderia_mudroom_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.2], a_m: [1.52, 14.8], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: via, posicion: frente, de_m: [9.32, 6.1], a_m: [10.52, 6.1], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V6, piso: 2, recinto: dorm_1, fachada: vecino, posicion: fondo, de_m: [2.87, 14.5], a_m: [3.77, 14.5], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V7, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [9.77, 16.9], a_m: [10.67, 16.9], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V8, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [12.32, 12.7], a_m: [12.32, 13.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V1, piso: 1, recinto: great_room_1, fachada: vecino, posicion: lateral, de_m: [12.32, 13.0], a_m: [12.32, 15.4], ancho_m: 2.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: great_room_1, fachada: vecino, posicion: lateral, de_m: [12.32, 17.6], a_m: [12.32, 19.5], ancho_m: 1.9, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V3, piso: 1, recinto: lavanderia_mudroom_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.2], a_m: [1.52, 14.8], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V4, piso: 2, recinto: dorm_principal_1, fachada: via, posicion: frente, de_m: [9.22, 6.1], a_m: [10.62, 6.1], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V5, piso: 2, recinto: dorm_1, fachada: vecino, posicion: fondo, de_m: [2.77, 14.5], a_m: [3.87, 14.5], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [9.72, 16.9], a_m: [10.72, 16.9], ancho_m: 1.0, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V7, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [12.32, 12.7], a_m: [12.32, 13.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: estudio_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.48, egreso: null, ok: true}
-  - {recinto: great_room_1, piso: 1, area_m2: 54.0, luz_req_m2: 4.32, luz_m2: 4.32, vent_req_m2: 2.16, vent_m2: 2.16, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 1.3, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 12.6, luz_req_m2: 1.01, luz_m2: 1.08, vent_req_m2: 0.5, vent_m2: 0.97, egreso: true, ok: true}
-  fallas:
-  - {regla: puerta_no_cabe, recinto: bano_1, detalle: 'puerta de 0.61 m hacia closet_blancos_1: el muro compartido es más corto que la hoja y los marcos'}
-  - {regla: sin_acceso, recinto: closet_blancos_1, detalle: 'ninguna puerta, vano o abertura lo comunica'}
+  - {recinto: estudio_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 3.16, vent_req_m2: 0.43, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: great_room_1, piso: 1, area_m2: 54.0, luz_req_m2: 4.32, luz_m2: 4.39, vent_req_m2: 2.16, vent_m2: 2.19, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.43, vent_req_m2: 0.69, vent_m2: 1.29, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 12.6, luz_req_m2: 1.01, luz_m2: 1.02, vent_req_m2: 0.5, vent_m2: 0.92, egreso: true, ok: true}
+  fallas: []
 - id: familia_tipo-p2-min-v1-d1
   aberturas:
   - {id: A1, piso: 1, clase: cortafuego, entre: [cuarto_maquinas_1, garaje_1], ancho_m: 0.81, de_m: [1.62, 12.1], a_m: [2.43, 12.1], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, sala_familiar_1], ancho_m: 0.71, de_m: [11.12, 17.0], a_m: [11.12, 17.71], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 0.61, de_m: [3.42, 16.3], a_m: [4.03, 16.3], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [11.72, 6.2], a_m: [11.72, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [11.72, 11.6], a_m: [11.72, 12.21], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: abierto, entre: [cocina_1, comedor_1], ancho_m: 1.2, de_m: [4.52, 15.1], a_m: [4.52, 16.3], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: abierto, entre: [comedor_1, sala_familiar_1], ancho_m: 3.0, de_m: [7.52, 15.1], a_m: [7.52, 18.1], abre_hacia: null, operacion: null}
-  - {id: A8, piso: 1, clase: vano, entre: [cocina_1, mudroom_1], ancho_m: 1.2, de_m: [1.82, 16.3], a_m: [3.02, 16.3], abre_hacia: null, operacion: null}
-  - {id: A9, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [3.02, 12.7], a_m: [4.22, 12.7], abre_hacia: null, operacion: null}
-  - {id: A10, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [4.52, 12.8], a_m: [4.52, 13.51], abre_hacia: vestier_1, operacion: batiente}
-  - {id: A11, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [9.92, 7.9], a_m: [11.72, 7.9], abre_hacia: null, operacion: null}
-  - {id: A12, piso: 1, clase: vano, entre: [comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [5.42, 15.1], a_m: [6.62, 15.1], abre_hacia: null, operacion: null}
-  - {id: A13, piso: 1, clase: vano, entre: [cocina_1, circulacion_p1], ancho_m: 1.2, de_m: [4.52, 13.6], a_m: [4.52, 14.8], abre_hacia: null, operacion: null}
-  - {id: A14, piso: 1, clase: puerta, entre: [lavanderia_1, circulacion_p1], ancho_m: 0.76, de_m: [10.52, 11.6], a_m: [10.52, 12.36], abre_hacia: lavanderia_1, operacion: batiente}
-  - {id: A15, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [8.72, 9.1], a_m: [8.72, 11.5], abre_hacia: null, operacion: null}
-  - {id: A16, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 0.61, de_m: [3.42, 16.3], a_m: [4.03, 16.3], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.9, de_m: [11.72, 6.2], a_m: [11.72, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [bano_1, closet_blancos_1], ancho_m: 0.4, de_m: [11.82, 12.7], a_m: [12.22, 12.7], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: abierto, entre: [cocina_1, comedor_1], ancho_m: 1.2, de_m: [4.52, 15.1], a_m: [4.52, 16.3], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 1, clase: abierto, entre: [comedor_1, sala_familiar_1], ancho_m: 3.0, de_m: [7.52, 15.1], a_m: [7.52, 18.1], abre_hacia: null, operacion: null}
+  - {id: A9, piso: 1, clase: vano, entre: [cocina_1, mudroom_1], ancho_m: 1.2, de_m: [1.82, 16.3], a_m: [3.02, 16.3], abre_hacia: null, operacion: null}
+  - {id: A10, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [3.02, 12.7], a_m: [4.22, 12.7], abre_hacia: null, operacion: null}
+  - {id: A11, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [4.52, 12.8], a_m: [4.52, 13.51], abre_hacia: vestier_1, operacion: batiente}
+  - {id: A12, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [9.92, 7.9], a_m: [11.72, 7.9], abre_hacia: null, operacion: null}
+  - {id: A13, piso: 1, clase: vano, entre: [comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [5.42, 15.1], a_m: [6.62, 15.1], abre_hacia: null, operacion: null}
+  - {id: A14, piso: 1, clase: vano, entre: [cocina_1, circulacion_p1], ancho_m: 1.2, de_m: [4.52, 13.6], a_m: [4.52, 14.8], abre_hacia: null, operacion: null}
+  - {id: A15, piso: 1, clase: puerta, entre: [lavanderia_1, circulacion_p1], ancho_m: 0.76, de_m: [10.52, 11.6], a_m: [10.52, 12.36], abre_hacia: lavanderia_1, operacion: batiente}
+  - {id: A16, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [8.72, 9.1], a_m: [8.72, 11.5], abre_hacia: null, operacion: null}
   - {id: A17, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [11.12, 14.5], a_m: [11.12, 15.7], abre_hacia: null, operacion: null}
   - {id: A18, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 9.2], a_m: [6.32, 10.01], abre_hacia: dorm_principal_1, operacion: batiente}
   - {id: A19, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 6.2], a_m: [8.72, 7.01], abre_hacia: dorm_1, operacion: batiente}
@@ -486,44 +475,43 @@ plantas:
   - {id: A21, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [10.02, 12.7], a_m: [10.78, 12.7], abre_hacia: bano_1, operacion: batiente}
   - {id: A22, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [8.72, 9.1], a_m: [8.72, 11.5], abre_hacia: null, operacion: null}
   - {id: A23, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [10.02, 6.1], a_m: [10.93, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A24, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [1.62, 6.1], a_m: [6.5, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A25, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [7.62, 18.1], a_m: [8.43, 18.1], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A24, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [2.08, 6.1], a_m: [6.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A25, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [7.62, 18.1], a_m: [9.45, 18.1], abre_hacia: null, operacion: corrediza}
   ventanas:
-  - {id: V1, piso: 1, recinto: comedor_1, fachada: vecino, posicion: fondo, de_m: [5.62, 18.1], a_m: [6.22, 18.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V1, piso: 1, recinto: comedor_1, fachada: vecino, posicion: fondo, de_m: [5.52, 18.1], a_m: [6.32, 18.1], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V2, piso: 1, recinto: cocina_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.5], a_m: [1.52, 15.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V3, piso: 1, recinto: lavanderia_1, fachada: vecino, posicion: lateral, de_m: [12.32, 12.1], a_m: [12.32, 12.7], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V4, piso: 1, recinto: mudroom_1, fachada: vecino, posicion: lateral, de_m: [1.52, 16.9], a_m: [1.52, 17.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: fondo, de_m: [9.33, 18.1], a_m: [10.53, 18.1], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V6, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [2.72, 10.45], a_m: [2.72, 11.35], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V7, piso: 2, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [5.72, 14.5], a_m: [6.32, 14.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V8, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [10.12, 6.1], a_m: [10.92, 6.1], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V9, piso: 2, recinto: dorm_2, fachada: via, posicion: frente, de_m: [4.12, 6.1], a_m: [4.92, 6.1], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V10, piso: 2, recinto: bano_1, fachada: vecino, posicion: fondo, de_m: [10.82, 14.5], a_m: [11.42, 14.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [2.72, 10.35], a_m: [2.72, 11.45], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 2, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [5.72, 14.5], a_m: [6.32, 14.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V7, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [10.07, 6.1], a_m: [10.97, 6.1], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 2, recinto: dorm_2, fachada: via, posicion: frente, de_m: [4.07, 6.1], a_m: [4.97, 6.1], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V9, piso: 2, recinto: bano_1, fachada: vecino, posicion: fondo, de_m: [10.82, 14.5], a_m: [11.42, 14.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: comedor_1, piso: 1, area_m2: 9.0, luz_req_m2: 0.72, luz_m2: 0.72, vent_req_m2: 0.36, vent_m2: 0.36, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 0.72, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
+  - {recinto: comedor_1, piso: 1, area_m2: 9.0, luz_req_m2: 0.72, luz_m2: 0.82, vent_req_m2: 0.36, vent_m2: 0.41, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 3.16, vent_req_m2: 0.69, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-min-v2-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [11.12, 11.0], a_m: [11.12, 11.71], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, sala_familiar_1], ancho_m: 0.71, de_m: [11.12, 15.8], a_m: [11.12, 16.51], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 0.61, de_m: [3.42, 15.1], a_m: [4.03, 15.1], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [11.72, 6.2], a_m: [11.72, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [3.32, 6.2], a_m: [3.32, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: abierto, entre: [cocina_1, comedor_1], ancho_m: 1.2, de_m: [4.52, 13.9], a_m: [4.52, 15.1], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: abierto, entre: [comedor_1, sala_familiar_1], ancho_m: 3.0, de_m: [7.52, 13.9], a_m: [7.52, 16.9], abre_hacia: null, operacion: null}
-  - {id: A8, piso: 1, clase: vano, entre: [cocina_1, mudroom_1], ancho_m: 1.2, de_m: [1.82, 15.1], a_m: [3.02, 15.1], abre_hacia: null, operacion: null}
-  - {id: A9, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [3.02, 13.9], a_m: [4.22, 13.9], abre_hacia: null, operacion: null}
-  - {id: A10, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [4.52, 14.0], a_m: [4.52, 14.71], abre_hacia: vestier_1, operacion: batiente}
-  - {id: A11, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 13.9], a_m: [10.78, 13.9], abre_hacia: bano_1, operacion: batiente}
-  - {id: A12, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [9.92, 6.1], a_m: [9.92, 7.9], abre_hacia: null, operacion: null}
-  - {id: A13, piso: 1, clase: vano, entre: [comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [5.42, 13.9], a_m: [6.62, 13.9], abre_hacia: null, operacion: null}
-  - {id: A14, piso: 1, clase: vano, entre: [cocina_1, circulacion_p1], ancho_m: 1.2, de_m: [4.52, 12.4], a_m: [4.52, 13.6], abre_hacia: null, operacion: null}
-  - {id: A15, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [8.72, 8.5], a_m: [8.72, 10.9], abre_hacia: null, operacion: null}
-  - {id: A16, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 0.61, de_m: [3.42, 15.1], a_m: [4.03, 15.1], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.9, de_m: [11.72, 6.2], a_m: [11.72, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [3.32, 6.2], a_m: [3.32, 6.81], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: abierto, entre: [cocina_1, comedor_1], ancho_m: 1.2, de_m: [4.52, 13.9], a_m: [4.52, 15.1], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 1, clase: abierto, entre: [comedor_1, sala_familiar_1], ancho_m: 3.0, de_m: [7.52, 13.9], a_m: [7.52, 16.9], abre_hacia: null, operacion: null}
+  - {id: A9, piso: 1, clase: vano, entre: [cocina_1, mudroom_1], ancho_m: 1.2, de_m: [1.82, 15.1], a_m: [3.02, 15.1], abre_hacia: null, operacion: null}
+  - {id: A10, piso: 2, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [3.02, 13.9], a_m: [4.22, 13.9], abre_hacia: null, operacion: null}
+  - {id: A11, piso: 2, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [4.52, 14.0], a_m: [4.52, 14.71], abre_hacia: vestier_1, operacion: batiente}
+  - {id: A12, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 13.9], a_m: [10.78, 13.9], abre_hacia: bano_1, operacion: batiente}
+  - {id: A13, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [9.92, 6.1], a_m: [9.92, 7.9], abre_hacia: null, operacion: null}
+  - {id: A14, piso: 1, clase: vano, entre: [comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [5.42, 13.9], a_m: [6.62, 13.9], abre_hacia: null, operacion: null}
+  - {id: A15, piso: 1, clase: vano, entre: [cocina_1, circulacion_p1], ancho_m: 1.2, de_m: [4.52, 12.4], a_m: [4.52, 13.6], abre_hacia: null, operacion: null}
+  - {id: A16, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [8.72, 8.5], a_m: [8.72, 10.9], abre_hacia: null, operacion: null}
   - {id: A17, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [11.12, 13.3], a_m: [11.12, 14.5], abre_hacia: null, operacion: null}
   - {id: A18, piso: 2, clase: puerta, entre: [lavanderia_1, circulacion_p2], ancho_m: 0.76, de_m: [10.52, 6.2], a_m: [10.52, 6.96], abre_hacia: lavanderia_1, operacion: batiente}
   - {id: A19, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [6.32, 10.4], a_m: [6.32, 11.21], abre_hacia: dorm_principal_1, operacion: batiente}
@@ -532,41 +520,40 @@ plantas:
   - {id: A22, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [9.92, 14.84], a_m: [9.92, 15.6], abre_hacia: bano_1, operacion: batiente}
   - {id: A23, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [8.72, 8.5], a_m: [8.72, 10.9], abre_hacia: null, operacion: null}
   - {id: A24, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [10.02, 6.1], a_m: [10.93, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A25, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [1.62, 6.1], a_m: [6.5, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A26, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [7.62, 16.9], a_m: [8.43, 16.9], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A25, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [2.08, 6.1], a_m: [6.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A26, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [7.62, 16.9], a_m: [9.45, 16.9], abre_hacia: null, operacion: corrediza}
   ventanas:
-  - {id: V1, piso: 1, recinto: comedor_1, fachada: vecino, posicion: fondo, de_m: [5.62, 16.9], a_m: [6.22, 16.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V1, piso: 1, recinto: comedor_1, fachada: vecino, posicion: fondo, de_m: [5.52, 16.9], a_m: [6.32, 16.9], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V2, piso: 1, recinto: cocina_1, fachada: vecino, posicion: lateral, de_m: [1.52, 13.3], a_m: [1.52, 13.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V3, piso: 1, recinto: mudroom_1, fachada: vecino, posicion: fondo, de_m: [2.12, 16.9], a_m: [2.72, 16.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: fondo, de_m: [9.33, 16.9], a_m: [10.53, 16.9], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 2, recinto: lavanderia_1, fachada: via, posicion: frente, de_m: [11.12, 6.1], a_m: [11.72, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V6, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [2.72, 11.65], a_m: [2.72, 12.55], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V7, piso: 2, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [5.72, 15.7], a_m: [6.32, 15.7], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V8, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [2.72, 8.4], a_m: [2.72, 9.2], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V9, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [12.32, 12.0], a_m: [12.32, 12.8], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V10, piso: 2, recinto: bano_1, fachada: vecino, posicion: fondo, de_m: [10.82, 15.7], a_m: [11.42, 15.7], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V4, piso: 2, recinto: lavanderia_1, fachada: via, posicion: frente, de_m: [11.12, 6.1], a_m: [11.72, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V5, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [2.72, 11.55], a_m: [2.72, 12.65], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 2, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [5.72, 15.7], a_m: [6.32, 15.7], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V7, piso: 2, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [2.72, 8.35], a_m: [2.72, 9.25], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 2, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [12.32, 11.95], a_m: [12.32, 12.85], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V9, piso: 2, recinto: bano_1, fachada: vecino, posicion: fondo, de_m: [10.82, 15.7], a_m: [11.42, 15.7], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: comedor_1, piso: 1, area_m2: 9.0, luz_req_m2: 0.72, luz_m2: 0.72, vent_req_m2: 0.36, vent_m2: 0.36, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 0.72, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
+  - {recinto: comedor_1, piso: 1, area_m2: 9.0, luz_req_m2: 0.72, luz_m2: 0.82, vent_req_m2: 0.36, vent_m2: 0.41, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 3.16, vent_req_m2: 0.69, vent_m2: 1.58, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p2-min-v3-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [2.72, 16.4], a_m: [2.72, 17.11], abre_hacia: cuarto_maquinas_1, operacion: batiente}
   - {id: A2, piso: 1, clase: puerta, entre: [medio_bano_1, circulacion_p1], ancho_m: 0.71, de_m: [11.22, 7.9], a_m: [11.93, 7.9], abre_hacia: medio_bano_1, operacion: batiente}
-  - {id: A3, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 0.61, de_m: [5.72, 12.2], a_m: [5.72, 12.81], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [10.52, 6.2], a_m: [10.52, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.61, de_m: [4.52, 6.2], a_m: [4.52, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A6, piso: 1, clase: vano, entre: [cocina_comedor_1, lavanderia_mudroom_1], ancho_m: 1.2, de_m: [5.72, 14.2], a_m: [5.72, 15.4], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [5.12, 12.1], a_m: [6.32, 12.1], abre_hacia: null, operacion: null}
-  - {id: A8, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 13.9], a_m: [10.78, 13.9], abre_hacia: bano_1, operacion: batiente}
-  - {id: A9, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [8.72, 7.9], a_m: [10.52, 7.9], abre_hacia: null, operacion: null}
-  - {id: A10, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [3.62, 16.3], a_m: [4.82, 16.3], abre_hacia: null, operacion: null}
-  - {id: A11, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 13.4], a_m: [7.52, 14.21], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
-  - {id: A12, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [8.72, 9.7], a_m: [8.72, 12.1], abre_hacia: null, operacion: null}
-  - {id: A13, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A4, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 0.61, de_m: [5.72, 12.2], a_m: [5.72, 12.81], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.9, de_m: [10.52, 6.2], a_m: [10.52, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 2, clase: puerta, entre: [closet_blancos_1, circulacion_p2], ancho_m: 0.9, de_m: [4.52, 6.2], a_m: [4.52, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A7, piso: 1, clase: vano, entre: [cocina_comedor_1, lavanderia_mudroom_1], ancho_m: 1.2, de_m: [5.72, 14.2], a_m: [5.72, 15.4], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 2, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [5.12, 12.1], a_m: [6.32, 12.1], abre_hacia: null, operacion: null}
+  - {id: A9, piso: 2, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 13.9], a_m: [10.78, 13.9], abre_hacia: bano_1, operacion: batiente}
+  - {id: A10, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [8.72, 7.9], a_m: [10.52, 7.9], abre_hacia: null, operacion: null}
+  - {id: A11, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [3.62, 16.3], a_m: [4.82, 16.3], abre_hacia: null, operacion: null}
+  - {id: A12, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 13.4], a_m: [7.52, 14.21], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
+  - {id: A13, piso: 1, clase: abierto, entre: [escalera_1_p1, circulacion_p1], ancho_m: 2.4, de_m: [8.72, 9.7], a_m: [8.72, 12.1], abre_hacia: null, operacion: null}
   - {id: A14, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [8.72, 13.9], a_m: [8.72, 15.1], abre_hacia: null, operacion: null}
   - {id: A15, piso: 2, clase: puerta, entre: [dorm_principal_1, circulacion_p2], ancho_m: 0.81, de_m: [7.52, 8.0], a_m: [7.52, 8.81], abre_hacia: dorm_principal_1, operacion: batiente}
   - {id: A16, piso: 2, clase: puerta, entre: [dorm_1, circulacion_p2], ancho_m: 0.81, de_m: [8.72, 6.2], a_m: [8.72, 7.01], abre_hacia: dorm_1, operacion: batiente}
@@ -574,29 +561,30 @@ plantas:
   - {id: A18, piso: 2, clase: puerta, entre: [bano_1, circulacion_p2], ancho_m: 0.76, de_m: [9.92, 12.2], a_m: [9.92, 12.96], abre_hacia: bano_1, operacion: batiente}
   - {id: A19, piso: 2, clase: abierto, entre: [escalera_1_p2, circulacion_p2], ancho_m: 2.4, de_m: [8.72, 9.7], a_m: [8.72, 12.1], abre_hacia: null, operacion: null}
   - {id: A20, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [8.82, 6.1], a_m: [9.73, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A21, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [1.62, 6.1], a_m: [6.5, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A21, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [2.08, 6.1], a_m: [6.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A22, piso: 1, clase: exterior, entre: [circulacion_p1, exterior], ancho_m: 0.81, de_m: [7.62, 17.5], a_m: [8.43, 17.5], abre_hacia: circulacion_p1, operacion: batiente}
   ventanas:
-  - {id: V1, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 13.6], a_m: [1.52, 14.8], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [12.32, 13.9], a_m: [12.32, 15.1], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V3, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [3.92, 9.45], a_m: [3.92, 10.55], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V1, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 13.5], a_m: [1.52, 14.9], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [12.32, 13.8], a_m: [12.32, 15.2], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V3, piso: 2, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [3.92, 9.4], a_m: [3.92, 10.6], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V4, piso: 2, recinto: bano_vestier_1, fachada: vecino, posicion: fondo, de_m: [5.42, 14.5], a_m: [6.02, 14.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V5, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [10.12, 6.1], a_m: [10.92, 6.1], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V6, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [10.12, 16.9], a_m: [10.92, 16.9], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V5, piso: 2, recinto: dorm_1, fachada: via, posicion: frente, de_m: [10.07, 6.1], a_m: [10.97, 6.1], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 2, recinto: dorm_2, fachada: vecino, posicion: fondo, de_m: [10.07, 16.9], a_m: [10.97, 16.9], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V7, piso: 2, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [12.32, 12.7], a_m: [12.32, 13.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: cocina_comedor_1, piso: 1, area_m2: 17.6, luz_req_m2: 1.41, luz_m2: 1.44, vent_req_m2: 0.71, vent_m2: 0.72, egreso: null, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 0.72, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 1.19, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
+  - {recinto: cocina_comedor_1, piso: 1, area_m2: 17.6, luz_req_m2: 1.41, luz_m2: 1.43, vent_req_m2: 0.71, vent_m2: 0.71, egreso: null, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.43, vent_req_m2: 0.69, vent_m2: 0.71, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 2, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 1.1, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 2, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p1-max-v2-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, mudroom_1], ancho_m: 0.71, de_m: [5.12, 12.2], a_m: [5.12, 12.91], abre_hacia: cuarto_maquinas_1, operacion: batiente}
-  - {id: A2, piso: 1, clase: puerta, entre: [despensa_1, great_room_1], ancho_m: 0.61, de_m: [1.62, 22.3], a_m: [2.23, 22.3], abre_hacia: null, operacion: corrediza}
-  - {id: A3, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [10.52, 6.2], a_m: [10.52, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_blancos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.12, 14.0], a_m: [2.12, 14.61], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [5.22, 12.1], a_m: [6.03, 12.1], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A2, piso: 1, clase: cortafuego, entre: [garaje_1, mudroom_1], ancho_m: 0.81, de_m: [5.22, 12.1], a_m: [6.03, 12.1], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: puerta, entre: [despensa_1, great_room_1], ancho_m: 0.9, de_m: [1.62, 22.3], a_m: [2.52, 22.3], abre_hacia: null, operacion: corrediza}
+  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.9, de_m: [10.52, 6.2], a_m: [10.52, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_blancos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.12, 14.0], a_m: [2.12, 14.61], abre_hacia: null, operacion: corrediza}
   - {id: A6, piso: 1, clase: vano, entre: [dorm_principal_1, vestier_1], ancho_m: 1.2, de_m: [12.02, 21.1], a_m: [13.22, 21.1], abre_hacia: null, operacion: null}
   - {id: A7, piso: 1, clase: puerta, entre: [bano_principal_1, vestier_1], ancho_m: 0.71, de_m: [11.72, 21.2], a_m: [11.72, 21.91], abre_hacia: vestier_1, operacion: batiente}
   - {id: A8, piso: 1, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [11.22, 7.9], a_m: [11.98, 7.9], abre_hacia: bano_1, operacion: batiente}
@@ -608,136 +596,135 @@ plantas:
   - {id: A14, piso: 1, clase: puerta, entre: [dorm_principal_1, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 17.6], a_m: [8.72, 18.41], abre_hacia: dorm_principal_1, operacion: batiente}
   - {id: A15, piso: 1, clase: puerta, entre: [dorm_1, circulacion_p1], ancho_m: 0.81, de_m: [9.92, 8.0], a_m: [9.92, 8.81], abre_hacia: dorm_1, operacion: batiente}
   - {id: A16, piso: 1, clase: puerta, entre: [dorm_2, circulacion_p1], ancho_m: 0.81, de_m: [9.92, 11.0], a_m: [9.92, 11.81], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A17, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
-  - {id: A18, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [8.82, 6.1], a_m: [9.73, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A19, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [1.62, 6.1], a_m: [6.5, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A17, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [8.82, 6.1], a_m: [9.73, 6.1], abre_hacia: entrada_1, operacion: batiente}
+  - {id: A18, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [2.08, 6.1], a_m: [6.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A19, piso: 1, clase: exterior, entre: [circulacion_p1, exterior], ancho_m: 0.81, de_m: [7.62, 23.5], a_m: [8.43, 23.5], abre_hacia: circulacion_p1, operacion: batiente}
   ventanas:
-  - {id: V1, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [13.52, 15.1], a_m: [13.52, 16.3], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V1, piso: 1, recinto: sala_1, fachada: vecino, posicion: lateral, de_m: [13.52, 15.0], a_m: [13.52, 16.4], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V2, piso: 1, recinto: great_room_1, fachada: vecino, posicion: lateral, de_m: [1.52, 15.4], a_m: [1.52, 17.8], ancho_m: 2.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V3, piso: 1, recinto: great_room_1, fachada: vecino, posicion: lateral, de_m: [1.52, 19.75], a_m: [1.52, 20.35], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V3, piso: 1, recinto: great_room_1, fachada: vecino, posicion: lateral, de_m: [1.52, 19.55], a_m: [1.52, 20.55], ancho_m: 1.0, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V4, piso: 1, recinto: lavanderia_1, fachada: vecino, posicion: lateral, de_m: [1.52, 12.7], a_m: [1.52, 13.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V5, piso: 1, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [13.52, 18.7], a_m: [13.52, 19.9], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V6, piso: 1, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [9.92, 23.5], a_m: [10.52, 23.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V7, piso: 1, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [13.52, 9.0], a_m: [13.52, 9.8], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V8, piso: 1, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [13.52, 12.0], a_m: [13.52, 12.8], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V5, piso: 1, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [13.52, 18.6], a_m: [13.52, 20.0], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 1, recinto: bano_principal_1, fachada: vecino, posicion: fondo, de_m: [9.93, 23.5], a_m: [10.53, 23.5], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
+  - {id: V7, piso: 1, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [13.52, 8.95], a_m: [13.52, 9.85], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V8, piso: 1, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [13.52, 11.95], a_m: [13.52, 12.85], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V9, piso: 1, recinto: bano_1, fachada: via, posicion: frente, de_m: [12.02, 6.1], a_m: [12.62, 6.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
   cumplimiento:
-  - {recinto: sala_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 0.72, egreso: null, ok: true}
-  - {recinto: great_room_1, piso: 1, area_m2: 43.2, luz_req_m2: 3.46, luz_m2: 3.6, vent_req_m2: 1.73, vent_m2: 1.8, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 1.3, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
+  - {recinto: sala_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.43, vent_req_m2: 0.69, vent_m2: 0.71, egreso: null, ok: true}
+  - {recinto: great_room_1, piso: 1, area_m2: 43.2, luz_req_m2: 3.46, luz_m2: 3.47, vent_req_m2: 1.73, vent_m2: 1.73, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.43, vent_req_m2: 0.69, vent_m2: 1.29, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
   fallas: []
 - id: familia_tipo-p1-min-v3-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [2.72, 20.0], a_m: [2.72, 20.71], abre_hacia: cuarto_maquinas_1, operacion: batiente}
-  - {id: A2, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 0.61, de_m: [5.72, 15.8], a_m: [5.72, 16.41], abre_hacia: null, operacion: corrediza}
-  - {id: A3, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [11.72, 6.2], a_m: [11.72, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_blancos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.12, 21.2], a_m: [2.12, 21.81], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 1, clase: vano, entre: [cocina_comedor_1, lavanderia_mudroom_1], ancho_m: 1.2, de_m: [5.72, 17.8], a_m: [5.72, 19.0], abre_hacia: null, operacion: null}
-  - {id: A6, piso: 1, clase: abierto, entre: [cocina_comedor_1, sala_familiar_1], ancho_m: 4.2, de_m: [1.52, 15.7], a_m: [5.72, 15.7], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [9.92, 19.9], a_m: [11.12, 19.9], abre_hacia: null, operacion: null}
-  - {id: A8, piso: 1, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [10.02, 10.9], a_m: [10.78, 10.9], abre_hacia: bano_1, operacion: batiente}
-  - {id: A9, piso: 1, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 12.7], a_m: [10.78, 12.7], abre_hacia: bano_1, operacion: batiente}
-  - {id: A10, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [9.92, 6.1], a_m: [9.92, 7.9], abre_hacia: null, operacion: null}
-  - {id: A11, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [3.62, 19.9], a_m: [4.82, 19.9], abre_hacia: null, operacion: null}
-  - {id: A12, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 17.0], a_m: [7.52, 17.81], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
-  - {id: A13, piso: 1, clase: puerta, entre: [dorm_principal_1, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 15.8], a_m: [8.72, 16.61], abre_hacia: dorm_principal_1, operacion: batiente}
-  - {id: A14, piso: 1, clase: puerta, entre: [dorm_1, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 8.0], a_m: [8.72, 8.81], abre_hacia: dorm_1, operacion: batiente}
-  - {id: A15, piso: 1, clase: puerta, entre: [dorm_2, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 12.8], a_m: [8.72, 13.61], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A16, piso: 1, clase: puerta, entre: [bano_1, circulacion_p1], ancho_m: 0.76, de_m: [9.92, 11.0], a_m: [9.92, 11.76], abre_hacia: null, operacion: corrediza}
-  - {id: A17, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A2, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: puerta, entre: [cocina_comedor_1, despensa_1], ancho_m: 0.61, de_m: [5.72, 15.8], a_m: [5.72, 16.41], abre_hacia: null, operacion: corrediza}
+  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.9, de_m: [11.72, 6.2], a_m: [11.72, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_blancos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.12, 21.2], a_m: [2.12, 21.81], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 1, clase: vano, entre: [cocina_comedor_1, lavanderia_mudroom_1], ancho_m: 1.2, de_m: [5.72, 17.8], a_m: [5.72, 19.0], abre_hacia: null, operacion: null}
+  - {id: A7, piso: 1, clase: abierto, entre: [cocina_comedor_1, sala_familiar_1], ancho_m: 4.2, de_m: [1.52, 15.7], a_m: [5.72, 15.7], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 1, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [9.92, 19.9], a_m: [11.12, 19.9], abre_hacia: null, operacion: null}
+  - {id: A9, piso: 1, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [10.02, 10.9], a_m: [10.78, 10.9], abre_hacia: bano_1, operacion: batiente}
+  - {id: A10, piso: 1, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [10.02, 12.7], a_m: [10.78, 12.7], abre_hacia: bano_1, operacion: batiente}
+  - {id: A11, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [9.92, 6.1], a_m: [9.92, 7.9], abre_hacia: null, operacion: null}
+  - {id: A12, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [3.62, 19.9], a_m: [4.82, 19.9], abre_hacia: null, operacion: null}
+  - {id: A13, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 17.0], a_m: [7.52, 17.81], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
+  - {id: A14, piso: 1, clase: puerta, entre: [dorm_principal_1, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 15.8], a_m: [8.72, 16.61], abre_hacia: dorm_principal_1, operacion: batiente}
+  - {id: A15, piso: 1, clase: puerta, entre: [dorm_1, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 8.0], a_m: [8.72, 8.81], abre_hacia: dorm_1, operacion: batiente}
+  - {id: A16, piso: 1, clase: puerta, entre: [dorm_2, circulacion_p1], ancho_m: 0.81, de_m: [8.72, 12.8], a_m: [8.72, 13.61], abre_hacia: dorm_2, operacion: batiente}
+  - {id: A17, piso: 1, clase: puerta, entre: [bano_1, circulacion_p1], ancho_m: 0.76, de_m: [9.92, 11.0], a_m: [9.92, 11.76], abre_hacia: null, operacion: corrediza}
   - {id: A18, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [5.72, 13.3], a_m: [5.72, 14.5], abre_hacia: null, operacion: null}
   - {id: A19, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [10.02, 6.1], a_m: [10.93, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A20, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [1.62, 6.1], a_m: [6.5, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A20, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [2.08, 6.1], a_m: [6.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A21, piso: 1, clase: exterior, entre: [circulacion_p1, exterior], ancho_m: 0.81, de_m: [7.62, 22.3], a_m: [8.43, 22.3], abre_hacia: circulacion_p1, operacion: batiente}
   ventanas:
-  - {id: V1, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 17.2], a_m: [1.52, 18.4], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V2, piso: 1, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [12.32, 17.25], a_m: [12.32, 18.35], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V1, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 17.1], a_m: [1.52, 18.5], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V2, piso: 1, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [12.32, 17.2], a_m: [12.32, 18.4], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V3, piso: 1, recinto: bano_vestier_1, fachada: vecino, posicion: fondo, de_m: [10.22, 22.3], a_m: [10.82, 22.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V4, piso: 1, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [12.32, 9.0], a_m: [12.32, 9.8], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V5, piso: 1, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [12.32, 13.8], a_m: [12.32, 14.6], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V4, piso: 1, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [12.32, 8.95], a_m: [12.32, 9.85], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V5, piso: 1, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [12.32, 13.75], a_m: [12.32, 14.65], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V6, piso: 1, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [12.32, 11.5], a_m: [12.32, 12.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V7, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [1.52, 13.35], a_m: [1.52, 14.45], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V7, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [1.52, 13.3], a_m: [1.52, 14.5], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   cumplimiento:
-  - {recinto: cocina_comedor_1, piso: 1, area_m2: 17.6, luz_req_m2: 1.41, luz_m2: 1.44, vent_req_m2: 0.71, vent_m2: 0.72, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 1.19, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 0.66, egreso: null, ok: true}
+  - {recinto: cocina_comedor_1, piso: 1, area_m2: 17.6, luz_req_m2: 1.41, luz_m2: 1.43, vent_req_m2: 0.71, vent_m2: 0.71, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 1.1, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.22, vent_req_m2: 0.6, vent_m2: 0.61, egreso: null, ok: true}
   fallas: []
 - id: familia_tipo-p1-min-v5-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [2.72, 8.0], a_m: [2.72, 8.71], abre_hacia: cuarto_maquinas_1, operacion: batiente}
-  - {id: A2, piso: 1, clase: puerta, entre: [despensa_1, circulacion_p1], ancho_m: 0.61, de_m: [7.62, 21.7], a_m: [8.23, 21.7], abre_hacia: null, operacion: corrediza}
-  - {id: A3, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [2.12, 6.2], a_m: [2.12, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_blancos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.12, 17.0], a_m: [2.12, 17.61], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 1, clase: vano, entre: [cocina_comedor_1, mudroom_1], ancho_m: 1.2, de_m: [5.72, 21.4], a_m: [5.72, 22.6], abre_hacia: null, operacion: null}
-  - {id: A6, piso: 1, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [8.72, 15.7], a_m: [8.72, 16.9], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [1.62, 13.9], a_m: [2.38, 13.9], abre_hacia: bano_1, operacion: batiente}
-  - {id: A8, piso: 1, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [1.62, 12.1], a_m: [2.38, 12.1], abre_hacia: bano_1, operacion: batiente}
-  - {id: A9, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [3.92, 6.1], a_m: [3.92, 7.9], abre_hacia: null, operacion: null}
-  - {id: A10, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [3.02, 18.1], a_m: [4.22, 18.1], abre_hacia: null, operacion: null}
-  - {id: A11, piso: 1, clase: puerta, entre: [lavanderia_1, circulacion_p1], ancho_m: 0.76, de_m: [10.52, 12.8], a_m: [10.52, 13.56], abre_hacia: lavanderia_1, operacion: batiente}
-  - {id: A12, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [5.82, 21.1], a_m: [6.63, 21.1], abre_hacia: mudroom_1, operacion: batiente}
-  - {id: A13, piso: 1, clase: puerta, entre: [dorm_principal_1, circulacion_p1], ancho_m: 0.81, de_m: [8.82, 14.5], a_m: [9.63, 14.5], abre_hacia: dorm_principal_1, operacion: batiente}
-  - {id: A14, piso: 1, clase: puerta, entre: [dorm_1, circulacion_p1], ancho_m: 0.81, de_m: [2.22, 16.9], a_m: [3.03, 16.9], abre_hacia: dorm_1, operacion: batiente}
-  - {id: A15, piso: 1, clase: puerta, entre: [dorm_2, circulacion_p1], ancho_m: 0.81, de_m: [5.12, 9.2], a_m: [5.12, 10.01], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A16, piso: 1, clase: puerta, entre: [bano_1, circulacion_p1], ancho_m: 0.76, de_m: [3.92, 12.2], a_m: [3.92, 12.96], abre_hacia: bano_1, operacion: batiente}
-  - {id: A17, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A2, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 6.2], a_m: [6.32, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: puerta, entre: [despensa_1, circulacion_p1], ancho_m: 0.61, de_m: [7.62, 21.7], a_m: [8.23, 21.7], abre_hacia: null, operacion: corrediza}
+  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.9, de_m: [2.12, 6.2], a_m: [2.12, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_blancos_1, circulacion_p1], ancho_m: 0.61, de_m: [2.12, 17.0], a_m: [2.12, 17.61], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 1, clase: vano, entre: [cocina_comedor_1, mudroom_1], ancho_m: 1.2, de_m: [5.72, 21.4], a_m: [5.72, 22.6], abre_hacia: null, operacion: null}
+  - {id: A7, piso: 1, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [8.72, 15.7], a_m: [8.72, 16.9], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 1, clase: puerta, entre: [bano_1, dorm_1], ancho_m: 0.76, de_m: [1.62, 13.9], a_m: [2.38, 13.9], abre_hacia: bano_1, operacion: batiente}
+  - {id: A9, piso: 1, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [1.62, 12.1], a_m: [2.38, 12.1], abre_hacia: bano_1, operacion: batiente}
+  - {id: A10, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [3.92, 6.1], a_m: [3.92, 7.9], abre_hacia: null, operacion: null}
+  - {id: A11, piso: 1, clase: vano, entre: [cocina_comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [3.02, 18.1], a_m: [4.22, 18.1], abre_hacia: null, operacion: null}
+  - {id: A12, piso: 1, clase: puerta, entre: [lavanderia_1, circulacion_p1], ancho_m: 0.76, de_m: [10.52, 12.8], a_m: [10.52, 13.56], abre_hacia: lavanderia_1, operacion: batiente}
+  - {id: A13, piso: 1, clase: puerta, entre: [mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [5.82, 21.1], a_m: [6.63, 21.1], abre_hacia: mudroom_1, operacion: batiente}
+  - {id: A14, piso: 1, clase: puerta, entre: [dorm_principal_1, circulacion_p1], ancho_m: 0.81, de_m: [8.82, 14.5], a_m: [9.63, 14.5], abre_hacia: dorm_principal_1, operacion: batiente}
+  - {id: A15, piso: 1, clase: puerta, entre: [dorm_1, circulacion_p1], ancho_m: 0.81, de_m: [2.22, 16.9], a_m: [3.03, 16.9], abre_hacia: dorm_1, operacion: batiente}
+  - {id: A16, piso: 1, clase: puerta, entre: [dorm_2, circulacion_p1], ancho_m: 0.81, de_m: [5.12, 9.2], a_m: [5.12, 10.01], abre_hacia: dorm_2, operacion: batiente}
+  - {id: A17, piso: 1, clase: puerta, entre: [bano_1, circulacion_p1], ancho_m: 0.76, de_m: [3.92, 12.2], a_m: [3.92, 12.96], abre_hacia: bano_1, operacion: batiente}
   - {id: A18, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.2, de_m: [8.72, 19.3], a_m: [8.72, 20.5], abre_hacia: null, operacion: null}
   - {id: A19, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [2.22, 6.1], a_m: [3.13, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A20, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [6.42, 6.1], a_m: [11.3, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A21, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [8.82, 22.9], a_m: [9.63, 22.9], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A20, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [6.88, 6.1], a_m: [11.76, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A21, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [8.82, 22.9], a_m: [10.65, 22.9], abre_hacia: null, operacion: corrediza}
   ventanas:
-  - {id: V1, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 19.8], a_m: [1.52, 21.2], ancho_m: 1.4, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V1, piso: 1, recinto: cocina_comedor_1, fachada: vecino, posicion: lateral, de_m: [1.52, 19.7], a_m: [1.52, 21.3], ancho_m: 1.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V2, piso: 1, recinto: lavanderia_1, fachada: vecino, posicion: lateral, de_m: [12.32, 13.3], a_m: [12.32, 13.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V3, piso: 1, recinto: mudroom_1, fachada: vecino, posicion: fondo, de_m: [6.32, 22.9], a_m: [6.92, 22.9], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V4, piso: 1, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [12.32, 15.85], a_m: [12.32, 16.75], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V5, piso: 1, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [1.52, 15.0], a_m: [1.52, 15.8], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V6, piso: 1, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [1.52, 10.2], a_m: [1.52, 11.0], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V4, piso: 1, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [12.32, 15.75], a_m: [12.32, 16.85], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V5, piso: 1, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [1.52, 14.95], a_m: [1.52, 15.85], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V6, piso: 1, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [1.52, 10.15], a_m: [1.52, 11.05], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V7, piso: 1, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [1.52, 12.7], a_m: [1.52, 13.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V8, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [12.32, 19.9], a_m: [12.32, 21.1], ancho_m: 1.2, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   cumplimiento:
-  - {recinto: cocina_comedor_1, piso: 1, area_m2: 20.2, luz_req_m2: 1.61, luz_m2: 1.68, vent_req_m2: 0.81, vent_m2: 0.84, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 1, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 1.44, vent_req_m2: 0.69, vent_m2: 0.72, egreso: null, ok: true}
+  - {recinto: cocina_comedor_1, piso: 1, area_m2: 20.2, luz_req_m2: 1.61, luz_m2: 1.63, vent_req_m2: 0.81, vent_m2: 0.82, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 1, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 17.3, luz_req_m2: 1.38, luz_m2: 3.16, vent_req_m2: 0.69, vent_m2: 1.58, egreso: null, ok: true}
   fallas: []
 - id: familia_tipo-p1-min-v6-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [2.72, 11.0], a_m: [2.72, 11.71], abre_hacia: cuarto_maquinas_1, operacion: batiente}
-  - {id: A2, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 0.61, de_m: [5.12, 20.0], a_m: [5.12, 20.61], abre_hacia: null, operacion: corrediza}
-  - {id: A3, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.61, de_m: [2.12, 6.2], a_m: [2.12, 6.81], abre_hacia: null, operacion: corrediza}
-  - {id: A4, piso: 1, clase: puerta, entre: [closet_blancos_1, circulacion_p1], ancho_m: 0.61, de_m: [12.92, 12.2], a_m: [12.92, 12.81], abre_hacia: null, operacion: corrediza}
-  - {id: A5, piso: 1, clase: abierto, entre: [comedor_1, sala_familiar_1], ancho_m: 3.0, de_m: [9.92, 18.1], a_m: [9.92, 21.1], abre_hacia: null, operacion: null}
-  - {id: A6, piso: 1, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [9.92, 14.5], a_m: [9.92, 15.7], abre_hacia: null, operacion: null}
-  - {id: A7, piso: 1, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [1.62, 13.9], a_m: [2.38, 13.9], abre_hacia: bano_1, operacion: batiente}
-  - {id: A8, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [3.92, 6.1], a_m: [3.92, 7.9], abre_hacia: null, operacion: null}
-  - {id: A9, piso: 1, clase: vano, entre: [comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [7.82, 18.1], a_m: [9.02, 18.1], abre_hacia: null, operacion: null}
-  - {id: A10, piso: 1, clase: vano, entre: [cocina_1, circulacion_p1], ancho_m: 1.2, de_m: [2.72, 18.1], a_m: [3.92, 18.1], abre_hacia: null, operacion: null}
-  - {id: A11, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 8.0], a_m: [6.32, 8.81], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
-  - {id: A12, piso: 1, clase: puerta, entre: [dorm_principal_1, circulacion_p1], ancho_m: 0.81, de_m: [10.02, 13.3], a_m: [10.83, 13.3], abre_hacia: dorm_principal_1, operacion: batiente}
-  - {id: A13, piso: 1, clase: puerta, entre: [dorm_1, circulacion_p1], ancho_m: 0.81, de_m: [2.82, 10.9], a_m: [3.63, 10.9], abre_hacia: dorm_1, operacion: batiente}
-  - {id: A14, piso: 1, clase: puerta, entre: [dorm_2, circulacion_p1], ancho_m: 0.81, de_m: [1.62, 16.9], a_m: [2.43, 16.9], abre_hacia: dorm_2, operacion: batiente}
-  - {id: A15, piso: 1, clase: puerta, entre: [bano_1, circulacion_p1], ancho_m: 0.76, de_m: [3.92, 12.2], a_m: [3.92, 12.96], abre_hacia: bano_1, operacion: batiente}
-  - {id: A16, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A2, piso: 1, clase: cortafuego, entre: [garaje_1, circulacion_p1], ancho_m: 0.81, de_m: [7.52, 6.2], a_m: [7.52, 7.01], abre_hacia: garaje_1, operacion: batiente}
+  - {id: A3, piso: 1, clase: puerta, entre: [cocina_1, despensa_1], ancho_m: 0.61, de_m: [5.12, 20.0], a_m: [5.12, 20.61], abre_hacia: null, operacion: corrediza}
+  - {id: A4, piso: 1, clase: puerta, entre: [closet_abrigos_1, entrada_1], ancho_m: 0.9, de_m: [2.12, 6.2], a_m: [2.12, 7.1], abre_hacia: null, operacion: corrediza}
+  - {id: A5, piso: 1, clase: puerta, entre: [closet_blancos_1, circulacion_p1], ancho_m: 0.61, de_m: [12.92, 12.2], a_m: [12.92, 12.81], abre_hacia: null, operacion: corrediza}
+  - {id: A6, piso: 1, clase: abierto, entre: [comedor_1, sala_familiar_1], ancho_m: 3.0, de_m: [9.92, 18.1], a_m: [9.92, 21.1], abre_hacia: null, operacion: null}
+  - {id: A7, piso: 1, clase: vano, entre: [bano_vestier_1, dorm_principal_1], ancho_m: 1.2, de_m: [9.92, 14.5], a_m: [9.92, 15.7], abre_hacia: null, operacion: null}
+  - {id: A8, piso: 1, clase: puerta, entre: [bano_1, dorm_2], ancho_m: 0.76, de_m: [1.62, 13.9], a_m: [2.38, 13.9], abre_hacia: bano_1, operacion: batiente}
+  - {id: A9, piso: 1, clase: abierto, entre: [entrada_1, circulacion_p1], ancho_m: 1.8, de_m: [3.92, 6.1], a_m: [3.92, 7.9], abre_hacia: null, operacion: null}
+  - {id: A10, piso: 1, clase: vano, entre: [comedor_1, circulacion_p1], ancho_m: 1.2, de_m: [7.82, 18.1], a_m: [9.02, 18.1], abre_hacia: null, operacion: null}
+  - {id: A11, piso: 1, clase: vano, entre: [cocina_1, circulacion_p1], ancho_m: 1.2, de_m: [2.72, 18.1], a_m: [3.92, 18.1], abre_hacia: null, operacion: null}
+  - {id: A12, piso: 1, clase: puerta, entre: [lavanderia_mudroom_1, circulacion_p1], ancho_m: 0.81, de_m: [6.32, 8.0], a_m: [6.32, 8.81], abre_hacia: lavanderia_mudroom_1, operacion: batiente}
+  - {id: A13, piso: 1, clase: puerta, entre: [dorm_principal_1, circulacion_p1], ancho_m: 0.81, de_m: [10.02, 13.3], a_m: [10.83, 13.3], abre_hacia: dorm_principal_1, operacion: batiente}
+  - {id: A14, piso: 1, clase: puerta, entre: [dorm_1, circulacion_p1], ancho_m: 0.81, de_m: [2.82, 10.9], a_m: [3.63, 10.9], abre_hacia: dorm_1, operacion: batiente}
+  - {id: A15, piso: 1, clase: puerta, entre: [dorm_2, circulacion_p1], ancho_m: 0.81, de_m: [1.62, 16.9], a_m: [2.43, 16.9], abre_hacia: dorm_2, operacion: batiente}
+  - {id: A16, piso: 1, clase: puerta, entre: [bano_1, circulacion_p1], ancho_m: 0.76, de_m: [3.92, 12.2], a_m: [3.92, 12.96], abre_hacia: bano_1, operacion: batiente}
   - {id: A17, piso: 1, clase: vano, entre: [sala_familiar_1, circulacion_p1], ancho_m: 1.0, de_m: [9.92, 17.0], a_m: [9.92, 18.0], abre_hacia: null, operacion: null}
   - {id: A18, piso: 1, clase: principal, entre: [entrada_1, exterior], ancho_m: 0.91, de_m: [2.22, 6.1], a_m: [3.13, 6.1], abre_hacia: entrada_1, operacion: batiente}
-  - {id: A19, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [7.62, 6.1], a_m: [12.5, 6.1], abre_hacia: null, operacion: seccional}
-  - {id: A20, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 0.81, de_m: [10.02, 21.1], a_m: [10.83, 21.1], abre_hacia: sala_familiar_1, operacion: batiente}
+  - {id: A19, piso: 1, clase: porton, entre: [garaje_1, exterior], ancho_m: 4.88, de_m: [8.08, 6.1], a_m: [12.96, 6.1], abre_hacia: null, operacion: seccional}
+  - {id: A20, piso: 1, clase: exterior, entre: [sala_familiar_1, exterior], ancho_m: 1.83, de_m: [10.02, 21.1], a_m: [11.85, 21.1], abre_hacia: null, operacion: corrediza}
   ventanas:
-  - {id: V1, piso: 1, recinto: comedor_1, fachada: vecino, posicion: fondo, de_m: [8.02, 21.1], a_m: [8.62, 21.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
+  - {id: V1, piso: 1, recinto: comedor_1, fachada: vecino, posicion: fondo, de_m: [7.92, 21.1], a_m: [8.72, 21.1], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   - {id: V2, piso: 1, recinto: cocina_1, fachada: vecino, posicion: fondo, de_m: [3.02, 21.1], a_m: [3.62, 21.1], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
-  - {id: V3, piso: 1, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [13.52, 14.65], a_m: [13.52, 15.55], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V4, piso: 1, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [1.52, 9.1], a_m: [1.52, 9.7], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
-  - {id: V5, piso: 1, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [1.52, 15.0], a_m: [1.52, 15.8], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V3, piso: 1, recinto: dorm_principal_1, fachada: vecino, posicion: lateral, de_m: [13.52, 14.55], a_m: [13.52, 15.65], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V4, piso: 1, recinto: dorm_1, fachada: vecino, posicion: lateral, de_m: [1.52, 9.0], a_m: [1.52, 9.8], ancho_m: 0.8, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
+  - {id: V5, piso: 1, recinto: dorm_2, fachada: vecino, posicion: lateral, de_m: [1.52, 14.95], a_m: [1.52, 15.85], ancho_m: 0.9, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: true}
   - {id: V6, piso: 1, recinto: bano_1, fachada: vecino, posicion: lateral, de_m: [1.52, 12.7], a_m: [1.52, 13.3], ancho_m: 0.6, alto_m: 1.2, antepecho_m: 0.9, operacion: abatible, egreso: false}
-  - {id: V7, piso: 1, recinto: sala_familiar_1, fachada: vecino, posicion: lateral, de_m: [13.52, 18.45], a_m: [13.52, 19.55], ancho_m: 1.1, alto_m: 1.2, antepecho_m: 0.9, operacion: corrediza, egreso: false}
   cumplimiento:
-  - {recinto: comedor_1, piso: 1, area_m2: 9.0, luz_req_m2: 0.72, luz_m2: 0.72, vent_req_m2: 0.36, vent_m2: 0.36, egreso: null, ok: true}
-  - {recinto: dorm_principal_1, piso: 1, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.08, vent_req_m2: 0.52, vent_m2: 0.97, egreso: true, ok: true}
-  - {recinto: dorm_1, piso: 1, area_m2: 9.0, luz_req_m2: 0.72, luz_m2: 0.72, vent_req_m2: 0.36, vent_m2: 0.65, egreso: true, ok: true}
-  - {recinto: dorm_2, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.96, vent_req_m2: 0.43, vent_m2: 0.86, egreso: true, ok: true}
-  - {recinto: sala_familiar_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 1.32, vent_req_m2: 0.6, vent_m2: 0.66, egreso: null, ok: true}
+  - {recinto: comedor_1, piso: 1, area_m2: 9.0, luz_req_m2: 0.72, luz_m2: 0.82, vent_req_m2: 0.36, vent_m2: 0.41, egreso: null, ok: true}
+  - {recinto: dorm_principal_1, piso: 1, area_m2: 13.0, luz_req_m2: 1.04, luz_m2: 1.12, vent_req_m2: 0.52, vent_m2: 1.01, egreso: true, ok: true}
+  - {recinto: dorm_1, piso: 1, area_m2: 9.0, luz_req_m2: 0.72, luz_m2: 0.82, vent_req_m2: 0.36, vent_m2: 0.73, egreso: true, ok: true}
+  - {recinto: dorm_2, piso: 1, area_m2: 10.8, luz_req_m2: 0.86, luz_m2: 0.92, vent_req_m2: 0.43, vent_m2: 0.83, egreso: true, ok: true}
+  - {recinto: sala_familiar_1, piso: 1, area_m2: 15.1, luz_req_m2: 1.21, luz_m2: 3.16, vent_req_m2: 0.6, vent_m2: 1.58, egreso: null, ok: true}
   fallas: []

@@ -48,11 +48,10 @@ def ejemplo():
 
 # --- el ejemplo ------------------------------------------------------------------------------------------------
 
-def test_ejemplo_resumen_y_la_que_no_pasa(ejemplo):
-    assert ejemplo["resumen"] == {"plantas": 17, "pasan": 16, "no_pasan": 1, "grupos_sin_planta": 0}
-    malas = [f for f in ejemplo["ranking"] if not f["pasa"]]
-    assert [f["planta"] for f in malas] == ["familia_tipo-p2-opt-v6-d1"]
-    assert malas[0]["score"] is None and _codigos(ejemplo, malas[0]["planta"]) == {"puerta_no_cabe", "sin_acceso"}
+def test_ejemplo_resumen(ejemplo):
+    # con el 06 de la ronda 1 (closets con puerta de medio frente, garaje satélite) las 17 plantas pasan
+    assert ejemplo["resumen"] == {"plantas": 17, "pasan": 17, "no_pasan": 0, "grupos_sin_planta": 0}
+    assert all(f["score"] is not None and not f["fallas"] for f in ejemplo["ranking"])
 
 
 def test_ejemplo_ranking_por_brief_y_nivel(ejemplo):
@@ -76,7 +75,7 @@ def test_ejemplo_metricas_entre_0_y_1(ejemplo):
 
 def test_ejemplo_factores_medidos_y_propuesta(ejemplo):
     medidos = {m["pisos"]: m for m in ejemplo["factores_medidos"]}
-    assert sum(m["plantas_usadas"] for m in medidos.values()) == 16
+    assert sum(m["plantas_usadas"] for m in medidos.values()) == 17
     alfa = _DATOS["factores"]["recalibracion"]["alfa"]
     for c in ejemplo["factores_propuestos"]["cambios"]:
         antes = _DATOS["factores"]["factores"][c["pisos"]][c["campo"]]

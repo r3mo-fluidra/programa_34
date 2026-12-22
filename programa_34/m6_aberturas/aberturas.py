@@ -80,6 +80,9 @@ class _Planta:
         self.barridos = {p: [] for p in self.piezas}       # cuadrados de las hojas batientes, por piso
         self.ocupados = {p: [] for p in self.piezas}       # (eje, fijo, desde, hasta) de cada abertura, por piso
         self.conectados = set()
+        self.exteriores_por_piso = {p: [] for p in self.piezas}   # (eje, fijo, desde, hasta, alto) de puertas y ventanas
+        self.avisos = []
+        self.vidrio_puertas = {}      # recinto -> ancho × alto de sus puertas exteriores vidriadas
 
     def esp(self, tipo: str) -> dict:
         return {**self.esp_def, **self.cfg["espacios"].get(tipo, {})}
@@ -109,8 +112,12 @@ class _Planta:
             k += 1
         return salida
 
-    def _ubicar_hoja(self, piso, muro, ancho, operacion, hacia, rect_destino):
-        """Posición de una puerta sobre el muro, o (None, motivo)."""
+    def _ubicar_hoja(self, piso, muro, ancho, operacion, hacia, rect_destino, bolsillo=False):
+        """Posición de una puerta sobre el muro, o (None, motivo).
+
+        Batiente: muro libre de `manija_m` al menos de un lado (el de la manija) y barrido sin choques dentro del
+        recinto al que abre. Corrediza de bolsillo: muro libre de ancho + `bolsillo_m` a un costado, que se reserva.
+        """
         candidatos = self._candidatos(muro, ancho, self.gen["marco_m"])
         if not candidatos:
             return None, "no_cabe"
@@ -120,12 +127,24 @@ class _Planta:
                 motivo = "ocupado"
                 continue
             if operacion == "batiente":
+                if max(t - muro[2], muro[3] - t - ancho) < self.gen["manija_m"] - g.EPS:
+                    motivo = "no_cabe"
+                    continue
                 cuadro = g.barrido(muro, t, ancho, hacia)
                 if rect_destino is not None and not g.dentro(cuadro, rect_destino):
                     continue
                 if any(g.solapan(cuadro, b) for b in self.barridos[piso]):
                     continue
                 self.barridos[piso].append(cuadro)
+            elif bolsillo:
+                b = ancho + self.gen["bolsillo_m"]
+                cavidad = next(((d, h) for d, h in ((t - b, t), (t + ancho, t + ancho + b))
+                                if d >= muro[2] - g.EPS and h <= muro[3] + g.EPS and self._libre(piso, muro, d, h)),
+                               None)
+                if cavidad is None:
+                    motivo = "bolsillo"
+                    continue
+                self.ocupados[piso].append((muro[0], muro[1], *cavidad))
             return t, None
         return None, motivo
 
@@ -136,6 +155,9 @@ class _Planta:
                                "entre": list(entre), "ancho_m": r2(ancho), "de_m": [r2(v) for v in de],
                                "a_m": [r2(v) for v in a], "abre_hacia": abre_hacia, "operacion": operacion})
         self.conectados.update(x for x in entre if x in self.recintos)
+        if EXTERIOR in entre:
+            alto = self.cfg["puertas"]["porton_alto_m"] if clase == "porton" else self.gen["altura_puerta_m"]
+            self.exteriores_por_piso[piso].append((muro[0], muro[1], desde, desde + ancho, alto))
 
     # --- interiores ---
 
@@ -162,22 +184,30 @@ class _Planta:
             clave = tuple(sorted((a, b))) if b in self.recintos else (a, b)
             if pares.get(clave) is None:
                 pares[clave] = vinculo
-        # un satélite (`una_abertura`) abre por un solo lado: primero a su anfitrión (el garaje al final), y si no
-        # cabe, a la circulación; los demás recintos abren por todos sus pares comunicados
+        # el garaje nunca abre a un dormitorio (R302.5.1): ese vínculo del 05 no se abre
+        for (a, b), v in pares.items():
+            if v is None or b not in self.recintos:
+                continue
+            tipos = (self.recintos[a]["tipo"], self.recintos[b]["tipo"])
+            if "garaje" in tipos and any(self.esp(t).get("egreso") for t in tipos):
+                pares[(a, b)] = None
+                self.avisos.append(f"{self.id}: {a}–{b} sin abertura (el garaje no abre a un dormitorio, R302.5.1)")
+        # un satélite (`una_abertura`) abre por un solo lado: primero a sus `anfitriones` (si los tiene) o a
+        # cualquier recinto vinculado (el garaje al final), y si no cabe, a la circulación; los demás recintos abren
+        # por todos sus pares comunicados
         opciones = {}
         for (a, b), v in pares.items():
             if v is None:
                 continue
             for x, y in ((a, b), (b, a)) if b in self.recintos else ((a, b),):
                 clase = v if y in self.recintos else self.esp(self.recintos[x]["tipo"])["hacia_circulacion"]
-                hacia_garaje = y in self.recintos and self.recintos[y]["tipo"] == "garaje"
-                opciones.setdefault(x, []).append((y in self.circ, hacia_garaje, (a, b), clase))
+                opciones.setdefault(x, []).append((self._orden_satelite(x, y), (a, b), clase))
         abiertos, descartados = set(), set()
         for rid in self.recintos:
             if not self.esp(self.recintos[rid]["tipo"])["una_abertura"] or rid not in opciones:
                 continue
             ultima = None
-            for _, _, par, clase in sorted(opciones[rid], key=lambda o: (o[0], o[1])):
+            for _, par, clase in sorted(opciones[rid], key=lambda o: o[0]):     # estable: orden del 05
                 if par in abiertos:          # otro satélite ya lo abrió
                     ultima = None
                     break
@@ -189,7 +219,7 @@ class _Planta:
                     break
             if ultima is not None:
                 self.falla(*ultima)
-            descartados.update(par for _, _, par, _ in opciones[rid] if par not in abiertos)
+            descartados.update(par for _, par, _ in opciones[rid] if par not in abiertos)
         hechos = abiertos | descartados
         orden = sorted((k for k, v in pares.items() if v is not None and k not in hechos),
                        key=lambda k: k[1] in self.circ)
@@ -198,6 +228,24 @@ class _Planta:
             error = self._interior(a, b, clase)
             if error is not None:
                 self.falla(*error)
+
+    def _orden_satelite(self, x: str, y: str) -> tuple:
+        """Clave de orden de la abertura de un satélite `x` hacia `y`: anfitriones, otros recintos, garaje,
+        circulación; con `anfitriones`, la circulación va antes que los recintos que no están en la lista."""
+        anfitriones = self.esp(self.recintos[x]["tipo"]).get("anfitriones")
+        tipo = self.recintos[y]["tipo"] if y in self.recintos else None
+        if anfitriones is not None:
+            if tipo in anfitriones:
+                return (0, anfitriones.index(tipo))
+            return (1 if tipo is None else 2, 0)
+        return (2 if tipo is None else 1 if tipo == "garaje" else 0, 0)
+
+    def _ancho_puerta(self, e: dict, muro) -> float:
+        """Ancho de la hoja: el de la fila del tipo, o (closets y despensas) un % del frente hasta un tope."""
+        if "puerta_frente_pct" not in e:
+            return e["puerta_m"]
+        frente = e["puerta_frente_pct"] / 100 * g.largo(muro)
+        return r2(min(e["puerta_max_m"], max(e["puerta_m"], frente), g.largo(muro) - 2 * self.gen["marco_m"]))
 
     def _interior(self, a: str, b: str, clase: str):
         """Ubica la abertura entre `a` y `b`; None si se pudo, o (regla, recinto, detalle) si no."""
@@ -228,42 +276,53 @@ class _Planta:
         else:
             candidatos = [x for x in (ra, rb) if x["tipo"] != "garaje"] or [ra, rb]
             destino = min(candidatos, key=lambda x: (x["area"], x["id"]))["id"]
+        e = self.esp(self.recintos[destino]["tipo"])
         if garaje:
-            clase, ancho, operacion = "cortafuego", self.cfg["puertas"]["cortafuego"]["ancho_m"], \
-                self.cfg["puertas"]["cortafuego"]["operacion"]
+            clase, operacion = "cortafuego", self.cfg["puertas"]["cortafuego"]["operacion"]
+            e = {"puerta_m": self.cfg["puertas"]["cortafuego"]["ancho_m"]}
         else:
-            e = self.esp(self.recintos[destino]["tipo"])
-            ancho, operacion = e["puerta_m"], e["operacion"]
-        # si la hoja batiente no cabe sin chocar, una corrediza (de bolsillo) en el mismo muro; nunca la cortafuego
+            operacion = e["operacion"]
+        # si la hoja batiente no cabe sin chocar, una corrediza de bolsillo en el mismo muro; nunca la cortafuego.
+        # La corrediza de un closet ancho (puerta_frente_pct) es de dos hojas que se cruzan: sin bolsillo
         operaciones = [operacion] + (["corrediza"] if operacion == "batiente" and not garaje else [])
-        motivo = None
+        motivo, ancho = None, e["puerta_m"]
         for op in operaciones:
             for letra, muro in muros:
+                ancho = self._ancho_puerta(e, muro)
                 hacia = g.OPUESTA[letra] if destino == a else letra
-                t, motivo = self._ubicar_hoja(piso, muro, ancho, op, hacia, self.recintos[destino]["rect"])
+                t, motivo = self._ubicar_hoja(piso, muro, ancho, op, hacia, self.recintos[destino]["rect"],
+                                              bolsillo=op == "corrediza" and "puerta_frente_pct" not in e)
                 if t is not None:
                     self._registrar(piso, muro, t, ancho, clase, (a, b), destino if op == "batiente" else None, op)
                     return None
-        regla = "puerta_no_cabe" if motivo == "no_cabe" else "barrido"
-        return (regla, a, f"puerta de {r2(ancho)} m hacia {b}: "
-                          + ("el muro compartido es más corto que la hoja y los marcos" if motivo == "no_cabe"
-                             else "todas las posiciones chocan con otra hoja o salen del recinto"))
+        regla = "barrido" if motivo == "barrido" else "puerta_no_cabe"
+        return (regla, a, f"puerta de {r2(ancho)} m hacia {b}: " + {
+            "no_cabe": "el muro compartido es más corto que la hoja, los marcos y la manija",
+            "bolsillo": "no queda muro libre para el bolsillo de la corrediza",
+            "ocupado": "el muro compartido ya está ocupado por otras aberturas",
+        }.get(motivo, "todas las posiciones chocan con otra hoja o salen del recinto"))
 
     # --- exteriores ---
 
     def muros_exteriores(self, rid: str) -> list:
         """[(letra, muro, fachada)] exteriores del recinto, más largos primero."""
-        r = self.recintos[rid]
+        return self._muros_exteriores_rect(self.recintos[rid]["piso"], self.recintos[rid]["rect"])
+
+    def _muros_exteriores_rect(self, piso: int, rect_m) -> list:
+        """[(letra, muro, fachada)] del rectángulo que no tocan otra pieza del piso, más largos primero."""
         salida = []
-        for letra, lado in g.lados(r["rect"]).items():
-            tramos = [(m[2], m[3]) for pid, rect in self.piezas[r["piso"]] if pid != rid
-                      for l, m in g.compartido(r["rect"], rect) if l == letra]
+        for letra, lado in g.lados(rect_m).items():
+            tramos = [(m[2], m[3]) for _, rect in self.piezas[piso] if rect != rect_m
+                      for l, m in g.compartido(rect_m, rect) if l == letra]
             for muro in g.restar(lado, tramos):
                 salida.append((letra, muro, self.lote.fachada(letra, muro)))
         return sorted(salida, key=lambda t: -g.largo(t[1]))
 
-    def _puerta_exterior(self, rid, muros, ancho, operacion, clase) -> bool:
-        r = self.recintos[rid]
+    def _puerta_exterior(self, rid, muros, ancho, operacion, clase, centrar=False, vidriada=False, rect=None) -> bool:
+        """Puerta exterior desde el recinto `rid` (o desde el rectángulo `rect` de la circulación `rid`)."""
+        piso = self.recintos[rid]["piso"] if rid in self.recintos else self.circ[rid][0]
+        rect = rect or self.recintos[rid]["rect"]
+        r = {"piso": piso, "rect": rect}
         for letra, muro, fach in muros:
             if fach["lindero_m"] < self.gen["separacion_lindero"]["sin_aberturas_m"]:
                 continue
@@ -271,10 +330,15 @@ class _Planta:
                 t, _ = self._ubicar_hoja(r["piso"], muro, ancho, operacion, g.OPUESTA[letra], r["rect"])
             else:
                 c = self._candidatos(muro, ancho, self.gen["marco_m"])
+                if centrar and c:                              # el centro exacto primero; si no, el más cercano
+                    medio = (muro[2] + muro[3]) / 2
+                    c = [medio - ancho / 2] + sorted(c, key=lambda x: (round(abs(x + ancho / 2 - medio), 6), x))
                 t = next((x for x in c if self._libre(r["piso"], muro, x, x + ancho)), None)
             if t is not None:
                 self._registrar(r["piso"], muro, t, ancho, clase, (rid, EXTERIOR),
                                 rid if operacion == "batiente" else None, operacion)
+                if vidriada:
+                    self.vidrio_puertas[rid] = self.vidrio_puertas.get(rid, 0.0) + ancho * self.gen["altura_puerta_m"]
                 return True
         return False
 
@@ -293,23 +357,38 @@ class _Planta:
         for x in (x for x in self.recintos.values() if x["tipo"] == "garaje"):
             ancho = self.autos * p["porton_por_auto_m"]
             muros = [m for m in self.muros_exteriores(x["id"]) if m[2]["tipo"] == "via"]
-            if not self._puerta_exterior(x["id"], muros, ancho, "seccional", "porton"):
+            if not self._puerta_exterior(x["id"], muros, ancho, "seccional", "porton", centrar=True):
                 self.falla("porton_no_cabe", x["id"], f"ningún muro a la vía admite un portón de {r2(ancho)} m "
                                                       f"({self.autos} autos)")
-        for tipo in self.cfg["puerta_patio"]:
-            hecho = False
+        if not (self._patio(self.cfg["puerta_patio"], p["patio"])
+                or self._patio(self.cfg["puerta_patio_servicio"], p["exterior"])
+                or self._patio_desde_circulacion(p["exterior"])):
+            avisos.append(f"{self.id}: sin puerta al patio (ni los recintos de puerta_patio y puerta_patio_servicio "
+                          "ni la circulación del piso 1 tienen muro libre al fondo)")
+        return avisos
+
+    def _patio_desde_circulacion(self, puerta: dict) -> bool:
+        """Último recurso: la puerta de servicio al patio desde la circulación del piso 1."""
+        for cid, (piso, rects) in self.circ.items():
+            if piso != 1:
+                continue
+            for rect in rects:
+                muros = [m for m in self._muros_exteriores_rect(piso, rect)
+                         if m[2]["posicion"] == "fondo" or m[2]["tipo"] == "patio"]
+                if self._puerta_exterior(cid, muros, puerta["ancho_m"], puerta["operacion"], "exterior", rect=rect):
+                    return True
+        return False
+
+    def _patio(self, tipos: list, puerta: dict) -> bool:
+        """Puerta al patio en el primer recinto del piso 1 de `tipos` (en ese orden) con muro al fondo o a un patio."""
+        for tipo in tipos:
             for x in (x for x in self.recintos.values() if x["tipo"] == tipo and x["piso"] == 1):
                 muros = [m for m in self.muros_exteriores(x["id"])
                          if m[2]["posicion"] == "fondo" or m[2]["tipo"] == "patio"]
-                if self._puerta_exterior(x["id"], muros, p["exterior"]["ancho_m"], p["exterior"]["operacion"],
-                                         "exterior"):
-                    hecho = True
-                    break
-            if hecho:
-                break
-        else:
-            avisos.append(f"{self.id}: sin puerta al patio (ningún recinto de puerta_patio tiene muro al fondo)")
-        return avisos
+                if self._puerta_exterior(x["id"], muros, puerta["ancho_m"], puerta["operacion"], "exterior",
+                                         vidriada=puerta.get("vidriada", False)):
+                    return True
+        return False
 
     # --- ventanas ---
 
@@ -323,26 +402,31 @@ class _Planta:
         frac = v["fraccion_operable"][e["ventana"]]
         req_luz = self.gen["luz_pct"] / 100 * area if e["luz"] == "requerida" else 0.0
         req_vent = self.gen["ventilacion_pct"] / 100 * area if e["luz"] == "requerida" else 0.0
-        falta = max(req_luz, req_vent / frac)
-        tramos = []
+        vf = v["vidrio_fraccion"]
+        puerta = self.vidrio_puertas.get(rid, 0.0)          # una corrediza de vidrio al patio da luz y ventilación
+        frac_puerta = v["fraccion_operable"]["corrediza"]
+        falta = max(req_luz - puerta * vf, (req_vent - puerta * vf * frac_puerta) / frac) / vf   # ancho × alto de
+        # ventana que falta (el vidrio es vf de eso)
+        tramos, topes = [], {}
         for letra, muro, fach in self.muros_exteriores(rid):
             if fach["lindero_m"] < sl["sin_aberturas_m"] - g.EPS:
                 continue
-            tope = math.inf
-            if fach["lindero_m"] < sl["limitado_m"] - g.EPS:
-                tope = sl["limitado_pct"] / 100 * g.largo(muro) * self.gen["altura_muro_m"] / v["alto_m"]
+            topes[muro] = self._tope_lindero(r["piso"], muro, fach)
             usados = [(d - v["marco_m"], h + v["marco_m"]) for eje, f, d, h in self.ocupados[r["piso"]]
                       if eje == muro[0] and abs(f - muro[1]) < g.EPS]
             for sub in g.restar(muro, usados):
-                cap = min(v["ancho_max_m"], g.largo(sub) - 2 * v["marco_m"], tope)
+                cap = min(v["ancho_max_m"], g.largo(sub) - 2 * v["marco_m"], topes[muro])
                 if cap >= v["ancho_min_m"] - g.EPS:
-                    tramos.append((cap, sub, fach, tope))
+                    tramos.append((cap, sub, fach, muro))
         tramos.sort(key=lambda t: -t[0])
-        con_fachada = bool(tramos)
+        con_fachada = bool(tramos) or puerta > 0
         egreso_min = self._ancho_egreso(e, r["piso"]) if e.get("egreso") else 0.0
         hechas = []
         while tramos:
-            cap, sub, fach, tope = tramos.pop(0)
+            cap, sub, fach, muro = tramos.pop(0)
+            cap = min(cap, topes[muro])                        # otra ventana del mismo muro ya gastó parte del tope
+            if cap < v["ancho_min_m"] - g.EPS:
+                continue
             if e["luz"] == "opcional" and hechas:
                 break
             if e["luz"] == "requerida" and falta <= g.EPS and (not e.get("egreso") or hechas):
@@ -356,12 +440,13 @@ class _Planta:
                 ancho = cap                                    # falta más: al comienzo del muro y el resto, a la cola
                 desde = sub[2] + v["marco_m"]
                 resto = (sub[0], sub[1], desde + ancho, sub[3])
-                tope -= ancho
-                cap_resto = min(v["ancho_max_m"], g.largo(resto) - 2 * v["marco_m"], tope)
+                cap_resto = min(v["ancho_max_m"], g.largo(resto) - 2 * v["marco_m"], topes[muro] - ancho)
                 if cap_resto >= v["ancho_min_m"] - g.EPS:
-                    tramos.append((cap_resto, resto, fach, tope))
+                    tramos.append((cap_resto, resto, fach, muro))
+            topes[muro] -= ancho
             de, a = g.puntos(sub, desde, desde + ancho)
             self.ocupados[r["piso"]].append((sub[0], sub[1], desde, desde + ancho))
+            self.exteriores_por_piso[r["piso"]].append((sub[0], sub[1], desde, desde + ancho, v["alto_m"]))
             egreso = bool(e.get("egreso")) and ancho >= egreso_min - g.EPS and v["antepecho_m"] <= \
                 v["egreso"]["antepecho_max_m"]
             fila = {"id": None, "piso": r["piso"], "recinto": rid, "fachada": fach["tipo"], "posicion": fach["posicion"],
@@ -373,7 +458,8 @@ class _Planta:
         for fila in hechas:
             fila["id"] = f"V{len(self.ventanas) + 1}"
             self.ventanas.append(fila)
-        vidrio = sum(f["ancho_m"] * f["alto_m"] for f in hechas)
+        vidrio = (sum(f["ancho_m"] * f["alto_m"] for f in hechas) + puerta) * vf
+        ventilacion = (sum(f["ancho_m"] * f["alto_m"] for f in hechas) * frac + puerta * frac_puerta) * vf
         if e["luz"] == "requerida" and not con_fachada:
             self.falla("sin_fachada", rid, "habitable sin muro exterior que admita ventanas")
         elif e["luz"] == "requerida" and vidrio < req_luz - 0.005:
@@ -385,10 +471,21 @@ class _Planta:
         if e["luz"] == "requerida" or e.get("egreso"):
             self.cumplimiento.append({
                 "recinto": rid, "piso": r["piso"], "area_m2": r1(area), "luz_req_m2": r2(req_luz),
-                "luz_m2": r2(vidrio), "vent_req_m2": r2(req_vent), "vent_m2": r2(vidrio * frac),
+                "luz_m2": r2(vidrio), "vent_req_m2": r2(req_vent), "vent_m2": r2(ventilacion),
                 "egreso": cumple_egreso,
                 "ok": not any(f["recinto"] == rid and f["regla"] in ("sin_fachada", "luz_insuficiente", "egreso")
                               for f in self.fallas)})
+
+    def _tope_lindero(self, piso: int, muro, fach: dict) -> float:
+        """Ancho de ventana que admite el muro por CRC R302.1: sin tope lejos del lindero; cerca, el 25 % del área
+        del muro menos las puertas y ventanas que ya tiene."""
+        sl, v = self.gen["separacion_lindero"], self.vent
+        if fach["lindero_m"] >= sl["limitado_m"] - g.EPS:
+            return math.inf
+        hechas = sum((min(h, muro[3]) - max(d, muro[2])) * alto
+                     for eje, f, d, h, alto in self.exteriores_por_piso[piso]
+                     if eje == muro[0] and abs(f - muro[1]) < g.EPS and min(h, muro[3]) > max(d, muro[2]))
+        return max(0.0, sl["limitado_pct"] / 100 * g.largo(muro) * self.gen["altura_muro_m"] - hechas) / v["alto_m"]
 
     def _ancho_egreso(self, e: dict, piso: int) -> float:
         v = self.vent
@@ -407,10 +504,26 @@ class _Planta:
             if rid not in self.conectados:
                 self.falla("sin_acceso", rid, "ninguna puerta, vano o abertura lo comunica")
         return {"id": self.id, "aberturas": self.aberturas, "ventanas": self.ventanas,
-                "cumplimiento": self.cumplimiento, "fallas": self.fallas}, avisos
+                "cumplimiento": self.cumplimiento, "fallas": self.fallas}, self.avisos + avisos
 
 
 # --- todo el 05 ------------------------------------------------------------------------------------------------
+
+def _avisos_retiro(sitio: dict, envolvente: dict, cfg: dict) -> list:
+    """Un lindero lateral más cerca del polígono edificable que `limitado_m`: sus muros tendrán ventanas limitadas
+    o prohibidas (CRC R302.1); lo dice antes de ver las plantas."""
+    pe = envolvente.get("poligono_edificable_m")
+    if not pe:
+        return []
+    limite, pol = cfg["general"]["separacion_lindero"]["limitado_m"], Polygon(pe)
+    salida = []
+    for lado in sitio["lados"]:
+        d = LineString([lado["de"], lado["a"]]).distance(pol)
+        if lado["posicion"] == "lateral" and lado["tipo"] != "via" and d < limite - g.EPS:
+            salida.append(f"lado {lado['id']}: el retiro lateral deja {r2(d)} m al lindero (< {limite} m): "
+                          "ventanas limitadas o prohibidas en los muros de ese lado (R302.1)")
+    return salida
+
 
 def ubicar_aberturas(plantas: dict, sitio: dict, envolvente: dict, cfg: dict, generado: str, entradas: dict,
                      archivos: dict) -> dict:
@@ -425,8 +538,9 @@ def ubicar_aberturas(plantas: dict, sitio: dict, envolvente: dict, cfg: dict, ge
     if fallas:
         raise ErrorValidacion(fallas)
     lote = Lote(sitio)
+    avisos = _avisos_retiro(sitio, envolvente, cfg)
     autos = max(1, int((envolvente.get("exigencias") or {}).get("parqueaderos_min", 1) or 1))
-    filas, avisos = [], []
+    filas = []
     conocidos = set(cfg["espacios"])
     desconocidos = sorted({x["tipo"] for p in plantas["plantas"] for q in p["pisos"].values()
                            for x in q["recintos"] if x["tipo"] not in conocidos})

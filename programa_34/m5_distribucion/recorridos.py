@@ -33,6 +33,9 @@ RODEO = (1.3, 3.0)       # el camino permitido cruza si es más largo que a × l
 FORMALES = ("entrada", "sala", "comedor", "great_room", "planta_abierta")
 SERVICIO_PASO = ("mudroom",)
 DORMITORIOS = ("dorm", "dorm_principal", "dorm_huespedes")
+# recintos donde el m6 pone cada puerta exterior de la que sale un recorrido (`recorridos.*.desde` de aberturas.yaml)
+RECINTO_DE_PUERTA = {"principal": "entrada", "porton": "garaje"}
+RODEO_06 = 1000.0       # como el m6: un recinto a evitar se cruza solo si no hay otro camino
 
 
 class Recorridos:
@@ -127,6 +130,7 @@ class Recorridos:
             if destino:
                 casos.append((f"familia:{d}", d, destino, lambda i: self.ctx.espacios[i].zona in ("social", "circulacion"),
                               True, False))
+        detalle += self.cruces_06()
         for nombre, a, b, permitido, solo_abiertos, puertas in casos:
             libre, _ = self._camino(a, b, lambda i: self.ctx.espacios[i].zona != "privado")   # nadie cruza lo privado
             largo, camino = self._camino(a, b, permitido, solo_abiertos)
@@ -142,6 +146,60 @@ class Recorridos:
                 if invadidos:
                     detalle.append(f"{nombre}: pasa por la puerta de {', '.join(invadidos)}")
         return len(detalle), detalle
+
+    def cruces_06(self) -> list:
+        """Los recorridos del m6 (`recorridos` de aberturas.yaml, salvo los que van a una puerta exterior) sobre el grafo
+        de comunicación: el camino más corto que rodea lo que el recorrido debe evitar; cruza si aun así pasa por un
+        recinto de `evitar`. La circulación es un solo espacio (regla `circulacion`) y no cuesta; un satélite de una
+        abertura no es de paso. Detalle 'recorrido: cruza a, b'."""
+        reglas = self.ctx.config.acceso
+        if reglas is None:
+            return []
+        tipo = {i: e.tipo for i, e in self.ctx.espacios.items() if i in self.g}
+        detalle = []
+        for nombre, r in reglas["recorridos"].items():
+            if "hacia" not in r:
+                continue
+            destinos = sorted((i for i in tipo if tipo[i] in r["hacia"]), key=lambda i: (r["hacia"].index(tipo[i]), i))
+            if "desde_tipos" in r:
+                casos = [(o, [d for d in destinos if d != o], True)
+                         for o in sorted(i for i in tipo if tipo[i] in r["desde_tipos"])]
+            else:
+                inicio = next((i for clase in r.get("desde", ()) for i in sorted(tipo)
+                               if tipo[i] == RECINTO_DE_PUERTA.get(clase)), None)
+                casos = [(inicio, [d], False) for d in destinos] if inicio else []
+            for origen, metas, cercano in casos:
+                cruza = self._cruza(origen, [m for m in metas if m != origen], r["evitar"], reglas["una_abertura"],
+                                    tipo, cercano)
+                if cruza:
+                    destino = "" if cercano else f" -> {metas[0]}"
+                    detalle.append(f"{nombre} ({origen}{destino}): cruza {', '.join(cruza)}")
+        return detalle
+
+    def _cruza(self, origen: str, metas: list, evitar, hojas, tipo: dict, cercano: bool) -> list:
+        if not metas:
+            return []
+
+        def costo(n):
+            if n == origen or n in metas or n not in tipo:
+                return 0.0        # el origen, los destinos y la circulación
+            if tipo[n] in hojas:
+                return None
+            return RODEO_06 if tipo[n] in evitar else 1.0
+
+        def peso(u, v, _):
+            cu, cv = costo(u), costo(v)
+            return None if cu is None or cv is None else (cu + cv) / 2 + 1e-3
+
+        try:
+            dist, caminos = nx.single_source_dijkstra(self.g, origen, weight=peso)
+        except nx.NodeNotFound:
+            return []
+        llegan = [m for m in metas if m in dist]
+        if not llegan:
+            return []           # sin camino: lo dicen `conexion` y el m6 (sin_recorrido)
+        fin = min(llegan, key=lambda m: (dist[m], m)) if cercano else llegan[0]
+        return sorted({n for n in caminos[fin][1:-1] if n in tipo and tipo[n] in evitar})
 
     def puertas_privadas_m(self) -> float | None:
         """Criterio 1: por baño compartido (bano con directa a dormitorios), la menor distancia máxima por la

@@ -420,3 +420,18 @@ def test_plantas_que_caian_en_el_06_ahora_no_pasan(ejemplo):
         ctx = ejemplo["contexto"](p["variante"])
         claves = {k for k, _ in validar_planta(p, ctx, ejemplo["poligonos"], ejemplo["envolvente"])}
         assert claves & {"circulacion", "bano", "conexion"}, p["id"]
+
+
+def test_cruces_con_los_recorridos_del_06(ejemplo):
+    """Servicio garaje -> cocina por la sala: el m5 lo cuenta como el m6 (lista `evitar` de aberturas.yaml)."""
+    from programa_34.m5_distribucion.recorridos import Recorridos
+    garaje = E("garaje_1", "garaje", "servicio", 36.0, 1, None, 6.0, "atravesable", ("garaje",))
+    sala = E("sala_1", "sala", "social", 18.0, 1, None, 3.4, "atravesable", ("sala",))
+    cocina = E("cocina_1", "cocina", "social", 10.0, 1, None, 2.7, "atravesable", ("cocina",))
+    rel = {frozenset(("garaje_1", "sala_1")): "directa", frozenset(("sala_1", "cocina_1")): "directa"}
+    ctx = _ctx(ejemplo["config"], [ENTRADA, garaje, sala, cocina], rel)
+    recintos = [("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), ("garaje_1", "garaje", [4.2, 0.0, 6.0, 6.0]),
+                ("sala_1", "sala", [4.2, 6.0, 4.2, 4.2]), ("cocina_1", "cocina", [8.4, 6.0, 3.0, 4.2])]
+    planta = _planta(recintos, [[0.0, 0.0, 1.2, 12.0]])       # el pasillo no toca la cocina
+    rec = Recorridos(planta, ctx, grafo_comunicacion(planta, ctx))
+    assert any(d.startswith("servicio (garaje_1 -> cocina_1): cruza sala_1") for d in rec.cruces_06())

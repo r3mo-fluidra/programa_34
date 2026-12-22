@@ -62,7 +62,8 @@ def sin_bano(g: nx.Graph, tipo_de: dict, regla: dict, hojas=frozenset()) -> list
 
 
 def reglas_acceso(d, archivo: str) -> tuple[dict | None, list]:
-    """({paso_min_m, una_abertura, bano_de_dormitorio}, fallas) de `aberturas.yaml`, solo lo que usa el m5. Las
+    """({paso_min_m, una_abertura, bano_de_dormitorio, recorridos}, fallas) de `aberturas.yaml`, solo lo que usa el
+    m5 (el m6 valida el archivo entero, también los tipos de `recorridos`). Las
     listas se revisan contra las claves de `espacios` (incluye los fusionados), como en el m6."""
     c = Colector(archivo)
     if not isinstance(d, dict):
@@ -92,7 +93,15 @@ def reglas_acceso(d, archivo: str) -> tuple[dict | None, list]:
             for t in regla[k]:
                 if t not in espacios:
                     c.falla(f"bano_de_dormitorio.{k}", f"tipos de espacios ({t} no lo es)", t)
+    recorridos = {}
+    for nombre, r in (d.get("recorridos") or {}).items() if isinstance(d.get("recorridos"), dict) else ():
+        listas = ("desde", "desde_tipos", "hacia", "hacia_salidas", "evitar")
+        if not (isinstance(r, dict) and all(isinstance(r.get(k), list) for k in listas if k in r)
+                and isinstance(r.get("evitar"), list)):
+            c.falla(f"recorridos.{nombre}", "{desde | desde_tipos, hacia | hacia_salidas, evitar}: listas", r)
+            continue
+        recorridos[nombre] = {k: tuple(r[k]) for k in listas if k in r}
     if c.fallas:
         return None, c.fallas
     return {"paso_min_m": float(paso), "una_abertura": frozenset(una),
-            "bano_de_dormitorio": {k: frozenset(regla[k]) for k in claves}}, []
+            "bano_de_dormitorio": {k: frozenset(regla[k]) for k in claves}, "recorridos": recorridos}, []

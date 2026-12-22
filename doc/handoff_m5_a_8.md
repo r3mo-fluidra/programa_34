@@ -236,3 +236,42 @@ Los ajustes ya probados lo muestran. Hace falta rediseñar el generador:
 | R9 | **Al final:** los 7 críticos del m5 sobre el commit final, con `/usage` del usuario antes. | Sí. | nota |
 
 Orden propuesto: R7 → R2 (medida) → R3 → R4 → R1 → R6 → R5 → críticos (R9).
+
+## Decisiones del usuario sobre el rediseño (2026-12-22)
+
+Aprobadas una por una, con el análisis de su crítico (`doc/criticas_rediseno_m5_2026-12-22.md`):
+- **R1:** sí, con los cambios del estructural:
+  - tolerancia de 0,6 m;
+  - luz entre líneas de apoyo de abajo ≤ 4,9 m (≤ 6,6 m con vigueta en I);
+  - un vano > 2,4 m en el muro de abajo cuenta como viga.
+- **R2:** sí; hasta 2 vigas por piso si una es del garaje. Además:
+  - tope de 6,6 m como dato;
+  - extremos de la viga sobre muro o pilar;
+  - los tramos ≤ 2,4 m son dinteles y van aparte;
+  - sin arriostramiento alto sobre la viga.
+- **R3:** sí, con los cambios de circulaciones y arquitectura. Decisión (a): el great room es camino de familia
+  declarado, no cruce. Decisión (b): en 1 piso, lo social puede quedar entre la entrada y el ala privada.
+- **R4:** sí, con los cambios de los dos críticos:
+  - alineación ± 1,2 m, solo bajo el piso alto, más una fila cada ≤ 7,6 m;
+  - `lineas_transversales_ok`;
+  - el sobrante va primero a las dos franjas dentro de su tolerancia, luego al recinto y al final a guardado
+    (≥ 0,6 × 0,9 m, tope del 2 % de la útil, nunca a un húmedo).
+- **R5:** `factor_util` por número de pisos en `factores.yaml` (0,76 en 1 piso, 0,80 en 2; se calibra después de
+  R3). Sin lazo m5 → m3; el m5 solo informa el sobrante.
+- **R6:** versión sin catálogo:
+  - `fondo_min_m` 0,72 libre y `frente_min_m` 0,9 por tipo en `distribucion.yaml`;
+  - un closet de abrigos de 0,6 m queda como aviso «no apto para colgar»;
+  - los anexos cuentan como closet de blancos.
+- **R7:** tope de 10 s, medido como la mediana `seg_m5` del arnés, durante el paquete; vuelve a 8 s al cerrarlo. Sin
+  subir `intentos`.
+- **R8:** todo lo que propone código:
+  - rama `m5-rediseno`;
+  - paso 0 de refactor (`busqueda.py`);
+  - cada parte en su módulo con bandera en `distribucion.yaml`, apagada hasta aceptar y luego retirada;
+  - R5 y R6 fuera del paquete;
+  - criterios del paquete: plantas ≥ 14 en la peor semilla; 0 caen en el 06 en las 3; apoyo y circulación por
+    mediana; `seg_m5` ≤ 10 s; ni `exceso_15` ni `pasan_07` empeoran;
+  - punto de corte tras R3 + R4: si la circulación de 1 piso no baja de 25 %, parar antes de R1.
+- **R9:** los 7 críticos del m5 al final, con `/usage` antes.
+
+Orden: paso 0 (rama y refactor) → R2 (medida) → R3 → R4 → corte → R1 → aceptación del paquete. Aparte: R6, R5.

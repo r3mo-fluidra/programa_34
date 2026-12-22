@@ -78,6 +78,20 @@ def test_falta_un_archivo():
     assert e.value.fallas[0].archivo == ARCHIVOS["distribucion"]
 
 
+def test_aberturas_malformado_junta_fallas():
+    """El m5 lee de aberturas.yaml los criterios de acceso del m6: una errata es error de validación, junto con las
+    demás fallas de las entradas."""
+    almacen = almacen_ejemplo()
+    texto = almacen.archivos[ARCHIVOS["aberturas"]].decode()
+    almacen.archivos[ARCHIVOS["aberturas"]] = texto.replace("banos: [bano]", "banos: [banio]", 1).encode()
+    almacen.archivos[ARCHIVOS["distribucion"]] = almacen.archivos[ARCHIVOS["distribucion"]].replace(
+        b"intentos: 300", b"intentos: 0", 1)
+    with pytest.raises(ErrorValidacion) as e:
+        aplicacion.ejecutar(almacen, PROYECTO, GENERADO)
+    assert {(f.archivo, f.campo) for f in e.value.fallas} >= {(ARCHIVOS["aberturas"], "bano_de_dormitorio.banos"),
+                                                               (ARCHIVOS["distribucion"], "algoritmo.intentos")}
+
+
 def test_pesos_opcionales_de_la_etapa_3():
     """`cruces`, `puertas_privadas`, `mobiliario` y `apoyo` son opcionales: sin ellos el yaml sigue siendo válido."""
     d = copy.deepcopy(leer("distribucion"))

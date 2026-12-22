@@ -247,8 +247,17 @@ def test_circulacion_sin_puerta(ejemplo):
     assert circulacion_sin_puerta(g, ctx) == ["circulacion_p1#3", "circulacion_p1#4", "circulacion_p1#5"]
 
 
+def _plantas_caen_06() -> list:
+    from pathlib import Path
+
+    from programa_34.comun.yaml_io import cargar
+    return cargar((Path(__file__).parent / "datos/plantas_caen_06.yaml").read_bytes())["plantas"]
+
+
 def _marcados(corrida, ejemplo, pid):
-    p = next(x for x in corrida[1].plantas["plantas"] if x["id"] == f"familia_tipo-{pid}-d1")
+    # las dos plantas de estas pruebas ya no salen (el m5 las rechaza desde que usa los criterios del m6): se toman
+    # de la fijación con las plantas que caían en el 06
+    p = next(x for x in corrida[1].plantas["plantas"] + _plantas_caen_06() if x["id"] == f"familia_tipo-{pid}-d1")
     ctx = ejemplo["contexto"](p["variante"])
     return p, ctx, circulacion_sin_puerta(grafo_comunicacion(p, ctx), ctx)
 
@@ -369,3 +378,45 @@ def test_vacios_que_se_solapan(base):
     h = p["pisos"][2]["huella_m"]
     p["pisos"][2]["vacios_m"] = [[h[0], h[1], 0.6, 0.6], [h[0], h[1], 0.6, 0.6]]
     assert any("solapan" in t for k, t in validar_planta(p, ctx, ej["poligonos"], ej["envolvente"]) if k == "dentro")
+
+
+# --- criterios de acceso del m6 (comun.acceso): lo que el 06 rechaza, el 05 no lo aprueba ------------------------
+
+def _claves_simple(planta, ctx):
+    return {k for k, _ in validar_planta(planta, ctx, {1: (0.0, 0.0, 20.0, 20.0)})}
+
+
+def test_circulacion_en_dos_piezas(ejemplo):
+    """Dos rectángulos de circulación que se tocan por una esquina son dos piezas, aunque un recinto los una."""
+    sala = E("sala_1", "sala", "social", 18.0, 1, None, 3.4, "atravesable", ("sala",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, sala])
+    planta = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), ("sala_1", "sala", [1.2, 3.0, 4.2, 4.2])],
+                     [[0.0, 0.0, 1.2, 7.2], [5.4, 7.2, 1.2, 3.0]])
+    assert "circulacion" in _claves_simple(planta, ctx)
+    planta["pisos"][1]["circulacion"]["rects_m"][1] = [0.0, 7.2, 1.2, 3.0]     # ahora comparten 1,2 m
+    assert "circulacion" not in _claves_simple(planta, ctx)
+
+
+def test_closet_nunca_es_de_paso_y_dormitorio_sin_bano(ejemplo):
+    """El baño que solo se alcanza por un closet (una abertura en el m6) queda suelto y sus dormitorios sin baño."""
+    dorm = E("dorm_1", "dorm", "privado", 10.8, 1, None, 3.0, "propio", ("dorm",))
+    clo = E("closet_blancos_1", "closet_blancos", "privado", 1.4, 1, None, 0.6, "propio", ("closet_blancos",))
+    bano = E("bano_1", "bano", "privado", 4.3, 1, None, 1.5, "propio", ("bano",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, dorm, clo, bano])
+    recintos = [("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), ("dorm_1", "dorm", [1.2, 3.0, 3.0, 3.6]),
+                ("closet_blancos_1", "closet_blancos", [1.2, 6.6, 1.2, 1.2]), ("bano_1", "bano", [1.2, 7.8, 2.4, 1.8])]
+    planta = _planta(recintos, [[0.0, 0.0, 1.2, 7.8]])     # el pasillo toca el closet; el baño, solo por una esquina
+    claves = _claves_simple(planta, ctx)
+    assert {"conexion", "bano"} <= claves
+    planta["pisos"][1]["circulacion"]["rects_m"] = [[0.0, 0.0, 1.2, 9.6]]   # el baño da al pasillo
+    assert not {"conexion", "bano"} & _claves_simple(planta, ctx)
+
+
+def test_plantas_que_caian_en_el_06_ahora_no_pasan(ejemplo):
+    """Las 5 plantas del 05 anterior que el 06 rechazaba (sin_recorrido, sin_acceso, sin_bano) fallan en el m5."""
+    plantas = _plantas_caen_06()
+    assert len(plantas) == 5
+    for p in plantas:
+        ctx = ejemplo["contexto"](p["variante"])
+        claves = {k for k, _ in validar_planta(p, ctx, ejemplo["poligonos"], ejemplo["envolvente"])}
+        assert claves & {"circulacion", "bano", "conexion"}, p["id"]

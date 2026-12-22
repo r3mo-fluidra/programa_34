@@ -6,7 +6,14 @@ piso. Diseño, decisiones D-M5-n (revisadas el 2026-12-09, §7 bis) y criterios 
 **Entradas:** `proyectos/<id>/04_variantes.yaml` (`variantes@5`), `proyectos/<id>/03_programa.yaml` (solo su hash:
 vigencia del 04), `proyectos/<id>/02_envolvente.yaml` (`envolvente@1`: polígonos por piso, rectangulares en la v1;
 `huella_max_m2`, `area_construible_m2`, `pisos_max`), `datos/perfiles/<perfil>/catalogo_espacios.yaml` (ids y pares
-negativa para validar) y `datos/perfiles/<perfil>/distribucion.yaml` (`distribucion@1`, nuevo).
+negativa para validar), `datos/perfiles/<perfil>/distribucion.yaml` (`distribucion@1`) y
+`datos/perfiles/<perfil>/aberturas.yaml` (solo los criterios de acceso del m6, por `comun/acceso.py`: `paso_min_m`,
+`una_abertura` y `bano_de_dormitorio`).
+
+**Criterios del m6 como reglas duras** (plan de m4/m5, paso A): `circulacion` (la circulación de cada piso es una
+sola pieza con pasos de al menos `paso_min_m`; un recinto no hace de puente), `bano` (cada dormitorio llega a un baño
+completo sin cruzar otro dormitorio ni un satélite) y, en `conexion`, un satélite de una abertura (closet, despensa,
+medio baño) nunca es de paso. Así el 05 no aprueba lo que el 06 rechaza.
 
 **Vigencia:** el 04 debe haberse hecho con el 03, el 02 y el catálogo actuales; si no, código 2 (o advertencia con
 `--aceptar-desactualizado`).

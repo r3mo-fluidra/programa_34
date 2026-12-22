@@ -42,7 +42,7 @@ def ejemplo():
 
 def test_ejemplo_resumen(ejemplo):
     assert ejemplo["meta"]["esquema"] == "aberturas@1" and ejemplo["meta"]["modulo"] == 6
-    assert ejemplo["resumen"]["plantas"] == 17 and ejemplo["resumen"]["sin_fallas"] == 12
+    assert ejemplo["resumen"]["plantas"] == 12 and ejemplo["resumen"]["sin_fallas"] == 12
     # todas con puerta al patio (de lo social, de servicio o, en último caso, desde la circulación del piso 1)
     assert not [x for x in ejemplo["advertencias"] if "sin puerta al patio" in x]
     # una sola cortafuego por garaje, salvo que el garaje sirva a un satélite (cuarto de máquinas)
@@ -124,9 +124,18 @@ def test_ejemplo_todo_recinto_comunicado_salvo_la_falla(ejemplo):
                 assert x["id"] in tocados or x["id"] in sin, (p["id"], x["id"])
 
 
-def test_ejemplo_fallas_de_acceso_y_bano_conocidas(ejemplo):
-    """p2-opt-v4: el baño compartido solo abre a un closet sin otra puerta; p1-max-v2: el baño solo abre a dorm_1."""
-    fallas = {(p["id"], f["regla"], f["recinto"]) for p in ejemplo["plantas"] for f in p["fallas"]}
+def test_ejemplo_sin_fallas(ejemplo):
+    """Desde que el m5 usa los criterios del m6 (comun.acceso), ninguna planta del ejemplo cae en el 06."""
+    assert not [f for p in ejemplo["plantas"] for f in p["fallas"]]
+
+
+def test_fallas_de_acceso_y_bano_conocidas():
+    """Las plantas que el m5 aprobaba antes y el 06 rechazaba (fijación del m5): p2-opt-v4, el baño compartido solo
+    abre a un closet sin otra puerta; p1-max-v2, el baño solo abre a dorm_1; las demás, circulación en piezas."""
+    fij = cargar((RAIZ / "tests/m5_distribucion/datos/plantas_caen_06.yaml").read_bytes())
+    plantas = dict(copy.deepcopy(_05), plantas=fij["plantas"])
+    ab = ubicar_aberturas(plantas, _01, _ENV, copy.deepcopy(_CFG), GENERADO, {}, ARCHIVOS)
+    fallas = {(p["id"], f["regla"], f["recinto"]) for p in ab["plantas"] for f in p["fallas"]}
     assert fallas == {
         ("familia_tipo-p2-opt-v4-d1", "sin_acceso", "bano_1"),
         ("familia_tipo-p2-opt-v4-d1", "sin_acceso", "closet_blancos_1"),

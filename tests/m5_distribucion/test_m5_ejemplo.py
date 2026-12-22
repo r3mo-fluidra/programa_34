@@ -21,8 +21,11 @@ def test_m5_1_la_familia_tipo_tiene_plantas(corrida):
 
 
 # p1-max tiene planta desde reserva_huella_pct 4 % en factores.yaml (antes el 03 llenaba 208,9 de los 209 m²).
+# Plan m4/m5, paso A: la única planta de p1-max (v2) dejaba dorm_2 sin baño; con la regla `bano` no queda ninguna
+# hasta la fase C (el m4 no publica programas que no caben). Se marca como fallo esperado para que avise al volver.
 PROGRAMAS_CON_PLANTA = ["familia_tipo-p2-max", "familia_tipo-p2-opt", "familia_tipo-p2-min", "familia_tipo-p1-min",
-                        "familia_tipo-p1-max"]
+                        pytest.param("familia_tipo-p1-max", marks=pytest.mark.xfail(
+                            strict=True, reason="p1-max sin planta válida hasta la fase C del plan de m4/m5"))]
 
 
 @pytest.mark.parametrize("programa", PROGRAMAS_CON_PLANTA)

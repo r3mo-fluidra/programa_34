@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import networkx as nx
 
+from programa_34.comun import acceso
 from programa_34.comun.numeros import r1
 from programa_34.m6_aberturas import geometria as geo
 
@@ -50,22 +51,8 @@ def dormitorios_sin_bano(aberturas: list, tipos: dict, piso_de: dict, regla: dic
     """Dormitorios de `regla.dormitorios` que no llegan a un baño de `regla.banos` sin pasar por un recinto de
     `regla.no_cruzar` (aparte de sí mismos)."""
     g = _grafo_aberturas(aberturas, tipos, piso_de)
-    sin = []
-    for d in sorted(e for e in g.nodes if tipos.get(e) in regla["dormitorios"]):
-        visto, pila, llega = {d}, [d], False
-        while pila and not llega:
-            for v in g.neighbors(pila.pop()):
-                if v in visto:
-                    continue
-                visto.add(v)
-                if tipos.get(v) in regla["banos"]:
-                    llega = True
-                    break
-                if v != EXTERIOR and tipos.get(v) not in regla["no_cruzar"]:
-                    pila.append(v)
-        if not llega:
-            sin.append(d)
-    return sin
+    g.remove_node(EXTERIOR)          # no se sale de la casa para llegar al baño
+    return acceso.sin_bano(g, tipos, regla)
 
 
 def _en(punto, rect, eps: float = 0.011) -> bool:
@@ -99,11 +86,9 @@ def _portales(rects: list, paso_min: float, puntos=()) -> list:
 
 
 def piezas(rects: list, paso_min: float) -> int:
-    """Cuántas partes forman los rectángulos si solo se pasa por bordes compartidos de al menos `paso_min`."""
-    h = nx.Graph()
-    h.add_nodes_from(range(len(rects)))
-    h.add_edges_from((i, j) for i, j, _ in _portales(rects, paso_min))
-    return nx.number_connected_components(h)
+    """Cuántas partes forman los rectángulos si solo se pasa por bordes compartidos de al menos `paso_min` (el mismo
+    criterio que la regla `circulacion` del m5: `comun.acceso.partes`)."""
+    return acceso.partes(rects, paso_min)
 
 
 def _distancias(puntos: dict, rects: list, paso_min: float) -> dict:

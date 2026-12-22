@@ -39,6 +39,7 @@ class Config:
     habitables: frozenset = frozenset()      # tipos con habitable: true en el catálogo
     ancho_circulacion_m: float = 0.91        # norma_minimos.ancho_pasillo_m del catálogo
     semilla: str = ""                        # sal de la semilla (vacía: la de siempre); el arnés mide el ruido con otras
+    acceso: dict | None = None               # comun.acceso.reglas_acceso de aberturas.yaml (criterios del m6)
 
 
 def config_desde_dict(d: dict) -> Config:
@@ -65,6 +66,11 @@ def con_catalogo(config: Config, catalogo: dict) -> Config:
     norma = catalogo.get("norma_minimos") or {}
     return replace(config, habitables=frozenset(t for t, e in esp.items() if isinstance(e, dict) and e.get("habitable")),
                    ancho_circulacion_m=float(norma.get("ancho_pasillo_m", config.ancho_circulacion_m)))
+
+
+def con_acceso(config: Config, acceso: dict | None) -> Config:
+    """La configuración con los criterios de acceso del m6 (`comun.acceso.reglas_acceso`)."""
+    return replace(config, acceso=acceso)
 
 
 @dataclass(frozen=True)
@@ -126,6 +132,10 @@ class Contexto:
         if e.id not in self._fachada:           # se consulta cientos de miles de veces en la búsqueda
             self._fachada[e.id] = any(self.config.tipos.get(t, TipoDist()).exige_fachada for t in e.tipos)
         return self._fachada[e.id]
+
+    def una_abertura(self, e: Espacio | None) -> bool:
+        """El m6 le abre una sola puerta (closets, despensa, medio baño, garaje): nunca es de paso."""
+        return e is not None and self.config.acceso is not None and e.tipo in self.config.acceso["una_abertura"]
 
     def es_satelite(self, e: Espacio) -> bool:
         """Recinto chico sin fachada (closet, despensa, cuarto de máquinas, medio baño): va junto a un anfitrión con

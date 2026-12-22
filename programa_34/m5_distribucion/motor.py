@@ -1,10 +1,12 @@
 """Núcleo del módulo 5: de las entradas ya leídas (dicts) a 05_plantas.yaml (dict). Sin I/O."""
 from __future__ import annotations
 
+from programa_34.comun.acceso import reglas_acceso
+from programa_34.comun.errores import ErrorValidacion
 from programa_34.comun.sitio import COS_FRENTE as COS_VIA   # el 05 supone la calle en y mínima: normal ~ (0, -1)
 from programa_34.m5_distribucion import salida
 from programa_34.m5_distribucion.generador import distribuir
-from programa_34.m5_distribucion.modelos import con_catalogo, config_desde_dict, contexto_desde_variante
+from programa_34.m5_distribucion.modelos import con_acceso, con_catalogo, config_desde_dict, contexto_desde_variante
 from programa_34.m5_distribucion.reglas import CLAVES
 from programa_34.m5_distribucion.validacion import validar_entradas
 
@@ -13,14 +15,20 @@ AVISO_EXCESO_PCT = 15   # criterio: más que esto sobre el 04 es circulación qu
 
 def generar_plantas(datos: dict, archivos: dict, generado: str, entradas: dict,
                     aceptar_desactualizado: bool = False) -> dict:
-    """`datos` = {variantes, catalogo, envolvente, distribucion} ya cargados; `entradas` = {nombre: {archivo,
-    sha256_12}} de lo leído (también `programa`, el 03, solo por su hash). Lanza ErrorValidacion."""
-    poligonos, advertencias = validar_entradas(datos, archivos, entradas, aceptar_desactualizado)
+    """`datos` = {variantes, catalogo, envolvente, distribucion, aberturas} ya cargados; `entradas` = {nombre:
+    {archivo, sha256_12}} de lo leído (también `programa`, el 03, solo por su hash). Lanza ErrorValidacion."""
+    acceso, fallas_acceso = reglas_acceso(datos["aberturas"], archivos["aberturas"])
+    try:
+        poligonos, advertencias = validar_entradas(datos, archivos, entradas, aceptar_desactualizado)
+    except ErrorValidacion as e:
+        raise ErrorValidacion(e.fallas + fallas_acceso) from None
+    if fallas_acceso:
+        raise ErrorValidacion(fallas_acceso)
     frente = datos["envolvente"].get("frente")
     if frente and frente["normal"][1] > -COS_VIA:
         advertencias.append(f"el frente del 02 ({frente['lado']}, normal {frente['normal']}) no mira a y mínima: el "
                             "módulo 5 pone la entrada y el garaje en y mínima (la planta no da a la calle)")
-    config = con_catalogo(config_desde_dict(datos["distribucion"]), datos["catalogo"])
+    config = con_acceso(con_catalogo(config_desde_dict(datos["distribucion"]), datos["catalogo"]), acceso)
     filas, sin_planta = [], []
     for v in datos["variantes"]["variantes"]:
         ctx = contexto_desde_variante(v, config)

@@ -18,7 +18,8 @@ from programa_34.m5_distribucion.salida import a_yaml
 ENTRADA = "04_variantes.yaml"
 PROGRAMA = "03_programa.yaml"         # solo por su hash (vigencia del 04)
 SALIDA = "05_plantas.yaml"
-ENTRADAS_PERFIL = {"catalogo": NOMBRE_CATALOGO, "distribucion": "distribucion.yaml"}
+# aberturas.yaml: el m5 usa sus criterios de acceso (paso mínimo, satélites, baño de dormitorio), los mismos del m6
+ENTRADAS_PERFIL = {"catalogo": NOMBRE_CATALOGO, "distribucion": "distribucion.yaml", "aberturas": "aberturas.yaml"}
 
 
 @dataclass(frozen=True)

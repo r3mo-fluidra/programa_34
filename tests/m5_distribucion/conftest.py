@@ -6,7 +6,8 @@ import pytest
 from programa_34.comun.almacen import AlmacenMemoria
 from programa_34.comun.yaml_io import cargar
 from programa_34.m5_distribucion import aplicacion
-from programa_34.m5_distribucion.modelos import con_catalogo, config_desde_dict, contexto_desde_variante
+from programa_34.comun.acceso import reglas_acceso
+from programa_34.m5_distribucion.modelos import con_acceso, con_catalogo, config_desde_dict, contexto_desde_variante
 from programa_34.m5_distribucion.validacion import poligonos_por_piso
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -18,6 +19,7 @@ ARCHIVOS = {
     "envolvente": f"{PROYECTO}/02_envolvente.yaml",
     "catalogo": "datos/perfiles/california/catalogo_espacios.yaml",
     "distribucion": "datos/perfiles/california/distribucion.yaml",
+    "aberturas": "datos/perfiles/california/aberturas.yaml",
 }
 
 
@@ -39,7 +41,9 @@ def corrida():
 @pytest.fixture(scope="session")
 def ejemplo():
     """Lo que necesitan las reglas: config, variantes por id, polígonos y la envolvente."""
-    config = con_catalogo(config_desde_dict(leer("distribucion")), leer("catalogo"))
+    catalogo = leer("catalogo")
+    acceso, _ = reglas_acceso(leer("aberturas"), "a")
+    config = con_acceso(con_catalogo(config_desde_dict(leer("distribucion")), catalogo), acceso)
     variantes = {v["id"]: v for v in leer("variantes")["variantes"]}
     env = leer("envolvente")
     poligonos, _ = poligonos_por_piso(env, {1, 2}, "02")

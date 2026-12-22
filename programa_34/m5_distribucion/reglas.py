@@ -12,11 +12,14 @@ from itertools import combinations
 
 import networkx as nx
 
+from programa_34.comun import acceso
 from programa_34.m5_distribucion.geometria import EPS, area, area_neta, bordes, dentro, muro, solape
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
 
-DURAS = frozenset({"completa", "dentro", "envolvente", "construida", "solape", "escalera", "conexion", "suite"})
-CLAVES = ("completa", "dentro", "envolvente", "construida", "suite", "solape", "area", "lado_min", "proporcion", "fachada", "escalera", "conexion")
+DURAS = frozenset({"completa", "dentro", "envolvente", "construida", "solape", "escalera", "conexion", "suite",
+                   "circulacion", "bano"})
+CLAVES = ("completa", "dentro", "envolvente", "construida", "suite", "solape", "area", "lado_min", "proporcion", "fachada",
+          "escalera", "conexion", "circulacion", "bano")
 
 
 def circulacion_id(piso) -> str:
@@ -221,6 +224,8 @@ def _atravesados(g: nx.Graph, ctx: Contexto, inicio: list) -> dict:
             continue
         if en_suite and _propio(eu, False):
             continue      # un propio alcanzado desde otro es final
+        if u not in inicio and ctx.una_abertura(eu):
+            continue      # el m6 le abre una sola puerta: un closet o el medio baño nunca son de paso
         restringido = en_suite or _propio(eu, u in inicio)
         paso = int(eu is not None and eu.zona != "circulacion" and u not in inicio)
         for v in g[u]:
@@ -301,6 +306,28 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
     sueltos = sorted(i for i in ctx.espacios if i in g and i not in alcanzados)
     if sueltos:
         fallas.append(("conexion", f"no se alcanzan desde la entrada: {sueltos}"))
+    return fallas + _acceso(planta, ctx, g)
+
+
+def _acceso(planta: dict, ctx: Contexto, g: nx.Graph) -> list:
+    """Los criterios del m6 (`comun.acceso`): la circulación de cada piso es una sola pieza con pasos de al menos
+    `paso_min_m` (`circulacion`; sin puente por un recinto, que el m6 no abre dos veces), y cada dormitorio llega a
+    un baño completo sin cruzar otro dormitorio ni un satélite de una abertura (`bano`)."""
+    reglas = ctx.config.acceso
+    if reglas is None:
+        return []
+    fallas = []
+    for piso, p in sorted(planta["pisos"].items()):
+        rects = [tuple(r) for r in p["circulacion"]["rects_m"]]
+        n = acceso.partes(rects, reglas["paso_min_m"]) if rects else 0
+        if n > 1:
+            fallas.append(("circulacion", f"la circulación del piso {piso} queda en {n} piezas (pasos < "
+                                          f"{reglas['paso_min_m']} m)"))
+    tipo_de = {i: e.tipo for i, e in ctx.espacios.items()}
+    hojas = reglas["una_abertura"]
+    sin = acceso.sin_bano(g, tipo_de, reglas["bano_de_dormitorio"], hojas)
+    if sin:
+        fallas.append(("bano", f"sin baño completo sin cruzar otro dormitorio: {sin}"))
     return fallas
 
 

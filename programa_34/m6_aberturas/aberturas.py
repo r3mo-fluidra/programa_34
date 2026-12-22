@@ -84,6 +84,37 @@ class _Planta:
         self.exteriores_por_piso = {p: [] for p in self.piezas}   # (eje, fijo, desde, hasta, alto) de puertas y ventanas
         self.avisos = []
         self.vidrio_puertas = {}      # recinto -> ancho × alto de sus puertas exteriores vidriadas
+        self.candidatos = self._candidatos_accesibles()   # R328.1.3: {grupo: [recintos del nivel de entrada]}
+        self.objetivo = {c[0] for c in self.candidatos.values() if c}
+
+    def _candidatos_accesibles(self) -> dict:
+        """CRC R328.1.3: un dormitorio y un baño del nivel de entrada (o del piso más bajo que tenga uno) con puerta
+        de paso libre >= `paso_libre_min_m`. Por grupo, los candidatos en orden; el primero es el objetivo."""
+        pa = self.cfg.get("puerta_accesible")
+        if not pa:
+            return {}
+        salida = {}
+        for grupo in ("dormitorios", "banos"):
+            ids = [r for r in self.recintos.values() if r["tipo"] in pa[grupo]]
+            if ids:
+                piso = min(r["piso"] for r in ids)
+                salida[grupo] = [r["id"] for r in sorted(ids, key=lambda r: (pa[grupo].index(r["tipo"]), r["id"]))
+                                 if r["piso"] == piso]
+        return salida
+
+    def _accesible(self, rid: str) -> bool:
+        """Todas las puertas y vanos de `rid` (salvo a sus satélites) dejan el paso libre de R328.1.3."""
+        minimo = self.cfg["puerta_accesible"]["paso_libre_min_m"]
+        pasos = [a for a in self.aberturas if rid in a["entre"] and a["clase"] in ("puerta", "vano")
+                 and not any(x in self.recintos and x != rid and self.esp(self.recintos[x]["tipo"])["una_abertura"]
+                             for x in a["entre"])]
+        return bool(pasos) and all(a["paso_libre_m"] >= minimo - 0.005 for a in pasos)
+
+    def _verificar_accesible(self) -> None:
+        for grupo, ids in self.candidatos.items():
+            if ids and not any(self._accesible(r) for r in ids):
+                self.falla("accesibilidad_puerta", ids[0], f"ningún recinto de {grupo} del nivel de entrada tiene "
+                           f"puerta de {self.cfg['puerta_accesible']['paso_libre_min_m']} m libres (CRC R328.1.3)")
 
     def esp(self, tipo: str) -> dict:
         return {**self.esp_def, **self.cfg["espacios"].get(tipo, {})}
@@ -268,7 +299,22 @@ class _Planta:
         return r2(ancho)
 
     def _interior(self, a: str, b: str, clase: str):
-        """Ubica la abertura entre `a` y `b`; None si se pudo, o (regla, recinto, detalle) si no."""
+        """Ubica la abertura entre `a` y `b`; None si se pudo, o (regla, recinto, detalle) si no. Si uno de los dos es
+        el objetivo de R328.1.3 (y el otro no es su satélite), prueba primero la hoja accesible; si no cabe, pasa el
+        objetivo al siguiente candidato de su grupo y abre con la hoja normal."""
+        obj = next((x for x in (a, b) if x in self.objetivo), None)
+        otro = b if obj == a else a
+        if obj and clase == "puerta" and not (otro in self.recintos
+                                              and self.esp(self.recintos[otro]["tipo"])["una_abertura"]):
+            if self._abrir(a, b, clase, self.cfg["puerta_accesible"]["hoja_m"]) is None:
+                return None
+            self.objetivo.discard(obj)
+            for ids in self.candidatos.values():
+                if obj in ids and ids.index(obj) + 1 < len(ids):
+                    self.objetivo.add(ids[ids.index(obj) + 1])
+        return self._abrir(a, b, clase)
+
+    def _abrir(self, a: str, b: str, clase: str, hoja_min: float = 0.0):
         ra = self.recintos[a]
         piso = ra["piso"]
         muros = self._muros_par(a, b)
@@ -312,6 +358,8 @@ class _Planta:
         # si la hoja batiente no cabe sin chocar, una corrediza de bolsillo en el mismo muro; nunca la cortafuego.
         # La corrediza de un closet ancho (puerta_frente_pct) es de dos hojas que se cruzan: sin bolsillo
         operaciones = [operacion] + (["corrediza"] if operacion == "batiente" and not garaje else [])
+        if hoja_min and "puerta_frente_pct" not in e:
+            e = {**e, "puerta_m": max(e["puerta_m"], hoja_min)}
         motivo, ancho = None, e["puerta_m"]
         for op in operaciones:
             for letra, muro in muros:
@@ -564,6 +612,7 @@ class _Planta:
 
     def resolver(self) -> tuple[dict, list]:
         self.interiores()
+        self._verificar_accesible()
         avisos = self.exteriores()
         for rid in self.recintos:
             self.ventanas_recinto(rid)

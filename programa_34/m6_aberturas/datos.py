@@ -130,6 +130,16 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
                 if k in r:
                     tipos(f"{ruta}.{k}", r[k])
             tipos(f"{ruta}.evitar", r.get("evitar"), vacia=True)
+    pa = d.get("puerta_accesible")
+    if pa is not None:
+        if not isinstance(pa, dict):
+            c.falla("puerta_accesible", "mapa {paso_libre_min_m, hoja_m, dormitorios, banos} (opcional)", pa)
+        else:
+            for k in ("paso_libre_min_m", "hoja_m"):
+                if not (es_numero(pa.get(k)) and 0.5 <= pa[k] <= 1.5):
+                    c.falla(f"puerta_accesible.{k}", "número entre 0,5 y 1,5", pa.get(k))
+            for k in ("dormitorios", "banos"):
+                tipos(f"puerta_accesible.{k}", pa.get(k))
     for regla in ("bano_de_dormitorio", "bano_de_habitable"):
         bd = d.get(regla)
         if bd is None and regla == "bano_de_habitable":

@@ -122,6 +122,17 @@ puerta_patio_servicio: [mudroom, lavanderia_mudroom, lavanderia]
 # Baño de cada dormitorio (criterio): todo dormitorio de `dormitorios` debe llegar a un baño de `banos` sin pasar por
 # un recinto de `no_cruzar` (otro dormitorio o la suite principal). Un baño entre dos dormitorios (Jack-and-Jill) o
 # junto a la circulación cumple; uno que solo abre a otro dormitorio no. Si falla: `sin_bano` en el dormitorio.
+# CRC 2025 R328.1.3 (envejecer en casa, vivienda nueva): un dormitorio y un baño del nivel de entrada (si no hay,
+# del piso más bajo que los tenga) con puerta de al menos 32 in (0,813 m) de paso libre con la hoja a 90°, norma
+# (texto leído en fuentes secundarias: gocodebook y una guía municipal sobre R327.1.3, la edición anterior). El 06
+# prueba la hoja accesible en el primer candidato de cada grupo (en el orden de las listas) y, si no cabe, en el
+# siguiente; si ninguno la tiene, falla accesibilidad_puerta. Hoja de 0,91 (36 in): 0,84 libres batiente
+puerta_accesible:
+  paso_libre_min_m: 0.813
+  hoja_m: 0.91
+  dormitorios: [dorm_principal, dorm, dorm_huespedes]
+  banos: [bano_principal, bano, bano_vestier]
+
 bano_de_dormitorio:
   dormitorios: [dorm, dorm_huespedes]
   banos: [bano]

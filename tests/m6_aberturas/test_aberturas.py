@@ -703,3 +703,16 @@ def test_familia_desde_cada_dormitorio_al_destino_mas_cercano(ejemplo):
         assert {r["desde"] for r in filas} == dorms, p["id"]
         evac = [r for r in p["recorridos"] if r["recorrido"] == "evacuacion"]
         assert all("garaje_1" not in r["pasa_por"] for r in evac), p["id"]
+
+
+def test_r328_puerta_accesible_en_el_nivel_de_entrada(ejemplo):
+    """En el ejemplo cada planta tiene un dormitorio y un baño del nivel de entrada con 0,813 m libres; con un
+    mínimo imposible (1,4 m), todas fallan accesibilidad_puerta."""
+    minimo = _CFG["puerta_accesible"]["paso_libre_min_m"]
+    for p in ejemplo["plantas"]:
+        assert not [f for f in p["fallas"] if f["regla"] == "accesibilidad_puerta"], p["id"]
+        assert any(a["paso_libre_m"] >= minimo - 0.005 for a in p["aberturas"] if a["clase"] == "puerta")
+    cfg = copy.deepcopy(_CFG)
+    cfg["puerta_accesible"].update(paso_libre_min_m=1.4, hoja_m=1.5)
+    d = ubicar_aberturas(copy.deepcopy(_05), _01, _ENV, cfg, GENERADO, {}, ARCHIVOS)
+    assert all(any(f["regla"] == "accesibilidad_puerta" for f in p["fallas"]) for p in d["plantas"])

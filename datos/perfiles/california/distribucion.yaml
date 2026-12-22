@@ -76,8 +76,8 @@ espacios:
   mudroom:         {exige_fachada: false, proporcion_max: 3.0}
   despensa:        {exige_fachada: false, proporcion_max: 4.0}
   cuarto_maquinas: {exige_fachada: false, proporcion_max: 4.0}
-  closet_abrigos:  {exige_fachada: false, proporcion_max: 4.0}
-  closet_blancos:  {exige_fachada: false, proporcion_max: 4.0}
+  closet_abrigos:  {exige_fachada: false, proporcion_max: 4.0, abre_lado_largo: true}   # de 0,6 m de fondo: abre por el
+  closet_blancos:  {exige_fachada: false, proporcion_max: 4.0, abre_lado_largo: true}   #   lado largo (carpintería)
   garaje:          {exige_fachada: true, proporcion_max: 2.0, fachada_04: true}    # el portón, a la fachada del 04
   escalera:        {exige_fachada: false, formas: [u]}           # la U arranca y llega por el mismo lado corto (un descanso
                                                                  #   hacia el pasillo); la recta necesita descansos en los dos extremos, que la v1 no dibuja

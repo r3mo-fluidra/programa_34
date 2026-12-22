@@ -8,7 +8,7 @@ meta:
     programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: 6fcdfa7264f3}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 4587f7c6ef98}
     catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
-    distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: c237ba936ba0}
+    distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: 5e46540ad41b}
     aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: 25d3f301a1ce}
 perfil: california
 resumen: {variantes: 30, plantas: 14, sin_planta: 16}
@@ -95,7 +95,7 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.6, null]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 11.6, circulacion_pct: 20.4, sobrante_pct: 0.8, circulacion_sin_puerta_m2: 10.08, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 33.3, negativas_adyacentes: 0, construida_exceso_pct: 4.4, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 7.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 45.7, apoyo_carga_pct: 60.2, arriostramiento_max_m: 3.6}
+  medido: {muros_pct: 11.6, circulacion_pct: 20.4, sobrante_pct: 0.8, circulacion_sin_puerta_m2: 10.08, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 33.3, negativas_adyacentes: 0, construida_exceso_pct: 4.4, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 7.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 45.7, apoyo_carga_pct: 60.2, arriostramiento_max_m: 3.6, closets_por_la_punta: []}
 - id: familia_tipo-p2-max-v2-d1
   variante: familia_tipo-p2-max-v2
   grilla_m: 0.6
@@ -182,7 +182,7 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.6, null]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 11.6, circulacion_pct: 19.7, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 7.2, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 35.7, negativas_adyacentes: 0, construida_exceso_pct: 3.0, fachadas_cumplidas_pct: 50.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 7.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 52.1, apoyo_carga_pct: 65.4, arriostramiento_max_m: 3.6}
+  medido: {muros_pct: 11.6, circulacion_pct: 19.7, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 7.2, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 35.7, negativas_adyacentes: 0, construida_exceso_pct: 3.0, fachadas_cumplidas_pct: 50.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 7.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 52.1, apoyo_carga_pct: 65.4, arriostramiento_max_m: 3.6, closets_por_la_punta: []}
 - id: familia_tipo-p2-max-v4-d1
   variante: familia_tipo-p2-max-v4
   grilla_m: 0.6
@@ -268,7 +268,7 @@ plantas:
   - [bano_1, circulacion_p2, 1.8, puerta]
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 10.6, circulacion_pct: 15.7, sobrante_pct: 1.6, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 54.5, negativas_adyacentes: 0, construida_exceso_pct: 2.5, fachadas_cumplidas_pct: 50.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 1.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 59.1, apoyo_carga_pct: 68.5, arriostramiento_max_m: 4.8}
+  medido: {muros_pct: 10.6, circulacion_pct: 15.7, sobrante_pct: 1.6, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 54.5, negativas_adyacentes: 0, construida_exceso_pct: 2.5, fachadas_cumplidas_pct: 50.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 1.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 59.1, apoyo_carga_pct: 68.5, arriostramiento_max_m: 4.8, closets_por_la_punta: []}
 - id: familia_tipo-p2-max-v5-d1
   variante: familia_tipo-p2-max-v5
   grilla_m: 0.6
@@ -344,7 +344,7 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.6, null]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 11.3, circulacion_pct: 20.2, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 6.48, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 54.5, negativas_adyacentes: 0, construida_exceso_pct: 2.0, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 1.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 59.9, apoyo_carga_pct: 72.4, arriostramiento_max_m: 3.6}
+  medido: {muros_pct: 11.3, circulacion_pct: 20.2, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 6.48, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 54.5, negativas_adyacentes: 0, construida_exceso_pct: 2.0, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 1.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 59.9, apoyo_carga_pct: 72.4, arriostramiento_max_m: 3.6, closets_por_la_punta: []}
 - id: familia_tipo-p2-max-v6-d1
   variante: familia_tipo-p2-max-v6
   grilla_m: 0.6
@@ -424,7 +424,7 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.6, null]
   - [closet_blancos_1, circulacion_p2, 1.2, puerta]
-  medido: {muros_pct: 11.0, circulacion_pct: 23.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 8.64, circulacion_exceso_m2: 2.16, relaciones_directas_cumplidas_pct: 41.7, negativas_adyacentes: 0, construida_exceso_pct: 6.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0, cruces: 3, cruces_detalle: ['familia:dorm_1: sin camino permitido', 'familia:dorm_2: sin camino permitido', 'familia:dorm_principal_1: sin camino permitido'], puertas_privadas_m: 1.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 46.2, apoyo_carga_pct: 60.2, arriostramiento_max_m: 4.8}
+  medido: {muros_pct: 11.0, circulacion_pct: 23.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 8.64, circulacion_exceso_m2: 2.16, relaciones_directas_cumplidas_pct: 41.7, negativas_adyacentes: 0, construida_exceso_pct: 6.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0, cruces: 3, cruces_detalle: ['familia:dorm_1: sin camino permitido', 'familia:dorm_2: sin camino permitido', 'familia:dorm_principal_1: sin camino permitido'], puertas_privadas_m: 1.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 46.2, apoyo_carga_pct: 60.2, arriostramiento_max_m: 4.8, closets_por_la_punta: []}
 - id: familia_tipo-p2-opt-v3-d1
   variante: familia_tipo-p2-opt-v3
   grilla_m: 0.6
@@ -507,7 +507,7 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.6, null]
   - [closet_blancos_1, circulacion_p2, 2.4, puerta]
-  medido: {muros_pct: 10.9, circulacion_pct: 26.9, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 14.4, circulacion_exceso_m2: 5.04, relaciones_directas_cumplidas_pct: 50.0, negativas_adyacentes: 0, construida_exceso_pct: 20.4, fachadas_cumplidas_pct: 75.0, apilados_pct: 100.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: null, bano_compartido_sin_circulacion: true, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 48.4, apoyo_carga_pct: 58.7, arriostramiento_max_m: 4.8}
+  medido: {muros_pct: 10.9, circulacion_pct: 26.9, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 14.4, circulacion_exceso_m2: 5.04, relaciones_directas_cumplidas_pct: 50.0, negativas_adyacentes: 0, construida_exceso_pct: 20.4, fachadas_cumplidas_pct: 75.0, apilados_pct: 100.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: null, bano_compartido_sin_circulacion: true, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 48.4, apoyo_carga_pct: 58.7, arriostramiento_max_m: 4.8, closets_por_la_punta: []}
 - id: familia_tipo-p2-opt-v4-d1
   variante: familia_tipo-p2-opt-v4
   grilla_m: 0.6
@@ -601,7 +601,7 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.0, null]
   - [closet_blancos_1, circulacion_p2, 1.8, puerta]
-  medido: {muros_pct: 11.3, circulacion_pct: 26.6, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 3.6, circulacion_exceso_m2: 5.76, relaciones_directas_cumplidas_pct: 60.0, negativas_adyacentes: 0, construida_exceso_pct: 18.3, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 0.6, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 60.8, apoyo_carga_pct: 75.0, arriostramiento_max_m: 3.6}
+  medido: {muros_pct: 11.3, circulacion_pct: 26.6, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 3.6, circulacion_exceso_m2: 5.76, relaciones_directas_cumplidas_pct: 60.0, negativas_adyacentes: 0, construida_exceso_pct: 18.3, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 0.6, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 60.8, apoyo_carga_pct: 75.0, arriostramiento_max_m: 3.6, closets_por_la_punta: []}
 - id: familia_tipo-p2-opt-v5-d1
   variante: familia_tipo-p2-opt-v5
   grilla_m: 0.6
@@ -686,7 +686,7 @@ plantas:
   - [bano_1, circulacion_p2, 1.8, puerta]
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 1.2, null]
-  medido: {muros_pct: 10.9, circulacion_pct: 28.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 8.64, circulacion_exceso_m2: 5.76, relaciones_directas_cumplidas_pct: 63.6, negativas_adyacentes: 0, construida_exceso_pct: 19.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 4.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 48.2, apoyo_carga_pct: 55.1, arriostramiento_max_m: 3.6}
+  medido: {muros_pct: 10.9, circulacion_pct: 28.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 8.64, circulacion_exceso_m2: 5.76, relaciones_directas_cumplidas_pct: 63.6, negativas_adyacentes: 0, construida_exceso_pct: 19.8, fachadas_cumplidas_pct: 75.0, apilados_pct: 33.3, cruces: 0, cruces_detalle: [], puertas_privadas_m: 4.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 48.2, apoyo_carga_pct: 55.1, arriostramiento_max_m: 3.6, closets_por_la_punta: []}
 - id: familia_tipo-p2-opt-v6-d1
   variante: familia_tipo-p2-opt-v6
   grilla_m: 0.6
@@ -770,7 +770,7 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 3.6, null]
   - [vestier_1, closet_blancos_1, 2.4, null]
-  medido: {muros_pct: 11.1, circulacion_pct: 26.2, sobrante_pct: 0.9, circulacion_sin_puerta_m2: 13.68, circulacion_exceso_m2: 5.76, relaciones_directas_cumplidas_pct: 44.4, negativas_adyacentes: 0, construida_exceso_pct: 18.6, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 4.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 53.1, apoyo_carga_pct: 70.2, arriostramiento_max_m: 4.2}
+  medido: {muros_pct: 11.1, circulacion_pct: 26.2, sobrante_pct: 0.9, circulacion_sin_puerta_m2: 13.68, circulacion_exceso_m2: 5.76, relaciones_directas_cumplidas_pct: 44.4, negativas_adyacentes: 0, construida_exceso_pct: 18.6, fachadas_cumplidas_pct: 50.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 4.2, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 53.1, apoyo_carga_pct: 70.2, arriostramiento_max_m: 4.2, closets_por_la_punta: [closet_blancos_1]}
 - id: familia_tipo-p2-min-v3-d1
   variante: familia_tipo-p2-min-v3
   grilla_m: 0.6
@@ -839,7 +839,7 @@ plantas:
   - [escalera_1_p2, circulacion_p2, 2.4, puerta]
   - [escalera_1_p2, circulacion_p2, 1.2, null]
   - [closet_blancos_1, circulacion_p2, 1.8, puerta]
-  medido: {muros_pct: 13.1, circulacion_pct: 26.5, sobrante_pct: 2.6, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 3.96, relaciones_directas_cumplidas_pct: 55.6, negativas_adyacentes: 0, construida_exceso_pct: 19.4, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 4.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 62.0, apoyo_carga_pct: 68.9, arriostramiento_max_m: 3.0}
+  medido: {muros_pct: 13.1, circulacion_pct: 26.5, sobrante_pct: 2.6, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 3.96, relaciones_directas_cumplidas_pct: 55.6, negativas_adyacentes: 0, construida_exceso_pct: 19.4, fachadas_cumplidas_pct: 75.0, apilados_pct: 50.0, cruces: 0, cruces_detalle: [], puertas_privadas_m: 4.8, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: 62.0, apoyo_carga_pct: 68.9, arriostramiento_max_m: 3.0, closets_por_la_punta: []}
 - id: familia_tipo-p1-min-v3-d1
   variante: familia_tipo-p1-min-v3
   grilla_m: 0.6
@@ -898,7 +898,7 @@ plantas:
   - [sala_familiar_1, circulacion_p1, 3.0, puerta]
   - [despensa_1, circulacion_p1, 1.2, puerta]
   - [closet_blancos_1, circulacion_p1, 1.2, puerta]
-  medido: {muros_pct: 10.8, circulacion_pct: 29.0, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 5.4, relaciones_directas_cumplidas_pct: 62.5, negativas_adyacentes: 0, construida_exceso_pct: 20.7, fachadas_cumplidas_pct: 75.0, apilados_pct: null, cruces: 0, cruces_detalle: [], puertas_privadas_m: 8.4, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 3.0}
+  medido: {muros_pct: 10.8, circulacion_pct: 29.0, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 5.4, relaciones_directas_cumplidas_pct: 62.5, negativas_adyacentes: 0, construida_exceso_pct: 20.7, fachadas_cumplidas_pct: 75.0, apilados_pct: null, cruces: 0, cruces_detalle: [], puertas_privadas_m: 8.4, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 3.0, closets_por_la_punta: []}
 - id: familia_tipo-p1-min-v4-d1
   variante: familia_tipo-p1-min-v4
   grilla_m: 0.6
@@ -962,7 +962,7 @@ plantas:
   - [garaje_1, circulacion_p1, 6.6, puerta]
   - [closet_abrigos_1, closet_blancos_1, 0.6, null]
   - [closet_blancos_1, circulacion_p1, 1.2, puerta]
-  medido: {muros_pct: 10.1, circulacion_pct: 22.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 2.16, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 71.4, negativas_adyacentes: 0, construida_exceso_pct: 20.7, fachadas_cumplidas_pct: 50.0, apilados_pct: null, cruces: 0, cruces_detalle: [], puertas_privadas_m: null, bano_compartido_sin_circulacion: true, bajo_lado_mobiliario: [dorm_principal_1], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 4.8}
+  medido: {muros_pct: 10.1, circulacion_pct: 22.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 2.16, circulacion_exceso_m2: 0.0, relaciones_directas_cumplidas_pct: 71.4, negativas_adyacentes: 0, construida_exceso_pct: 20.7, fachadas_cumplidas_pct: 50.0, apilados_pct: null, cruces: 0, cruces_detalle: [], puertas_privadas_m: null, bano_compartido_sin_circulacion: true, bajo_lado_mobiliario: [dorm_principal_1], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 4.8, closets_por_la_punta: []}
 - id: familia_tipo-p1-min-v5-d1
   variante: familia_tipo-p1-min-v5
   grilla_m: 0.6
@@ -1025,7 +1025,7 @@ plantas:
   - [sala_familiar_1, despensa_1, 1.2, null]
   - [sala_familiar_1, circulacion_p1, 3.0, puerta]
   - [despensa_1, circulacion_p1, 1.8, puerta]
-  medido: {muros_pct: 10.8, circulacion_pct: 31.0, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 7.56, relaciones_directas_cumplidas_pct: 55.6, negativas_adyacentes: 0, construida_exceso_pct: 24.6, fachadas_cumplidas_pct: 75.0, apilados_pct: null, cruces: 0, cruces_detalle: [], puertas_privadas_m: 0.6, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [dorm_principal_1], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 3.0}
+  medido: {muros_pct: 10.8, circulacion_pct: 31.0, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 7.56, relaciones_directas_cumplidas_pct: 55.6, negativas_adyacentes: 0, construida_exceso_pct: 24.6, fachadas_cumplidas_pct: 75.0, apilados_pct: null, cruces: 0, cruces_detalle: [], puertas_privadas_m: 0.6, bano_compartido_sin_circulacion: false, bajo_lado_mobiliario: [dorm_principal_1], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 3.0, closets_por_la_punta: []}
 - id: familia_tipo-p1-min-v6-d1
   variante: familia_tipo-p1-min-v6
   grilla_m: 0.6
@@ -1102,7 +1102,7 @@ plantas:
   - [garaje_1, circulacion_p1, 11.4, puerta]
   - [despensa_1, circulacion_p1, 1.8, puerta]
   - [closet_blancos_1, circulacion_p1, 1.2, puerta]
-  medido: {muros_pct: 10.1, circulacion_pct: 23.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 3.24, relaciones_directas_cumplidas_pct: 60.0, negativas_adyacentes: 0, construida_exceso_pct: 19.8, fachadas_cumplidas_pct: 75.0, apilados_pct: null, cruces: 1, cruces_detalle: ['visitas: pasa por la puerta de dorm_2'], puertas_privadas_m: null, bano_compartido_sin_circulacion: true, bajo_lado_mobiliario: [dorm_1, dorm_principal_1], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 3.0}
+  medido: {muros_pct: 10.1, circulacion_pct: 23.3, sobrante_pct: 0.0, circulacion_sin_puerta_m2: 0, circulacion_exceso_m2: 3.24, relaciones_directas_cumplidas_pct: 60.0, negativas_adyacentes: 0, construida_exceso_pct: 19.8, fachadas_cumplidas_pct: 75.0, apilados_pct: null, cruces: 1, cruces_detalle: ['visitas: pasa por la puerta de dorm_2'], puertas_privadas_m: null, bano_compartido_sin_circulacion: true, bajo_lado_mobiliario: [dorm_1, dorm_principal_1], apoyo_muros_altos_pct: null, apoyo_carga_pct: null, arriostramiento_max_m: 3.0, closets_por_la_punta: []}
 sin_planta:
 - variante: familia_tipo-p2-max-v3
   intentos: 300

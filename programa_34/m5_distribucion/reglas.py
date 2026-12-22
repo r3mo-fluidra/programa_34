@@ -405,6 +405,24 @@ def _envolvente(planta: dict, ctx: Contexto, lim: dict) -> list:
     return fallas
 
 
+def closets_por_la_punta(ctx: Contexto, g) -> list:
+    """Crítica de carpintería: un closet de un solo fondo de grilla (`abre_lado_largo`) abre por su lado largo:
+    comparte ese lado entero con un vecino con el que se comunica. Devuelve los que solo se abren por la punta. Como
+    regla perdía una planta (arnés): es preferencia del generador y aviso en `medido`."""
+    fallas = []
+    g_m = ctx.config.grilla_m
+    for i, e in ctx.espacios.items():
+        if i not in g or not any(ctx.config.tipos[t].abre_lado_largo for t in e.tipos if t in ctx.config.tipos):
+            continue
+        r = g.nodes[i]["rect"]
+        corto, largo = sorted(r[2:])
+        if corto > g_m + EPS or largo <= corto + EPS:
+            continue
+        if not any(muro(r, g.nodes[v]["rect"]) >= largo - EPS for v in g[i] if "rect" in g.nodes[v]):
+            fallas.append(i)
+    return sorted(fallas)
+
+
 def _suite_y_descansos(ctx: Contexto, g) -> list:
     """`suite`: cada recinto en suite llega a su dueño por la suite."""
     fallas = []

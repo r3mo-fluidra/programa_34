@@ -538,8 +538,10 @@ class Generador:
                 # servicio como regla (etapa 3): garaje -> cocina sin cruzar gana siempre; si ninguna planta lo
                 # logra, se entrega la mejor con aviso (motor)
                 servicio = int(any(d.startswith("servicio") for d in medido["cruces_detalle"]))
-                if mejor is None or (-servicio, puntaje) > mejor[0]:
-                    mejor = ((-servicio, puntaje), planta)
+                # carpintería: entre las válidas, la que no deja closets que abren por la punta (antes que el puntaje)
+                punta = medido["closets_por_la_punta"]
+                if mejor is None or (-servicio, -len(punta), puntaje) > mejor[0]:
+                    mejor = ((-servicio, -len(punta), puntaje), planta)
             # mientras rompe reglas, una huella menor (menos desperdicio) acerca a la envolvente
             huella = sum(area_neta(q) for q in planta["pisos"].values()) if f else 0.0
             return (duras, len(f) - duras + servicio, round(huella, 2), -puntaje, i), combo, ordenes, planta

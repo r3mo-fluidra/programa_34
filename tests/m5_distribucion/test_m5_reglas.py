@@ -505,3 +505,16 @@ def test_estudio_sin_bano_completo_falla(ejemplo):
     assert "bano" in _claves_simple(planta, ctx)
     planta["pisos"][1]["circulacion"]["rects_m"] = [[0.0, 0.0, 1.2, 9.0], [4.2, 6.0, 1.2, 3.0]]
     assert "bano" not in _claves_simple(planta, ctx)
+
+
+def test_closet_que_abre_por_la_punta(ejemplo):
+    """abre_lado_largo (carpintería): un closet de 0,6 m de fondo abre por su lado largo."""
+    from programa_34.m5_distribucion.reglas import closets_por_la_punta
+    clo = E("closet_blancos_1", "closet_blancos", "privado", 1.1, 1, None, 0.6, "propio", ("closet_blancos",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, clo])
+    # el closet de 0,6 × 1,8 toca el pasillo solo por su punta de 0,6
+    planta = _planta([("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]),
+                      ("closet_blancos_1", "closet_blancos", [0.0, 6.0, 1.8, 0.6])], [[0.0, 0.0, 1.2, 6.0]])
+    assert closets_por_la_punta(ctx, grafo_comunicacion(planta, ctx)) == ["closet_blancos_1"]
+    planta["pisos"][1]["recintos"][1]["rect_m"] = [1.2, 3.0, 0.6, 1.8]      # ahora da al pasillo por su lado largo
+    assert closets_por_la_punta(ctx, grafo_comunicacion(planta, ctx)) == []

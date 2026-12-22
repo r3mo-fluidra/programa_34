@@ -104,6 +104,8 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
             c.falla(f"{r}.lado_min_m", "número > 0 (opcional)", v["lado_min_m"])
         if "mobiliario_regla" in v and not isinstance(v["mobiliario_regla"], bool):
             c.falla(f"{r}.mobiliario_regla", "true o false (opcional)", v["mobiliario_regla"])
+        if "abre_lado_largo" in v and not isinstance(v["abre_lado_largo"], bool):
+            c.falla(f"{r}.abre_lado_largo", "true o false (opcional)", v["abre_lado_largo"])
         if "largo_min_m" in v and not (_num(v["largo_min_m"]) and v["largo_min_m"] > 0
                                        and v["largo_min_m"] >= (v.get("lado_min_m") if _num(v.get("lado_min_m")) else 0)):
             c.falla(f"{r}.largo_min_m", "número > 0 y >= lado_min_m (opcional)", v["largo_min_m"])

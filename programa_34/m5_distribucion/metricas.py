@@ -6,7 +6,7 @@ from programa_34.m5_distribucion.geometria import EPS, area, area_neta, bordes, 
 from programa_34.m5_distribucion import metricas_estructura
 from programa_34.m5_distribucion.modelos import Contexto, minimos_mobiliario
 from programa_34.m5_distribucion.recorridos import Recorridos
-from programa_34.m5_distribucion.reglas import base, circulacion_sin_puerta, descansos, grafo_comunicacion, piezas
+from programa_34.m5_distribucion.reglas import base, circulacion_sin_puerta, closets_por_la_punta, descansos, grafo_comunicacion, piezas
 
 
 def adyacencias(planta: dict, ctx: Contexto, g=None) -> list:
@@ -133,5 +133,5 @@ def evaluar(planta: dict, ctx: Contexto, g=None) -> tuple[dict, dict, list]:
               "puertas_privadas_m": None if puertas is None or puertas == float("inf") else r1(puertas),
               "bano_compartido_sin_circulacion": puertas == float("inf"),
               "bajo_lado_mobiliario": sorted(bajo_mobiliario),
-              **estructura}
+              **estructura, "closets_por_la_punta": closets_por_la_punta(ctx, g)}
     return evaluacion, medido, ady

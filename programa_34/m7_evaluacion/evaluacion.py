@@ -34,10 +34,11 @@ from programa_34.comun.sitio import punto
 from programa_34.comun.validacion import es_numero, es_texto, validar_esquema
 
 METRICAS = ("relaciones", "eficiencia", "circulacion", "ajuste_area", "compacidad", "ventilacion_cruzada", "programa",
-            "distribucion")
+            "distribucion", "fachadas")
+OPCIONALES = ("fachadas",)          # métricas que un archivo de pesos anterior puede no tener (peso 0)
 GENERADO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 MEDIDOS = ("circulacion_pct", "construida_exceso_pct", "relaciones_directas_cumplidas_pct", "muros_pct",
-           "negativas_adyacentes")
+           "negativas_adyacentes", "fachadas_cumplidas_pct")
 
 
 # --- validación ------------------------------------------------------------------------------------------------
@@ -51,8 +52,10 @@ def validar_pesos(d, archivo: str, perfil: str) -> list:
     if d.get("perfil") != perfil:
         c.falla("perfil", f"'{perfil}' (el perfil del 05)", d.get("perfil"))
     p = d.get("pesos")
-    if not isinstance(p, dict) or set(p) != set(METRICAS):
-        c.falla("pesos", f"mapa con exactamente {', '.join(METRICAS)}", sorted(p) if isinstance(p, dict) else p)
+    requeridas = set(METRICAS) - set(OPCIONALES)
+    if not isinstance(p, dict) or not requeridas <= set(p) <= set(METRICAS):
+        c.falla("pesos", f"mapa con {', '.join(sorted(requeridas))} (y opcionales {', '.join(OPCIONALES)})",
+                sorted(p) if isinstance(p, dict) else p)
     else:
         for k, v in p.items():
             if not (es_numero(v) and v >= 0):
@@ -61,8 +64,11 @@ def validar_pesos(d, archivo: str, perfil: str) -> list:
             c.falla("pesos", "al menos un peso > 0")
     n = _mapa(c, d, "normalizacion")
     for k in ("circulacion_max_pct", "circulacion_alerta_pct", "exceso_max_pct"):
-        if not (es_numero(n.get(k)) and n[k] > 0):
-            c.falla(f"normalizacion.{k}", "número > 0", n.get(k))
+        if not (es_numero(n.get(k)) and 0 < n[k] <= 100):
+            c.falla(f"normalizacion.{k}", "porcentaje entre 0 (excluido) y 100", n.get(k))
+    for k in ("circulacion_dura_pct", "exceso_alerta_pct"):
+        if k in n and not (es_numero(n[k]) and 0 < n[k] <= 100):
+            c.falla(f"normalizacion.{k}", "porcentaje entre 0 (excluido) y 100 (opcional)", n[k])
     e = n.get("eficiencia")
     if not (isinstance(e, list) and len(e) == 2 and all(es_numero(x) for x in e) and 0 <= e[0] < e[1] <= 1):
         c.falla("normalizacion.eficiencia", "[mínimo, máximo] con 0 <= mínimo < máximo <= 1", e)
@@ -94,6 +100,18 @@ def validar_pesos(d, archivo: str, perfil: str) -> list:
         c.falla("severidad.dura_por_tipo", "lista de tipos (opcional)", sev.get("dura_por_tipo"))
     if not (es_numero(sev.get("descuento_blanda")) and 0 <= sev["descuento_blanda"] <= 1):
         c.falla("severidad.descuento_blanda", "número entre 0 y 1", sev.get("descuento_blanda"))
+    cr = sev.get("cruces", {})
+    if not isinstance(cr, dict):
+        c.falla("severidad.cruces", "un mapa (opcional)", cr)
+    else:
+        dsc = cr.get("descuento", {})
+        if not (isinstance(dsc, dict) and all(es_texto(k) and es_numero(v) and 0 <= v <= 1 for k, v in dsc.items())):
+            c.falla("severidad.cruces.descuento", "mapa {recorrido: número entre 0 y 1}", dsc)
+        if not (es_numero(cr.get("tope", 1)) and 0 <= cr.get("tope", 1) <= 1):
+            c.falla("severidad.cruces.tope", "número entre 0 y 1", cr.get("tope"))
+        for k in ("dura_en", "solo_blanda"):
+            if not (isinstance(cr.get(k, []), list) and all(es_texto(x) for x in cr.get(k, []))):
+                c.falla(f"severidad.cruces.{k}", "lista de " + ("tipos" if k == "dura_en" else "recorridos"), cr.get(k))
     for k in ("tolerancia_m2", "tolerancia_m"):
         if not (es_numero(d.get(k)) and d[k] >= 0):
             c.falla(k, "número >= 0", d.get(k))
@@ -247,10 +265,15 @@ def _huella(piso: dict):
 
 def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, pesos: dict) -> list:
     fallas = [{"codigo": f["regla"], "recinto": f["recinto"], "detalle": f["detalle"]} for f in p6["fallas"]]
+    cr = pesos["severidad"].get("cruces") or {}
+    tipo_de = {r["id"]: r["tipo"] for q in pisos_de(p5).values() for r in q["recintos"]}
     for r in p6.get("recorridos") or []:
         for x in r["cruza"]:
-            fallas.append({"codigo": "cruce_recorrido", "recinto": x,
-                           "detalle": f"{r['recorrido']} hacia {r['hacia']} atraviesa {x}"})
+            dura = tipo_de.get(x) in (cr.get("dura_en") or []) and r["recorrido"] not in (cr.get("solo_blanda") or [])
+            fallas.append({"codigo": "cruce_recorrido", "recinto": x, "recorrido": r["recorrido"],
+                           "detalle": f"{r['recorrido']} hacia {r['hacia']} atraviesa {x}"
+                                      + (" (recinto privado: falla dura)" if dura else ""),
+                           **({"severidad": "dura"} if dura else {})})
     tol = pesos["tolerancia_m2"]
     pisos = pisos_de(p5)
     huellas = {k: _huella(q) for k, q in pisos.items()}
@@ -307,6 +330,10 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
     for rid in medido.get("bajo_lado_mobiliario") or []:
         fallas.append({"codigo": "bajo_mobiliario", "recinto": rid,
                        "detalle": "lado menor que el mínimo de su mobiliario (05)"})
+    tope = pesos["normalizacion"].get("circulacion_dura_pct")
+    if es_numero(tope) and es_numero(medido.get("circulacion_pct")) and medido["circulacion_pct"] > tope:
+        fallas.append({"codigo": "circulacion_excesiva", "recinto": "-",
+                       "detalle": f"circulación {medido['circulacion_pct']} % > {tope} % (volver al módulo 5)"})
     # escalera: en todos los pisos, apilada y con ancho para sus tramos
     if len(pisos) > 1:
         esc = {k: [r["rect_m"] for r in q["recintos"] if r["tipo"] == "escalera"] for k, q in pisos.items()}
@@ -362,10 +389,31 @@ def _metricas(p5: dict, p6: dict, variante: dict, pesos: dict) -> dict:
         "ventilacion_cruzada": cruzada,
         "programa": ((variante.get("evaluacion") or {}).get("puntaje") or 0) / 100,
         "distribucion": ((p5.get("evaluacion") or {}).get("puntaje") or 0) / 100,
+        "fachadas": (medido.get("fachadas_cumplidas_pct") or 0) / 100,
     }
     salida = {k: r3(min(1.0, max(0.0, v))) for k, v in crudo.items()}
     salida.update(eficiencia_pct=r1(100 * eficiencia), circulacion_pct=medido.get("circulacion_pct"),
                   muros_pct=medido.get("muros_pct"), construida_exceso_pct=medido.get("construida_exceso_pct"))
+    return salida
+
+
+def _descuento(fallas: list, descuento: float, cruces: dict) -> float:
+    """Lo que restan las blandas: los cruces según su recorrido (con tope), las demás `descuento` cada una."""
+    por_recorrido, tope = cruces.get("descuento") or {}, cruces.get("tope", 1.0)
+    de_cruces = sum(por_recorrido.get(f.get("recorrido"), descuento) for f in fallas
+                    if f["severidad"] == "blanda" and f["codigo"] == "cruce_recorrido")
+    otras = sum(descuento for f in fallas if f["severidad"] == "blanda" and f["codigo"] != "cruce_recorrido")
+    return min(de_cruces, tope) + otras
+
+
+def _alertas(fila: dict, n: dict) -> list:
+    """Por qué conviene volver al 05 aunque la planta gane su grupo (decisión 17)."""
+    salida = []
+    circ, exceso = fila["metricas"]["circulacion_pct"], fila["metricas"]["construida_exceso_pct"]
+    if es_numero(circ) and circ > n["circulacion_alerta_pct"]:
+        salida.append(f"circulación {circ} % > {n['circulacion_alerta_pct']} %")
+    if es_numero(exceso) and "exceso_alerta_pct" in n and exceso > n["exceso_alerta_pct"]:
+        salida.append(f"construida {exceso} % sobre el programa > {n['exceso_alerta_pct']} %")
     return salida
 
 
@@ -390,9 +438,10 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
     programas = {p["id"]: p for p in datos["programa"]["programas"]}
     briefs = {b["id"]: b for b in datos["brief"]["briefs"]}
 
-    w = pesos["pesos"]
+    w = {k: pesos["pesos"].get(k, 0) for k in METRICAS}
     suma_w = sum(w.values())
     blandas, descuento = set(pesos["severidad"]["blandas"]), pesos["severidad"]["descuento_blanda"]
+    cruces = pesos["severidad"].get("cruces") or {}
     filas = []
     for p in datos["plantas"]["plantas"]:
         variante = variantes[p["variante"]]
@@ -404,9 +453,8 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
             f["severidad"] = sev or ("blanda" if f["codigo"] in blandas else "dura")
         metricas = _metricas(p, p6[p["id"]], variante, pesos)
         pasa = not any(f["severidad"] == "dura" for f in fallas_p)
-        n_blandas = sum(1 for f in fallas_p if f["severidad"] == "blanda")
-        score = (r3(max(0.0, sum(metricas[k] * w[k] for k in METRICAS) / suma_w - descuento * n_blandas))
-                 if pasa else None)
+        resta = _descuento(fallas_p, descuento, cruces)
+        score = r3(max(0.0, sum(metricas[k] * w[k] for k in METRICAS) / suma_w - resta)) if pasa else None
         filas.append({"planta": p["id"], "brief": prog.get("brief"), "pisos": prog.get("pisos"),
                       "nivel": prog.get("nivel"), "pasa": pasa, "score": score, "fallas": fallas_p,
                       "metricas": metricas})
@@ -427,7 +475,7 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
         buenas = [f for f in g if f["pasa"]]
         if buenas:
             mejores.append({"brief": k[0], "nivel": k[1], "planta": buenas[0]["planta"], "pisos": buenas[0]["pisos"],
-                            "score": buenas[0]["score"]})
+                            "score": buenas[0]["score"], "alertas": _alertas(buenas[0], pesos["normalizacion"])})
             continue
         conteo = {}
         for f in g:

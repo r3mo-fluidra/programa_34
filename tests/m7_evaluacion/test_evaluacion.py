@@ -87,10 +87,8 @@ def test_ejemplo_metricas_entre_0_y_1(ejemplo):
     for f in ejemplo["ranking"]:
         assert all(0 <= f["metricas"][k] <= 1 for k in pesos)
         if f["pasa"]:
-            sev = _DATOS["pesos"]["severidad"]
-            blandas = sum(1 for x in f["fallas"] if x["severidad"] == "blanda")
             esperado = sum(f["metricas"][k] * w for k, w in pesos.items()) / sum(pesos.values())
-            assert f["score"] == pytest.approx(max(0, esperado - sev["descuento_blanda"] * blandas), abs=0.001)
+            assert f["score"] == pytest.approx(max(0, esperado - _resta(f["fallas"])), abs=0.001)
 
 
 def test_ejemplo_factores_medidos_y_propuesta(ejemplo):
@@ -345,15 +343,23 @@ def test_severidad_dura_y_blanda():
 
 # --- ronda 3 (críticos de código, normativa y arquitectura) ----------------------------------------------------
 
+def _resta(fallas) -> float:
+    """Descuento de las blandas: cada cruce según su recorrido (con tope), las demás descuento_blanda."""
+    sev = _DATOS["pesos"]["severidad"]
+    cr = sev["cruces"]
+    cruces = sum(cr["descuento"].get(x["recorrido"], sev["descuento_blanda"]) for x in fallas
+                 if x["severidad"] == "blanda" and x["codigo"] == "cruce_recorrido")
+    otras = sum(1 for x in fallas if x["severidad"] == "blanda" and x["codigo"] != "cruce_recorrido")
+    return min(cruces, cr["tope"]) + sev["descuento_blanda"] * otras
+
+
 def test_puntaje_exacto_de_una_planta(ejemplo):
-    """score = Σ métrica × peso / Σ pesos − descuento × blandas, con piso en 0 (p1-min-v5: dos blandas)."""
+    """score = Σ métrica × peso / Σ pesos − descuentos de las blandas, con piso en 0."""
     w = _DATOS["pesos"]["pesos"]
-    desc = _DATOS["pesos"]["severidad"]["descuento_blanda"]
     for f in ejemplo["ranking"]:
         if not f["pasa"]:
             continue
-        n = sum(1 for x in f["fallas"] if x["severidad"] == "blanda")
-        esperado = max(0.0, sum(f["metricas"][k] * w[k] for k in w) / sum(w.values()) - desc * n)
+        esperado = max(0.0, sum(f["metricas"][k] * w[k] for k in w) / sum(w.values()) - _resta(f["fallas"]))
         assert f["score"] == pytest.approx(esperado, abs=0.0011), f["planta"]
 
 
@@ -457,3 +463,40 @@ def test_muro_interior_fuera_de_rango_es_error():
     with pytest.raises(ErrorValidacion) as e:
         _evaluar(_datos(pesos=pesos))
     assert "muro_interior_m" in [f.campo for f in e.value.fallas]
+
+
+# --- ronda 4 (decisiones 17, 18 y 19) --------------------------------------------------------------------------
+
+def test_alertas_del_mejor(ejemplo):
+    alertas = {m["nivel"]: m["alertas"] for m in ejemplo["mejores"]}
+    assert any("circulación" in a for a in alertas["opt"]) and alertas["max"] == []
+
+
+def test_circulacion_sobre_el_tope_duro_no_pasa():
+    plantas = copy.deepcopy(_DATOS["plantas"])
+    pid = "familia_tipo-p2-max-v5-d1"
+    _planta05(plantas, pid)["medido"]["circulacion_pct"] = 46.0
+    fila = _fila(_evaluar(_datos(plantas=plantas)), pid)
+    assert not fila["pasa"] and "circulacion_excesiva" in {x["codigo"] for x in fila["fallas"]}
+
+
+def test_cruzar_un_dormitorio_es_dura_y_los_cruces_tienen_tope():
+    aberturas = copy.deepcopy(_DATOS["aberturas"])
+    pid = "familia_tipo-p2-max-v5-d1"
+    p6 = next(p for p in aberturas["plantas"] if p["id"] == pid)
+    dorm = next(r["id"] for q in _planta05(_DATOS["plantas"], pid)["pisos"].values() for r in q["recintos"]
+                if r["tipo"] == "dorm")
+    p6["recorridos"].append({"recorrido": "familia", "hacia": "x", "largo_m": 1.0, "pasa_por": [], "cruza": [dorm]})
+    assert not _fila(_evaluar(_datos(aberturas=aberturas)), pid)["pasa"]
+    base = _fila(_evaluar(), pid)["score"]
+    aberturas = copy.deepcopy(_DATOS["aberturas"])
+    p6 = next(p for p in aberturas["plantas"] if p["id"] == pid)
+    p6["recorridos"] += [{"recorrido": "visitas", "hacia": "x", "largo_m": 1.0, "pasa_por": [],
+                          "cruza": ["garaje_1"]}] * 4                          # 4 × 0,06 = 0,24, tope 0,10
+    assert _fila(_evaluar(_datos(aberturas=aberturas)), pid)["score"] == pytest.approx(base - 0.10, abs=0.0011)
+
+
+def test_pesos_sin_fachadas_siguen_validos():
+    pesos = copy.deepcopy(_DATOS["pesos"])
+    del pesos["pesos"]["fachadas"]
+    assert _evaluar(_datos(pesos=pesos))["resumen"]["plantas"] == 17

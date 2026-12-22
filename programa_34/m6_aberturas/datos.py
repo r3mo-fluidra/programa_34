@@ -41,6 +41,9 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
     if not (isinstance(g, dict) and es_texto(g.get("ventilacion_mecanica_norma"))):
         c.falla("general.ventilacion_mecanica_norma", "texto (la norma que pide la extracción local)",
                 g.get("ventilacion_mecanica_norma") if isinstance(g, dict) else None)
+    vmt = g.get("ventilacion_mecanica_norma_tipo", {}) if isinstance(g, dict) else {}
+    if not (isinstance(vmt, dict) and all(es_texto(k) and es_texto(x) for k, x in vmt.items())):
+        c.falla("general.ventilacion_mecanica_norma_tipo", "mapa {tipo: texto} (opcional)", vmt)
     sl = g.get("separacion_lindero") if isinstance(g, dict) else None
     _positivos(c, sl, "general.separacion_lindero", ("sin_aberturas_m", "limitado_m", "limitado_pct"))
     p = d.get("puertas")
@@ -57,12 +60,27 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
             if not isinstance(vid, bool):
                 c.falla(f"puertas.{k}.vidriada", "true o false (opcional)", vid)
         _positivos(c, p, "puertas", ("porton_por_auto_m", "porton_alto_m", "vano_ancho_max_m", "dos_hojas_min_m"))
+        cf = p.get("cortafuego")
+        if isinstance(cf, dict):
+            if cf.get("operacion") != "batiente":
+                c.falla("puertas.cortafuego.operacion", "batiente (R302.5.1: cierra sola)", cf.get("operacion"))
+            for k in ("autocierre", "autotrabado"):
+                if k in cf and not isinstance(cf[k], bool):
+                    c.falla(f"puertas.cortafuego.{k}", "true o false (opcional)", cf[k])
+            if "hoja" in cf and not es_texto(cf["hoja"]):
+                c.falla("puertas.cortafuego.hoja", "texto (opcional)", cf["hoja"])
+        dpl = p.get("descuento_paso_libre_m", {})
+        if not (isinstance(dpl, dict) and all(k in OPERACIONES and es_numero(x) and 0 <= x <= 0.3
+                                              for k, x in dpl.items())):
+            c.falla("puertas.descuento_paso_libre_m", "mapa {batiente|corrediza: número entre 0 y 0,3} (opcional)", dpl)
     v = d.get("ventanas")
     _positivos(c, v, "ventanas", ("alto_m", "antepecho_m", "ancho_min_m", "ancho_max_m", "marco_m"))
     if isinstance(v, dict):
         hm = v.get("hoja_max_m", {})
         if not (isinstance(hm, dict) and all(k in VENTANAS and es_numero(x) and x > 0 for k, x in hm.items())):
             c.falla("ventanas.hoja_max_m", "mapa {corrediza|abatible: ancho máximo de una hoja > 0}", hm)
+        if "hoja_egreso_min_m" in v and not (es_numero(v["hoja_egreso_min_m"]) and 0 < v["hoja_egreso_min_m"] <= 2):
+            c.falla("ventanas.hoja_egreso_min_m", "número entre 0 y 2 (opcional)", v["hoja_egreso_min_m"])
         if not (es_numero(v.get("vidrio_fraccion")) and 0 < v["vidrio_fraccion"] <= 1):
             c.falla("ventanas.vidrio_fraccion", "fracción entre 0 y 1 (vidrio / ancho × alto)", v.get("vidrio_fraccion"))
         for k in ("fraccion_operable", "neto"):

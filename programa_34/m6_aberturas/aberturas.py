@@ -151,16 +151,25 @@ class _Planta:
 
     def _registrar(self, piso, muro, desde, ancho, clase, entre, abre_hacia, operacion, montaje=None) -> None:
         """Agrega la abertura. `bisagra` (batientes): el extremo (de o a) con menos muro libre, contra el que se
-        apoya la hoja; la manija queda del otro lado. `montaje` (corredizas): bolsillo, dos_hojas o panel_fijo."""
+        apoya la hoja; la manija queda del otro lado. `montaje` (corredizas): bolsillo, dos_hojas o panel_fijo.
+        `paso_libre_m`: la hoja menos `puertas.descuento_paso_libre_m` de su operación (vanos y portones: el ancho);
+        las de bolsillo publican `cavidad_m` y la cortafuego sus `herrajes` (R302.5.1)."""
         self.ocupados[piso].append((muro[0], muro[1], desde, desde + ancho))
         de, a = g.puntos(muro, desde, desde + ancho)
         bisagra = None
         if operacion == "batiente":
             bisagra = "de" if desde - muro[2] <= muro[3] - desde - ancho + g.EPS else "a"
-        self.aberturas.append({"id": f"A{len(self.aberturas) + 1}", "piso": piso, "clase": clase,
-                               "entre": list(entre), "ancho_m": r2(ancho), "de_m": [r2(v) for v in de],
-                               "a_m": [r2(v) for v in a], "abre_hacia": abre_hacia, "operacion": operacion,
-                               "bisagra": bisagra, "montaje": montaje})
+        descuento = (self.cfg["puertas"].get("descuento_paso_libre_m") or {}).get(operacion, 0.0)
+        fila = {"id": f"A{len(self.aberturas) + 1}", "piso": piso, "clase": clase, "entre": list(entre),
+                "ancho_m": r2(ancho), "paso_libre_m": r2(ancho - descuento), "de_m": [r2(v) for v in de],
+                "a_m": [r2(v) for v in a], "abre_hacia": abre_hacia, "operacion": operacion, "bisagra": bisagra,
+                "montaje": montaje}
+        if montaje == "bolsillo":
+            fila["cavidad_m"] = r2(ancho + self.gen["bolsillo_m"])     # muro hueco a un costado: sin instalaciones
+        if clase == "cortafuego":
+            cf = self.cfg["puertas"]["cortafuego"]
+            fila["herrajes"] = {k: cf.get(k) for k in ("autocierre", "autotrabado", "hoja")}   # R302.5.1
+        self.aberturas.append(fila)
         self.conectados.update(x for x in entre if x in self.recintos)
         if EXTERIOR in entre:
             alto = self.cfg["puertas"]["porton_alto_m"] if clase == "porton" else self.gen["altura_puerta_m"]
@@ -515,11 +524,11 @@ class _Planta:
         if e["luz"] == "requerida" and not con_fachada:
             self.falla("sin_fachada", rid, "habitable sin muro exterior que admita ventanas")
         elif e["luz"] == "requerida" and vidrio < req_luz - 0.005:
-            self.falla("luz_insuficiente", rid, f"vidrio {r2(vidrio)} m² < {r2(req_luz)} m² (R325, antes R303.1)")
+            self.falla("luz_insuficiente", rid, f"vidrio {r2(vidrio)} m² < {r2(req_luz)} m² (R325.1.1, antes R303.1)")
         cumple_egreso = any(f["egreso"] for f in hechas) if e.get("egreso") else None
         if cumple_egreso is False:
-            self.falla("egreso", rid, "sin ventana de escape (R319, antes R310)" if not hechas
-                       else "ninguna ventana cumple el área o el ancho libres de escape (R319, antes R310)")
+            self.falla("egreso", rid, "sin ventana de escape (R319.1, antes R310)" if not hechas
+                       else "ninguna ventana cumple el área o el ancho libres de escape (R319.2, antes R310)")
         if e["luz"] == "requerida" or e.get("egreso"):
             self.cumplimiento.append({
                 "recinto": rid, "piso": r["piso"], "area_m2": r1(area), "luz_req_m2": r2(req_luz),
@@ -550,7 +559,8 @@ class _Planta:
         area_min = eg["area_neta_min_suelo_m2"] if piso == 1 else eg["area_neta_min_m2"]
         if v["alto_m"] * fh < eg["alto_neto_min_m"]:
             return math.inf
-        return _techo(max(eg["ancho_neto_min_m"] / fa, area_min / (v["alto_m"] * fh * fa)))
+        return _techo(max(eg["ancho_neto_min_m"] / fa, area_min / (v["alto_m"] * fh * fa),
+                          v.get("hoja_egreso_min_m", 0.0)))
 
     def resolver(self) -> tuple[dict, list]:
         self.interiores()
@@ -593,8 +603,8 @@ class _Planta:
                 "fallas": self.fallas}, self.avisos + avisos
 
     def _avisos_garaje(self) -> None:
-        """CRC R302.6: cielo de yeso de 5/8 in tipo X bajo habitables sobre el garaje, y 1/2 in en los muros del
-        garaje contra la casa; se avisa cuando un dormitorio comparte muro con el garaje o hay habitable encima."""
+        """CRC R302.6: cielo de yeso de 5/8 in tipo X bajo habitables sobre el garaje, y 1/2 in del lado del garaje en
+        todo muro común con la casa; aparte, R302.5.1: ninguna abertura del garaje a un dormitorio."""
         for gid, gr in ((k, r) for k, r in self.recintos.items() if r["tipo"] == "garaje"):
             x, y, w, h = gr["rect"]
             encima = [k for k, r in self.recintos.items() if r["piso"] == gr["piso"] + 1
@@ -603,11 +613,15 @@ class _Planta:
             if encima:
                 self.avisos.append(f"{self.id}: {', '.join(sorted(encima))} sobre {gid}: cielo del garaje de yeso "
                                    "5/8 in tipo X (CRC R302.6)")
-            junto = sorted(k for k, r in self.recintos.items() if r["piso"] == gr["piso"]
-                           and self.esp(r["tipo"]).get("egreso") and g.compartido(r["rect"], gr["rect"]))
+            junto = sorted(k for k, r in self.recintos.items() if r["piso"] == gr["piso"] and k != gid
+                           and g.compartido(r["rect"], gr["rect"]))
             if junto:
-                self.avisos.append(f"{self.id}: {', '.join(junto)} comparte muro con {gid}: muro con yeso "
-                                   "(CRC R302.6) y sin abertura (R302.5.1)")
+                self.avisos.append(f"{self.id}: {', '.join(junto)} comparte muro con {gid}: yeso de 1/2 in del lado "
+                                   "del garaje en el muro común (CRC R302.6)")
+            dorms = [k for k in junto if self.esp(self.recintos[k]["tipo"]).get("egreso")]
+            if dorms:
+                self.avisos.append(f"{self.id}: {', '.join(dorms)} junto a {gid}: ninguna abertura entre el garaje y "
+                                   "un dormitorio (CRC R302.5.1)")
 
     def ventilacion_mecanica(self) -> list:
         """Cocinas (campana) y baños (extractor): la extracción local se pide con o sin ventana."""
@@ -616,8 +630,10 @@ class _Planta:
         for rid, r in self.recintos.items():
             uso = self.esp(r["tipo"]).get("ventilacion_mecanica")
             if uso:
+                normas = self.gen.get("ventilacion_mecanica_norma_tipo") or {}
                 salida.append({"recinto": rid, "equipo": "campana" if uso == "cocina" else "extractor",
-                               "con_ventana": rid in con_ventana})
+                               "con_ventana": rid in con_ventana,
+                               "norma": normas.get(r["tipo"], self.gen["ventilacion_mecanica_norma"])})
         return salida
 
 

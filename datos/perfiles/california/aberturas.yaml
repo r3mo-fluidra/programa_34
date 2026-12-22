@@ -21,12 +21,15 @@ general:
                              # norma. El 06 solo camina por dentro de la circulación; un paso abierto entre recintos
                              # (sala-comedor) usaría 0,60 como criterio
   ventilacion_mecanica_norma: "CRC R325.2.1 (extractor en baños con tina o ducha, con o sin ventana); CALGreen 4.506.1; Title 24 parte 6, 150.0(o): extracción local (ASHRAE 62.2)"   # norma
-  luz_pct: 8                 # vidrio >= 8 % del área del recinto (CRC R325, antes R303.1), norma
-  ventilacion_pct: 4         # parte operable >= 4 % del área (CRC R325, antes R303.1), norma
-  separacion_lindero:        # CRC R302.1 (tabla R302.1(1)): aberturas según la distancia del muro al lindero, norma
-    sin_aberturas_m: 0.91    # a menos de 3 ft: ninguna abertura
-    limitado_m: 1.52         # de 3 a 5 ft: aberturas <= 25 % del área del muro
-    limitado_pct: 25
+  ventilacion_mecanica_norma_tipo:   # opcional: la norma de la fila según el tipo (sin dato, la general), norma
+    medio_bano: "CRC R325.2 (baño sin tina ni ducha: extracción de 50 cfm intermitente o 20 cfm continua, o 3 sq ft de vidrio con la mitad operable)"
+    cocina: "CRC R325.1.2, excepción por extracción local; Title 24 parte 6, 150.0(o): campana de extracción local (ASHRAE 62.2)"
+  luz_pct: 8                 # vidrio >= 8 % del área del recinto (CRC R325.1.1, antes R303.1), norma
+  ventilacion_pct: 4         # parte operable >= 4 % del área (CRC R325.1.2, antes R303.1), norma
+  separacion_lindero:        # CRC R302.1, tabla R302.1(2) (casa con rociadores, R309.2): aberturas según la distancia
+    sin_aberturas_m: 0.914   # del muro al lindero, norma. A menos de 3 ft: ninguna abertura
+    limitado_m: 0.914        # con rociadores no hay franja limitada desde 3 ft. Sin rociadores (tabla R302.1(1)):
+    limitado_pct: 25         # limitado_m 1.524 (de 3 a 5 ft, aberturas <= 25 % del muro); también la opción prudente
 
 puertas:                     # ancho de hoja (lo que se dibuja); el paso libre es menor por el tope y las bisagras
   principal: {ancho_m: 0.91, operacion: batiente}     # 36 in
@@ -34,9 +37,13 @@ puertas:                     # ancho de hoja (lo que se dibuja); el paso libre e
   patio: {ancho_m: 1.83, operacion: corrediza, vidriada: true}   # 72 in, de vidrio: cuenta como luz y ventilación
   porton_por_auto_m: 2.44                              # portón de garaje: 8 ft por auto (2 autos: 16 ft = 4,88 m)
   porton_alto_m: 2.13                                  # 7 ft
-  cortafuego: {ancho_m: 0.81, operacion: batiente}     # garaje–vivienda: sólida 1 3/8 in o 20 min (CRC R302.5.1), norma
+  cortafuego: {ancho_m: 0.81, operacion: batiente, autocierre: true, autotrabado: true,
+               hoja: "sólida de madera o acero de 1 3/8 in, o de 20 min"}   # garaje–vivienda (CRC R302.5.1),
+                             # norma: batiente siempre (una corrediza no cierra sola de forma fiable)
   vano_ancho_max_m: 1.20     # un vano (sin puerta) ocupa el muro compartido hasta este ancho
   dos_hojas_min_m: 1.00      # una corrediza de dos hojas, desde este ancho; más angosta: plegable (bifold); criterio
+  descuento_paso_libre_m: {batiente: 0.07, corrediza: 0.04}   # paso libre = hoja - esto (tope y bisagras; hoja abierta
+                             # a 90°); vanos y portones: el ancho entero. Supuesto de mercado
 
 ventanas:                    # tamaño de cada ventana: alto fijo y ancho según lo que pide el recinto
   alto_m: 1.20
@@ -46,9 +53,12 @@ ventanas:                    # tamaño de cada ventana: alto fijo y ancho según
   fraccion_operable: {corrediza: 0.5, abatible: 0.9}   # parte que abre (ventilación)
   marco_m: 0.30              # muro mínimo entre una esquina y una ventana
   vidrio_fraccion: 0.85      # vidrio / (ancho × alto) de la ventana: el marco no da luz (R325 cuenta el vidrio)
-  neto: {corrediza: [0.45, 0.95], abatible: [0.90, 0.90]}   # [fracción del ancho, fracción del alto] libres al abrir (egreso)
+  neto: {corrediza: [0.45, 0.95], abatible: [0.85, 0.90]}   # [fracción del ancho, fracción del alto] libres al abrir
+                             # (egreso), por operación; abatible 0,85 por bisagras y marco: supuesto de mercado
+  hoja_egreso_min_m: 0.65    # opcional: una hoja de escape no más angosta que esto (margen sobre 0,51 / 0,85); supuesto
   hoja_max_m: {abatible: 0.90}   # una abatible más ancha va en varias hojas iguales; el egreso se mide en una hoja
-  egreso:                    # CRC R319, antes R310.2: una ventana de escape por dormitorio, norma
+  egreso:                    # CRC R319.2 (R319.2.1 área, R319.2.2 alto y ancho, R319.2.3 antepecho; antes R310.2):
+                             # una ventana de escape por dormitorio, norma
     area_neta_min_m2: 0.53   # 5,7 sq ft (5,0 en planta a nivel del suelo: 0,465)
     area_neta_min_suelo_m2: 0.465
     ancho_neto_min_m: 0.51   # 20 in
@@ -74,7 +84,8 @@ espacios:
   entrada:            {hacia_circulacion: abierto, luz: opcional, ventana: corrediza}
   sala:               {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
   comedor:            {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
-  cocina:             {hacia_circulacion: vano, luz: opcional, ventana: corrediza, ventilacion_mecanica: cocina}
+  cocina:             {hacia_circulacion: vano, luz: opcional, ventana: corrediza, ventilacion_mecanica: cocina}   # luz
+                      # opcional: excepción de R325.1.1 (luz artificial de 6 fc a 30 in) y de R325.1.2 (extracción)
   cocina_comedor:     {hacia_circulacion: vano, luz: requerida, ventana: corrediza, ventilacion_mecanica: cocina}
   sala_familiar:      {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
   great_room:         {hacia_circulacion: vano, luz: requerida, ventana: corrediza, ventilacion_mecanica: cocina}

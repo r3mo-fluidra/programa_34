@@ -294,7 +294,9 @@ def test_lindero_a_menos_de_3_ft_sin_ventanas():
 
 
 def test_lindero_entre_3_y_5_ft_limita_al_25_pct():
+    """Tabla R302.1(1) (sin rociadores): de 3 a 5 ft, aberturas <= 25 % del muro."""
     cfg = copy.deepcopy(_CFG)
+    cfg["general"]["separacion_lindero"]["limitado_m"] = 1.524
     cfg["ventanas"]["ancho_min_m"] = 2.0
     cfg["espacios"]["sala"]["luz"] = "opcional"
     p = _ubicar(sitio=_sitio([[0.9, 0], [12, 0], [12, 20], [0.9, 20]]), cfg=cfg)[0]
@@ -415,7 +417,42 @@ def test_05_invalido():
 
 def test_tipo_sin_datos_usa_por_defecto():
     p, d = _ubicar(_plantas({"closet_abrigos_1": ("bodega", [8, 9.6, 2, 2.4])}))
-    assert d["advertencias"] == ["tipo bodega sin fila en aberturas.yaml: usa por_defecto"]
+    assert "tipo bodega sin fila en aberturas.yaml: usa por_defecto" in d["advertencias"]
+
+
+def test_con_rociadores_no_hay_franja_limitada():
+    """Tabla R302.1(2) (con rociadores): el muro oeste de la sala, a 1,1 m del lindero, no tiene tope del 25 %."""
+    cfg = copy.deepcopy(_CFG)
+    cfg["ventanas"]["ancho_min_m"] = 2.0
+    cfg["espacios"]["sala"]["luz"] = "opcional"
+    p = _ubicar(sitio=_sitio([[0.9, 0], [12, 0], [12, 20], [0.9, 20]]), cfg=cfg)[0]
+    oeste = [v for v in p["ventanas"] if v["recinto"] == "sala_1" and v["de_m"][0] == 2.0 == v["a_m"][0]]
+    assert sum(v["ancho_m"] * v["alto_m"] for v in oeste) > 0.25 * 3.6 * _CFG["general"]["altura_muro_m"]
+
+
+def test_avisos_del_garaje_separan_r302_6_y_r302_5_1(ejemplo):
+    from programa_34.m6_aberturas import aplicacion as app
+    r = app.ejecutar(_almacen(), "proyectos/ejemplo", GENERADO)
+    muros = [a for a in r.advertencias if "comparte muro con garaje" in a]
+    assert muros and all("R302.6" in a and "R302.5.1" not in a for a in muros)
+    assert all("R302.6" not in a for a in r.advertencias if "R302.5.1" in a)
+
+
+def test_paso_libre_cavidad_y_herrajes(ejemplo):
+    desc = _CFG["puertas"]["descuento_paso_libre_m"]
+    for p in ejemplo["plantas"]:
+        for a in p["aberturas"]:
+            assert a["paso_libre_m"] == pytest.approx(a["ancho_m"] - desc.get(a["operacion"], 0), abs=0.006)
+            assert ("cavidad_m" in a) == (a["montaje"] == "bolsillo")
+            if a["clase"] == "cortafuego":
+                assert a["operacion"] == "batiente" and a["herrajes"]["autocierre"] and a["herrajes"]["autotrabado"]
+
+
+def test_cortafuego_corrediza_es_error():
+    from programa_34.m6_aberturas.datos import validar_aberturas
+    cfg = copy.deepcopy(_CFG)
+    cfg["puertas"]["cortafuego"]["operacion"] = "corrediza"
+    assert "puertas.cortafuego.operacion" in [f.campo for f in validar_aberturas(cfg, DATOS, "california")]
 
 
 def test_vigencia_02_cambiado():
@@ -573,7 +610,8 @@ def test_ejemplo_egreso_medido_en_una_hoja(ejemplo):
         for v in p["ventanas"]:
             if v["egreso"] and v["operacion"] == "abatible":
                 n = math.ceil(v["ancho_m"] / hoja - 1e-9)
-                assert v["ancho_m"] / n * 0.9 >= 0.51 - 0.005, (p["id"], v)
+                assert v["ancho_m"] / n * _CFG["ventanas"]["neto"]["abatible"][0] >= 0.51 - 0.005, (p["id"], v)
+                assert v["ancho_m"] / n >= _CFG["ventanas"]["hoja_egreso_min_m"] - 0.005, (p["id"], v)
 
 
 @pytest.mark.parametrize("cambio, campo", [

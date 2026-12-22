@@ -49,3 +49,17 @@ def test_reglas_acceso_malformadas():
     assert {f.campo for f in fallas} == {"general.paso_min_m", "espacios.despensa.una_abertura",
                                          "bano_de_dormitorio.banos"}
     assert acceso.reglas_acceso([], "a")[0] is None
+
+
+def test_bano_de_habitable_opcional_y_validado():
+    import copy
+    reglas, _ = acceso.reglas_acceso(ABERTURAS, "a")
+    assert reglas["bano_de_habitable"]["dormitorios"] == {"estudio", "loft"}
+    sin = copy.deepcopy(ABERTURAS)
+    del sin["bano_de_habitable"]
+    reglas, fallas = acceso.reglas_acceso(sin, "a")
+    assert fallas == [] and reglas["bano_de_habitable"] is None
+    mal = copy.deepcopy(ABERTURAS)
+    mal["bano_de_habitable"]["banos"] = ["banoo"]
+    _, fallas = acceso.reglas_acceso(mal, "a")
+    assert [f.campo for f in fallas] == ["bano_de_habitable.banos"]

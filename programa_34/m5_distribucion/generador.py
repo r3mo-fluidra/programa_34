@@ -17,6 +17,7 @@ from programa_34.m5_distribucion.geometria import area_neta
 from programa_34.m5_distribucion.zonificacion import orden_inicial, perturbar, semilla
 from programa_34.m5_distribucion.metricas import evaluar
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
+from programa_34.m5_distribucion.bolsillos import guardar
 from programa_34.m5_distribucion.reglas import DURAS, circulacion_id, grafo_comunicacion, validar_planta
 
 _TOL = 1e-9
@@ -522,6 +523,11 @@ class Generador:
             puntaje, servicio = 0.0, 0
             if not f:
                 validos += 1
+                antes = planta
+                planta = guardar(planta, ctx.config.ancho_pasillo_m, ctx.config.puerta_min_m, lambda q: not validar_planta(
+                    q, ctx, self.poligonos, self.limites, grafo_comunicacion(q, ctx)))
+                if planta is not antes:
+                    g = grafo_comunicacion(planta, ctx)
                 evaluacion, medido, ady = evaluar(planta, ctx, g)
                 planta.update({"evaluacion": evaluacion, "adyacencias": ady, "medido": medido})
                 puntaje = evaluacion["puntaje"] - medido["circulacion_pct"] / 1000   # desempate: menos circulación

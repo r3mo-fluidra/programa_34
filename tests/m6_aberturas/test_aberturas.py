@@ -725,3 +725,22 @@ def test_r328_puerta_accesible_en_el_nivel_de_entrada(ejemplo):
     cfg["puerta_accesible"].update(paso_libre_min_m=1.4, hoja_m=1.5)
     d = ubicar_aberturas(copy.deepcopy(_05), _01, _ENV, cfg, GENERADO, {}, ARCHIVOS)
     assert all(any(f["regla"] == "accesibilidad_puerta" for f in p["fallas"]) for p in d["plantas"])
+
+
+def test_anexos_del_05_no_reciben_aberturas_exteriores(ejemplo):
+    """D1: un anexo (guardado) es parte de su recinto; el muro entre los dos no es exterior: ninguna ventana ni
+    puerta exterior cae sobre él."""
+    from programa_34.comun.yaml_io import cargar
+    p5 = cargar((Path(__file__).resolve().parents[2] / "proyectos/ejemplo/05_plantas.yaml").read_bytes())
+    anexos = {(p["id"], r["id"]): [a["rect_m"] for a in r["anexos"]]
+              for p in p5["plantas"] for q in p["pisos"].values() for r in q["recintos"] if r.get("anexos")}
+    assert anexos
+    for p in ejemplo["plantas"]:
+        for a in p["aberturas"]:
+            if "exterior" not in a["entre"]:
+                continue
+            for x, y, w, h in anexos.get((p["id"], a["entre"][0]), []):
+                (x1, y1), (x2, y2) = a["de_m"], a["a_m"]
+                dentro = all(x - 1e-3 <= u <= x + w + 1e-3 and y - 1e-3 <= v <= y + h + 1e-3
+                             for u, v in ((x1, y1), (x2, y2)))
+                assert not dentro, (p["id"], a["id"])

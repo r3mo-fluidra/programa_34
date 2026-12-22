@@ -62,7 +62,7 @@ def sin_bano(g: nx.Graph, tipo_de: dict, regla: dict, hojas=frozenset()) -> list
 
 
 def reglas_acceso(d, archivo: str) -> tuple[dict | None, list]:
-    """({paso_min_m, una_abertura, bano_de_dormitorio, recorridos}, fallas) de `aberturas.yaml`, solo lo que usa el
+    """({paso_min_m, una_abertura, bano_de_dormitorio, bano_de_habitable, recorridos}, fallas) de `aberturas.yaml`, solo lo que usa el
     m5 (el m6 valida el archivo entero, también los tipos de `recorridos`). Las
     listas se revisan contra las claves de `espacios` (incluye los fusionados), como en el m6."""
     c = Colector(archivo)
@@ -83,16 +83,20 @@ def reglas_acceso(d, archivo: str) -> tuple[dict | None, list]:
             c.falla(f"espacios.{t}.una_abertura", "true o false", valor)
         elif valor:
             una.add(t)
-    regla = d.get("bano_de_dormitorio")
     claves = ("dormitorios", "banos", "no_cruzar")
-    if not (isinstance(regla, dict) and all(isinstance(regla.get(k), list) for k in claves)):
-        c.falla("bano_de_dormitorio", "{dormitorios, banos, no_cruzar}: listas de tipos", regla)
-        regla = None
-    else:
+    banos = {}
+    for nombre in ("bano_de_dormitorio", "bano_de_habitable"):     # bano_de_habitable es opcional
+        regla = d.get(nombre)
+        if regla is None and nombre == "bano_de_habitable":
+            continue
+        if not (isinstance(regla, dict) and all(isinstance(regla.get(k), list) for k in claves)):
+            c.falla(nombre, "{dormitorios, banos, no_cruzar}: listas de tipos", regla)
+            continue
         for k in claves:
             for t in regla[k]:
                 if t not in espacios:
-                    c.falla(f"bano_de_dormitorio.{k}", f"tipos de espacios ({t} no lo es)", t)
+                    c.falla(f"{nombre}.{k}", f"tipos de espacios ({t} no lo es)", t)
+        banos[nombre] = {k: frozenset(regla[k]) for k in claves}
     recorridos = {}
     for nombre, r in (d.get("recorridos") or {}).items() if isinstance(d.get("recorridos"), dict) else ():
         listas = ("desde", "desde_tipos", "hacia", "hacia_salidas", "evitar")
@@ -104,4 +108,5 @@ def reglas_acceso(d, archivo: str) -> tuple[dict | None, list]:
     if c.fallas:
         return None, c.fallas
     return {"paso_min_m": float(paso), "una_abertura": frozenset(una),
-            "bano_de_dormitorio": {k: frozenset(regla[k]) for k in claves}, "recorridos": recorridos}, []
+            "bano_de_dormitorio": banos["bano_de_dormitorio"], "bano_de_habitable": banos.get("bano_de_habitable"),
+            "recorridos": recorridos}, []

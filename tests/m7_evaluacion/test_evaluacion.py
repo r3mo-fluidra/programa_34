@@ -68,7 +68,7 @@ def test_ejemplo_ranking_por_brief_y_nivel(ejemplo):
     claves = [(f["brief"], INDICE_NIVEL[f["nivel"]], not f["pasa"], -(f["score"] or 0)) for f in ejemplo["ranking"]]
     assert claves == sorted(claves)
     assert [(m["nivel"], m["planta"]) for m in ejemplo["mejores"]] == [
-        ("min", "familia_tipo-p1-min-v3-d1"), ("opt", "familia_tipo-p2-opt-v3-d1"), ("max", "familia_tipo-p2-max-v5-d1")]
+        ("min", "familia_tipo-p1-min-v3-d1"), ("opt", "familia_tipo-p2-opt-v3-d1"), ("max", "familia_tipo-p2-max-v4-d1")]
     for m in ejemplo["mejores"]:
         assert m["score"] == max(f["score"] for f in ejemplo["ranking"]
                                  if f["pasa"] and f["nivel"] == m["nivel"] and f["brief"] == m["brief"])
@@ -85,10 +85,10 @@ def test_ejemplo_metricas_entre_0_y_1(ejemplo):
 
 def test_ejemplo_factores_medidos_y_propuesta(ejemplo):
     medidos = {m["pisos"]: m for m in ejemplo["factores_medidos"]}
-    # solo las que pasan con circulación <= circulacion_alerta_pct (en el ejemplo, una de 2 pisos)
+    # solo las que pasan con circulación <= circulacion_alerta_pct (en el ejemplo, tres de 2 pisos tras D1)
     alerta = _DATOS["pesos"]["normalizacion"]["circulacion_alerta_pct"]
     usables = [f for f in ejemplo["ranking"] if f["pasa"] and f["metricas"]["circulacion_pct"] <= alerta]
-    assert sum(m["plantas_usadas"] for m in medidos.values()) == len(usables) == 2
+    assert sum(m["plantas_usadas"] for m in medidos.values()) == len(usables) == 3
     altas = len(ejemplo["ranking"]) - len(usables)
     assert ejemplo["advertencias"] and ejemplo["advertencias"][0].startswith(f"{altas} plantas con circulación")
     alfa = _DATOS["factores"]["recalibracion"]["alfa"]

@@ -75,7 +75,9 @@ class _Planta:
             for x in q["recintos"]:
                 self.recintos[x["id"]] = {"id": x["id"], "tipo": x["tipo"], "rect": x["rect_m"], "piso": piso,
                                           "area": x["rect_m"][2] * x["rect_m"][3]}
-            self.piezas[piso] = [(x["id"], x["rect_m"]) for x in q["recintos"]] + otros
+            # los anexos (guardado del 05, plantas@2) son parte de su recinto: su muro con él no es exterior
+            anexos = [(x["id"], a["rect_m"]) for x in q["recintos"] for a in x.get("anexos", [])]
+            self.piezas[piso] = [(x["id"], x["rect_m"]) for x in q["recintos"]] + anexos + otros
         self.adyacencias = planta["adyacencias"]
         self.aberturas, self.ventanas, self.cumplimiento, self.fallas = [], [], [], []
         self.barridos = {p: [] for p in self.piezas}       # cuadrados de las hojas batientes, por piso

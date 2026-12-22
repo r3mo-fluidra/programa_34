@@ -125,6 +125,12 @@ en `rect_m` y `huella_m`, `ancho` es Δx y `largo` es Δy (en `formas_escalera` 
 2026-12-09): si la escalera comparte además otro muro con la misma pieza (su lado largo con el pasillo), ese tramo va
 en una segunda fila del mismo par con vínculo `null`.
 
+`anexos` (opcional, `plantas@2`; decisión D1 del 2026-12-22): lista `[{rect_m, area_m2, uso: guardado}]` de un
+recinto. Un bolsillo de circulación (no el pasillo, no el descanso de la escalera, no el fondo de la planta baja, de
+0,72 a 6 m²) pasa a ser el closet de guardado del recinto vecino que comparte más muro con él (nunca la escalera ni
+el garaje), solo si la planta sigue cumpliendo todas las reglas (`bolsillos.py`). El anexo es parte de su recinto: el
+06 no ve exterior el muro entre ellos; `area_m2` del recinto sigue siendo la de su `rect_m`.
+
 `vacios_m` (opcional, `plantas@2`; casa en L, etapa 3): lista de rectángulos de un piso que están dentro de su
 `huella_m` pero **no son huella**: ningún recinto, circulación ni sobrante los toca, y nada del piso de arriba queda
 sobre ellos (sin voladizos). La huella del piso es `huella_m` menos sus vacíos: así la miden `envolvente`,

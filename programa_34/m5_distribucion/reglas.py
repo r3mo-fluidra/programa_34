@@ -285,6 +285,8 @@ def validar_planta(planta: dict, ctx: Contexto, poligonos: dict, limites: dict |
                 fallas.append(("dentro", f"vacío {v} fuera de la huella del piso {piso}"))
             if any(solape(v, w) for w in vacios[k + 1:]):   # si no, area_neta los resta dos veces
                 fallas.append(("dentro", f"vacíos que se solapan en el piso {piso}"))
+        # anexos (guardado, D1): parte de su recinto; dentro de la huella y sin pisar a nadie
+        ps = ps + [(r["id"], tuple(x["rect_m"])) for r in p["recintos"] for x in r.get("anexos", [])]
         for i, (a, ra) in enumerate(ps):
             if not dentro(ra, huella) or (pol is not None and not dentro(ra, pol)):
                 fallas.append(("dentro", f"{a} fuera de la huella del piso {piso}"))
@@ -328,6 +330,10 @@ def _acceso(planta: dict, ctx: Contexto, g: nx.Graph) -> list:
     sin = acceso.sin_bano(g, tipo_de, reglas["bano_de_dormitorio"], hojas)
     if sin:
         fallas.append(("bano", f"sin baño completo sin cruzar otro dormitorio: {sin}"))
+    if reglas.get("bano_de_habitable"):      # estudio o loft (el 06: habitable_sin_bano)
+        sin = acceso.sin_bano(g, tipo_de, reglas["bano_de_habitable"], hojas)
+        if sin:
+            fallas.append(("bano", f"habitable sin baño completo sin cruzar un dormitorio: {sin}"))
     return fallas
 
 

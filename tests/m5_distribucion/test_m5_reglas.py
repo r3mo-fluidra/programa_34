@@ -444,3 +444,64 @@ def test_principal_con_lado_de_mobiliario_como_regla(ejemplo):
     huella = (0.0, 0.0, 12.0, 12.0)
     assert ("lado_min" in {k for k, _ in _reglas_recinto(ctx, dp, (0.0, 0.0, 3.4, 4.4), huella)})
     assert ("lado_min" not in {k for k, _ in _reglas_recinto(ctx, dp, (0.0, 0.0, 3.6, 4.2), huella)})
+
+
+# --- D1: bolsillos como guardado (anexos) y bano_de_habitable -----------------------------------------------------
+
+def _q_bolsillos():
+    """Pasillo en x=0 de la vía al fondo; escalera con su descanso; un bolsillo entre dorm_1 y el pasillo y otro al
+    fondo."""
+    return {"huella_m": [0.0, 0.0, 6.0, 12.0],
+            "recintos": [{"id": "escalera_1_p1", "tipo": "escalera", "rect_m": [2.4, 0.0, 3.6, 2.4]},
+                         {"id": "dorm_1", "tipo": "dorm", "rect_m": [2.4, 3.6, 3.6, 3.6]},
+                         {"id": "garaje_1", "tipo": "garaje", "rect_m": [1.2, 7.2, 4.8, 3.6]}],
+            "circulacion": {"id": "circulacion_p1", "area_m2": 0.0,
+                            "rects_m": [[0.0, 0.0, 1.2, 12.0], [1.2, 0.0, 1.2, 3.6], [1.2, 3.6, 1.2, 3.6],
+                                        [1.2, 10.8, 4.8, 1.2]]}}
+
+
+def test_candidatos_a_guardado():
+    from programa_34.m5_distribucion import bolsillos
+    q = _q_bolsillos()
+    # ni el pasillo ni el descanso de la escalera; el del fondo de la planta baja tampoco (salida al patio)
+    assert bolsillos.candidatos(q, 1.2) == [[1.2, 10.8, 4.8, 1.2], [1.2, 3.6, 1.2, 3.6]]
+    assert bolsillos.candidatos(q, 1.2, bajo=True) == [[1.2, 3.6, 1.2, 3.6]]
+    # el receptor es el que comparte más muro, nunca el garaje ni la escalera
+    assert bolsillos.receptor(q, [1.2, 3.6, 1.2, 3.6])["id"] == "dorm_1"
+    assert bolsillos.receptor(q, [1.2, 10.8, 4.8, 1.2]) is None
+
+
+def test_guardar_solo_lo_que_deja_la_planta_valida():
+    from programa_34.m5_distribucion import bolsillos
+    planta = {"pisos": {1: _q_bolsillos()}}
+    nueva = bolsillos.guardar(planta, 1.2, 0.9, lambda p: True)
+    q = nueva["pisos"][1]
+    assert q["recintos"][1]["anexos"] == [{"rect_m": [1.2, 3.6, 1.2, 3.6], "area_m2": 4.32, "uso": "guardado"}]
+    assert [1.2, 3.6, 1.2, 3.6] not in q["circulacion"]["rects_m"]
+    assert "anexos" not in planta["pisos"][1]["recintos"][1]           # no muta la que recibe
+    assert bolsillos.guardar(planta, 1.2, 0.9, lambda p: False) is planta
+
+
+def test_anexo_que_pisa_otro_recinto_falla(ejemplo):
+    dorm = E("dorm_1", "dorm", "privado", 9.0, 1, None, 3.0, "propio", ("dorm",))
+    ctx = _ctx(ejemplo["config"], [ENTRADA, dorm])
+    recintos = [("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), ("dorm_1", "dorm", [1.2, 3.0, 3.0, 3.0])]
+    planta = _planta(recintos, [[0.0, 0.0, 1.2, 6.0]])
+    planta["pisos"][1]["recintos"][1]["anexos"] = [{"rect_m": [1.2, 2.4, 1.2, 1.2], "area_m2": 1.44,
+                                                    "uso": "guardado"}]
+    assert "solape" in _claves_simple(planta, ctx)
+
+
+def test_estudio_sin_bano_completo_falla(ejemplo):
+    """bano_de_habitable (aberturas.yaml): el estudio llega a un baño completo sin cruzar un dormitorio."""
+    dorm = E("dorm_1", "dorm", "privado", 9.0, 1, None, 3.0, "propio", ("dorm",))
+    est = E("estudio_1", "estudio", "privado", 9.0, 1, None, 3.0, "propio", ("estudio",))
+    bano = E("bano_1", "bano", "privado", 4.3, 1, None, 1.5, "propio", ("bano",))
+    rel = {frozenset(("dorm_1", "bano_1")): "puerta"}
+    ctx = _ctx(ejemplo["config"], [ENTRADA, dorm, est, bano], rel)
+    recintos = [("entrada_1", "entrada", [1.2, 0.0, 3.0, 3.0]), ("dorm_1", "dorm", [1.2, 3.0, 3.0, 3.0]),
+                ("bano_1", "bano", [4.2, 3.0, 2.4, 3.0]), ("estudio_1", "estudio", [1.2, 6.0, 3.0, 3.0])]
+    planta = _planta(recintos, [[0.0, 0.0, 1.2, 9.0]])     # el baño solo se alcanza por el dormitorio
+    assert "bano" in _claves_simple(planta, ctx)
+    planta["pisos"][1]["circulacion"]["rects_m"] = [[0.0, 0.0, 1.2, 9.0], [4.2, 6.0, 1.2, 3.0]]
+    assert "bano" not in _claves_simple(planta, ctx)

@@ -60,6 +60,7 @@ Reglas duras y métricas: `reglas.py` (validador independiente del generador, so
 | `modelos.py` | `Config`, `Espacio`, `Contexto` (vínculos, fachada, proporción, área de referencia) |
 | `geometria.py` | Rectángulos (solape, contención, muro compartido, bordes) |
 | `empaque.py` | `repartir` y `empacar` (filas de una franja) |
+| `bolsillos.py` | bolsillos de circulación como closets de guardado (`anexos`, decisión D1) |
 | `zonificacion.py` | Objetivo vía–fondo, orden guiado por el grafo, satélites y suite, perturbación, semilla |
 | `generador.py` | Huella, pasillo, escalera, reparto, franja social, equilibrio y búsqueda |
 | `casa_en_l.py` | Vacío de esquina y recorte del pasillo junto a él (funciones puras, de arriba abajo) |

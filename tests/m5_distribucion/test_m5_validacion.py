@@ -100,3 +100,16 @@ def test_pesos_opcionales_de_la_etapa_3():
     assert validar_distribucion(d, "d", leer("catalogo")) == []
     d["algoritmo"]["pesos"]["otro"] = 0.1
     assert "algoritmo.pesos" in {f.campo for f in validar_distribucion(d, "d", leer("catalogo"))}
+
+
+def test_estructura_opcional_y_dintel_menor_que_viga():
+    from programa_34.m5_distribucion.modelos import config_desde_dict
+    d = copy.deepcopy(leer("distribucion"))
+    d["estructura"] = {"viga_max_m": 2.0, "dintel_max_m": 2.4}
+    assert "estructura.dintel_max_m" in {f.campo for f in validar_distribucion(d, "d", leer("catalogo"))}
+    d["estructura"] = {"viga_max_m": -1}
+    assert "estructura.viga_max_m" in {f.campo for f in validar_distribucion(d, "d", leer("catalogo"))}
+    del d["estructura"]
+    assert validar_distribucion(d, "d", leer("catalogo")) == []
+    cfg = config_desde_dict(d)
+    assert (cfg.viga_max_m, cfg.dintel_max_m) == (6.6, 2.4)

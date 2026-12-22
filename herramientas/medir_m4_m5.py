@@ -24,7 +24,7 @@ GENERADO = "2026-12-22T00:00:00Z"
 MEDIDAS = (("variantes", None), ("plantas", True), ("pct_plantas", True), ("circ_2p", False), ("circ_2p_max", False),
            ("circ_1p", False), ("sin_puerta", False), ("sin_puerta_max", False), ("exceso", False),
            ("exceso_15", False), ("directas", True), ("caen_06", False), ("cruces_06", False), ("partidas", False),
-           ("pasan_07", True), ("apoyo_carga", True), ("apoyo_altos", True), ("apilados", True), ("seg_m5", False))
+           ("pasan_07", True), ("apoyo_carga", True), ("apoyo_vigas", True), ("apoyo_altos", True), ("apilados", True), ("seg_m5", False))
 
 
 def _med(vals):
@@ -80,7 +80,8 @@ def resumen(d: Path, seg: float) -> dict:
         "cruces_06": sum(q.get("cruces", 0) for q in p6["plantas"]),
         "partidas": sum(1 for a in p6.get("advertencias", []) if "partes que no se comunican" in a),
         "pasan_07": sum(1 for r in p7["ranking"] if r["pasa"]),
-        "apoyo_carga": _med(med("apoyo_carga_pct")), "apoyo_altos": _med(med("apoyo_muros_altos_pct")),
+        "apoyo_carga": _med(med("apoyo_carga_pct")), "apoyo_vigas": _med(med("apoyo_carga_vigas_pct")),
+        "apoyo_altos": _med(med("apoyo_muros_altos_pct")),
         "apilados": _med(med("apilados_pct")), "seg_m5": round(seg, 1),
     }
 

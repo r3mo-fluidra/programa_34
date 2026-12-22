@@ -85,6 +85,17 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
                 and (g is None or all(_multiplo(x, g) for x in f))):
             c.falla(f"formas_escalera.{nombre}", "[ancho_m, largo_m] > 0, múltiplos de grilla_m", f)
 
+    est = d.get("estructura")   # opcional (rediseño R2): sin ella, 6,6 y 2,4
+    if est is not None:
+        if not isinstance(est, dict):
+            c.falla("estructura", "un mapa {viga_max_m, dintel_max_m} (opcional)", est)
+            est = {}
+        for campo in ("viga_max_m", "dintel_max_m"):
+            if campo in est and not (_num(est[campo]) and est[campo] > 0):
+                c.falla(f"estructura.{campo}", "número > 0", est[campo])
+        if (_num(est.get("viga_max_m")) and _num(est.get("dintel_max_m"))
+                and est["dintel_max_m"] >= est["viga_max_m"]):
+            c.falla("estructura.dintel_max_m", "menor que estructura.viga_max_m", est["dintel_max_m"])
     espacios = d.get("espacios") or {}
     if not isinstance(espacios, dict):
         c.falla("espacios", "un mapa {tipo: {exige_fachada, proporcion_max, formas}}", espacios)

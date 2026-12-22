@@ -57,7 +57,8 @@ def _planta(ancho_alto: float, pasillo_bajo: bool = True) -> dict:
 
 
 def _medir(planta):
-    ctx = SimpleNamespace(config=SimpleNamespace(grilla_m=G, ancho_pasillo_m=1.2))
+    ctx = SimpleNamespace(config=SimpleNamespace(grilla_m=G, ancho_pasillo_m=1.2, viga_max_m=6.6, dintel_max_m=2.4),
+                          espacios={})
     return metricas_estructura.medir(planta, ctx, [])
 
 

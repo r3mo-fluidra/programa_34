@@ -42,6 +42,8 @@ class Config:
     ancho_circulacion_m: float = 0.91        # norma_minimos.ancho_pasillo_m del catálogo
     semilla: str = ""                        # sal de la semilla (vacía: la de siempre); el arnés mide el ruido con otras
     acceso: dict | None = None               # comun.acceso.reglas_acceso de aberturas.yaml (criterios del m6)
+    viga_max_m: float = 6.6                  # estructura.viga_max_m: tramo de viga declarada más largo (R2)
+    dintel_max_m: float = 2.4                # estructura.dintel_max_m: hasta aquí un tramo sin apoyo es dintel (R2)
 
 
 def config_desde_dict(d: dict) -> Config:
@@ -60,7 +62,8 @@ def config_desde_dict(d: dict) -> Config:
         circulacion_max_pct=float(a["circulacion_max_pct"]), intentos=int(a["intentos"]), pesos=dict(a["pesos"]),
         formas_escalera={k: (float(v[0]), float(v[1])) for k, v in d["formas_escalera"].items()},
         tipos=tipos, vinculos={frozenset((x, y)): v for x, y, v in d.get("vinculos") or []},
-        tolerancia_construida_pct=float(a["tolerancia_construida_pct"]), semilla=str(a.get("semilla") or ""))
+        tolerancia_construida_pct=float(a["tolerancia_construida_pct"]), semilla=str(a.get("semilla") or ""),
+        **{k: float(v) for k, v in (d.get("estructura") or {}).items() if k in ("viga_max_m", "dintel_max_m")})
 
 
 def con_catalogo(config: Config, catalogo: dict) -> Config:

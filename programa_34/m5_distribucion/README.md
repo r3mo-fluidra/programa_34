@@ -65,6 +65,7 @@ Reglas duras y métricas: `reglas.py` (validador independiente del generador, so
 | `generador.py` | Huella, pasillo, escalera, reparto, franja social y equilibrio: construye una planta por combo |
 | `busqueda.py` | `distribuir`: combinaciones, búsqueda local y elección de la mejor planta válida |
 | `casa_en_l.py` | Vacío de esquina y recorte del pasillo junto a él (funciones puras, de arriba abajo) |
+| `vigas.py` | Vigas declaradas del piso alto, dinteles y tramos sin apoyo (rediseño R2; solo medida) |
 | `reglas.py` | Reglas duras y grafo de comunicación (networkx) |
 | `metricas.py` | Puntaje, `medido` y `adyacencias` |
 | `salida.py` | `plantas@2` |

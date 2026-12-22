@@ -44,7 +44,26 @@ del ejemplo queda idéntico byte a byte y la suite sigue en verde (824 pasan, 1 
 
 Ojo: la circulación de 1 piso ya está en 25,1 % en la base, así que el corte de R8 («si no baja de 25 %, parar antes
 de R1») queda casi cumplido de partida. Conviene fijar el corte en una mejora real (propuesta: ≤ 20 %, que es el
-criterio de aceptación del paquete).
+criterio de aceptación del paquete). **Decisión del usuario (2026-12-22): corte en ≤ 20 %.**
+
+## R2 hecho: medida de vigas (2026-12-22)
+
+`vigas.py` agrupa los muros de carga altos sin muro debajo en tramos rectos y los clasifica: dintel (≤ 2,4 m, cuenta
+como apoyado), viga (≤ 6,6 m, con los dos extremos sobre muro de abajo; una por piso, o dos si una va sobre el garaje)
+o sin apoyo (motivo `largo`, `extremos` o `cupo`). Topes en `distribucion.yaml` → `estructura` (opcional). En `medido`
+entran `apoyo_carga_vigas_pct`, `vigas`, `dinteles` y `carga_sin_apoyo` (aditivo; ninguna planta cambia).
+
+| medida | '' | a | b | mediana |
+|---|---|---|---|---|
+| apoyo de carga | 67,4 | 62,4 | 76,4 | 67,4 |
+| apoyo con vigas y dinteles | 75,0 | 69,5 | 80,5 | **75,0** (meta R8: ≥ 90) |
+
+Lectura del ejemplo: los tramos que fallan son sobre todo largos de 7–11 m (pasillo alto sobre la sala, `largo`) y
+tramos de 3–5 m que terminan sin muro debajo (`extremos`). Ninguna viga cae sobre el garaje. Es lo que R3 + R4 + R1
+tienen que resolver.
+
+Pendiente de R2 para R1: «sin arriostramiento alto sobre la viga» (no contar como línea de arriostramiento el muro
+que carga una viga).
 
 ## Dónde estamos
 

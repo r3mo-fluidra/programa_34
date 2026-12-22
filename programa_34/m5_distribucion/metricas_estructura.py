@@ -9,10 +9,13 @@ salvo entre dos recintos unidos sin muro (`abierto`) y entre tramos de circulaci
 - `arriostramiento_max_m`: la mayor separación, en x o en y y en cualquier piso, entre líneas de muro (CRC R602.10:
   en SDC D, <= 7,6 m). Una línea es una coordenada con >= 1,2 m de muro lleno; las que distan <= 1,2 m se unen
   (desfase de 4 ft admitido).
+- `vigas`, `dinteles`, `carga_sin_apoyo` y `apoyo_carga_vigas_pct` (rediseño R2): los muros de carga altos sin muro
+  debajo, por tramos (ver `vigas.py`).
 """
 from __future__ import annotations
 
 from programa_34.m5_distribucion.modelos import Contexto
+from programa_34.m5_distribucion.vigas import clasificar
 
 LINEA_MIN_M = 1.2
 DESFASE_M = 1.2
@@ -78,6 +81,19 @@ def medir(planta: dict, ctx: Contexto, ady: list) -> dict:
                                                           ctx.config.ancho_pasillo_m)]
     apoyo_carga = (round(100 * sum(x in muros[pisos[pisos.index(p) - 1]] for p, x in carga) / len(carga), 1)
                    if carga else None)
+    garajes = {i for i, e in ctx.espacios.items() if e.tipo == "garaje"}
+    vigas, dinteles, sin_apoyo = [], [], []
+    for k, p in enumerate(pisos[1:], 1):
+        abajo = pisos[k - 1]
+        bordes = [x for q, x in carga if q == p and x not in muros[abajo]]
+        c = clasificar(bordes, muros[abajo], duenios[abajo], garajes, p, x0, y0, g,
+                       ctx.config.viga_max_m, ctx.config.dintel_max_m)
+        vigas += c["vigas"]
+        dinteles += c["dinteles"]
+        sin_apoyo += c["sin_apoyo"]
+    total_carga = len(carga) * g
+    apoyo_vigas = (round(100 * (1 - sum(t["largo_m"] for t in sin_apoyo) / total_carga), 1)
+                   if carga else None)
     separacion = 0.0
     for p in pisos:
         for borde, eje in (("v", 0), ("h", 1)):
@@ -91,4 +107,5 @@ def medir(planta: dict, ctx: Contexto, ady: list) -> dict:
             for a, b in zip(lineas, lineas[1:]):
                 separacion = max(separacion, (b - a) * g)
     return {"apoyo_muros_altos_pct": apoyo, "apoyo_carga_pct": apoyo_carga,
-            "arriostramiento_max_m": round(separacion, 2)}
+            "arriostramiento_max_m": round(separacion, 2), "apoyo_carga_vigas_pct": apoyo_vigas,
+            "vigas": vigas, "dinteles": dinteles, "carga_sin_apoyo": sin_apoyo}

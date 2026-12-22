@@ -5,21 +5,29 @@ Pausa en los demás módulos. El trabajo se centra solo en el m5 (`programa_34/m
 
 ## Empezar aquí (próximo chat)
 
-1. Leer, en este archivo, la sección «Decisiones del usuario sobre el rediseño», que está al final: R1–R9 están
-   aprobadas. Las críticas están en `doc/criticas_rediseno_m5_2026-12-22.md`.
-2. Rama de partida: `m5-distribucion` en `ce28fb2` (local, sin push). La base del arnés es `50f5ecf` (código igual).
-3. Paso 0:
-   - `git switch -c m5-rediseno`;
-   - sacar `buscar` y `probar` de `generador.py` a `busqueda.py`, con el 05 idéntico byte a byte;
-   - rehacer la base: `.venv/bin/python -I herramientas/medir_m4_m5.py <tmp>/arnes --json <tmp>/base_rediseno.json`.
-4. Después, en orden: R2 (medida de vigas) → R3 (`pasillo_pb.py`) → R4 (`crujias.py`) → corte (circulación de
-   1 piso < 25 %) → R1 → aceptación del paquete (criterios de R8) → R6 y R5 aparte → los 7 críticos con `/usage`.
-5. Reglas de siempre:
-   - un commit por paso con la suite en verde (824 pasan, 1 xfail);
+**Plan vigente: `doc/plan_m5_zonas_ejes.md`**, aprobado por el usuario el 2026-12-22. El m5 diseña como un
+arquitecto: zonas → ejes → envolvente → parqueadero → escaleras → un módulo por zona → unión. Reemplaza el orden
+R3 → R4 → R1 de abajo; R2 (medida de vigas) ya está hecho y se mantiene.
+
+1. Rama `m5-rediseno` (local, sin push), último commit del plan. Base del arnés: tabla de «Paso 0 hecho».
+2. Leer `doc/plan_m5_zonas_ejes.md` entero. El diagnóstico y las fuentes están en
+   `doc/estrategia_m5_2026-12-22.md`.
+3. **Siguiente tarea: Z1, el esquema de zonas y ejes.** Proponer al usuario el diseño del módulo `esquema` (entrada,
+   salida, reglas, tipologías) y preguntarle las decisiones abiertas 1–3 del plan **antes de escribir código**. El
+   usuario prefiere ver primero el diseño y aprobarlo.
+4. Primer entregable de Z1: los esquemas dibujados de las tres plantas testigo (p1-min-v4, p2-min-v3, p2-opt-v5),
+   para que el usuario los revise. Z1 no cambia ninguna planta.
+5. Dibujos de hoy (el «antes»): `herramientas/dibujar_plantas.py` sobre el 05 del ejemplo; las tres testigo se
+   dibujaron el 2026-12-22 en el scratchpad (se rehacen con el mismo comando).
+6. Reglas de siempre:
+   - un commit por paso con la suite en verde (830 pasan, 1 xfail);
    - no tocar el catálogo;
-   - contratos aditivos;
+   - contratos aditivos y banderas en `distribucion.yaml`;
    - sin push sin permiso;
-   - `.venv/bin/python`.
+   - `.venv/bin/python`;
+   - pedir `/usage` antes de etapas caras (última lectura: 50 % el 2026-12-22 por la tarde).
+
+Decisión del usuario del 2026-12-22, ya registrada abajo: el punto de corte de R8 es circulación de 1 piso ≤ 20 %.
 
 ## Paso 0 hecho (2026-12-22)
 

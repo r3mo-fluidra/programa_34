@@ -127,3 +127,17 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
   primeras con alerta: circulación > 20 % y construida > 10 %. Suite: 799 pasan.
 - **Siguiente:** cuarta vuelta de críticos de m0, m6 y m7 (con `/usage`); S que quedan (abajo, en el handoff);
   sesiones de m5 y m4.
+
+## 2026-12-22 (noche, cont.): plan de m4 y m5, fases 0, A y B1
+- Plan (`35c71eb`), críticas de cinco críticos (`f7ef7b4`) y decisiones M1–M6 aprobadas (`4acb6e2`).
+- `1968fa4` paso 0: arnés `herramientas/medir_m4_m5.py` (3 sales de semilla, corre m4 → m7). La semilla de
+  siempre era favorable: con otras salen 14 plantas, no 17.
+- `1087f90` paso A: `comun/acceso.py` (circulación de una pieza, satélite que no es de paso, baño de dormitorio),
+  compartido por m5 y m6. Caen en el 06: 5 → 0; pasan el 07: 10 → 13 (mediana). p1-max sin planta (xfail).
+- `9216707` paso A2: el m5 mide además los recorridos del m6 (listas `evitar`).
+- `38fd52a` paso B1: principal con lado corto ≥ 3,6 m como regla (sin efecto hoy); el largo 4,2 como regla
+  pierde 3 plantas y queda aviso.
+- Hallazgos: la circulación es 46 % pasillo, 45 % bolsillos interiores (un satélite chico en su propia fila deja
+  el resto del ancho como circulación) y 8 % finales de franja. Ampliar la fila parcial empeoró (revertido): hace
+  falta otro empaque. La M3 (proporción ≥ 0,8) no actúa en el m4: los programas del 03 ya vienen con 0,5–0,7 y el
+  m4 no descarta por una falla que el programa trae; lo decide el m3.

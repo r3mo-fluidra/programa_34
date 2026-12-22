@@ -1,8 +1,27 @@
 # Handoff para el próximo chat (programa_34)
 
-Fecha: 2026-12-22. **Leer primero la sección «Empezar aquí (2026-12-22, noche)».** Lo demás es historia y detalle.
+Fecha: 2026-12-22. **Leer primero la sección «Empezar aquí (2026-12-22, última)».** Lo demás es historia y detalle.
 
-## Empezar aquí (2026-12-22, noche): tras la ronda 4
+## Empezar aquí (2026-12-22, última): plan de m4 y m5 en curso
+
+Último commit `38fd52a` (local, sin push). Suite: 815 pasan + 1 xfail (p1-max sin planta). Medir siempre con
+`python -I herramientas/medir_m4_m5.py <tmp> --json x.json --base base.json` (mediana de 3 semillas; revertir lo que
+salga PEOR fuera del rango). Línea base vigente: plantas 13/30, circulación 2 pisos 22,6 %, 1 piso 30,6 %,
+sin-puerta 8,6 m², exceso 12,1 %, caen en el 06: 0, pasan el 07: 13.
+
+Plan: `doc/plan_m4_m5_2026-12-22.md`; críticas: `doc/criticas_plan_m4_m5_2026-12-22.md`; decisiones M1–M6 en
+`doc/decisiones_pendientes.md`. Hecho: fases 0, A, A2 y B1 (ver la bitácora).
+
+**Siguiente:**
+1. Fase B (circulación), lo grande: otro empaque de franja. Los bolsillos interiores (45 % de la circulación) salen
+   de satélites chicos en filas propias; probar columnas de satélites contra el muro exterior o junto al pasillo
+   (pila con varios anfitriones) y la M1 (planta baja sin pasillo: vestíbulo → great room), con el arnés.
+2. M2 (cola del pasillo como vacío): solo rinde junto a un final de franja (casa en L); hoy los finales son el 8 %.
+3. M3 no actúa en el m4 (lo decide el m3): llevarla a la sesión de m3 o como regla de geometría en el m5.
+4. Fase C: el 04 publica `bano_compartido` y `ala_privada` (M5); cota de huella para p1-max.
+5. Fase D: recorte de la planta alta alineado con muros de abajo.
+
+## Historia: Empezar aquí (2026-12-22, noche): tras la ronda 4
 
 **Reglas de siempre:** español, por etapas, nunca créditos (pedir `/usage` antes de algo caro; trabajar bajo el
 85 %), no tocar el catálogo sin aprobación, contratos solo aditivos, commit por paso con la suite en verde, push

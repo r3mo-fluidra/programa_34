@@ -37,6 +37,14 @@ def test_largo_min_m_opcional_y_no_menor_que_el_lado():
     assert validar_distribucion(d, "d", leer("catalogo")) == []
 
 
+def test_semilla_opcional_y_de_texto():
+    d = copy.deepcopy(leer("distribucion"))
+    d["algoritmo"]["semilla"] = 3
+    assert "algoritmo.semilla" in {f.campo for f in validar_distribucion(d, "d", leer("catalogo"))}
+    d["algoritmo"]["semilla"] = "a"
+    assert validar_distribucion(d, "d", leer("catalogo")) == []
+
+
 def test_poligono_rectangulo():
     assert poligono_rectangulo([[0, 0], [4, 0], [4, 3], [0, 3]]) == (0, 0, 4, 3)
     assert poligono_rectangulo([[0, 0], [4, 0], [5, 3], [0, 3]]) is None

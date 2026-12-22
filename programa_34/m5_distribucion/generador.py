@@ -504,7 +504,7 @@ class Generador:
         if not combos:
             fallas["dentro"] += 1
             return Resultado(None, 0, 0, fallas)
-        rng = random.Random(semilla(ctx.id))
+        rng = random.Random(semilla(ctx.id + ctx.config.semilla))
         mejor, validos, n = None, 0, ctx.config.intentos
         estados = []          # (clave, combo, ordenes, planta): clave = (duras, forma, huella, -puntaje, i), menor es mejor
 

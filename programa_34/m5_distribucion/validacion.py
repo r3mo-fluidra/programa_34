@@ -58,6 +58,8 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
         c.falla("algoritmo.tolerancia_construida_pct", "número >= 0", a.get("tolerancia_construida_pct"))
     if not (_num(a.get("circulacion_max_pct")) and 0 < a["circulacion_max_pct"] <= 100):
         c.falla("algoritmo.circulacion_max_pct", "número en (0, 100]", a.get("circulacion_max_pct"))
+    if a.get("semilla") is not None and not isinstance(a["semilla"], str):
+        c.falla("algoritmo.semilla", "texto (sal de la semilla; opcional)", a.get("semilla"))
     if not (_ent(a.get("intentos")) and a["intentos"] >= 1):
         c.falla("algoritmo.intentos", "entero >= 1", a.get("intentos"))
     g = a.get("grilla_m") if _num(a.get("grilla_m")) and a["grilla_m"] > 0 else None

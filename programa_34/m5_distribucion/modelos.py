@@ -38,6 +38,7 @@ class Config:
     tolerancia_construida_pct: float
     habitables: frozenset = frozenset()      # tipos con habitable: true en el catálogo
     ancho_circulacion_m: float = 0.91        # norma_minimos.ancho_pasillo_m del catálogo
+    semilla: str = ""                        # sal de la semilla (vacía: la de siempre); el arnés mide el ruido con otras
 
 
 def config_desde_dict(d: dict) -> Config:
@@ -55,7 +56,7 @@ def config_desde_dict(d: dict) -> Config:
         circulacion_max_pct=float(a["circulacion_max_pct"]), intentos=int(a["intentos"]), pesos=dict(a["pesos"]),
         formas_escalera={k: (float(v[0]), float(v[1])) for k, v in d["formas_escalera"].items()},
         tipos=tipos, vinculos={frozenset((x, y)): v for x, y, v in d.get("vinculos") or []},
-        tolerancia_construida_pct=float(a["tolerancia_construida_pct"]))
+        tolerancia_construida_pct=float(a["tolerancia_construida_pct"]), semilla=str(a.get("semilla") or ""))
 
 
 def con_catalogo(config: Config, catalogo: dict) -> Config:

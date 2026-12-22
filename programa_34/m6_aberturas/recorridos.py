@@ -1,7 +1,10 @@
 """Recorridos de una planta medidos con sus aberturas (06): visitas, servicio y familia.
 
-Grafo: un nodo por abertura (su punto medio); dos aberturas del mismo recinto o circulación se unen con la distancia
-ortogonal (|dx| + |dy|) entre sus puntos medios, y las escaleras de pisos seguidos se unen sumando `tramo_escalera_m`.
+Grafo: un nodo por abertura (su punto medio); dos aberturas del mismo recinto se unen con la distancia ortogonal
+(|dx| + |dy|) entre sus puntos medios, exacta dentro de un rectángulo. En un espacio de varios rectángulos (la
+circulación) se camina por dentro: de un rectángulo a otro solo por un borde compartido de al menos `paso_min_m`, así
+que dos piezas que se tocan por una esquina no se comunican y el largo no atraviesa muros. Las escaleras de pisos
+seguidos se unen sumando `tramo_escalera_m`.
 Cada recorrido sale de la primera puerta exterior de sus clases `desde` (en orden) y llega a cada recinto de sus tipos
 `hacia` por el camino más corto; `cruza` son los recintos atravesados cuyo tipo está en `evitar`.
 """
@@ -10,6 +13,7 @@ from __future__ import annotations
 import networkx as nx
 
 from programa_34.comun.numeros import r1
+from programa_34.m6_aberturas import geometria as geo
 
 EXTERIOR = "exterior"
 
@@ -64,8 +68,64 @@ def dormitorios_sin_bano(aberturas: list, tipos: dict, piso_de: dict, regla: dic
     return sin
 
 
-def _grafo(aberturas: list, tipos: dict, piso_de: dict, tramo: float) -> tuple:
-    """`tipos` = {recinto: tipo}; `piso_de` = {recinto o circulación: piso}."""
+def _en(punto, rect, eps: float = 0.011) -> bool:
+    x, y = punto
+    return rect[0] - eps <= x <= rect[0] + rect[2] + eps and rect[1] - eps <= y <= rect[1] + rect[3] + eps
+
+
+def _manhattan(p, q) -> float:
+    return abs(p[0] - q[0]) + abs(p[1] - q[1])
+
+
+def _portales(rects: list, paso_min: float) -> list:
+    """[(i, j, punto medio)] de los bordes compartidos de al menos `paso_min` entre rectángulos del espacio."""
+    salida = []
+    for i, a in enumerate(rects):
+        for j in range(i + 1, len(rects)):
+            for _, muro in geo.compartido(a, rects[j]):
+                if geo.largo(muro) >= paso_min - geo.EPS:
+                    de, b = geo.puntos(muro, muro[2], muro[3])
+                    salida.append((i, j, ((de[0] + b[0]) / 2, (de[1] + b[1]) / 2)))
+    return salida
+
+
+def piezas(rects: list, paso_min: float) -> int:
+    """Cuántas partes forman los rectángulos si solo se pasa por bordes compartidos de al menos `paso_min`."""
+    h = nx.Graph()
+    h.add_nodes_from(range(len(rects)))
+    h.add_edges_from((i, j) for i, j, _ in _portales(rects, paso_min))
+    return nx.number_connected_components(h)
+
+
+def _distancias(puntos: dict, rects: list, paso_min: float) -> dict:
+    """{(u, v): largo} del camino por dentro de los rectángulos entre las aberturas `puntos` = {id: (x, y)}."""
+    h = nx.Graph()
+    portales = _portales(rects, paso_min)
+    for k, (i, j, p) in enumerate(portales):
+        h.add_node(("p", k), punto=p, rects={i, j})
+    for u, p in puntos.items():
+        h.add_node(u, punto=p, rects={i for i, r in enumerate(rects) if _en(p, r)})
+    for i in range(len(rects)):
+        nodos = [n for n, d in h.nodes(data=True) if i in d["rects"]]
+        for a, n in enumerate(nodos):
+            for m in nodos[a + 1:]:
+                peso = _manhattan(h.nodes[n]["punto"], h.nodes[m]["punto"])
+                if not h.has_edge(n, m) or h.edges[n, m]["peso"] > peso:
+                    h.add_edge(n, m, peso=peso)
+    salida = {}
+    for u in puntos:
+        dist = nx.single_source_dijkstra_path_length(h, u, weight="peso")
+        for v in puntos:
+            if v != u and v in dist:
+                salida[(u, v)] = dist[v]
+    return salida
+
+
+def _grafo(aberturas: list, tipos: dict, piso_de: dict, tramo: float, rects_de: dict | None = None,
+           paso_min: float = 0.6) -> tuple:
+    """`tipos` = {recinto: tipo}; `piso_de` = {recinto o circulación: piso}; `rects_de` = {espacio: [rects]} de
+    los espacios de varios rectángulos (los demás se unen en línea ortogonal)."""
+    rects_de = rects_de or {}
     g = nx.Graph()
     por_espacio = {}
     for a in aberturas:
@@ -79,10 +139,14 @@ def _grafo(aberturas: list, tipos: dict, piso_de: dict, tramo: float) -> tuple:
             g.add_edge(u, v, peso=peso, via=via)
 
     for espacio, ids in por_espacio.items():
+        rects = rects_de.get(espacio) or []
+        if len(rects) > 1:
+            for (u, v), peso in _distancias({u: g.nodes[u]["punto"] for u in ids}, rects, paso_min).items():
+                unir(u, v, peso, espacio)
+            continue
         for i, u in enumerate(ids):
             for v in ids[i + 1:]:
-                (x1, y1), (x2, y2) = g.nodes[u]["punto"], g.nodes[v]["punto"]
-                unir(u, v, abs(x1 - x2) + abs(y1 - y2), espacio)
+                unir(u, v, _manhattan(g.nodes[u]["punto"], g.nodes[v]["punto"]), espacio)
     escaleras = sorted((piso_de[e], e) for e in por_espacio if tipos.get(e) == "escalera")
     for pa, ea in escaleras:
         for pb, eb in escaleras:
@@ -95,10 +159,11 @@ def _grafo(aberturas: list, tipos: dict, piso_de: dict, tramo: float) -> tuple:
     return g, por_espacio
 
 
-def medir(aberturas: list, tipos: dict, piso_de: dict, cfg: dict) -> list:
+def medir(aberturas: list, tipos: dict, piso_de: dict, cfg: dict, rects_de: dict | None = None) -> list:
     """Filas {recorrido, hacia, largo_m, pasa_por, cruza} de una planta (largo_m null si no se llega)."""
     reglas = cfg["recorridos"]
-    g, por_espacio = _grafo(aberturas, tipos, piso_de, cfg["general"]["tramo_escalera_m"])
+    g, por_espacio = _grafo(aberturas, tipos, piso_de, cfg["general"]["tramo_escalera_m"], rects_de,
+                            cfg["general"]["paso_min_m"])
     filas = []
     for nombre, r in reglas.items():
         inicio = next((a for clase in r["desde"] for a in aberturas

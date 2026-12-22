@@ -568,7 +568,21 @@ class _Planta:
         self._avisos_garaje()
         for rid in recorridos.dormitorios_sin_bano(self.aberturas, tipos, piso_de, self.cfg["bano_de_dormitorio"]):
             self.falla("sin_bano", rid, "no llega a un baño completo sin pasar por otro dormitorio o la suite")
-        filas = recorridos.medir(self.aberturas, tipos, piso_de, self.cfg)
+        rects_de = {c: rects for c, (_, rects) in self.circ.items()}
+        for c, (piso, rects) in sorted(self.circ.items()):
+            n = recorridos.piezas(rects, self.gen["paso_min_m"])
+            if n > 1:
+                self.avisos.append(f"{self.id}: {c} queda en {n} partes que no se comunican (se tocan por una "
+                                   f"esquina o por menos de {self.gen['paso_min_m']} m): revisar el módulo 5")
+        filas = recorridos.medir(self.aberturas, tipos, piso_de, self.cfg, rects_de)
+        aislados = {}
+        for f in filas:
+            if f["largo_m"] is None and f["hacia"] in self.recintos and not any(
+                    x["recinto"] == f["hacia"] and x["regla"] == "sin_acceso" for x in self.fallas):
+                aislados.setdefault(f["hacia"], []).append(f["recorrido"])
+        for rid, nombres in aislados.items():
+            self.falla("sin_recorrido", rid, "no se llega caminando por dentro desde la puerta de salida del "
+                                             f"recorrido ({', '.join(nombres)})")
         return {"id": self.id, "aberturas": self.aberturas, "ventanas": self.ventanas,
                 "cumplimiento": self.cumplimiento, "ventilacion_mecanica": self.ventilacion_mecanica(),
                 "recorridos": filas, "cruces": sum(len(f["cruza"]) for f in filas),

@@ -8,16 +8,16 @@ meta:
     plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 1353b2dae95f}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 5edcd67a75d8}
     sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: 11267741665b}
-    aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: 0d4c64a41876}
+    aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: c011ddb5f97d}
 perfil: california
 resumen:
   plantas: 17
-  sin_fallas: 15
+  sin_fallas: 12
   aberturas: 393
   ventanas: 141
-  plantas_con_cruces: 3
-  fallas_por_regla: {sin_acceso: 2, sin_bano: 3}
-advertencias: ['familia_tipo-p2-max-v1-d1: closet_blancos_1, dorm_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v2-d1: closet_blancos_1, dorm_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v3-d1: bano_1, dorm_1, dorm_2 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v4-d1: bano_vestier_1, closet_blancos_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v5-d1: bano_1, dorm_1, dorm_2 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v6-d1: bano_principal_1, dorm_principal_1, vestier_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-opt-v3-d1: bano_1, dorm_1, dorm_2 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-opt-v4-d1: dorm_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-opt-v5-d1: bano_1, closet_blancos_1, dorm_1, dorm_2 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-opt-v6-d1: bano_1, bano_principal_1, closet_blancos_1, dorm_principal_1, vestier_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-min-v1-d1: dorm_2, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-min-v2-d1: closet_blancos_1, dorm_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-min-v3-d1: closet_blancos_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)']
+  plantas_con_cruces: 4
+  fallas_por_regla: {sin_acceso: 2, sin_bano: 3, sin_recorrido: 9}
+advertencias: ['familia_tipo-p2-max-v1-d1: closet_blancos_1, dorm_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v2-d1: closet_blancos_1, dorm_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v3-d1: bano_1, dorm_1, dorm_2 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v3-d1: circulacion_p1 queda en 2 partes que no se comunican (se tocan por una esquina o por menos de 0.6 m): revisar el módulo 5', 'familia_tipo-p2-max-v4-d1: bano_vestier_1, closet_blancos_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v5-d1: bano_1, dorm_1, dorm_2 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v6-d1: bano_principal_1, dorm_principal_1, vestier_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-max-v6-d1: circulacion_p1 queda en 2 partes que no se comunican (se tocan por una esquina o por menos de 0.6 m): revisar el módulo 5', 'familia_tipo-p2-opt-v3-d1: bano_1, dorm_1, dorm_2 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-opt-v3-d1: circulacion_p1 queda en 2 partes que no se comunican (se tocan por una esquina o por menos de 0.6 m): revisar el módulo 5', 'familia_tipo-p2-opt-v4-d1: dorm_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-opt-v5-d1: bano_1, closet_blancos_1, dorm_1, dorm_2 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-opt-v6-d1: bano_1, bano_principal_1, closet_blancos_1, dorm_principal_1, vestier_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-min-v1-d1: dorm_2, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-min-v1-d1: circulacion_p1 queda en 2 partes que no se comunican (se tocan por una esquina o por menos de 0.6 m): revisar el módulo 5', 'familia_tipo-p2-min-v2-d1: closet_blancos_1, dorm_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)', 'familia_tipo-p2-min-v2-d1: circulacion_p1 queda en 3 partes que no se comunican (se tocan por una esquina o por menos de 0.6 m): revisar el módulo 5', 'familia_tipo-p2-min-v3-d1: closet_blancos_1, dorm_principal_1 sobre garaje_1: cielo del garaje de yeso 5/8 in tipo X (CRC R302.6)']
 ventilacion_mecanica_norma: 'CRC R325.2.1 (extractor en baños con tina o ducha, con o sin ventana); CALGreen 4.506.1; Title 24 parte 6, 150.0(o): extracción local (ASHRAE 62.2)'
 plantas:
 - id: familia_tipo-p2-max-v1-d1
@@ -75,7 +75,7 @@ plantas:
   - {recorrido: visitas, hacia: sala_1, largo_m: 12.4, pasa_por: [entrada_1, circulacion_p1, sala_1], cruza: []}
   - {recorrido: visitas, hacia: comedor_1, largo_m: 19.3, pasa_por: [entrada_1, circulacion_p1, comedor_1], cruza: []}
   - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 20.5, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1], cruza: []}
-  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 17.7, pasa_por: [entrada_1, circulacion_p1, medio_bano_1], cruza: []}
+  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 18.0, pasa_por: [entrada_1, circulacion_p1, medio_bano_1], cruza: []}
   - {recorrido: servicio, hacia: cocina_1, largo_m: 15.6, pasa_por: [garaje_1, mudroom_1, circulacion_p1, cocina_1], cruza: []}
   - {recorrido: familia, hacia: dorm_principal_1, largo_m: 25.1, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
   - {recorrido: familia, hacia: dorm_1, largo_m: 26.3, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
@@ -190,15 +190,17 @@ plantas:
   - {recinto: bano_vestier_1, equipo: extractor, con_ventana: true}
   - {recinto: bano_1, equipo: extractor, con_ventana: true}
   recorridos:
-  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 12.5, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1], cruza: []}
-  - {recorrido: visitas, hacia: planta_abierta_1, largo_m: 11.9, pasa_por: [entrada_1, circulacion_p1, planta_abierta_1], cruza: []}
+  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: null, pasa_por: [], cruza: []}
+  - {recorrido: visitas, hacia: planta_abierta_1, largo_m: null, pasa_por: [], cruza: []}
   - {recorrido: visitas, hacia: medio_bano_1, largo_m: 12.0, pasa_por: [entrada_1, circulacion_p1, medio_bano_1], cruza: []}
-  - {recorrido: servicio, hacia: planta_abierta_1, largo_m: 14.7, pasa_por: [garaje_1, circulacion_p1, planta_abierta_1], cruza: []}
+  - {recorrido: servicio, hacia: planta_abierta_1, largo_m: null, pasa_por: [], cruza: []}
   - {recorrido: familia, hacia: dorm_principal_1, largo_m: 15.9, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
   - {recorrido: familia, hacia: dorm_1, largo_m: 18.5, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
   - {recorrido: familia, hacia: dorm_2, largo_m: 18.3, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
   cruces: 0
-  fallas: []
+  fallas:
+  - {regla: sin_recorrido, recinto: sala_familiar_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas)}
+  - {regla: sin_recorrido, recinto: planta_abierta_1, detalle: 'no se llega caminando por dentro desde la puerta de salida del recorrido (visitas, servicio)'}
 - id: familia_tipo-p2-max-v4-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, mudroom_1], ancho_m: 0.81, de_m: [2.72, 12.8], a_m: [2.72, 13.61], abre_hacia: cuarto_maquinas_1, operacion: batiente, bisagra: de, montaje: null}
@@ -253,11 +255,11 @@ plantas:
   - {recorrido: visitas, hacia: sala_1, largo_m: 10.4, pasa_por: [entrada_1, circulacion_p1, sala_1], cruza: []}
   - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 18.2, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1], cruza: []}
   - {recorrido: visitas, hacia: cocina_comedor_1, largo_m: 12.8, pasa_por: [entrada_1, circulacion_p1, cocina_comedor_1], cruza: []}
-  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 15.6, pasa_por: [entrada_1, circulacion_p1, medio_bano_1], cruza: []}
+  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 15.9, pasa_por: [entrada_1, circulacion_p1, medio_bano_1], cruza: []}
   - {recorrido: servicio, hacia: cocina_comedor_1, largo_m: 11.6, pasa_por: [garaje_1, mudroom_1, cocina_comedor_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_principal_1, largo_m: 26.3, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_1, largo_m: 30.3, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_2, largo_m: 24.9, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
+  - {recorrido: familia, hacia: dorm_principal_1, largo_m: 27.1, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
+  - {recorrido: familia, hacia: dorm_1, largo_m: 31.1, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
+  - {recorrido: familia, hacia: dorm_2, largo_m: 25.7, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
   cruces: 0
   fallas: []
 - id: familia_tipo-p2-max-v5-d1
@@ -310,11 +312,11 @@ plantas:
   recorridos:
   - {recorrido: visitas, hacia: sala_1, largo_m: 11.8, pasa_por: [entrada_1, circulacion_p1, sala_1], cruza: []}
   - {recorrido: visitas, hacia: great_room_1, largo_m: 16.3, pasa_por: [entrada_1, circulacion_p1, great_room_1], cruza: []}
-  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 17.1, pasa_por: [entrada_1, circulacion_p1, medio_bano_1], cruza: []}
+  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 17.4, pasa_por: [entrada_1, circulacion_p1, medio_bano_1], cruza: []}
   - {recorrido: servicio, hacia: great_room_1, largo_m: 15.9, pasa_por: [garaje_1, mudroom_1, circulacion_p1, great_room_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_principal_1, largo_m: 24.3, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_1, largo_m: 26.3, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_2, largo_m: 26.1, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
+  - {recorrido: familia, hacia: dorm_principal_1, largo_m: 25.5, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
+  - {recorrido: familia, hacia: dorm_1, largo_m: 27.5, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
+  - {recorrido: familia, hacia: dorm_2, largo_m: 27.3, pasa_por: [garaje_1, mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
   cruces: 0
   fallas: []
 - id: familia_tipo-p2-max-v6-d1
@@ -366,10 +368,10 @@ plantas:
   - {recinto: bano_1, equipo: extractor, con_ventana: true}
   recorridos:
   - {recorrido: visitas, hacia: sala_1, largo_m: 13.6, pasa_por: [entrada_1, circulacion_p1, sala_1], cruza: []}
-  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 23.8, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1], cruza: []}
+  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 25.0, pasa_por: [entrada_1, circulacion_p1, sala_1, cocina_comedor_1, sala_familiar_1], cruza: []}
   - {recorrido: visitas, hacia: cocina_comedor_1, largo_m: 19.0, pasa_por: [entrada_1, circulacion_p1, sala_1, cocina_comedor_1], cruza: []}
-  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 19.5, pasa_por: [entrada_1, circulacion_p1, medio_bano_1], cruza: []}
-  - {recorrido: servicio, hacia: cocina_comedor_1, largo_m: 21.0, pasa_por: [garaje_1, lavanderia_mudroom_1, circulacion_p1, sala_1, cocina_comedor_1], cruza: [sala_1]}
+  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 35.1, pasa_por: [entrada_1, circulacion_p1, sala_1, cocina_comedor_1, sala_familiar_1, circulacion_p1, medio_bano_1], cruza: []}
+  - {recorrido: servicio, hacia: cocina_comedor_1, largo_m: 23.0, pasa_por: [garaje_1, lavanderia_mudroom_1, circulacion_p1, sala_1, cocina_comedor_1], cruza: [sala_1]}
   - {recorrido: familia, hacia: dorm_principal_1, largo_m: 26.5, pasa_por: [garaje_1, lavanderia_mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
   - {recorrido: familia, hacia: dorm_1, largo_m: 23.9, pasa_por: [garaje_1, lavanderia_mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
   - {recorrido: familia, hacia: dorm_2, largo_m: 29.3, pasa_por: [garaje_1, lavanderia_mudroom_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
@@ -420,15 +422,18 @@ plantas:
   - {recinto: bano_vestier_1, equipo: extractor, con_ventana: true}
   - {recinto: bano_1, equipo: extractor, con_ventana: true}
   recorridos:
-  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 16.9, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1], cruza: []}
-  - {recorrido: visitas, hacia: planta_abierta_1, largo_m: 15.1, pasa_por: [entrada_1, circulacion_p1, planta_abierta_1], cruza: []}
-  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 23.1, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1, medio_bano_1], cruza: []}
-  - {recorrido: servicio, hacia: planta_abierta_1, largo_m: 13.5, pasa_por: [garaje_1, circulacion_p1, planta_abierta_1], cruza: []}
+  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: null, pasa_por: [], cruza: []}
+  - {recorrido: visitas, hacia: planta_abierta_1, largo_m: null, pasa_por: [], cruza: []}
+  - {recorrido: visitas, hacia: medio_bano_1, largo_m: null, pasa_por: [], cruza: []}
+  - {recorrido: servicio, hacia: planta_abierta_1, largo_m: null, pasa_por: [], cruza: []}
   - {recorrido: familia, hacia: dorm_principal_1, largo_m: 15.3, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
   - {recorrido: familia, hacia: dorm_1, largo_m: 18.5, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
   - {recorrido: familia, hacia: dorm_2, largo_m: 18.9, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
   cruces: 0
-  fallas: []
+  fallas:
+  - {regla: sin_recorrido, recinto: sala_familiar_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas)}
+  - {regla: sin_recorrido, recinto: planta_abierta_1, detalle: 'no se llega caminando por dentro desde la puerta de salida del recorrido (visitas, servicio)'}
+  - {regla: sin_recorrido, recinto: medio_bano_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas)}
 - id: familia_tipo-p2-opt-v4-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [2.72, 20.0], a_m: [2.72, 20.71], abre_hacia: cuarto_maquinas_1, operacion: batiente, bisagra: de, montaje: null}
@@ -650,10 +655,10 @@ plantas:
   - {recinto: bano_1, equipo: extractor, con_ventana: true}
   recorridos:
   - {recorrido: visitas, hacia: comedor_1, largo_m: 13.9, pasa_por: [entrada_1, circulacion_p1, comedor_1], cruza: []}
-  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 9.4, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1], cruza: []}
-  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 11.8, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1, medio_bano_1], cruza: []}
+  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 16.9, pasa_por: [entrada_1, circulacion_p1, comedor_1, sala_familiar_1], cruza: []}
+  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 21.4, pasa_por: [entrada_1, circulacion_p1, comedor_1, sala_familiar_1, medio_bano_1], cruza: []}
   - {recorrido: servicio, hacia: cocina_1, largo_m: 14.1, pasa_por: [garaje_1, circulacion_p1, cocina_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_principal_1, largo_m: 15.5, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
+  - {recorrido: familia, hacia: dorm_principal_1, largo_m: 16.7, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
   - {recorrido: familia, hacia: dorm_1, largo_m: 16.1, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
   - {recorrido: familia, hacia: dorm_2, largo_m: 18.5, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
   cruces: 0
@@ -708,15 +713,19 @@ plantas:
   - {recinto: bano_principal_1, equipo: extractor, con_ventana: true}
   - {recinto: bano_1, equipo: extractor, con_ventana: true}
   recorridos:
-  - {recorrido: visitas, hacia: comedor_1, largo_m: 12.5, pasa_por: [entrada_1, circulacion_p1, comedor_1], cruza: []}
-  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 9.8, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1], cruza: []}
-  - {recorrido: visitas, hacia: medio_bano_1, largo_m: 12.1, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1, medio_bano_1], cruza: []}
-  - {recorrido: servicio, hacia: cocina_1, largo_m: 12.9, pasa_por: [garaje_1, circulacion_p1, cocina_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_principal_1, largo_m: 15.3, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
+  - {recorrido: visitas, hacia: comedor_1, largo_m: null, pasa_por: [], cruza: []}
+  - {recorrido: visitas, hacia: sala_familiar_1, largo_m: null, pasa_por: [], cruza: []}
+  - {recorrido: visitas, hacia: medio_bano_1, largo_m: null, pasa_por: [], cruza: []}
+  - {recorrido: servicio, hacia: cocina_1, largo_m: null, pasa_por: [], cruza: []}
+  - {recorrido: familia, hacia: dorm_principal_1, largo_m: 17.1, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_principal_1], cruza: []}
   - {recorrido: familia, hacia: dorm_1, largo_m: 16.1, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_1], cruza: []}
   - {recorrido: familia, hacia: dorm_2, largo_m: 13.5, pasa_por: [garaje_1, circulacion_p1, escalera_1_p1, circulacion_p2, dorm_2], cruza: []}
   cruces: 0
-  fallas: []
+  fallas:
+  - {regla: sin_recorrido, recinto: comedor_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas)}
+  - {regla: sin_recorrido, recinto: sala_familiar_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas)}
+  - {regla: sin_recorrido, recinto: medio_bano_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas)}
+  - {regla: sin_recorrido, recinto: cocina_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (servicio)}
 - id: familia_tipo-p2-min-v3-d1
   aberturas:
   - {id: A1, piso: 1, clase: puerta, entre: [cuarto_maquinas_1, circulacion_p1], ancho_m: 0.71, de_m: [2.72, 16.4], a_m: [2.72, 17.11], abre_hacia: cuarto_maquinas_1, operacion: batiente, bisagra: de, montaje: null}
@@ -816,8 +825,8 @@ plantas:
   - {recorrido: visitas, hacia: great_room_1, largo_m: 14.6, pasa_por: [entrada_1, circulacion_p1, great_room_1], cruza: []}
   - {recorrido: servicio, hacia: great_room_1, largo_m: 15.6, pasa_por: [garaje_1, mudroom_1, circulacion_p1, great_room_1], cruza: []}
   - {recorrido: familia, hacia: dorm_principal_1, largo_m: 16.1, pasa_por: [garaje_1, mudroom_1, circulacion_p1, dorm_principal_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_1, largo_m: 18.7, pasa_por: [garaje_1, mudroom_1, circulacion_p1, dorm_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_2, largo_m: 15.7, pasa_por: [garaje_1, mudroom_1, circulacion_p1, dorm_2], cruza: []}
+  - {recorrido: familia, hacia: dorm_1, largo_m: 19.9, pasa_por: [garaje_1, mudroom_1, circulacion_p1, dorm_1], cruza: []}
+  - {recorrido: familia, hacia: dorm_2, largo_m: 16.9, pasa_por: [garaje_1, mudroom_1, circulacion_p1, dorm_2], cruza: []}
   cruces: 0
   fallas:
   - {regla: sin_bano, recinto: dorm_2, detalle: no llega a un baño completo sin pasar por otro dormitorio o la suite}
@@ -914,12 +923,12 @@ plantas:
   - {recinto: bano_1, equipo: extractor, con_ventana: true}
   recorridos:
   - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 19.6, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1], cruza: []}
-  - {recorrido: visitas, hacia: cocina_comedor_1, largo_m: 13.3, pasa_por: [entrada_1, circulacion_p1, cocina_comedor_1], cruza: []}
+  - {recorrido: visitas, hacia: cocina_comedor_1, largo_m: 15.7, pasa_por: [entrada_1, circulacion_p1, cocina_comedor_1], cruza: []}
   - {recorrido: servicio, hacia: cocina_comedor_1, largo_m: 17.7, pasa_por: [garaje_1, circulacion_p1, cocina_comedor_1], cruza: []}
   - {recorrido: familia, hacia: dorm_principal_1, largo_m: 14.3, pasa_por: [garaje_1, circulacion_p1, dorm_principal_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_1, largo_m: 15.1, pasa_por: [garaje_1, circulacion_p1, bano_1, dorm_1], cruza: []}
+  - {recorrido: familia, hacia: dorm_1, largo_m: 15.1, pasa_por: [garaje_1, circulacion_p1, dorm_2, bano_1, dorm_1], cruza: [dorm_2]}
   - {recorrido: familia, hacia: dorm_2, largo_m: 7.7, pasa_por: [garaje_1, circulacion_p1, dorm_2], cruza: []}
-  cruces: 0
+  cruces: 1
   fallas: []
 - id: familia_tipo-p1-min-v6-d1
   aberturas:
@@ -965,7 +974,7 @@ plantas:
   - {recorrido: visitas, hacia: sala_familiar_1, largo_m: 18.4, pasa_por: [entrada_1, circulacion_p1, sala_familiar_1], cruza: []}
   - {recorrido: servicio, hacia: cocina_1, largo_m: 19.2, pasa_por: [garaje_1, circulacion_p1, cocina_1], cruza: []}
   - {recorrido: familia, hacia: dorm_principal_1, largo_m: 13.1, pasa_por: [garaje_1, circulacion_p1, dorm_principal_1], cruza: []}
-  - {recorrido: familia, hacia: dorm_1, largo_m: 12.1, pasa_por: [garaje_1, circulacion_p1, dorm_1], cruza: []}
+  - {recorrido: familia, hacia: dorm_1, largo_m: 13.3, pasa_por: [garaje_1, circulacion_p1, dorm_1], cruza: []}
   - {recorrido: familia, hacia: dorm_2, largo_m: 16.3, pasa_por: [garaje_1, circulacion_p1, bano_1, dorm_2], cruza: []}
   cruces: 0
   fallas: []

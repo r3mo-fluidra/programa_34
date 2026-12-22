@@ -32,7 +32,8 @@ def validar_aberturas(d, archivo: str, perfil: str) -> list:
         c.falla("perfil", f"'{perfil}' (el perfil del 05)", d.get("perfil"))
     g = d.get("general")
     _positivos(c, g, "general", ("marco_m", "marco_exterior_m", "paso_m", "altura_muro_m", "altura_puerta_m",
-                                 "manija_m", "bolsillo_m", "tramo_escalera_m", "luz_pct", "ventilacion_pct"))
+                                 "manija_m", "bolsillo_m", "tramo_escalera_m", "paso_min_m", "luz_pct",
+                                 "ventilacion_pct"))
     if isinstance(g, dict) and es_numero(g.get("paso_m")) and not 0.05 <= g["paso_m"] <= 1.0:
         c.falla("general.paso_m", "entre 0,05 y 1,0 m (más fino no termina; más grueso pierde posiciones)", g["paso_m"])
     if not (isinstance(g, dict) and es_texto(g.get("ventilacion_mecanica_norma"))):

@@ -5,7 +5,7 @@ meta:
   modulo: 7
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: f2be45494900}
+    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: b4c9654f5ba1}
     plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 1353b2dae95f}
     variantes: {archivo: proyectos/ejemplo/04_variantes.yaml, sha256_12: 7862f26c2513}
     programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: dd46a237a1b2}
@@ -14,7 +14,7 @@ meta:
     pesos: {archivo: datos/perfiles/california/pesos_evaluacion.yaml, sha256_12: e37c9ed4968f}
     factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: c2c12d119e1c}
 perfil: california
-resumen: {plantas: 17, pasan: 15, no_pasan: 2, grupos_sin_planta: 0}
+resumen: {plantas: 17, pasan: 12, no_pasan: 5, grupos_sin_planta: 0}
 mejores:
 - {brief: familia_tipo, nivel: min, planta: familia_tipo-p1-min-v3-d1, pisos: 1, score: 0.484}
 - {brief: familia_tipo, nivel: opt, planta: familia_tipo-p2-opt-v5-d1, pisos: 2, score: 0.435}
@@ -29,14 +29,6 @@ ranking:
   fallas:
   - {codigo: cruce_recorrido, recinto: sala_familiar_1, detalle: servicio hacia cocina_comedor_1 atraviesa sala_familiar_1, severidad: blanda}
   metricas: {relaciones: 0.875, eficiencia: 0.314, circulacion: 0.0, ajuste_area: 0.344, compacidad: 0.96, ventilacion_cruzada: 0.0, programa: 0.92, distribucion: 0.782, eficiencia_pct: 69.4, circulacion_pct: 30.6, muros_pct: 11.2, construida_exceso_pct: 16.4}
-- planta: familia_tipo-p1-min-v5-d1
-  brief: familia_tipo
-  pisos: 1
-  nivel: min
-  pasa: true
-  score: 0.423
-  fallas: []
-  metricas: {relaciones: 0.556, eficiencia: 0.335, circulacion: 0.003, ajuste_area: 0.172, compacidad: 0.953, ventilacion_cruzada: 0.0, programa: 0.944, distribucion: 0.681, eficiencia_pct: 70.1, circulacion_pct: 29.9, muros_pct: 11.6, construida_exceso_pct: 20.7}
 - planta: familia_tipo-p2-min-v3-d1
   brief: familia_tipo
   pisos: 2
@@ -46,14 +38,15 @@ ranking:
   fallas:
   - {codigo: cruce_recorrido, recinto: lavanderia_mudroom_1, detalle: visitas hacia cocina_comedor_1 atraviesa lavanderia_mudroom_1, severidad: blanda}
   metricas: {relaciones: 0.556, eficiencia: 0.364, circulacion: 0.117, ajuste_area: 0.224, compacidad: 0.947, ventilacion_cruzada: 0.0, programa: 0.909, distribucion: 0.626, eficiencia_pct: 70.9, circulacion_pct: 26.5, muros_pct: 13.1, construida_exceso_pct: 19.4}
-- planta: familia_tipo-p2-min-v2-d1
+- planta: familia_tipo-p1-min-v5-d1
   brief: familia_tipo
-  pisos: 2
+  pisos: 1
   nivel: min
   pasa: true
-  score: 0.407
-  fallas: []
-  metricas: {relaciones: 0.667, eficiencia: 0.25, circulacion: 0.0, ajuste_area: 0.088, compacidad: 1.0, ventilacion_cruzada: 0.0, programa: 0.936, distribucion: 0.561, eficiencia_pct: 67.5, circulacion_pct: 30.0, muros_pct: 12.8, construida_exceso_pct: 22.8}
+  score: 0.393
+  fallas:
+  - {codigo: cruce_recorrido, recinto: dorm_2, detalle: familia hacia dorm_1 atraviesa dorm_2, severidad: blanda}
+  metricas: {relaciones: 0.556, eficiencia: 0.335, circulacion: 0.003, ajuste_area: 0.172, compacidad: 0.953, ventilacion_cruzada: 0.0, programa: 0.944, distribucion: 0.681, eficiencia_pct: 70.1, circulacion_pct: 29.9, muros_pct: 11.6, construida_exceso_pct: 20.7}
 - planta: familia_tipo-p1-min-v6-d1
   brief: familia_tipo
   pisos: 1
@@ -70,6 +63,18 @@ ranking:
   score: 0.376
   fallas: []
   metricas: {relaciones: 0.538, eficiencia: 0.231, circulacion: 0.0, ajuste_area: 0.052, compacidad: 0.997, ventilacion_cruzada: 0.0, programa: 0.934, distribucion: 0.567, eficiencia_pct: 66.9, circulacion_pct: 33.1, muros_pct: 13.1, construida_exceso_pct: 23.7}
+- planta: familia_tipo-p2-min-v2-d1
+  brief: familia_tipo
+  pisos: 2
+  nivel: min
+  pasa: false
+  score: null
+  fallas:
+  - {codigo: sin_recorrido, recinto: comedor_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas), severidad: dura}
+  - {codigo: sin_recorrido, recinto: sala_familiar_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas), severidad: dura}
+  - {codigo: sin_recorrido, recinto: medio_bano_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas), severidad: dura}
+  - {codigo: sin_recorrido, recinto: cocina_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (servicio), severidad: dura}
+  metricas: {relaciones: 0.667, eficiencia: 0.25, circulacion: 0.0, ajuste_area: 0.088, compacidad: 1.0, ventilacion_cruzada: 0.0, programa: 0.936, distribucion: 0.561, eficiencia_pct: 67.5, circulacion_pct: 30.0, muros_pct: 12.8, construida_exceso_pct: 22.8}
 - planta: familia_tipo-p2-opt-v5-d1
   brief: familia_tipo
   pisos: 2
@@ -78,14 +83,6 @@ ranking:
   score: 0.435
   fallas: []
   metricas: {relaciones: 0.727, eficiencia: 0.252, circulacion: 0.0, ajuste_area: 0.208, compacidad: 0.95, ventilacion_cruzada: 0.0, programa: 0.898, distribucion: 0.623, eficiencia_pct: 67.6, circulacion_pct: 32.4, muros_pct: 11.5, construida_exceso_pct: 19.8}
-- planta: familia_tipo-p2-opt-v3-d1
-  brief: familia_tipo
-  pisos: 2
-  nivel: opt
-  pasa: true
-  score: 0.412
-  fallas: []
-  metricas: {relaciones: 0.6, eficiencia: 0.219, circulacion: 0.0, ajuste_area: 0.084, compacidad: 0.948, ventilacion_cruzada: 0.2, programa: 0.894, distribucion: 0.695, eficiencia_pct: 66.6, circulacion_pct: 32.0, muros_pct: 11.0, construida_exceso_pct: 22.9}
 - planta: familia_tipo-p2-opt-v6-d1
   brief: familia_tipo
   pisos: 2
@@ -94,6 +91,17 @@ ranking:
   score: 0.377
   fallas: []
   metricas: {relaciones: 0.444, eficiencia: 0.294, circulacion: 0.0, ajuste_area: 0.256, compacidad: 0.907, ventilacion_cruzada: 0.0, programa: 0.884, distribucion: 0.566, eficiencia_pct: 68.8, circulacion_pct: 30.3, muros_pct: 11.5, construida_exceso_pct: 18.6}
+- planta: familia_tipo-p2-opt-v3-d1
+  brief: familia_tipo
+  pisos: 2
+  nivel: opt
+  pasa: false
+  score: null
+  fallas:
+  - {codigo: sin_recorrido, recinto: sala_familiar_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas), severidad: dura}
+  - {codigo: sin_recorrido, recinto: planta_abierta_1, detalle: 'no se llega caminando por dentro desde la puerta de salida del recorrido (visitas, servicio)', severidad: dura}
+  - {codigo: sin_recorrido, recinto: medio_bano_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas), severidad: dura}
+  metricas: {relaciones: 0.6, eficiencia: 0.219, circulacion: 0.0, ajuste_area: 0.084, compacidad: 0.948, ventilacion_cruzada: 0.2, programa: 0.894, distribucion: 0.695, eficiencia_pct: 66.6, circulacion_pct: 32.0, muros_pct: 11.0, construida_exceso_pct: 22.9}
 - planta: familia_tipo-p2-opt-v4-d1
   brief: familia_tipo
   pisos: 2
@@ -114,14 +122,6 @@ ranking:
   score: 0.639
   fallas: []
   metricas: {relaciones: 0.545, eficiencia: 0.694, circulacion: 0.39, ajuste_area: 0.936, compacidad: 0.827, ventilacion_cruzada: 0.2, programa: 0.892, distribucion: 0.759, eficiencia_pct: 80.8, circulacion_pct: 18.3, muros_pct: 11.3, construida_exceso_pct: 1.6}
-- planta: familia_tipo-p2-max-v3-d1
-  brief: familia_tipo
-  pisos: 2
-  nivel: max
-  pasa: true
-  score: 0.62
-  fallas: []
-  metricas: {relaciones: 0.7, eficiencia: 0.612, circulacion: 0.313, ajuste_area: 0.832, compacidad: 0.935, ventilacion_cruzada: 0.2, programa: 0.887, distribucion: 0.645, eficiencia_pct: 78.4, circulacion_pct: 20.6, muros_pct: 10.2, construida_exceso_pct: 4.2}
 - planta: familia_tipo-p2-max-v2-d1
   brief: familia_tipo
   pisos: 2
@@ -164,6 +164,16 @@ ranking:
   fallas:
   - {codigo: sin_bano, recinto: dorm_2, detalle: no llega a un baño completo sin pasar por otro dormitorio o la suite, severidad: dura}
   metricas: {relaciones: 0.545, eficiencia: 0.569, circulacion: 0.237, ajuste_area: 0.864, compacidad: 0.966, ventilacion_cruzada: 0.0, programa: 0.96, distribucion: 0.606, eficiencia_pct: 77.1, circulacion_pct: 22.9, muros_pct: 10.9, construida_exceso_pct: 3.4}
+- planta: familia_tipo-p2-max-v3-d1
+  brief: familia_tipo
+  pisos: 2
+  nivel: max
+  pasa: false
+  score: null
+  fallas:
+  - {codigo: sin_recorrido, recinto: sala_familiar_1, detalle: no se llega caminando por dentro desde la puerta de salida del recorrido (visitas), severidad: dura}
+  - {codigo: sin_recorrido, recinto: planta_abierta_1, detalle: 'no se llega caminando por dentro desde la puerta de salida del recorrido (visitas, servicio)', severidad: dura}
+  metricas: {relaciones: 0.7, eficiencia: 0.612, circulacion: 0.313, ajuste_area: 0.832, compacidad: 0.935, ventilacion_cruzada: 0.2, programa: 0.887, distribucion: 0.645, eficiencia_pct: 78.4, circulacion_pct: 20.6, muros_pct: 10.2, construida_exceso_pct: 4.2}
 factores_medidos:
 - {pisos: 2, muros_pct: 11.3, circulacion_pct: 18.3, plantas_usadas: 1}
 factores_propuestos:
@@ -172,4 +182,4 @@ factores_propuestos:
   - {fecha: '2026-12-22', pisos: 2, campo: circulacion_pct, antes: 12.0, medido: 18.3, despues: 13.26, plantas_usadas: 1}
   nota: 'propuesta: no se aplica sola; el usuario la copia a factores.yaml'
 diagnostico: []
-advertencias: ['16 plantas con circulación > 20 % (volver al módulo 5; no entran en los factores medidos): familia_tipo-p1-min-v3-d1, familia_tipo-p1-min-v5-d1, familia_tipo-p2-min-v3-d1, familia_tipo-p2-min-v2-d1, familia_tipo-p1-min-v6-d1, familia_tipo-p2-min-v1-d1, familia_tipo-p2-opt-v5-d1, familia_tipo-p2-opt-v3-d1, familia_tipo-p2-opt-v6-d1, familia_tipo-p2-opt-v4-d1, familia_tipo-p2-max-v3-d1, familia_tipo-p2-max-v2-d1, familia_tipo-p2-max-v4-d1, familia_tipo-p2-max-v1-d1, familia_tipo-p2-max-v6-d1, familia_tipo-p1-max-v2-d1']
+advertencias: ['16 plantas con circulación > 20 % (volver al módulo 5; no entran en los factores medidos): familia_tipo-p1-min-v3-d1, familia_tipo-p2-min-v3-d1, familia_tipo-p1-min-v5-d1, familia_tipo-p1-min-v6-d1, familia_tipo-p2-min-v1-d1, familia_tipo-p2-min-v2-d1, familia_tipo-p2-opt-v5-d1, familia_tipo-p2-opt-v6-d1, familia_tipo-p2-opt-v3-d1, familia_tipo-p2-opt-v4-d1, familia_tipo-p2-max-v2-d1, familia_tipo-p2-max-v4-d1, familia_tipo-p2-max-v1-d1, familia_tipo-p2-max-v6-d1, familia_tipo-p1-max-v2-d1, familia_tipo-p2-max-v3-d1']

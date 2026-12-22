@@ -42,7 +42,7 @@ def ejemplo():
 
 def test_ejemplo_resumen(ejemplo):
     assert ejemplo["meta"]["esquema"] == "aberturas@1" and ejemplo["meta"]["modulo"] == 6
-    assert ejemplo["resumen"]["plantas"] == 17 and ejemplo["resumen"]["sin_fallas"] == 15
+    assert ejemplo["resumen"]["plantas"] == 17 and ejemplo["resumen"]["sin_fallas"] == 12
     # todas con puerta al patio (de lo social, de servicio o, en último caso, desde la circulación del piso 1)
     assert not [x for x in ejemplo["advertencias"] if "sin puerta al patio" in x]
     # una sola cortafuego por garaje, salvo que el garaje sirva a un satélite (cuarto de máquinas)
@@ -133,6 +133,16 @@ def test_ejemplo_fallas_de_acceso_y_bano_conocidas(ejemplo):
         ("familia_tipo-p2-opt-v4-d1", "sin_bano", "dorm_1"),
         ("familia_tipo-p2-opt-v4-d1", "sin_bano", "dorm_2"),
         ("familia_tipo-p1-max-v2-d1", "sin_bano", "dorm_2"),
+        # circulación en piezas que solo se tocan por una esquina: no se llega caminando desde la entrada
+        ("familia_tipo-p2-max-v3-d1", "sin_recorrido", "sala_familiar_1"),
+        ("familia_tipo-p2-max-v3-d1", "sin_recorrido", "planta_abierta_1"),
+        ("familia_tipo-p2-opt-v3-d1", "sin_recorrido", "sala_familiar_1"),
+        ("familia_tipo-p2-opt-v3-d1", "sin_recorrido", "planta_abierta_1"),
+        ("familia_tipo-p2-opt-v3-d1", "sin_recorrido", "medio_bano_1"),
+        ("familia_tipo-p2-min-v2-d1", "sin_recorrido", "comedor_1"),
+        ("familia_tipo-p2-min-v2-d1", "sin_recorrido", "sala_familiar_1"),
+        ("familia_tipo-p2-min-v2-d1", "sin_recorrido", "medio_bano_1"),
+        ("familia_tipo-p2-min-v2-d1", "sin_recorrido", "cocina_1"),
     }
 
 
@@ -585,3 +595,15 @@ def test_05_con_ids_repetidos_o_adyacencias_desconocidas_es_error():
     q["recintos"].append(copy.deepcopy(q["recintos"][0]))
     campos = [f.campo for f in validar_plantas(d, "05.yaml")]
     assert any(c.endswith(".pisos") for c in campos) and any(".adyacencias[" in c for c in campos)
+
+
+def test_recorrido_por_dentro_de_una_circulacion_en_u():
+    """Dos puertas en las puntas de una U: el largo es el de la U, no la línea recta que cruza el muro del medio;
+    dos piezas que solo se tocan por una esquina no se comunican."""
+    from programa_34.m6_aberturas.recorridos import _distancias, piezas
+    u = [[0, 0, 1, 4], [0, 4, 4, 1], [3, 0, 1, 4]]          # brazo izquierdo, fondo, brazo derecho
+    d = _distancias({"A": (0.5, 0.0), "B": (3.5, 0.0)}, u, 0.6)
+    assert d[("A", "B")] == pytest.approx(4 + 3 + 4) and d[("A", "B")] > 3.0   # por los medios de los bordes
+    esquina = [[0, 0, 2, 2], [2, 2, 2, 2]]
+    assert piezas(esquina, 0.6) == 2 and piezas(u, 0.6) == 1
+    assert ("A", "B") not in _distancias({"A": (1.0, 0.0), "B": (3.0, 4.0)}, esquina, 0.6)

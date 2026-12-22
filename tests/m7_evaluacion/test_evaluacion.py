@@ -49,9 +49,9 @@ def ejemplo():
 # --- el ejemplo ------------------------------------------------------------------------------------------------
 
 def test_ejemplo_resumen(ejemplo):
-    # ronda 3: dos plantas caen por fallas duras del 06 (baño sin acceso o dormitorio sin baño propio o compartido);
-    # tres con un cruce de recorrido (falla blanda)
-    assert ejemplo["resumen"] == {"plantas": 17, "pasan": 15, "no_pasan": 2, "grupos_sin_planta": 0}
+    # ronda 3: cinco plantas caen por fallas duras del 06 (baño sin acceso, dormitorio sin baño, recinto al que no se
+    # llega caminando por dentro); cuatro con un cruce de recorrido (falla blanda)
+    assert ejemplo["resumen"] == {"plantas": 17, "pasan": 12, "no_pasan": 5, "grupos_sin_planta": 0}
     assert all((f["score"] is not None) == f["pasa"] for f in ejemplo["ranking"])
     por_planta = {f["planta"]: sorted({(x["codigo"], x["severidad"]) for x in f["fallas"]}) for f in ejemplo["ranking"]
                   if f["fallas"]}
@@ -59,11 +59,13 @@ def test_ejemplo_resumen(ejemplo):
         "familia_tipo-p2-max-v6-d1": [("cruce_recorrido", "blanda")],
         "familia_tipo-p2-min-v3-d1": [("cruce_recorrido", "blanda")],
         "familia_tipo-p1-min-v3-d1": [("cruce_recorrido", "blanda")],
+        "familia_tipo-p1-min-v5-d1": [("cruce_recorrido", "blanda")],
         "familia_tipo-p2-opt-v4-d1": [("sin_acceso", "dura"), ("sin_bano", "dura")],
         "familia_tipo-p1-max-v2-d1": [("sin_bano", "dura")],
+        "familia_tipo-p2-max-v3-d1": [("sin_recorrido", "dura")],
+        "familia_tipo-p2-opt-v3-d1": [("sin_recorrido", "dura")],
+        "familia_tipo-p2-min-v2-d1": [("sin_recorrido", "dura")],
     }
-    assert {f["planta"] for f in ejemplo["ranking"] if not f["pasa"]} == {"familia_tipo-p2-opt-v4-d1",
-                                                                         "familia_tipo-p1-max-v2-d1"}
 
 
 def test_ejemplo_ranking_por_brief_y_nivel(ejemplo):
@@ -116,7 +118,7 @@ def test_salida_del_ejemplo_esta_al_dia(ejemplo):
 def test_falla_del_06_no_pasa():
     # p. ej. una ventana en un muro medianero: el 06 la deja en fallas y el 07 la filtra
     ab = copy.deepcopy(_DATOS["aberturas"])
-    pid = "familia_tipo-p2-max-v3-d1"
+    pid = "familia_tipo-p2-max-v1-d1"   # una planta que pasa sin fallas
     next(p for p in ab["plantas"] if p["id"] == pid)["fallas"].append(
         {"regla": "separacion_lindero", "recinto": "dorm_1", "detalle": "x"})
     ev = _evaluar(_datos(aberturas=ab))
@@ -320,7 +322,7 @@ def test_pisos_max_y_huella_de_todos_los_pisos():
 
 
 def test_severidad_dura_y_blanda():
-    pid = "familia_tipo-p2-max-v3-d1"
+    pid = "familia_tipo-p2-max-v1-d1"   # una planta que pasa sin fallas
     datos = copy.deepcopy(_DATOS)
     sev = datos["pesos"]["severidad"]
     base = _fila(_evaluar(datos), pid)["score"]

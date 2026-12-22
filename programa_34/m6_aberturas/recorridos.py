@@ -25,34 +25,31 @@ def _medio(a: dict) -> tuple:
     return ((a["de_m"][0] + a["a_m"][0]) / 2, (a["de_m"][1] + a["a_m"][1]) / 2)
 
 
+def _tramos_escalera(espacios, tipos: dict, piso_de: dict) -> list:
+    """Pares (escalera de abajo, escalera del piso siguiente): así se unen los pisos en los tres grafos."""
+    escaleras = sorted((piso_de[e], e) for e in espacios if tipos.get(e) == "escalera")
+    return [(ea, eb) for pa, ea in escaleras for pb, eb in escaleras if pb == pa + 1]
+
+
+def _grafo_aberturas(aberturas: list, tipos: dict, piso_de: dict) -> nx.Graph:
+    """Grafo sin pesos: un nodo por espacio (y el exterior), una arista por abertura y por tramo de escalera."""
+    g = nx.Graph()
+    g.add_node(EXTERIOR)
+    g.add_edges_from(a["entre"] for a in aberturas)
+    g.add_edges_from(_tramos_escalera(list(g.nodes), tipos, piso_de))
+    return g
+
+
 def alcanzables(aberturas: list, tipos: dict, piso_de: dict) -> set:
     """Espacios (recintos y circulaciones) a los que se llega desde el exterior pasando por aberturas; las escaleras de
     pisos seguidos se comunican entre sí."""
-    g = nx.Graph()
-    g.add_node(EXTERIOR)
-    for a in aberturas:
-        u, v = a["entre"]
-        g.add_edge(u, v)
-    escaleras = [(piso_de[e], e) for e in g.nodes if tipos.get(e) == "escalera"]
-    for pa, ea in escaleras:
-        for pb, eb in escaleras:
-            if pb == pa + 1:
-                g.add_edge(ea, eb)
-    return nx.node_connected_component(g, EXTERIOR)
+    return nx.node_connected_component(_grafo_aberturas(aberturas, tipos, piso_de), EXTERIOR)
 
 
 def dormitorios_sin_bano(aberturas: list, tipos: dict, piso_de: dict, regla: dict) -> list:
     """Dormitorios de `regla.dormitorios` que no llegan a un baño de `regla.banos` sin pasar por un recinto de
     `regla.no_cruzar` (aparte de sí mismos)."""
-    g = nx.Graph()
-    for a in aberturas:
-        u, v = a["entre"]
-        g.add_edge(u, v)
-    escaleras = [(piso_de[e], e) for e in g.nodes if tipos.get(e) == "escalera"]
-    for pa, ea in escaleras:
-        for pb, eb in escaleras:
-            if pb == pa + 1:
-                g.add_edge(ea, eb)
+    g = _grafo_aberturas(aberturas, tipos, piso_de)
     sin = []
     for d in sorted(e for e in g.nodes if tipos.get(e) in regla["dormitorios"]):
         visto, pila, llega = {d}, [d], False
@@ -159,15 +156,10 @@ def _grafo(aberturas: list, tipos: dict, piso_de: dict, tramo: float, rects_de: 
         for i, u in enumerate(ids):
             for v in ids[i + 1:]:
                 unir(u, v, _manhattan(g.nodes[u]["punto"], g.nodes[v]["punto"]), espacio)
-    escaleras = sorted((piso_de[e], e) for e in por_espacio if tipos.get(e) == "escalera")
-    for pa, ea in escaleras:
-        for pb, eb in escaleras:
-            if pb != pa + 1:
-                continue
-            for u in por_espacio[ea]:
-                for v in por_espacio[eb]:
-                    (x1, y1), (x2, y2) = g.nodes[u]["punto"], g.nodes[v]["punto"]
-                    unir(u, v, abs(x1 - x2) + abs(y1 - y2) + tramo, ea)
+    for ea, eb in _tramos_escalera(por_espacio, tipos, piso_de):
+        for u in por_espacio[ea]:
+            for v in por_espacio[eb]:
+                unir(u, v, _manhattan(g.nodes[u]["punto"], g.nodes[v]["punto"]) + tramo, ea)
     return g, por_espacio
 
 

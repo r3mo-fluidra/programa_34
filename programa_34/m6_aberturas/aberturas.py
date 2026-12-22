@@ -80,7 +80,6 @@ class _Planta:
         self.aberturas, self.ventanas, self.cumplimiento, self.fallas = [], [], [], []
         self.barridos = {p: [] for p in self.piezas}       # cuadrados de las hojas batientes, por piso
         self.ocupados = {p: [] for p in self.piezas}       # (eje, fijo, desde, hasta) de cada abertura, por piso
-        self.conectados = set()
         self.exteriores_por_piso = {p: [] for p in self.piezas}   # (eje, fijo, desde, hasta, alto) de puertas y ventanas
         self.avisos = []
         self.vidrio_puertas = {}      # recinto -> ancho × alto de sus puertas exteriores vidriadas
@@ -201,7 +200,6 @@ class _Planta:
             cf = self.cfg["puertas"]["cortafuego"]
             fila["herrajes"] = {k: cf.get(k) for k in ("autocierre", "autotrabado", "hoja")}   # R302.5.1
         self.aberturas.append(fila)
-        self.conectados.update(x for x in entre if x in self.recintos)
         if EXTERIOR in entre:
             alto = self.cfg["puertas"]["porton_alto_m"] if clase == "porton" else self.gen["altura_puerta_m"]
             self.exteriores_por_piso[piso].append((muro[0], muro[1], desde, desde + ancho, alto))
@@ -448,8 +446,7 @@ class _Planta:
                 return True
         return False
 
-    def exteriores(self) -> list:
-        avisos = []
+    def exteriores(self) -> None:
         p = self.cfg["puertas"]
         entradas = [x for x in self.recintos.values() if x["tipo"] == "entrada"]
         if not entradas:
@@ -469,9 +466,8 @@ class _Planta:
         if not (self._patio(self.cfg["puerta_patio"], p["patio"])
                 or self._patio(self.cfg["puerta_patio_servicio"], p["exterior"])
                 or self._patio_desde_circulacion(p["exterior"])):
-            avisos.append(f"{self.id}: sin puerta al patio (ni los recintos de puerta_patio y puerta_patio_servicio "
-                          "ni la circulación del piso 1 tienen muro libre al fondo)")
-        return avisos
+            self.avisos.append(f"{self.id}: sin puerta al patio (ni los recintos de puerta_patio y "
+                               "puerta_patio_servicio ni la circulación del piso 1 tienen muro libre al fondo)")
 
     def _patio_desde_circulacion(self, puerta: dict) -> bool:
         """Último recurso: la puerta de servicio al patio desde la circulación del piso 1."""
@@ -613,14 +609,15 @@ class _Planta:
     def resolver(self) -> tuple[dict, list]:
         self.interiores()
         self._verificar_accesible()
-        avisos = self.exteriores()
+        self.exteriores()
         for rid in self.recintos:
             self.ventanas_recinto(rid)
         tipos = {rid: r["tipo"] for rid, r in self.recintos.items()}
         piso_de = {**{rid: r["piso"] for rid, r in self.recintos.items()}, **{c: p for c, (p, _) in self.circ.items()}}
         llega = recorridos.alcanzables(self.aberturas, tipos, piso_de)
+        conectados = {x for a in self.aberturas for x in a["entre"]}
         for rid in self.recintos:
-            if rid not in self.conectados:
+            if rid not in conectados:
                 self.falla("sin_acceso", rid, "ninguna puerta, vano o abertura lo comunica")
             elif rid not in llega:
                 self.falla("sin_acceso", rid, "no se llega desde la entrada: sus aberturas solo dan a recintos aislados")
@@ -649,7 +646,7 @@ class _Planta:
         return {"id": self.id, "aberturas": self.aberturas, "ventanas": self.ventanas,
                 "cumplimiento": self.cumplimiento, "ventilacion_mecanica": self.ventilacion_mecanica(),
                 "recorridos": filas, "cruces": sum(len(f["cruza"]) for f in filas),
-                "fallas": self.fallas}, self.avisos + avisos
+                "fallas": self.fallas}, self.avisos
 
     def _avisos_garaje(self) -> None:
         """CRC R302.6: cielo de yeso de 5/8 in tipo X bajo habitables sobre el garaje, y 1/2 in del lado del garaje en

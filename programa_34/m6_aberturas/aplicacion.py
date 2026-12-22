@@ -9,12 +9,10 @@ from dataclasses import dataclass, field
 
 from programa_34.comun.almacen import Almacen, normalizar, unir
 from programa_34.comun.envolvente import NOMBRE as ENVOLVENTE
-from programa_34.comun.envolvente import validar_envolvente
-from programa_34.comun.errores import ErrorValidacion
-from programa_34.comun.meta import entradas_desde, fallas_de_vigencia
+from programa_34.comun.meta import entradas_desde, revisar_vigencia
 from programa_34.comun.perfil import leer_archivos, perfil_de, ruta_perfil
+from programa_34.comun.sitio import NOMBRE as SITIO
 from programa_34.comun.yaml_io import cargar, volcar
-from programa_34.m1_sitio.aplicacion import SALIDA as SITIO
 from programa_34.m6_aberturas.aberturas import ubicar_aberturas
 
 SALIDA = "06_aberturas.yaml"
@@ -42,18 +40,11 @@ def ejecutar(almacen: Almacen, proyecto: str, generado: str, aceptar_desactualiz
     rutas["aberturas"] = ruta_perfil(perfil, DATOS)
     crudos.update(leer_archivos(almacen, {"aberturas": rutas["aberturas"]}, f"que exista para el perfil '{perfil}'"))
     datos["aberturas"] = cargar(crudos["aberturas"], rutas["aberturas"])
-    fallas = validar_envolvente(datos["envolvente"], rutas["envolvente"])
-    if fallas:
-        raise ErrorValidacion(fallas)
     entradas = entradas_desde(rutas, crudos)
-    vigencia = fallas_de_vigencia((datos["plantas"] or {}).get("meta"), {"envolvente": entradas["envolvente"]},
-                                  rutas["plantas"])
-    vigencia += fallas_de_vigencia(datos["envolvente"].get("meta"), {"sitio": entradas["sitio"]}, rutas["envolvente"])
-    if vigencia and not aceptar_desactualizado:
-        raise ErrorValidacion(vigencia)
+    advertencias = revisar_vigencia((("plantas", "envolvente"), ("envolvente", "sitio")), datos, entradas, rutas,
+                                    aceptar_desactualizado)
     salida = ubicar_aberturas(datos["plantas"], datos["sitio"], datos["envolvente"], datos["aberturas"], generado,
                               {k: entradas[k] for k in ("plantas", "envolvente", "sitio", "aberturas")}, rutas)
-    advertencias = [f"desactualizado: {f}" for f in vigencia]
     salida["advertencias"] = advertencias + salida["advertencias"]
     destino = unir(proyecto, SALIDA)
     almacen.escribir(destino, volcar(salida, COMENTARIO).encode("utf-8"))

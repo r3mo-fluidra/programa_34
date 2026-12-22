@@ -10,11 +10,13 @@ Sin reglas de arquitectura, sin I/O y sin reloj. Pasos (spec del workflow, módu
 """
 from __future__ import annotations
 
+import math
+
 from programa_34.comun import esquemas
 from programa_34.comun.errores import Colector, ErrorValidacion
 from programa_34.comun.meta import construir_meta
 from programa_34.comun.perfil import PATRON_PERFIL
-from programa_34.comun.validacion import agregar, es_entero, es_numero, es_texto, textos, validar_esquema
+from programa_34.comun.validacion import agregar, en, es_entero, es_numero, es_texto, textos, validar_esquema
 
 MODOS = ("default", "dado", "catalogo")
 CLAVES_BRIEF = {"id", "campos", "miembros", "forzar", "excluir", "tope_construida_m2"}
@@ -53,7 +55,7 @@ def validar_arquetipos(d, archivo: str, campos: dict, perfil: str) -> list:
     if not isinstance(arq, dict) or not arq:
         c.falla("arquetipos", "mapa no vacío {id: {campos}}", arq)
         return c.fallas
-    if d.get("por_defecto") not in arq:
+    if not en(d.get("por_defecto"), arq):
         c.falla("por_defecto", f"un id de arquetipos ({', '.join(arq)})", d.get("por_defecto"))
     for aid, a in arq.items():
         valores = a.get("campos") if isinstance(a, dict) else None
@@ -123,10 +125,11 @@ def validar_entrada(d, archivo: str, campos: dict) -> list:
         if comunes:
             c.falla(f"{r}.forzar / excluir", "un tipo no puede estar en forzar y excluir a la vez", sorted(comunes))
         tope = b.get("tope_construida_m2")
-        if tope is not None and not (es_numero(tope) and tope > 0):
+        if tope is not None and not (es_numero(tope) and math.isfinite(tope) and tope > 0):
             c.falla(f"{r}.tope_construida_m2", "null o número > 0", tope)
         if d.get("modo") == "dado":
-            dados = set(b.get("campos") or {}) | _inferibles(b.get("miembros"))
+            valores = b.get("campos")
+            dados = (set(valores) if isinstance(valores, dict) else set()) | _inferibles(b.get("miembros"))
             for k in campos:
                 if k not in dados:
                     c.falla(f"{r}.campos.{k}", "presente en modo dado (no se completa)")
@@ -222,14 +225,14 @@ def resolver_brief(entrada: dict, esquema_brief: dict, arquetipos: dict, generad
     `archivos` = {entrada, esquema_brief, arquetipos} -> ruta, para los mensajes.
     """
     fallas = validar_esquema_brief(esquema_brief, archivos["esquema_brief"])
-    if fallas:
-        raise ErrorValidacion(fallas)
-    campos, edades = esquema_brief["campos"], esquema_brief["miembros"]
-    fallas = validar_entrada(entrada, archivos["entrada"], campos)
+    # con el esquema roto, la entrada se valida igual (sin sus campos) para juntar todas las fallas de una vez
+    campos = {} if fallas else esquema_brief["campos"]
+    fallas += validar_entrada(entrada, archivos["entrada"], campos)
     perfil = entrada.get("perfil") if isinstance(entrada, dict) else None
     fallas += validar_arquetipos(arquetipos, archivos["arquetipos"], campos, perfil)
     if fallas:
         raise ErrorValidacion(fallas)
+    edades = esquema_brief["miembros"]
     modo, arq = entrada["modo"], arquetipos["arquetipos"]
     if modo == "catalogo":
         briefs = [_resolver_uno({"id": aid}, campos, edades, a["campos"]) for aid, a in arq.items()]

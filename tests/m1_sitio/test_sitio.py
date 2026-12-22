@@ -136,6 +136,13 @@ def test_servidumbre_es_zona_y_numeracion_sigue():
     assert s["zonas"][1]["area_m2"] == 30.5
 
 
+def test_recorte_en_dos_piezas_da_dos_zonas():
+    # una U invertida que sale del lote por el fondo: dentro quedan dos patas separadas, no su envolvente convexa
+    serv = {"id": "S1", "poligono_m": [[1, 28], [4, 28], [4, 32], [11, 32], [11, 28], [14, 28], [14, 33], [1, 33]]}
+    s = _analizar(_lote(servidumbres=[serv]))
+    assert [(z["id"], z["origen"], z["area_m2"]) for z in s["zonas"]] == [("Z1", "S1", 7.4), ("Z2", "S1", 7.4)]
+
+
 def test_accesos_y_servicios_se_copian():
     s = _analizar(_lote(accesos=[{"lado": "L1", "punto_m": [7.62, 0]}],
                         servicios=[{"tipo": "agua", "punto_m": [1, 0]}]))

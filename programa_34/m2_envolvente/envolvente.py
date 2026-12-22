@@ -20,91 +20,14 @@ from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 from programa_34.comun import esquemas
-from programa_34.comun.errores import Colector, ErrorValidacion
+from programa_34.comun.errores import ErrorValidacion
 from programa_34.comun.meta import construir_meta, fallas_de_vigencia
-from programa_34.comun.numeros import r1
-from programa_34.comun.validacion import es_entero, es_numero, validar_esquema
+from programa_34.comun.normativa import validar_normativa
+from programa_34.comun.numeros import r1, r2
+from programa_34.comun.sitio import validar_sitio
 
-POSICIONES = ("frente", "fondo", "lateral")
 AREA_MIN_M2 = 0.01      # menos que esto es un polígono vacío
 PASO_RASTER_M = 0.05    # resolución del ancho útil en polígonos que no son rectángulos
-
-
-def r2(x: float) -> float:
-    return round(x + 0.0, 2) + 0.0
-
-
-def _poligono(p) -> bool:
-    return (isinstance(p, list) and len(p) >= 3
-            and all(isinstance(q, list) and len(q) == 2 and all(es_numero(v) for v in q) for q in p))
-
-
-# --- validación ------------------------------------------------------------------------------------------------
-
-def validar_normativa(d, archivo: str) -> list:
-    c = Colector(archivo)
-    if not isinstance(d, dict):
-        c.falla("(raíz)", "un mapa YAML")
-        return c.fallas
-    validar_esquema(c, d, esquemas.NORMATIVA)
-    ret = d.get("retiros_m")
-    if not isinstance(ret, dict):
-        c.falla("retiros_m", "mapa {frente, fondo, lateral} en metros", ret)
-    else:
-        for k in POSICIONES:
-            if not (es_numero(ret.get(k)) and 0 <= ret[k] <= 50):
-                c.falla(f"retiros_m.{k}", "número entre 0 y 50", ret.get(k))
-    if not (es_numero(d.get("ocupacion_max_pct")) and 0 < d["ocupacion_max_pct"] <= 100):
-        c.falla("ocupacion_max_pct", "número entre 0 (excluido) y 100", d.get("ocupacion_max_pct"))
-    if not (es_numero(d.get("indice_construccion_max")) and d["indice_construccion_max"] > 0):
-        c.falla("indice_construccion_max", "número > 0", d.get("indice_construccion_max"))
-    if not (es_entero(d.get("pisos_max")) and 1 <= d["pisos_max"] <= 10):
-        c.falla("pisos_max", "entero entre 1 y 10", d.get("pisos_max"))
-    if not (es_numero(d.get("ancho_min_habitable_m")) and d["ancho_min_habitable_m"] >= 0):
-        c.falla("ancho_min_habitable_m", "número >= 0", d.get("ancho_min_habitable_m"))
-    rc = d.get("reglas_computo")
-    if not (isinstance(rc, dict) and all(isinstance(rc.get(k), bool)
-                                         for k in ("parqueadero_cuenta_ic", "escalera_cuenta_ic"))):
-        c.falla("reglas_computo", "{parqueadero_cuenta_ic, escalera_cuenta_ic} true o false", rc)
-    ex = d.get("exigencias")
-    if not (isinstance(ex, dict) and es_entero(ex.get("parqueaderos_min")) and ex["parqueaderos_min"] >= 0
-            and es_numero(ex.get("patio_min_m2")) and ex["patio_min_m2"] >= 0):
-        c.falla("exigencias", "{parqueaderos_min: entero >= 0, patio_min_m2: número >= 0}", ex)
-    return c.fallas
-
-
-def validar_sitio(d, archivo: str) -> list:
-    """Lo que el módulo 2 usa del 01 (lo escribe el módulo 1, que ya lo validó al generarlo)."""
-    c = Colector(archivo)
-    if not isinstance(d, dict):
-        c.falla("(raíz)", "un mapa YAML")
-        return c.fallas
-    validar_esquema(c, d, esquemas.SITIO, modulo=1)
-    lote = d.get("lote")
-    if not (isinstance(lote, dict) and _poligono(lote.get("poligono_m")) and es_numero(lote.get("area_m2"))
-            and lote["area_m2"] > 0):
-        c.falla("lote", "{poligono_m, area_m2 > 0}", lote)
-    lados = d.get("lados")
-    if not (isinstance(lados, list) and lados):
-        c.falla("lados", "lista de lados", lados)
-    else:
-        for i, x in enumerate(lados):
-            ok = (isinstance(x, dict) and all(isinstance(x.get(k), list) and len(x[k]) == 2
-                                              and all(es_numero(v) for v in x[k]) for k in ("de", "a"))
-                  and x.get("posicion") in POSICIONES)
-            if not ok:
-                c.falla(f"lados[{i}]", "{de, a, posicion: frente|fondo|lateral}", x)
-    zonas = d.get("zonas")
-    if not isinstance(zonas, list):
-        c.falla("zonas", "lista (puede ser vacía)", zonas)
-    else:
-        for i, z in enumerate(zonas):
-            ok = (isinstance(z, dict) and z.get("tipo") in ("no_construible", "costo_extra")
-                  and _poligono(z.get("poligono_m"))
-                  and (z["tipo"] == "no_construible" or es_numero(z.get("sobrecosto_pct"))))
-            if not ok:
-                c.falla(f"zonas[{i}]", "{id, tipo: no_construible|costo_extra (con sobrecosto_pct), poligono_m}", z)
-    return c.fallas
 
 
 # --- geometría -------------------------------------------------------------------------------------------------

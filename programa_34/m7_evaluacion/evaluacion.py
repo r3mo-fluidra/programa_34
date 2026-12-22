@@ -17,11 +17,16 @@ from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 from programa_34.comun import esquemas
+from programa_34.comun.envolvente import validar_envolvente
 from programa_34.comun.errores import Colector, ErrorValidacion
+from programa_34.comun.factores import validar_factores
 from programa_34.comun.meta import construir_meta
 from programa_34.comun.numeros import INDICE_NIVEL, r1, r3
+from programa_34.comun.plantas import pisos as pisos_de
+from programa_34.comun.plantas import validar_plantas
+from programa_34.comun.recalibrar import recalibrar
+from programa_34.comun.sitio import punto
 from programa_34.comun.validacion import es_numero, es_texto, validar_esquema
-from programa_34.m3_programa.recalibrar import recalibrar
 
 METRICAS = ("relaciones", "eficiencia", "circulacion", "compacidad", "ventilacion_cruzada", "programa", "distribucion")
 BANOS_COMPLETOS = ("bano", "bano_principal", "bano_vestier")
@@ -47,25 +52,58 @@ def validar_pesos(d, archivo: str, perfil: str) -> list:
                 c.falla(f"pesos.{k}", "número >= 0", v)
         if all(es_numero(v) for v in p.values()) and sum(p.values()) <= 0:
             c.falla("pesos", "al menos un peso > 0")
-    n = d.get("normalizacion") or {}
+    n = _mapa(c, d, "normalizacion")
     if not (es_numero(n.get("circulacion_max_pct")) and n["circulacion_max_pct"] > 0):
         c.falla("normalizacion.circulacion_max_pct", "número > 0", n.get("circulacion_max_pct"))
     e = n.get("eficiencia")
     if not (isinstance(e, list) and len(e) == 2 and all(es_numero(x) for x in e) and 0 <= e[0] < e[1] <= 1):
         c.falla("normalizacion.eficiencia", "[mínimo, máximo] con 0 <= mínimo < máximo <= 1", e)
-    m = d.get("minimos") or {}
+    m = _mapa(c, d, "minimos")
     for k in ("habitable_area_m2", "habitable_lado_m"):
         if not (es_numero(m.get(k)) and m[k] > 0):
             c.falla(f"minimos.{k}", "número > 0", m.get(k))
     if not (isinstance(m.get("habitables"), list) and all(es_texto(x) for x in m["habitables"])):
         c.falla("minimos.habitables", "lista de tipos", m.get("habitables"))
-    esc = d.get("escalera") or {}
+    esc = _mapa(c, d, "escalera")
     if not (es_numero(esc.get("ancho_min_m")) and esc["ancho_min_m"] > 0):
         c.falla("escalera.ancho_min_m", "número > 0", esc.get("ancho_min_m"))
     if not (isinstance(esc.get("tramos"), int) and esc["tramos"] in (1, 2)):
         c.falla("escalera.tramos", "1 o 2", esc.get("tramos"))
     if not (es_numero(d.get("tolerancia_m2")) and d["tolerancia_m2"] >= 0):
         c.falla("tolerancia_m2", "número >= 0", d.get("tolerancia_m2"))
+    return c.fallas
+
+
+def _mapa(c: Colector, d: dict, clave: str) -> dict:
+    v = d.get(clave)
+    if not isinstance(v, dict):
+        c.falla(clave, "un mapa", v)
+        return {}
+    return v
+
+
+def _validar_aberturas(d, archivo: str) -> list:
+    """Lo que el módulo 7 lee del 06: por planta, sus fallas, ventanas y cumplimiento."""
+    fallas = _validar_salida(d, archivo, esquemas.ABERTURAS, 6, "plantas")
+    if fallas:
+        return fallas
+    c = Colector(archivo)
+    for i, p in enumerate(d["plantas"]):
+        r = f"plantas[{i}]"
+        for clave, ok, esperado in (
+                ("fallas", lambda f: all(es_texto(f.get(k)) for k in ("regla", "recinto", "detalle")),
+                 "{regla, recinto, detalle}"),
+                ("ventanas", lambda v: es_texto(v.get("recinto")) and punto(v.get("de_m")) and punto(v.get("a_m")),
+                 "{recinto, de_m: [x, y], a_m: [x, y]}"),
+                ("cumplimiento", lambda x: es_texto(x.get("recinto")) and es_numero(x.get("luz_req_m2")),
+                 "{recinto, luz_req_m2}")):
+            lista = p.get(clave)
+            if not isinstance(lista, list):
+                c.falla(f"{r}.{clave}", "lista", lista)
+                continue
+            for j, x in enumerate(lista):
+                if not (isinstance(x, dict) and ok(x)):
+                    c.falla(f"{r}.{clave}[{j}]", esperado, x)
     return c.fallas
 
 
@@ -86,12 +124,41 @@ def _validar_salida(d, archivo: str, esquema: str, modulo: int, lista: str) -> l
 
 def validar_entradas(datos: dict, archivos: dict) -> list:
     """Estructura mínima de lo que generaron los módulos 0 a 6 (cada uno ya validó lo suyo al escribirlo)."""
-    fallas = _validar_salida(datos["aberturas"], archivos["aberturas"], esquemas.ABERTURAS, 6, "plantas")
-    fallas += _validar_salida(datos["plantas"], archivos["plantas"], esquemas.PLANTAS, 5, "plantas")
+    fallas = _validar_aberturas(datos["aberturas"], archivos["aberturas"])
+    fallas += validar_plantas(datos["plantas"], archivos["plantas"])
     fallas += _validar_salida(datos["variantes"], archivos["variantes"], esquemas.VARIANTES, 4, "variantes")
     fallas += _validar_salida(datos["programa"], archivos["programa"], esquemas.PROGRAMA, 3, "programas")
     fallas += _validar_salida(datos["brief"], archivos["brief"], esquemas.BRIEF, 0, "briefs")
+    fallas += validar_envolvente(datos["envolvente"], archivos["envolvente"])
+    fallas += validar_factores(datos["factores"], archivos["factores"])
     return fallas
+
+
+def _validar_referencias(datos: dict, archivos: dict) -> list:
+    """Cada planta del 05 (y cada fila de sin_planta) apunta a una variante del 04, cada variante a un programa del
+    03 y cada programa a un brief del 00; cada planta del 05 tiene su fila en el 06."""
+    variantes = {v["id"]: v for v in datos["variantes"]["variantes"]}
+    programas = {p["id"]: p for p in datos["programa"]["programas"]}
+    briefs = {b["id"] for b in datos["brief"]["briefs"]}
+    p6 = {p["id"] for p in datos["aberturas"]["plantas"]}
+    c5, c4, c3, c6 = (Colector(archivos[k]) for k in ("plantas", "variantes", "programa", "aberturas"))
+    usadas = set()
+    filas = [(f"plantas[{i}]", p, True) for i, p in enumerate(datos["plantas"]["plantas"])]
+    filas += [(f"sin_planta[{i}]", s, False) for i, s in enumerate(datos["plantas"].get("sin_planta") or [])]
+    for ruta, p, es_planta in filas:
+        if es_planta and p["id"] not in p6:
+            c6.falla("plantas", f"una fila para la planta {p['id']} del 05 (volver a correr el módulo 6)")
+        if p.get("variante") not in variantes:
+            c5.falla(f"{ruta}.variante", "una variante del 04", p.get("variante"))
+        else:
+            usadas.add(p["variante"])
+    for vid in sorted(usadas):
+        v = variantes[vid]
+        if v.get("programa") not in programas:
+            c4.falla(f"variantes.{vid}.programa", "un programa del 03", v.get("programa"))
+        elif programas[v["programa"]].get("brief") not in briefs:
+            c3.falla(f"programas.{v['programa']}.brief", "un brief del 00", programas[v["programa"]].get("brief"))
+    return c5.fallas + c4.fallas + c3.fallas + c6.fallas
 
 
 # --- geometría de una planta -----------------------------------------------------------------------------------
@@ -109,7 +176,7 @@ def _huella(piso: dict):
 def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, pesos: dict) -> list:
     fallas = [{"codigo": f["regla"], "recinto": f["recinto"], "detalle": f["detalle"]} for f in p6["fallas"]]
     tol = pesos["tolerancia_m2"]
-    pisos = {int(k): q for k, q in p5["pisos"].items()}
+    pisos = pisos_de(p5)
     huellas = {k: _huella(q) for k, q in pisos.items()}
     garaje = sum(r["rect_m"][2] * r["rect_m"][3] for q in pisos.values() for r in q["recintos"] if r["tipo"] == "garaje")
     # norma: huella (ocupación), índice de construcción y retiros
@@ -165,7 +232,7 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
 
 def _metricas(p5: dict, p6: dict, variante: dict, pesos: dict) -> dict:
     n = pesos["normalizacion"]
-    pisos = {int(k): q for k, q in p5["pisos"].items()}
+    pisos = pisos_de(p5)
     huellas = {k: _huella(q) for k, q in pisos.items()}
     garaje = sum(r["rect_m"][2] * r["rect_m"][3] for q in pisos.values() for r in q["recintos"] if r["tipo"] == "garaje")
     recintos = sum(r["rect_m"][2] * r["rect_m"][3] for q in pisos.values() for r in q["recintos"] if r["tipo"] != "garaje")
@@ -206,24 +273,22 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
     fallas = validar_entradas(datos, archivos) + validar_pesos(datos["pesos"], archivos["pesos"], perfil)
     if fallas:
         raise ErrorValidacion(fallas)
+    fallas = _validar_referencias(datos, archivos)
+    if fallas:
+        raise ErrorValidacion(fallas)
     pesos = datos["pesos"]
     p6 = {p["id"]: p for p in datos["aberturas"]["plantas"]}
     variantes = {v["id"]: v for v in datos["variantes"]["variantes"]}
     programas = {p["id"]: p for p in datos["programa"]["programas"]}
     briefs = {b["id"]: b for b in datos["brief"]["briefs"]}
-    c = Colector(archivos["aberturas"])
-    for p in datos["plantas"]["plantas"]:
-        if p["id"] not in p6:
-            c.falla("plantas", f"una fila para la planta {p['id']} del 05 (volver a correr el módulo 6)")
-    c.lanzar_si_hay()
 
     w = pesos["pesos"]
     suma_w = sum(w.values())
     filas = []
     for p in datos["plantas"]["plantas"]:
-        variante = variantes.get(p.get("variante"), {})
-        prog = programas.get(variante.get("programa"), {})
-        brief = briefs.get(prog.get("brief"), {})
+        variante = variantes[p["variante"]]
+        prog = programas[variante["programa"]]
+        brief = briefs[prog["brief"]]
         fallas_p = _fallas_planta(p, p6[p["id"]], variante, datos["envolvente"], brief, pesos)
         metricas = _metricas(p, p6[p["id"]], variante, pesos)
         pasa = not fallas_p
@@ -240,7 +305,7 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
     mejores, diagnostico = [], []
     sin_planta = {}
     for s in datos["plantas"].get("sin_planta") or []:
-        prog = programas.get(variantes.get(s.get("variante"), {}).get("programa"), {})
+        prog = programas[variantes[s["variante"]]["programa"]]
         sin_planta[(prog.get("brief"), prog.get("nivel"))] = sin_planta.get((prog.get("brief"), prog.get("nivel")), 0) + 1
     claves = sorted(set(grupos) | set(sin_planta), key=lambda k: (str(k[0]), INDICE_NIVEL.get(k[1], 9)))
     for k in claves:
@@ -282,4 +347,5 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
         "factores_propuestos": {"cambios": nuevos,
                                 "nota": "propuesta: no se aplica sola; el usuario la copia a factores.yaml"},
         "diagnostico": diagnostico,
+        "advertencias": [],
     }

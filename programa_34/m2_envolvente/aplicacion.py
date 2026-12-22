@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from programa_34.comun.almacen import Almacen, normalizar, unir
 from programa_34.comun.envolvente import NOMBRE as SALIDA
 from programa_34.comun.meta import entradas_desde
+from programa_34.comun.normativa import ruta_normativa
 from programa_34.comun.perfil import leer_archivos
+from programa_34.comun.sitio import NOMBRE as SITIO
 from programa_34.comun.yaml_io import cargar, volcar
-from programa_34.m1_sitio.aplicacion import SALIDA as SITIO
-from programa_34.m1_sitio.aplicacion import ruta_normativa
 from programa_34.m2_envolvente.envolvente import calcular_envolvente
 
 COMENTARIO = ("Salida del módulo 2 (envolvente@1). No se edita a mano: editar insumos/lote.yaml o la normativa y volver\n"

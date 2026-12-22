@@ -21,16 +21,14 @@ from shapely.geometry import LineString, Polygon
 from programa_34.comun import esquemas
 from programa_34.comun.errores import ErrorValidacion
 from programa_34.comun.meta import construir_meta
-from programa_34.comun.numeros import r1
-from programa_34.m2_envolvente.envolvente import validar_sitio
+from programa_34.comun.envolvente import validar_envolvente
+from programa_34.comun.numeros import r1, r2
+from programa_34.comun.plantas import pisos, sobrante, validar_plantas
+from programa_34.comun.sitio import validar_sitio
 from programa_34.m6_aberturas import geometria as g
-from programa_34.m6_aberturas.datos import validar_aberturas, validar_plantas
+from programa_34.m6_aberturas.datos import validar_aberturas
 
 EXTERIOR = "exterior"
-
-
-def r2(x: float) -> float:
-    return round(x + 0.0, 2) + 0.0
 
 
 def _techo(x: float, paso: float = 0.1) -> float:
@@ -69,10 +67,9 @@ class _Planta:
         self.gen, self.vent, self.esp_def = cfg["general"], cfg["ventanas"], cfg["por_defecto"]
         self.id = planta["id"]
         self.recintos, self.circ, self.piezas = {}, {}, {}
-        for piso, q in planta["pisos"].items():
-            piso = int(piso)
+        for piso, q in pisos(planta).items():
             otros = [(q["circulacion"]["id"], t) for t in q["circulacion"]["rects_m"]]
-            otros += [(None, t) for t in (q.get("sobrante") or {}).get("rects_m", [])]
+            otros += [(None, t) for t in sobrante(q)]
             self.circ[q["circulacion"]["id"]] = (piso, q["circulacion"]["rects_m"])
             for x in q["recintos"]:
                 self.recintos[x["id"]] = {"id": x["id"], "tipo": x["tipo"], "rect": x["rect_m"], "piso": piso,
@@ -419,9 +416,10 @@ def ubicar_aberturas(plantas: dict, sitio: dict, envolvente: dict, cfg: dict, ge
                      archivos: dict) -> dict:
     """El contenido de 06_aberturas.yaml. Lanza ErrorValidacion con todas las fallas de las entradas.
 
-    `archivos` = {plantas, sitio, aberturas} -> ruta. La vigencia (05 ← 02 ← 01) la revisa el caso de uso.
+    `archivos` = {plantas, envolvente, sitio, aberturas} -> ruta. La vigencia (05 ← 02 ← 01) la revisa el caso de uso.
     """
     fallas = validar_plantas(plantas, archivos["plantas"]) + validar_sitio(sitio, archivos["sitio"])
+    fallas += validar_envolvente(envolvente, archivos["envolvente"])
     perfil = plantas.get("perfil") if isinstance(plantas, dict) else None
     fallas += validar_aberturas(cfg, archivos["aberturas"], perfil)
     if fallas:

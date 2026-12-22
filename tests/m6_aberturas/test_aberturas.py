@@ -19,12 +19,13 @@ GENERADO = "2026-12-22T00:00:00Z"
 P = "proyectos/ejemplo/"
 DATOS = "datos/perfiles/california/aberturas.yaml"
 RUTAS = [P + "05_plantas.yaml", P + "02_envolvente.yaml", P + "01_sitio.yaml", DATOS]
-ARCHIVOS = {"plantas": RUTAS[0], "sitio": RUTAS[2], "aberturas": DATOS}
+ARCHIVOS = {"plantas": RUTAS[0], "envolvente": RUTAS[1], "sitio": RUTAS[2], "aberturas": DATOS}
 
 _CFG = cargar((RAIZ / DATOS).read_bytes())
 _05 = cargar((RAIZ / RUTAS[0]).read_bytes())
 _01 = cargar((RAIZ / RUTAS[2]).read_bytes())
 _NORM = cargar((RAIZ / "datos/normativa/california_generico.yaml").read_bytes())
+_ENV = cargar((RAIZ / RUTAS[1]).read_bytes())
 
 
 def _almacen() -> AlmacenMemoria:
@@ -162,7 +163,8 @@ def _plantas(cambios=None, sobrante=(), ady_extra=()):
 
 
 def _ubicar(plantas=None, sitio=None, cfg=None, autos=1):
-    d = ubicar_aberturas(plantas or _plantas(), sitio or _sitio(), {"exigencias": {"parqueaderos_min": autos}},
+    env = {**_ENV, "exigencias": {"parqueaderos_min": autos}}
+    d = ubicar_aberturas(plantas or _plantas(), sitio or _sitio(), env,
                          copy.deepcopy(cfg or _CFG), GENERADO, {}, ARCHIVOS)
     return d["plantas"][0], d
 

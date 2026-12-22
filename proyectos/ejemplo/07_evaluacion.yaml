@@ -169,3 +169,4 @@ factores_propuestos:
   - {fecha: '2026-12-22', pisos: 2, campo: circulacion_pct, antes: 12.0, medido: 25.2, despues: 14.64, plantas_usadas: 12}
   nota: 'propuesta: no se aplica sola; el usuario la copia a factores.yaml'
 diagnostico: []
+advertencias: []

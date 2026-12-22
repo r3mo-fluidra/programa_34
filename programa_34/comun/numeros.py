@@ -17,3 +17,8 @@ def r1(x: float | None) -> float | None:
 def r3(x: float | None) -> float | None:
     """Redondeo a 0,001 (puntajes, factores y fracciones)."""
     return None if x is None else round(x, 3) + 0.0
+
+
+def r2(x: float | None) -> float | None:
+    """Redondeo a 0,01 (coordenadas y longitudes en metros)."""
+    return None if x is None else round(x + 0.0, 2) + 0.0

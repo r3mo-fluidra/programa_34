@@ -61,3 +61,18 @@ def fallas_de_vigencia(meta_previa, actuales: dict, archivo_previo: str) -> list
                             f"{actuales[nombre]['sha256_12']}, el hash actual de {actuales[nombre]['archivo']} "
                             f"(volver a correr el módulo que generó {archivo_previo})", previo))
     return fallas
+
+
+def revisar_vigencia(pares, datos: dict, entradas: dict, rutas: dict, aceptar_desactualizado: bool) -> list[str]:
+    """Vigencia en cadena: para cada (archivo, entrada) de `pares`, el `meta` de `datos[archivo]` debe registrar el
+    hash actual de `entradas[entrada]`. Lanza ErrorValidacion con todas las fallas, o (si `aceptar_desactualizado`)
+    las devuelve como advertencias "desactualizado: ...".
+    """
+    from programa_34.comun.errores import ErrorValidacion
+    fallas = []
+    for archivo, nombre in pares:
+        meta = datos[archivo].get("meta") if isinstance(datos[archivo], dict) else None
+        fallas += fallas_de_vigencia(meta, {nombre: entradas[nombre]}, rutas[archivo])
+    if fallas and not aceptar_desactualizado:
+        raise ErrorValidacion(fallas)
+    return [f"desactualizado: {f}" for f in fallas]

@@ -9,6 +9,7 @@ from programa_34.comun import esquemas
 from programa_34.comun.errores import Colector, ErrorValidacion, Falla
 from programa_34.comun.catalogo import validar_catalogo
 from programa_34.comun.envolvente import validar_envolvente
+from programa_34.comun.factores import validar_factores  # noqa: F401 (la usa validar_entradas; antes vivía aquí)
 from programa_34.comun.validacion import agregar, en, textos, validar_esquema
 from programa_34.comun.validacion import es_entero as _ent
 from programa_34.comun.validacion import es_numero as _num
@@ -26,27 +27,6 @@ def campos_de_brief_usados(catalogo: dict) -> list[tuple[str, str]]:
             if isinstance(v, dict) and isinstance(v.get("campo"), str):
                 usados.append((v["campo"], f"espacios.{eid}.{clave}.campo"))
     return usados
-
-
-def validar_factores(d, archivo: str) -> list[Falla]:
-    c = Colector(archivo)
-    validar_esquema(c, d, esquemas.FACTORES)
-    if not isinstance(d, dict) or not isinstance(d.get("factores"), dict) or not d["factores"]:
-        c.falla("factores", "mapa {pisos: {muros_pct, circulacion_pct}}")
-        return c.fallas
-    for k, v in d["factores"].items():
-        if not (_ent(k) and k >= 1):
-            c.falla(f"factores.{k}", "clave entera >= 1 (número de pisos)", k)
-        if not isinstance(v, dict):
-            c.falla(f"factores.{k}", "mapa {muros_pct, circulacion_pct}", v)
-            continue
-        m, ci = v.get("muros_pct"), v.get("circulacion_pct")
-        if not (_num(m) and _num(ci) and m >= 0 and ci >= 0 and m + ci < 100):
-            c.falla(f"factores.{k}", "muros_pct y circulacion_pct >= 0 con suma < 100", v)
-        r = v.get("reserva_huella_pct", 0)
-        if not (_num(r) and 0 <= r < 50):
-            c.falla(f"factores.{k}.reserva_huella_pct", "número >= 0 y < 50 (opcional)", r)
-    return c.fallas
 
 
 def validar_brief(d, archivo: str) -> list[Falla]:

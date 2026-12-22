@@ -20,25 +20,18 @@ from shapely.validation import explain_validity
 from programa_34.comun import esquemas
 from programa_34.comun.errores import Colector, ErrorValidacion
 from programa_34.comun.meta import construir_meta
-from programa_34.comun.numeros import r1
+from programa_34.comun.normativa import validar_normativa
+from programa_34.comun.numeros import r1, r2
+from programa_34.comun.sitio import TIPOS_LADO
+from programa_34.comun.sitio import punto as _punto
 from programa_34.comun.perfil import PATRON_PERFIL
 from programa_34.comun.validacion import agregar, es_numero, es_texto, validar_esquema
 
-TIPOS_LADO = ("via", "vecino", "patio")
 SERVICIOS = ("agua", "alcantarillado", "electricidad", "gas", "telecomunicaciones")
 CLAVES_ENTRADA = {"meta", "normativa", "poligono_m", "tipos_lado", "arboles", "servidumbres", "accesos", "servicios"}
 TOL_M = 0.01           # un punto está "sobre" un lado o dentro del lote con esta holgura
 COS_FONDO = -0.7       # un lado es fondo si su normal exterior se opone a la del frente (más de ~135°)
 SEGMENTOS_CUARTO = 4   # vértices por cuarto de círculo en la zona de un árbol (16 en total)
-
-
-def r2(x: float) -> float:
-    """Redondeo a 0,01 m (coordenadas y longitudes)."""
-    return round(x + 0.0, 2) + 0.0
-
-
-def _punto(p) -> bool:
-    return isinstance(p, list) and len(p) == 2 and all(es_numero(v) and math.isfinite(v) for v in p)
 
 
 def _coords(geom) -> list:
@@ -47,17 +40,6 @@ def _coords(geom) -> list:
 
 
 # --- validación ------------------------------------------------------------------------------------------------
-
-def validar_normativa(d, archivo: str) -> list:
-    """Lo que el módulo 1 usa de la normativa (el resto lo valida el módulo 2)."""
-    c = Colector(archivo)
-    validar_esquema(c, d, esquemas.NORMATIVA)
-    arb = d.get("arboles") if isinstance(d, dict) else None
-    margen = arb.get("margen_raiz_m") if isinstance(arb, dict) else None
-    if not (es_numero(margen) and 0 <= margen <= 20):
-        c.falla("arboles.margen_raiz_m", "número entre 0 y 20 (m que se suman a la copa)", margen)
-    return c.fallas
-
 
 def poligono_lote(d) -> list | None:
     """Los vértices del lote sin el cierre repetido, o None si no tienen forma de lista de puntos."""
@@ -192,14 +174,13 @@ def _medir_lados(pts: list, tipos: dict) -> tuple[list, tuple, list]:
     return lados, nf, frente["_de"]
 
 
-def _zona(zid: str, motivo: str, origen: str, geom, lote: Polygon) -> dict | None:
+def _zonas(motivo: str, origen: str, geom, lote: Polygon) -> list:
+    """Las piezas del recorte de `geom` con el lote, sin ids: una zona por pieza (un recorte en varias partes no se
+    une con su envolvente convexa, que restaría terreno edificable entre ellas)."""
     recorte = geom.intersection(lote)
-    if recorte.is_empty or recorte.area < 0.01:
-        return None
-    if recorte.geom_type != "Polygon":     # un recorte en varias partes: se toma su envolvente convexa
-        recorte = recorte.convex_hull
-    return {"id": zid, "tipo": "no_construible", "motivo": motivo, "origen": origen,
-            "area_m2": r1(recorte.area), "poligono_m": _coords(recorte)}
+    piezas = [g for g in getattr(recorte, "geoms", [recorte]) if g.geom_type == "Polygon" and g.area >= 0.01]
+    return [{"tipo": "no_construible", "motivo": motivo, "origen": origen,
+             "area_m2": r1(g.area), "poligono_m": _coords(g)} for g in piezas]
 
 
 def analizar_sitio(entrada: dict, normativa: dict, generado: str, entradas: dict, archivos: dict) -> dict:
@@ -219,24 +200,21 @@ def analizar_sitio(entrada: dict, normativa: dict, generado: str, entradas: dict
     lados_rect = [math.dist(a, b) for a, b in zip(rect.exterior.coords[:2], rect.exterior.coords[1:3])]
 
     margen = normativa["arboles"]["margen_raiz_m"]
-    zonas, avisos, n = [], [], 0
+    zonas, avisos = [], []
     for a in entrada.get("arboles") or []:
         if not a["conservar"]:
             continue
         geom = Point(a["centro_m"]).buffer(a["copa_radio_m"] + margen, quad_segs=SEGMENTOS_CUARTO)
-        z = _zona(f"Z{n + 1}", "arbol_conservado", a["id"], geom, lote)
-        if z is None:
+        zs = _zonas("arbol_conservado", a["id"], geom, lote)
+        if not zs:
             avisos.append(f"árbol {a['id']}: su zona queda fuera del lote (no se resta nada)")
-            continue
-        zonas.append(z)
-        n += 1
+        zonas += zs
     for s in entrada.get("servidumbres") or []:
-        z = _zona(f"Z{n + 1}", "servidumbre", s["id"], Polygon(s["poligono_m"]), lote)
-        if z is None:
+        zs = _zonas("servidumbre", s["id"], Polygon(s["poligono_m"]), lote)
+        if not zs:
             avisos.append(f"servidumbre {s['id']}: queda fuera del lote (no se resta nada)")
-            continue
-        zonas.append(z)
-        n += 1
+        zonas += zs
+    zonas = [{"id": f"Z{i + 1}", **z} for i, z in enumerate(zonas)]
     avisos += [f"clave desconocida ignorada: {k}" for k in entrada if k not in CLAVES_ENTRADA]
 
     meta = construir_meta(esquemas.SITIO, 1, generado, entradas)

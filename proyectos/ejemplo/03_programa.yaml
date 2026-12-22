@@ -5,7 +5,7 @@ meta:
   generado: '2026-12-22T00:00:00Z'
   entradas:
     brief: {archivo: proyectos/ejemplo/00_brief.yaml, sha256_12: 2d59a72f652b}
-    envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 5edcd67a75d8}
+    envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 4587f7c6ef98}
     catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
     factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: c2c12d119e1c}
 perfil: california

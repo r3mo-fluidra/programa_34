@@ -2,7 +2,8 @@
 
 Sin I/O y sin reloj. Pasos (spec del workflow, módulo 2; v1 sin voladizos ni retrocesos por piso):
 1. retiros: se quita del lote la franja a menos de `retiros_m[posicion]` de cada lado (distancia al lado, con
-   esquinas redondeadas en los quiebres hacia adentro);
+   esquinas redondeadas en los quiebres hacia adentro); un tramo de vía que mira como el frente (calle quebrada o
+   curva) lleva el retiro de frente y la vía de fondo de un lote pasante, `fondo_via`;
 2. se restan las zonas `no_construible` del sitio; las `costo_extra` se recortan al polígono y pasan adelante;
 3. huella_max_m2 = min(ocupación × lote, polígono) y area_construible_m2 = min(IC × lote, huella × pisos);
 4. el mismo polígono en cada piso;
@@ -114,8 +115,8 @@ def calcular_envolvente(sitio: dict, normativa: dict, generado: str, entradas: d
     lote = Polygon(sitio["lote"]["poligono_m"])
     area_lote = sitio["lote"]["area_m2"]
     retiros = normativa["retiros_m"]
-    franjas = [LineString([x["de"], x["a"]]).buffer(retiro(retiros, x["posicion"]))
-               for x in sitio["lados"] if retiro(retiros, x["posicion"]) > 0]
+    ret_lado, tramos = _retiros_por_lado(sitio, retiros)
+    franjas = [LineString([x["de"], x["a"]]).buffer(ret_lado[x["id"]]) for x in sitio["lados"] if ret_lado[x["id"]] > 0]
     edificable = lote.difference(unary_union(franjas)) if franjas else lote
     no_construible = [Polygon(z["poligono_m"]) for z in sitio["zonas"] if z["tipo"] == "no_construible"]
     if no_construible:
@@ -152,7 +153,9 @@ def calcular_envolvente(sitio: dict, normativa: dict, generado: str, entradas: d
     salida["exigencias"] = dict(normativa["exigencias"])
     avisos = ([f"el polígono edificable quedó en {piezas} partes: se usa la mayor"]
               if pol is not None and piezas > 1 else [])
-    avisos += _avisos_separacion(sitio["lados"], retiros)
+    avisos += _avisos_separacion(sitio["lados"], ret_lado, normativa.get("rociadores", False))
+    avisos += [f"lado {k}: tramo de la calle del frente (lateral_via en el 01): se le aplica el retiro de frente"
+               for k in sorted(tramos)]
     autos = min(normativa["exigencias"]["parqueaderos_min"], max(ANCHO_GARAJE_M))
     if salida["edificable"] and autos and ancho < ANCHO_GARAJE_M[autos]:
         avisos.append(f"ancho útil {r2(ancho)} m menor que un garaje de {autos} auto(s) lado a lado "
@@ -162,14 +165,40 @@ def calcular_envolvente(sitio: dict, normativa: dict, generado: str, entradas: d
     return salida
 
 
-def _avisos_separacion(lados: list, retiros: dict) -> list:
-    """CRC R302.1: un retiro de lindero vecino (lateral o fondo) de menos de 5 ft deja los muros a menos de 5 ft."""
+def _retiros_por_lado(sitio: dict, retiros: dict) -> tuple[dict, set]:
+    """({lado: retiro}, tramos de frente): el de su posición, salvo un tramo de vía que mira como el frente (normal a < ~45°: la misma
+    calle, quebrada o curva), que lleva el retiro de frente, y la vía de fondo (lote pasante), que lleva `fondo_via`."""
+    ccw = Polygon(sitio["lote"]["poligono_m"]).exterior.is_ccw
+    frente = next(x for x in sitio["lados"] if x["posicion"] == "frente")
+    nf = normal_exterior(frente["de"], frente["a"], ccw)
+    salida, tramos = {}, set()
+    for x in sitio["lados"]:
+        pos = x["posicion"]
+        if x["tipo"] == "via" and pos == "lateral_via":
+            n = normal_exterior(x["de"], x["a"], ccw)
+            if n[0] * nf[0] + n[1] * nf[1] > COS_FRENTE:
+                pos = "frente"
+                tramos.add(x["id"])
+        elif x["tipo"] == "via" and pos == "fondo":
+            pos = "fondo_via"
+        salida[x["id"]] = retiro(retiros, pos)
+    return salida, tramos
+
+
+def _avisos_separacion(lados: list, ret_lado: dict, rociadores: bool) -> list:
+    """CRC R302.1 en los linderos vecinos (lateral o fondo). Sin rociadores (tabla R302.1(1)): a menos de 5 ft, muro de
+    1 h y aberturas limitadas (prohibidas a menos de 3 ft). Con rociadores (tabla R302.1(2), R309.2): solo a menos
+    de 3 ft, y ahí sin aberturas."""
     avisos = []
     for x in lados:
         if x["tipo"] == "via":
             continue           # la separación a la calle se mide al eje de la vía (R302.1): no aplica el lindero
-        r = retiro(retiros, x["posicion"])
-        if r < SEPARACION_R302_M - 0.01:
-            avisos.append(f"lado {x['id']}: retiro {r2(r)} m < 5 ft (CRC R302.1): muro de 1 h y aberturas "
-                          + ("prohibidas" if r < SEPARACION_SIN_ABERTURAS_M - 0.01 else "limitadas"))
+        r = ret_lado[x["id"]]
+        if r < SEPARACION_SIN_ABERTURAS_M - 0.01:
+            tabla = "R302.1(2)" if rociadores else "R302.1(1)"
+            avisos.append(f"lado {x['id']}: retiro {r2(r)} m < 3 ft (CRC {tabla}): el muro puede exigir 1 h y no "
+                          "admite aberturas")
+        elif r < SEPARACION_R302_M - 0.01 and not rociadores:
+            avisos.append(f"lado {x['id']}: retiro {r2(r)} m < 5 ft (CRC R302.1(1), sin rociadores): el muro puede "
+                          "exigir 1 h y aberturas limitadas")
     return avisos

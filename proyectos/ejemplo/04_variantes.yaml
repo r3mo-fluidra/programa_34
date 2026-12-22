@@ -4,8 +4,8 @@ meta:
   modulo: 4
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: dd46a237a1b2}
-    envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 5edcd67a75d8}
+    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: 6fcdfa7264f3}
+    envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 4587f7c6ef98}
     catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
     alternativas: {archivo: datos/perfiles/california/alternativas.yaml, sha256_12: af02f913b27c}
 perfil: california

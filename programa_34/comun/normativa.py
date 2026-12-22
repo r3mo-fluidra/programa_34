@@ -12,10 +12,12 @@ from programa_34.comun.errores import Colector, ErrorValidacion, Falla
 from programa_34.comun.perfil import PATRON_PERFIL
 from programa_34.comun.validacion import es_entero, es_numero, validar_esquema
 
-POSICIONES = ("frente", "fondo", "lateral", "lateral_via")   # lateral_via: a una vía, sin ser el frente (esquina)
+POSICIONES = ("frente", "fondo", "lateral", "lateral_via", "fondo_via")   # lateral_via: a una vía, sin ser el frente
+# (esquina); fondo_via: la vía opuesta al frente de un lote pasante (sin dato vale el fondo)
 REQUERIDAS = ("frente", "fondo", "lateral")                     # sin retiros_m.lateral_via vale el lateral
-# CRC R302.1 (tabla R302.1(1)): un muro exterior a menos de 5 ft del lindero va con 1 h de resistencia al fuego y
-# aberturas limitadas; a menos de 3 ft, sin aberturas. El m2 lo avisa; el m6 limita las ventanas de cada muro.
+# CRC R302.1: sin rociadores (tabla R302.1(1)) un muro exterior a menos de 5 ft del lindero va con 1 h y aberturas
+# limitadas; con rociadores en toda la casa (tabla R302.1(2), R309.2: obligatorios en vivienda nueva en California)
+# solo a menos de 3 ft, y ahí sin aberturas. El m2 lo avisa; el m6 limita las ventanas de cada muro.
 SEPARACION_R302_M = 1.524        # 5 ft
 SEPARACION_SIN_ABERTURAS_M = 0.914   # 3 ft
 # Ancho libre de un garaje por número de autos (práctica de mercado: 12 ft para uno, 20 ft para dos lado a lado).
@@ -23,8 +25,12 @@ ANCHO_GARAJE_M = {1: 3.66, 2: 6.10}
 
 
 def retiro(retiros: dict, posicion: str) -> float:
-    """El retiro de un lado según su posición; `lateral_via` sin dato usa el lateral."""
-    return retiros.get(posicion, retiros["lateral"]) if posicion == "lateral_via" else retiros[posicion]
+    """El retiro de un lado según su posición; `lateral_via` sin dato usa el lateral y `fondo_via`, el fondo."""
+    if posicion == "lateral_via":
+        return retiros.get(posicion, retiros["lateral"])
+    if posicion == "fondo_via":
+        return retiros.get(posicion, retiros["fondo"])
+    return retiros[posicion]
 
 
 def ruta_normativa(entrada, archivo: str) -> str:
@@ -69,6 +75,12 @@ def validar_normativa(d, archivo: str) -> list:
     if not (isinstance(ex, dict) and es_entero(ex.get("parqueaderos_min")) and ex["parqueaderos_min"] >= 0
             and _num(ex.get("patio_min_m2"), 0)):
         c.falla("exigencias", "{parqueaderos_min: entero >= 0, patio_min_m2: número >= 0}", ex)
+    ref = d.get("norma_ref")
+    if ref is not None and not (isinstance(ref, dict) and isinstance(ref.get("codigo"), str) and ref["codigo"]
+                                and es_entero(ref.get("edicion")) and 1990 <= ref["edicion"] <= 2100):
+        c.falla("norma_ref", "opcional: {codigo: texto, edicion: año} (la edición que citan los datos)", ref)
+    if "rociadores" in d and not isinstance(d["rociadores"], bool):
+        c.falla("rociadores", "opcional: true o false (casa con rociadores en toda la vivienda)", d["rociadores"])
     arb = d.get("arboles")
     if not (isinstance(arb, dict) and _num(arb.get("margen_raiz_m"), 0, 20)):
         c.falla("arboles.margen_raiz_m", "número entre 0 y 20 (m que se suman a la copa)",

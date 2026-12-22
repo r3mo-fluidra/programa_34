@@ -5,11 +5,16 @@ meta:
   esquema: normativa@1
 nombre: California genérico
 fuente: supuesto
+norma_ref: {codigo: CRC, edicion: 2025}   # la edición del código residencial de California que citan los datos
+rociadores: true            # CRC 2025 R309.2: rociadores obligatorios en vivienda unifamiliar nueva; con ellos
+                            # rige la tabla R302.1(2) (separación al lindero), norma
 retiros_m:                  # por posición del lado (01_sitio.yaml, lados[].posicion)
   frente: 6.10              # 20 ft
   fondo: 4.57               # 15 ft
   lateral: 1.52             # 5 ft
   lateral_via: 3.05         # 10 ft: el lado a la vía que no es el frente (lote de esquina); supuesto
+  fondo_via: 6.10           # 20 ft: la vía opuesta al frente (lote pasante): retiro de frente en las dos calles,
+                            # lo más común en las ordenanzas de California; supuesto
 ocupacion_max_pct: 45       # lot coverage
 indice_construccion_max: 0.6  # FAR
 pisos_max: 2

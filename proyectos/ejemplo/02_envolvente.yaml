@@ -5,8 +5,8 @@ meta:
   modulo: 2
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: 11267741665b}
-    normativa: {archivo: datos/normativa/california_generico.yaml, sha256_12: 00ef092e1afa}
+    sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: 6844da2a1e02}
+    normativa: {archivo: datos/normativa/california_generico.yaml, sha256_12: 45877b2aebd8}
 edificable: true
 motivo: null
 area_lote_m2: 464.5

@@ -295,3 +295,43 @@ def test_cli_entrada_invalida_sale_con_2(tmp_path, capsys):
     assert cli.main([str(proyecto), "--raiz", str(tmp_path), "--generado", GENERADO]) == 2
     assert "tipos_lado" in capsys.readouterr().err
     assert not (proyecto / "01_sitio.yaml").exists()
+
+
+# --- ronda 4: calles por tramos seguidos y frente fijo (decisión 24) --------------------------------------------
+
+def _pos(s) -> dict:
+    return {x["id"]: x["posicion"] for x in s["lados"]}
+
+
+def test_calle_curva_da_el_frente_en_su_tramo_principal():
+    """L1, L2 y L3 son una sola calle que gira 30° por tramo (60° en total): frente L1, fondo L5."""
+    s = _analizar(_lote(poligono_m=[[0, 0], [10, 0], [11.73, 1], [12.73, 2.73], [12.73, 30], [0, 30]],
+                        tipos_lado={"L1": "via", "L2": "via", "L3": "via"}))
+    assert _pos(s)["L1"] == "frente" and _pos(s)["L5"] == "fondo"
+    assert s["lote"]["frente_m"] == pytest.approx(14.0, abs=0.02)
+
+
+def test_rotonda_se_parte_en_dos_calles():
+    import math
+    pts, ang = [[0.0, 0.0]], 0
+    for _ in range(4):
+        x, y = pts[-1]
+        pts.append([round(x + 5 * math.cos(math.radians(ang)), 3), round(y + 5 * math.sin(math.radians(ang)), 3)])
+        ang += 30
+    pts.append([pts[-1][0] - 20, pts[-1][1] + 5])
+    s = _analizar(_lote(poligono_m=pts, tipos_lado={f"L{i}": "via" for i in range(1, 5)}))
+    assert s["lote"]["frente_m"] == pytest.approx(10.0, abs=0.02)            # media rotonda: dos tramos de 5 m
+    assert sum(1 for v in _pos(s).values() if v == "lateral_via") == 3
+
+
+def test_frente_partido_mide_la_calle_entera():
+    s = _analizar(_lote(poligono_m=[[0, 0], [8, -0.5], [16, 0], [16, 30], [0, 30]],
+                        tipos_lado={"L1": "via", "L2": "via"}))
+    assert s["lote"]["frente_m"] == pytest.approx(16.03, abs=0.01)
+    assert any("tramo de la calle del frente" in a for a in s["advertencias"])
+
+
+def test_frente_fijo_en_la_entrada():
+    s = _analizar(_lote(tipos_lado={"L1": "via", "L2": "via"}, frente="L2"))
+    assert _pos(s)["L2"] == "frente" and _pos(s)["L1"] == "lateral_via"
+    assert "frente" in _campos_fallidos(_lote(tipos_lado={"L1": "via"}, frente="L3"))

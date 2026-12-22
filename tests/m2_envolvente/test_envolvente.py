@@ -264,12 +264,40 @@ def test_esquina_usa_el_retiro_lateral_via():
 
 
 def test_aviso_r302_con_retiro_lateral_menor_de_5_ft():
-    assert not [a for a in _env()["advertencias"] if "R302.1" in a]        # 1,52 m = 5 ft: no avisa
-    e = _env(normativa=_norm(retiros_m={**RET, "lateral": 0.91}))
+    """Sin rociadores, tabla R302.1(1): avisa bajo 5 ft. Con rociadores (R309.2), tabla (2): solo bajo 3 ft."""
+    sin = {"rociadores": False}
+    assert not [a for a in _env(normativa=_norm(**sin))["advertencias"] if "R302.1" in a]   # 1,52 m = 5 ft
+    e = _env(normativa=_norm(retiros_m={**RET, "lateral": 0.92}, **sin))
     avisos = [a for a in e["advertencias"] if "R302.1" in a]
     assert len(avisos) == 2 and all("limitadas" in a for a in avisos)       # L2 y L4
+    e = _env(normativa=_norm(retiros_m={**RET, "lateral": 0.5}, **sin))
+    assert all("no admite aberturas" in a for a in e["advertencias"] if "R302.1" in a)
+    e = _env(normativa=_norm(retiros_m={**RET, "lateral": 0.92}))           # con rociadores
+    assert not [a for a in e["advertencias"] if "R302.1" in a]
     e = _env(normativa=_norm(retiros_m={**RET, "lateral": 0.5}))
-    assert all("prohibidas" in a for a in e["advertencias"] if "R302.1" in a)
+    assert [a for a in e["advertencias"] if "R302.1(2)" in a]
+
+
+def test_tramo_de_la_calle_del_frente_lleva_retiro_de_frente():
+    """Frente quebrado (8 + 8 m con 7° de quiebre) y una lateral larga: los dos tramos de abajo son la calle más
+    corta; el segundo es lateral_via en el 01 pero el m2 le aplica 6,10 m, no 3,05."""
+    s = _sitio(poligono_m=[[0, 0], [8, -1], [16, 0], [16, 30], [0, 30]],
+               tipos_lado={"L1": "via", "L2": "via", "L3": "via"})
+    e = _env(s)
+    assert [a for a in e["advertencias"] if "tramo de la calle del frente" in a]
+    from shapely.geometry import LineString, Polygon
+    for tramo in ([[0, 0], [8, -1]], [[8, -1], [16, 0]]):
+        assert Polygon(e["poligono_edificable_m"]).distance(LineString(tramo)) >= 6.10 - 0.02
+
+
+def test_lote_pasante_lleva_retiro_de_frente_en_las_dos_calles():
+    e = _env(_sitio(tipos_lado={"L1": "via", "L3": "via"}))
+    assert max(y for x, y in e["poligono_edificable_m"]) == pytest.approx(30.48 - 6.10, abs=0.02)
+
+
+def test_norma_ref_y_rociadores_mal_formados():
+    assert "norma_ref" in _campos_fallidos(normativa=_norm(norma_ref={"codigo": "CRC", "edicion": "2025"}))
+    assert "rociadores" in _campos_fallidos(normativa=_norm(rociadores="si"))
 
 
 def test_aviso_sin_ancho_para_garaje_doble():

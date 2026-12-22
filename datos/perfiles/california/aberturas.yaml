@@ -10,8 +10,8 @@ general:
   marco_m: 0.10              # muro mínimo entre una esquina (o un muro que llega) y el marco de una puerta o ventana
   paso_m: 0.30               # paso con que se prueban posiciones a lo largo de un muro
   altura_muro_m: 2.44        # piso a cielo (8 ft); área de muro para el límite de aberturas cerca del lindero
-  luz_pct: 8                 # vidrio >= 8 % del área del recinto (CRC R303.1), norma
-  ventilacion_pct: 4         # parte operable >= 4 % del área (CRC R303.1), norma
+  luz_pct: 8                 # vidrio >= 8 % del área del recinto (CRC R325, antes R303.1), norma
+  ventilacion_pct: 4         # parte operable >= 4 % del área (CRC R325, antes R303.1), norma
   separacion_lindero:        # CRC R302.1 (tabla R302.1(1)): aberturas según la distancia del muro al lindero, norma
     sin_aberturas_m: 0.91    # a menos de 3 ft: ninguna abertura
     limitado_m: 1.52         # de 3 a 5 ft: aberturas <= 25 % del área del muro
@@ -32,7 +32,7 @@ ventanas:                    # tamaño de cada ventana: alto fijo y ancho según
   fraccion_operable: {corrediza: 0.5, abatible: 0.9}   # parte que abre (ventilación)
   marco_m: 0.30              # muro mínimo entre una esquina y una ventana
   neto: {corrediza: [0.45, 0.95], abatible: [0.90, 0.90]}   # [fracción del ancho, fracción del alto] libres al abrir (egreso)
-  egreso:                    # CRC R310.2: una ventana de escape por dormitorio, norma
+  egreso:                    # CRC R319, antes R310.2: una ventana de escape por dormitorio, norma
     area_neta_min_m2: 0.53   # 5,7 sq ft (5,0 en planta a nivel del suelo: 0,46)
     area_neta_min_suelo_m2: 0.46
     ancho_neto_min_m: 0.51   # 20 in
@@ -45,7 +45,7 @@ ventanas:                    # tamaño de cada ventana: alto fijo y ancho según
 # una_abertura: true = un satélite (closet, despensa, ...) abre solo por un lado: a su anfitrión si tiene vínculo,
 #   si no a la circulación.
 # luz: requerida (habitable: falla sin ventana suficiente), opcional (si tiene fachada, una ventana mínima) o ninguna.
-# egreso: dormitorio (ventana de escape, R310). ventana: corrediza | abatible.
+# egreso: dormitorio (ventana de escape, R319, antes R310). ventana: corrediza | abatible.
 # solo_lado_corto: abre solo por un lado corto (la escalera en U, por su descanso).
 por_defecto: {hacia_circulacion: puerta, puerta_m: 0.81, operacion: batiente, una_abertura: false, luz: ninguna}
 espacios:
@@ -62,7 +62,7 @@ espacios:
   dorm_principal:     {puerta_m: 0.81, luz: requerida, egreso: true, ventana: abatible}
   dorm:               {puerta_m: 0.81, luz: requerida, egreso: true, ventana: abatible}
   dorm_huespedes:     {puerta_m: 0.81, luz: requerida, egreso: true, ventana: abatible}
-  bano_principal:     {puerta_m: 0.76, luz: opcional, ventana: abatible}     # ventilación mecánica si no hay (R303.3)
+  bano_principal:     {puerta_m: 0.76, luz: opcional, ventana: abatible}     # ventilación mecánica si no hay (R325, antes R303.3)
   bano:               {puerta_m: 0.76, luz: opcional, ventana: abatible}
   bano_vestier:       {puerta_m: 0.76, luz: opcional, ventana: abatible}
   medio_bano:         {puerta_m: 0.71, una_abertura: true, luz: ninguna}

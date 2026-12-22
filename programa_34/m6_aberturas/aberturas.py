@@ -8,8 +8,8 @@ Sin I/O y sin reloj. Por planta (spec del workflow, módulo 6; decisión 4 del p
    hacia la circulación, la clase del tipo); un satélite (`una_abertura`) abre solo a su anfitrión;
    puertas a >= marco de las esquinas, sin barridos que choquen ni salgan del recinto;
 3. exteriores: puerta principal (entrada, a la vía), portón del garaje (a la vía) y puerta al patio;
-4. ventanas en muros exteriores: vidrio y parte operable según CRC R303.1, egreso de dormitorios (R310) y límite
-   de aberturas cerca del lindero (R302.1);
+4. ventanas en muros exteriores: vidrio y parte operable según CRC R325 (antes R303.1), egreso de dormitorios
+   (R319, antes R310) y límite de aberturas cerca del lindero (R302.1);
 5. lo que no se cumple va a `fallas` de la planta (no detiene la corrida).
 """
 from __future__ import annotations
@@ -380,11 +380,11 @@ class _Planta:
         if e["luz"] == "requerida" and not con_fachada:
             self.falla("sin_fachada", rid, "habitable sin muro exterior que admita ventanas")
         elif e["luz"] == "requerida" and vidrio < req_luz - 0.005:
-            self.falla("luz_insuficiente", rid, f"vidrio {r2(vidrio)} m² < {r2(req_luz)} m² (R303.1)")
+            self.falla("luz_insuficiente", rid, f"vidrio {r2(vidrio)} m² < {r2(req_luz)} m² (R325, antes R303.1)")
         cumple_egreso = any(f["egreso"] for f in hechas) if e.get("egreso") else None
         if cumple_egreso is False:
-            self.falla("egreso", rid, "sin ventana de escape (R310)" if not hechas
-                       else "ninguna ventana cumple el área o el ancho libres de escape (R310)")
+            self.falla("egreso", rid, "sin ventana de escape (R319, antes R310)" if not hechas
+                       else "ninguna ventana cumple el área o el ancho libres de escape (R319, antes R310)")
         if e["luz"] == "requerida" or e.get("egreso"):
             self.cumplimiento.append({
                 "recinto": rid, "piso": r["piso"], "area_m2": r1(area), "luz_req_m2": r2(req_luz),

@@ -5,13 +5,13 @@ meta:
   modulo: 7
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: 247a4b239afa}
+    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: a605dd0ae408}
     plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 6224712715dd}
     variantes: {archivo: proyectos/ejemplo/04_variantes.yaml, sha256_12: a8b46daadfae}
     programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: cbdb4f328ca8}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: afefce3d062f}
     brief: {archivo: proyectos/ejemplo/00_brief.yaml, sha256_12: 2d59a72f652b}
-    pesos: {archivo: datos/perfiles/california/pesos_evaluacion.yaml, sha256_12: 77916ac7e71f}
+    pesos: {archivo: datos/perfiles/california/pesos_evaluacion.yaml, sha256_12: aebaaa57500b}
     factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: c2c12d119e1c}
 perfil: california
 resumen: {plantas: 17, pasan: 16, no_pasan: 1, grupos_sin_planta: 0}

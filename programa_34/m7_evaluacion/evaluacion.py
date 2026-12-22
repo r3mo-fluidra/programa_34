@@ -2,8 +2,8 @@
 
 Sin I/O y sin reloj. Pasos (spec del workflow, módulo 7; decisiones 5 y 6 del plan):
 1. filtro duro: fallas del 06 (acceso, puertas, luz, ventilación, egreso, lindero), norma del 02 (huella, índice de
-   construcción, retiros), área y lado mínimos (catálogo del 04 y CRC R304), escalera (R311.7) y, si el brief pide
-   movilidad reducida, dormitorio y baño completo en el piso 1; cada falla con su código y recinto;
+   construcción, retiros), área y lado mínimos (catálogo del 04 y CRC R312, antes R304), escalera (R318, antes
+   R311.7) y, si el brief pide movilidad reducida, dormitorio y baño completo en el piso 1; cada falla con su código y recinto;
 2. métricas blandas de 0 a 1 y puntaje con los pesos de `pesos_evaluacion.yaml`;
 3. ranking por brief y nivel, y la mejor planta que pasa de cada grupo;
 4. factores medidos por número de pisos (plantas que pasan) y la propuesta de `recalibrar` (el usuario la aplica:
@@ -127,7 +127,7 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
         pol = ppp.get(k, ppp.get(str(k), env.get("poligono_edificable_m")))
         if pol and not Polygon(pol).buffer(0.01).contains(h):
             fallas.append({"codigo": "retiros", "recinto": "-", "detalle": f"la huella del piso {k} sale del polígono edificable"})
-    # área y lado mínimos: catálogo (lado_min_m del 04) y R304 en habitables
+    # área y lado mínimos: catálogo (lado_min_m del 04) y R312 (antes R304) en habitables
     lado_min = {e["id"]: e.get("lado_min_m") for e in variante.get("espacios") or []}
     m = pesos["minimos"]
     for q in pisos.values():
@@ -139,10 +139,10 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
             if r["tipo"] in m["habitables"]:
                 if area < m["habitable_area_m2"] - 0.005:
                     fallas.append({"codigo": "area_min", "recinto": r["id"],
-                                   "detalle": f"{r1(area)} m² < {m['habitable_area_m2']} m² (R304.1)"})
+                                   "detalle": f"{r1(area)} m² < {m['habitable_area_m2']} m² (R312, antes R304.1)"})
                 if corto < m["habitable_lado_m"] - 0.005:
                     fallas.append({"codigo": "lado_min", "recinto": r["id"],
-                                   "detalle": f"lado {corto} m < {m['habitable_lado_m']} m (R304.2)"})
+                                   "detalle": f"lado {corto} m < {m['habitable_lado_m']} m (R312, antes R304.2)"})
     # escalera: en todos los pisos, apilada y con ancho para sus tramos
     if len(pisos) > 1:
         esc = {k: [r["rect_m"] for r in q["recintos"] if r["tipo"] == "escalera"] for k, q in pisos.items()}
@@ -153,7 +153,7 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
             fallas.append({"codigo": "escalera", "recinto": "-", "detalle": "la escalera no está apilada entre pisos"})
         elif min(esc[min(esc)][0][2:]) < e["ancho_min_m"] * e["tramos"] - 0.005:
             fallas.append({"codigo": "escalera", "recinto": "-",
-                           "detalle": f"ancho menor que {e['tramos']} × {e['ancho_min_m']} m (R311.7.1)"})
+                           "detalle": f"ancho menor que {e['tramos']} × {e['ancho_min_m']} m (R318, antes R311.7.1)"})
     # accesibilidad: con movilidad reducida, dormitorio y baño completo en el piso 1
     if (brief.get("campos") or {}).get("movilidad_reducida") == 1:
         tipos1 = {r["tipo"] for r in pisos[min(pisos)]["recintos"]}

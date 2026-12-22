@@ -20,12 +20,12 @@ normalizacion:
   eficiencia: [0.60, 0.90]    # eficiencia de 0,60 vale 0 y de 0,90 vale 1 (lineal, recortada)
 
 # Filtro duro: una planta con cualquiera de estas fallas no pasa. Las del 06 entran todas (sus `regla`).
-minimos:                      # CRC R304: habitable >= 70 sq ft (6,5 m²) y ningún lado < 7 ft (2,13 m), norma
+minimos:                      # CRC R312 (antes R304): habitable >= 70 sq ft (6,5 m²) y ningún lado < 7 ft (2,13 m), norma
   habitable_area_m2: 6.5
   habitable_lado_m: 2.13
   habitables: [sala, comedor, cocina, cocina_comedor, sala_familiar, great_room, planta_abierta, estudio, loft,
                dorm_principal, dorm, dorm_huespedes]
-escalera:                     # CRC R311.7.1: ancho libre >= 36 in (0,91 m); la U tiene dos tramos lado a lado
+escalera:                     # CRC R318, antes R311.7.1: ancho libre >= 36 in (0,91 m); la U tiene dos tramos lado a lado
   ancho_min_m: 0.91
   tramos: 2
 tolerancia_m2: 0.05           # holgura de redondeo al comparar áreas con los topes de la norma

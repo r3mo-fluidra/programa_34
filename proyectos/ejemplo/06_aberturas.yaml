@@ -8,7 +8,7 @@ meta:
     plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 6224712715dd}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: afefce3d062f}
     sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: 5f13251e32ce}
-    aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: cf55bbaf03b8}
+    aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: f0cec109bfc1}
 perfil: california
 resumen:
   plantas: 17

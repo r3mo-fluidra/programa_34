@@ -84,3 +84,13 @@ def test_servicio_cruzado_solo_con_aviso(corrida):
               if any(d.startswith("servicio") for d in p["medido"]["cruces_detalle"])]
     aviso = next((a for a in r.plantas["advertencias"] if "servicio" in a), "")
     assert all(i in aviso for i in cruzan)
+
+
+def test_frente_que_no_mira_a_y_minima_da_aviso():
+    almacen = almacen_ejemplo()
+    env = cargar(almacen.archivos[ARCHIVOS["envolvente"]])
+    env["poligonos_por_piso_m"] = {p: [[1.52, 6.1], [4.52, 6.1], [4.52, 9.1], [1.52, 9.1]] for p in (1, 2)}
+    env["frente"] = {"lado": "L2", "normal": [1.0, 0.0], "borde_m": None}
+    almacen.archivos[ARCHIVOS["envolvente"]] = volcar(env).encode()
+    r = aplicacion.ejecutar(almacen, PROYECTO, GENERADO, aceptar_desactualizado=True)
+    assert any("no mira a y mínima" in a for a in r.advertencias)

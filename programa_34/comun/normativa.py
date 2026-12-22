@@ -12,7 +12,13 @@ from programa_34.comun.errores import Colector, ErrorValidacion, Falla
 from programa_34.comun.perfil import PATRON_PERFIL
 from programa_34.comun.validacion import es_entero, es_numero, validar_esquema
 
-POSICIONES = ("frente", "fondo", "lateral")
+POSICIONES = ("frente", "fondo", "lateral", "lateral_via")   # lateral_via: a una vía, sin ser el frente (esquina)
+REQUERIDAS = ("frente", "fondo", "lateral")                     # sin retiros_m.lateral_via vale el lateral
+
+
+def retiro(retiros: dict, posicion: str) -> float:
+    """El retiro de un lado según su posición; `lateral_via` sin dato usa el lateral."""
+    return retiros.get(posicion, retiros["lateral"]) if posicion == "lateral_via" else retiros[posicion]
 
 
 def ruta_normativa(entrada, archivo: str) -> str:
@@ -36,10 +42,10 @@ def validar_normativa(d, archivo: str) -> list:
     validar_esquema(c, d, esquemas.NORMATIVA)
     ret = d.get("retiros_m")
     if not isinstance(ret, dict):
-        c.falla("retiros_m", "mapa {frente, fondo, lateral} en metros", ret)
+        c.falla("retiros_m", "mapa {frente, fondo, lateral[, lateral_via]} en metros", ret)
     else:
         for k in POSICIONES:
-            if not _num(ret.get(k), 0, 50):
+            if (k in REQUERIDAS or k in ret) and not _num(ret.get(k), 0, 50):
                 c.falla(f"retiros_m.{k}", "número entre 0 y 50", ret.get(k))
     if not (_num(d.get("ocupacion_max_pct"), 0, 100) and d["ocupacion_max_pct"] > 0):
         c.falla("ocupacion_max_pct", "número entre 0 (excluido) y 100", d.get("ocupacion_max_pct"))

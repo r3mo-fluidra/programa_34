@@ -9,6 +9,7 @@ retiros_m:                  # por posición del lado (01_sitio.yaml, lados[].pos
   frente: 6.10              # 20 ft
   fondo: 4.57               # 15 ft
   lateral: 1.52             # 5 ft
+  lateral_via: 3.05         # 10 ft: el lado a la vía que no es el frente (lote de esquina); supuesto
 ocupacion_max_pct: 45       # lot coverage
 indice_construccion_max: 0.6  # FAR
 pisos_max: 2

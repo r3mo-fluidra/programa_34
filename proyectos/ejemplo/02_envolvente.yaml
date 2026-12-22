@@ -5,8 +5,8 @@ meta:
   modulo: 2
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: 5f13251e32ce}
-    normativa: {archivo: datos/normativa/california_generico.yaml, sha256_12: aebed00eda35}
+    sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: c3fdf0f0da22}
+    normativa: {archivo: datos/normativa/california_generico.yaml, sha256_12: 2ec2b899bb31}
 edificable: true
 motivo: null
 area_lote_m2: 464.5
@@ -21,6 +21,7 @@ area_construible_m2: 278.7
 pisos_max: 2
 ancho_util_m: 12.2
 zonas_costo_extra: []
+frente: {lado: L1, normal: [0.0, -1.0], borde_m: [[1.52, 6.1], [13.72, 6.1]]}
 reglas_computo: {parqueadero_cuenta_ic: false, escalera_cuenta_ic: true}
 exigencias: {parqueaderos_min: 2, patio_min_m2: 0}
 advertencias: []

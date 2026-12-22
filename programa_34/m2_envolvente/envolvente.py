@@ -7,7 +7,9 @@ Sin I/O y sin reloj. Pasos (spec del workflow, módulo 2; v1 sin voladizos ni re
 3. huella_max_m2 = min(ocupación × lote, polígono) y area_construible_m2 = min(IC × lote, huella × pisos);
 4. el mismo polígono en cada piso;
 5. ancho_util_m: lado corto del rectángulo más grande inscrito (exacto si el polígono es un rectángulo);
-6. polígono vacío o ancho útil < mínimo habitable de la norma: `edificable: false` con el motivo.
+6. polígono vacío o ancho útil < mínimo habitable de la norma: `edificable: false` con el motivo;
+7. frente: el lado del lote a la vía principal, su normal exterior (hacia la calle) y el borde del polígono
+   edificable que la mira (el módulo 5 supone la calle en y mínima; con esto lo puede comprobar).
 """
 from __future__ import annotations
 
@@ -22,7 +24,7 @@ from shapely.ops import unary_union
 from programa_34.comun import esquemas
 from programa_34.comun.errores import ErrorValidacion
 from programa_34.comun.meta import construir_meta, fallas_de_vigencia
-from programa_34.comun.normativa import validar_normativa
+from programa_34.comun.normativa import retiro, validar_normativa
 from programa_34.comun.numeros import r1, r2
 from programa_34.comun.sitio import validar_sitio
 
@@ -31,6 +33,30 @@ PASO_RASTER_M = 0.05    # resolución del ancho útil en polígonos que no son r
 
 
 # --- geometría -------------------------------------------------------------------------------------------------
+
+COS_FRENTE = 0.7   # un borde del polígono edificable mira a la calle si su normal exterior se aparta < ~45° de la del frente
+
+
+def _normal_exterior(de, a, antihorario: bool) -> tuple:
+    dx, dy = a[0] - de[0], a[1] - de[1]
+    n = math.hypot(dx, dy)
+    return (dy / n, -dx / n) if antihorario else (-dy / n, dx / n)
+
+
+def _frente(sitio: dict, pol) -> dict:
+    """{lado, normal, borde_m} del frente: el borde es el más largo del polígono edificable que mira a la calle."""
+    lado = next(x for x in sitio["lados"] if x["posicion"] == "frente")
+    n = _normal_exterior(lado["de"], lado["a"], Polygon(sitio["lote"]["poligono_m"]).exterior.is_ccw)
+    borde = None
+    if pol is not None:
+        pts = _normalizar(pol)
+        bordes = [(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
+        mira = [(a, b) for a, b in bordes if math.dist(a, b) > 0
+                and sum(u * v for u, v in zip(_normal_exterior(a, b, True), n)) > COS_FRENTE]
+        if mira:
+            borde = [list(p) for p in max(mira, key=lambda ab: math.dist(*ab))]
+    return {"lado": lado["id"], "normal": [round(n[0] + 0.0, 3) + 0.0, round(n[1] + 0.0, 3) + 0.0], "borde_m": borde}
+
 
 def _normalizar(geom: Polygon) -> list:
     """Vértices en sentido antihorario, sin colineales, empezando por el de menor (y, x), a 0,01 m."""
@@ -95,8 +121,8 @@ def calcular_envolvente(sitio: dict, normativa: dict, generado: str, entradas: d
     lote = Polygon(sitio["lote"]["poligono_m"])
     area_lote = sitio["lote"]["area_m2"]
     retiros = normativa["retiros_m"]
-    franjas = [LineString([x["de"], x["a"]]).buffer(retiros[x["posicion"]])
-               for x in sitio["lados"] if retiros[x["posicion"]] > 0]
+    franjas = [LineString([x["de"], x["a"]]).buffer(retiro(retiros, x["posicion"]))
+               for x in sitio["lados"] if retiro(retiros, x["posicion"]) > 0]
     edificable = lote.difference(unary_union(franjas)) if franjas else lote
     no_construible = [Polygon(z["poligono_m"]) for z in sitio["zonas"] if z["tipo"] == "no_construible"]
     if no_construible:
@@ -128,6 +154,7 @@ def calcular_envolvente(sitio: dict, normativa: dict, generado: str, entradas: d
         salida.update(poligono_edificable_m=coords, poligonos_por_piso_m={p: coords for p in range(1, pisos + 1)},
                       huella_max_m2=r1(huella), area_construible_m2=r1(construible), pisos_max=pisos,
                       ancho_util_m=r2(ancho), zonas_costo_extra=costo)
+    salida["frente"] = _frente(sitio, pol)
     salida["reglas_computo"] = dict(normativa["reglas_computo"])
     salida["exigencias"] = dict(normativa["exigencias"])
     salida["advertencias"] = ([f"el polígono edificable quedó en {piezas} partes: se usa la mayor"]

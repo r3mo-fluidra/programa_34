@@ -85,7 +85,7 @@ def test_lote_de_esquina_y_trapecio():
     # trapecio: fondo más angosto; dos vías (esquina): la más larga es el frente, la otra es lateral
     s = _analizar(_lote(poligono_m=[[0, 0], [12, 0], [10, 20], [0, 20]], tipos_lado={"L1": "via", "L4": "via"}))
     pos = {x["id"]: (x["tipo"], x["posicion"]) for x in s["lados"]}
-    assert pos == {"L1": ("via", "lateral"), "L2": ("vecino", "fondo"), "L3": ("vecino", "lateral"),
+    assert pos == {"L1": ("via", "lateral_via"), "L2": ("vecino", "fondo"), "L3": ("vecino", "lateral"),
                    "L4": ("via", "frente")}    # el frente es L4 (x = 0): el fondo es el lado opuesto, L2
     assert s["lote"]["frente_m"] == 20.0      # solo el lado frente (antes sumaba las dos vías: 32)
     assert s["lote"]["area_m2"] == 220.0

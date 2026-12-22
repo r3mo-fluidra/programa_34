@@ -44,6 +44,13 @@ def validar_envolvente(d, archivo: str) -> list[Falla]:
     for campo in ("parqueadero_cuenta_ic", "escalera_cuenta_ic"):
         if campo in rc and not isinstance(rc[campo], bool):
             c.falla(f"reglas_computo.{campo}", "true o false", rc[campo])
+    fr = d.get("frente")       # opcional (02 anteriores a la ronda 2)
+    if fr is not None and not (isinstance(fr, dict) and isinstance(fr.get("lado"), str)
+                               and isinstance(fr.get("normal"), list) and len(fr["normal"]) == 2
+                               and all(_num(x) for x in fr["normal"])
+                               and (fr.get("borde_m") is None or _poligono_ok(fr["borde_m"] + [fr["borde_m"][0]])
+                                    and len(fr["borde_m"]) == 2)):
+        c.falla("frente", "{lado, normal: [x, y], borde_m: [[x, y], [x, y]] o null}", fr)
     ex = d.get("exigencias") or {}
     if not isinstance(ex, dict):
         c.falla("exigencias", "un mapa", ex)

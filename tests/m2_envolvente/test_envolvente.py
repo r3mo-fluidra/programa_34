@@ -163,7 +163,7 @@ def test_sitio_invalido():
     s["meta"]["modulo"] = 2
     s["lados"][0]["posicion"] = "arriba"
     s["zonas"] = [{"id": "Z1", "tipo": "costo_extra", "poligono_m": [[0, 0], [1, 0], [1, 1]]}]
-    assert _campos_fallidos(sitio=s) == ["meta.modulo", "lados[0]", "zonas[0]"]
+    assert _campos_fallidos(sitio=s) == ["meta.modulo", "lados[0]", "lados", "zonas[0]"]   # lados: sin frente
 
 
 def test_normativa_cambiada_despues_del_01():
@@ -243,3 +243,26 @@ def test_m3_sobre_salida_de_m2_da_el_mismo_03():
     for p in (a, b):
         del p["meta"]["entradas"]["envolvente"]
     assert a == b
+
+
+def test_frente_del_ejemplo():
+    assert _env()["frente"] == {"lado": "L1", "normal": [0.0, -1.0], "borde_m": [[1.52, 6.1], [13.72, 6.1]]}
+
+
+def test_esquina_usa_el_retiro_lateral_via():
+    # L4 (x = 0) es frente por ser la vía más larga; L1 (y = 0) es la otra vía: retiro lateral_via (10 ft)
+    e = _env(_sitio(tipos_lado={"L1": "via", "L4": "via"}))
+    ys = [p[1] for p in e["poligono_edificable_m"]]
+    xs = [p[0] for p in e["poligono_edificable_m"]]
+    assert min(ys) == pytest.approx(RET["lateral_via"], abs=0.01) and min(xs) == pytest.approx(RET["frente"], abs=0.01)
+    assert e["frente"]["lado"] == "L4" and e["frente"]["normal"] == [-1.0, 0.0]
+    # sin retiros_m.lateral_via vale el lateral
+    n = _norm(retiros_m={k: v for k, v in RET.items() if k != "lateral_via"})
+    e = _env(_sitio(tipos_lado={"L1": "via", "L4": "via"}), n)
+    assert min(p[1] for p in e["poligono_edificable_m"]) == pytest.approx(RET["lateral"], abs=0.01)
+
+
+def test_01_sin_frente_es_error():
+    s = _sitio()
+    s["lados"][0]["posicion"] = "lateral_via"
+    assert "lados" in _campos_fallidos(s)

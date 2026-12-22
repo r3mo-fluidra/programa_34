@@ -4,7 +4,8 @@ Sin I/O y sin reloj. Pasos (spec del workflow, módulo 1; v1 sin pendiente ni or
 1. validar el polígono con shapely (sin autointersecciones, área > 0) y lo demás de la entrada;
 2. medir el lote: área, frente, fondo y ancho mínimo (rectángulo mínimo rotado);
 3. nombrar los lados L1..Ln en el orden de los vértices, con su tipo (`via`, `vecino`, `patio`) y su
-   posición respecto a la vía principal (`frente`, `fondo`, `lateral`), que el módulo 2 usa para los retiros;
+   posición respecto a la vía principal (`frente`, `fondo`, `lateral`, `lateral_via` si es otra vía), que el
+   módulo 2 usa para los retiros;
 4. convertir cada árbol que se conserva (copa + margen de raíz de la normativa) y cada servidumbre en una zona
    `no_construible`, recortada al lote;
 5. copiar accesos y acometidas, verificando que estén sobre el lote.
@@ -167,7 +168,9 @@ def _medir_lados(pts: list, tipos: dict) -> tuple[list, tuple, list]:
     for x in lados:
         if x is frente:
             x["posicion"] = "frente"
-        elif x["tipo"] != "via" and x["_n"][0] * nf[0] + x["_n"][1] * nf[1] < COS_FONDO:
+        elif x["tipo"] == "via":
+            x["posicion"] = "lateral_via"        # otra vía (lote de esquina): su propio retiro
+        elif x["_n"][0] * nf[0] + x["_n"][1] * nf[1] < COS_FONDO:
             x["posicion"] = "fondo"
         else:
             x["posicion"] = "lateral"

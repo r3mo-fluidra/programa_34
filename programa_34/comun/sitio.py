@@ -44,7 +44,11 @@ def validar_sitio(d, archivo: str) -> list:
             ok = (isinstance(x, dict) and es_texto(x.get("id")) and punto(x.get("de")) and punto(x.get("a"))
                   and x["de"] != x["a"] and x.get("posicion") in POSICIONES and x.get("tipo") in TIPOS_LADO)
             if not ok:
-                c.falla(f"lados[{i}]", "{id, de != a, tipo: via|vecino|patio, posicion: frente|fondo|lateral}", x)
+                c.falla(f"lados[{i}]", "{id, de != a, tipo: via|vecino|patio, posicion: " + "|".join(POSICIONES) + "}",
+                        x)
+        frentes = [x for x in lados if isinstance(x, dict) and x.get("posicion") == "frente"]
+        if len(frentes) != 1 or frentes[0].get("tipo") != "via":
+            c.falla("lados", "exactamente un lado con posicion frente, a la vía", len(frentes))
     zonas = d.get("zonas")
     if not isinstance(zonas, list):
         c.falla("zonas", "lista (puede ser vacía)", zonas)

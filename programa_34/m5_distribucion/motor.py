@@ -7,6 +7,7 @@ from programa_34.m5_distribucion.modelos import con_catalogo, config_desde_dict,
 from programa_34.m5_distribucion.reglas import CLAVES
 from programa_34.m5_distribucion.validacion import validar_entradas
 
+COS_VIA = 0.7          # el 05 supone la calle en y mínima: normal del frente ~ (0, -1)
 AVISO_EXCESO_PCT = 15   # criterio: más que esto sobre el 04 es circulación que encarece la casa
 
 
@@ -15,6 +16,10 @@ def generar_plantas(datos: dict, archivos: dict, generado: str, entradas: dict,
     """`datos` = {variantes, catalogo, envolvente, distribucion} ya cargados; `entradas` = {nombre: {archivo,
     sha256_12}} de lo leído (también `programa`, el 03, solo por su hash). Lanza ErrorValidacion."""
     poligonos, advertencias = validar_entradas(datos, archivos, entradas, aceptar_desactualizado)
+    frente = datos["envolvente"].get("frente")
+    if frente and frente["normal"][1] > -COS_VIA:
+        advertencias.append(f"el frente del 02 ({frente['lado']}, normal {frente['normal']}) no mira a y mínima: el "
+                            "módulo 5 pone la entrada y el garaje en y mínima (la planta no da a la calle)")
     config = con_catalogo(config_desde_dict(datos["distribucion"]), datos["catalogo"])
     filas, sin_planta = [], []
     for v in datos["variantes"]["variantes"]:

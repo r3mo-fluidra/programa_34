@@ -14,9 +14,7 @@ Antes de trabajar: pedir `/usage` al usuario (nunca créditos; parar al 85 % de 
 `datos/perfiles/california/arquetipos_familia.yaml`, entrada `proyectos/ejemplo/insumos/brief.yaml`. Con la entrada
 vacía reproduce los `briefs` del `00_brief.yaml` actual (verificado en un temporal). **El 00 del ejemplo NO se
 regeneró** a propósito: se regenera una sola vez cuando existan m0, m1 y m2 (cambian los hashes de 03/04/05).
-**Siguiente:** pruebas de m0 en `tests/m0_brief/` (vacío = 00 actual y valida con `m3_programa.validacion.validar_brief`;
-parcial conserva usuario; miembros → inferido; modo dado con faltantes = error; catalogo; desconocidos → advertencia;
-contradicciones; CLI código 2; m3 sobre la salida de m0 da el mismo 03 salvo `meta.entradas.brief`). Luego m1.
+**Pruebas de m0 hechas (2026-12-21, 37 en `tests/m0_brief/test_brief.py`).** **Siguiente: m1 (sitio).**
 
 ## Empezar aquí (2026-12-10, estado de m5)
 

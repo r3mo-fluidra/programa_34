@@ -81,3 +81,21 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
   - `82553f4`: severidad dura/blanda en el m7; `lado_catalogo` y `cruce_recorrido` son blandas (−0,03 c/u).
   - Ejemplo: 01–05 solo cambian `meta` (normativa y 02 nuevos); 06 y 07 regenerados. Suite: 707 pasan.
 - **Siguiente:** decidir la 15 (`teletrabajo`) y, con `/usage`, volver a pasar los críticos de m1, m2, m6 y m7.
+
+## 2026-12-22 (tarde, local, con el usuario): segunda vuelta de críticos y ronda 3
+- Segunda vuelta de m1, m2, m6 y m7 sobre `58aea6d` (`fdc3890`): m1 7,75 · m2 7,9 · m6 7,53 · m7 6,97; ninguno
+  llega. Verificación en `86de2fe`. Decisiones nuevas 17–27 en `doc/decisiones_pendientes.md`.
+- Ronda 3 (solo S, sin decisión):
+  - `cd37e72` m6: recintos alcanzables desde la entrada (`sin_acceso`) y baño para cada dormitorio (`sin_bano`).
+  - `8048d3d` m1/m2: frente de esquina en la calle más corta, lote pasante, avisos R302.1 y de garaje,
+    validadores del 01 y el 02 más estrictos, shapely 2.2.0 fijo.
+  - `5a768ad` m6: cortafuego hacia la casa, closets (dos hojas ≥ 1 m, si no plegable), puertas de baño ≥ 0,76,
+    marco exterior 0,30, egreso por hoja, avisos R302.6, validación.
+  - `7d478ac` m6: recorridos caminando por dentro de la circulación; `sin_recorrido` en 3 plantas cuya
+    circulación está en piezas que solo se tocan por una esquina.
+  - `e5f22ff` m7: largo de escalera, ancho de pasillo, blandas `negativa_adyacente` y `bajo_mobiliario`,
+    registro de códigos, validación de lo que lee.
+  - Ejemplo: pasan 12 de 17 (antes 17); ganadores min/opt/max: p1-min-v3, p2-opt-v5 (antes v4), p2-max-v5.
+    Suite: 745 pasan.
+- **Siguiente:** pase de críticos de m0, m1, m2, m6 y m7 (con `/usage`); después, sesiones de m5 (circulación en
+  piezas y > 20 %, baños) y m4, que es donde está lo que falta para la meta.

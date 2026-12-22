@@ -2,7 +2,31 @@
 
 Fecha: 2026-12-22. **Leer primero la sección «Empezar aquí (2026-12-22)».** Lo demás es historia y detalle.
 
-## Empezar aquí (2026-12-22): pase de críticos de m1, m2, m6 y m7
+## Empezar aquí (2026-12-22, tarde): tras la ronda 3
+
+**Reglas de siempre:** español, por etapas, nunca créditos (pedir `/usage` antes de algo caro; trabajar bajo el
+85 %), no tocar el catálogo sin aprobación, contratos solo aditivos, commit por paso con la suite en verde, push
+solo a `m5-distribucion` cuando el usuario lo pida. Python: `.venv/bin/python`.
+
+**Estado.** Rama `m5-distribucion`. Suite: `.venv/bin/python -m pytest -q -m "lento or not lento"` → **745 pasan**.
+Ejemplo regenerado con `--generado 2026-12-22T00:00:00Z`: 17 plantas, **12 pasan** el 07 (las 5 que caen tienen
+defectos reales que vienen del m5: circulación en piezas, baños sin acceso o sin dormitorio).
+
+**Hecho hoy (tarde):** segunda vuelta de críticos (notas en `doc/notas_criticos.yaml`, hallazgos en
+`doc/criticas_m1_m2_m6_m7_2026-12-22b.md`) y ronda 3 de arreglos S (detalle en `doc/bitacora_10_dias.md`).
+
+**Meta: no cumplida.** Notas vigentes (antes de la ronda 3): m0 7,75 (vieja) · m1 7,75 · m2 7,9 · m3 7,67 (vieja)
+· m4 7,33 · m5 6,29 (vieja) · m6 7,53 · m7 6,97. Contratos y dry run en verde para los 8.
+
+**Siguiente:**
+1. Con `/usage`, pase de críticos de m0, m1, m2, m6 y m7 para medir la ronda 3 (m1 y m2 están a ≤ 0,25).
+2. Sesiones de **m5** (lo que más arrastra: circulación > 20 % en 16 de 17 plantas, circulación en piezas que solo
+   se tocan por una esquina, baños compartidos) y **m4** (circulaciones 6,0, normativa 6,5). Luego m3 (normativa 7,0).
+3. Decisiones del usuario: 15 y 17–27 de `doc/decisiones_pendientes.md`.
+4. Pendiente S del m6: partir `aberturas.py` (> 600 líneas) y README con el contrato del 06; vano a la cocina en las
+   plantas con cruces; cumplimiento de luz de la cocina; barrido contra el mueble principal.
+
+## Historia: Empezar aquí (2026-12-22): pase de críticos de m1, m2, m6 y m7
 
 **Reglas de siempre** (memoria del usuario): responder en español; avanzar por etapas. **Nunca usar créditos**: antes de
 algo caro (críticos, `verificador-meta`), **pedir la lectura de `/usage`** (solo el usuario la puede correr) y

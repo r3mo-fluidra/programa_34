@@ -38,3 +38,21 @@ una preferencia del usuario. Cada una con recomendación. Ninguna se aplica hast
 15. `teletrabajo: 1` en el arquetipo `familia_tipo` (cambia el 00 y todo lo que sigue). **Pendiente**: recomiendo
     evaluarlo; no se aplicó.
 16. ~~`bisagra`, `montaje` y `ventilacion_mecanica` en el 06~~: hecho (`8739019`).
+
+## Segunda vuelta de críticos de m1, m2, m6 y m7 (2026-12-22; detalle en `doc/criticas_m1_m2_m6_m7_2026-12-22b.md`)
+17. **Circulación > 30 % como falla dura** en el m7, y `mejores[].alertas` cuando el ganador pasa del 20 % de
+    circulación o del 10 % de exceso. En el ejemplo, el grupo opt se quedaría sin planta (diagnóstico «volver al 5»).
+18. **`eficiencia` y `circulacion` miden lo mismo** (suman ≈ 100 con el sobrante): pasar el peso de `eficiencia`
+    a una métrica `fachadas` (`medido.fachadas_cumplidas_pct`). Toca la decisión 10.
+19. **Descuento blando por tipo de recorrido** (visitas 0,06, servicio 0,03, familia 0,02). Amplía la 13.
+20. **`movilidad_reducida` en el m6**: puertas de ≥ 0,91 m en la ruta accesible (entrada → dormitorio y baño del
+    piso 1, cocina, sala). Cambia la entrada del m6.
+21. **Herrajes de la cortafuego** (autocierre y autotrabado, CRC R302.5.1) como campo aditivo del 06.
+22. **Tabla R302.1(2)** (casas con rociadores, CRC R313) en vez de la (1): sin tope de aberturas desde 3 ft.
+23. **Recorrido `familia`**: medir dormitorios → cocina/estar (el criterio aprobado) además de garaje →
+    dormitorios. Toca la 12.
+24. **`frente: L<n>` opcional en la entrada del m1** (restricciones del tract, doble frente, empate de vías); y
+    varios lados `frente` en el 01 para un frente curvo (cambia la regla «exactamente un frente» de `sitio@1`).
+25. **Retiro frontal distinto para el garaje (20 ft) y lo habitable (15 ft)**, y `frente.vias_secundarias` en el 02.
+26. **Edición de la norma declarada** (`norma_ref: {codigo: CRC, edicion: 2025}`) en la normativa.
+27. **Publicar la cavidad del bolsillo** en el 06 y el **recorrido de evacuación** dormitorio → exterior.

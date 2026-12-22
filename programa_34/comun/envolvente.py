@@ -5,10 +5,12 @@ validan igual para que un 02 aceptado por uno no lo rechace el otro.
 """
 from __future__ import annotations
 
+import math
+
 from programa_34.comun import esquemas
 from programa_34.comun.errores import Colector, Falla
 from programa_34.comun.validacion import es_entero as _ent
-from programa_34.comun.validacion import es_numero as _num
+from programa_34.comun.validacion import es_numero as _es_numero
 from programa_34.comun.validacion import validar_esquema
 
 NOMBRE = "02_envolvente.yaml"
@@ -25,6 +27,8 @@ def validar_envolvente(d, archivo: str) -> list[Falla]:
     for campo in ("huella_max_m2", "area_construible_m2", "ancho_util_m"):
         if not (_num(d.get(campo)) and d.get(campo) >= 0):
             c.falla(campo, "número >= 0", d.get(campo))
+    if "area_lote_m2" in d and not (_num(d["area_lote_m2"]) and d["area_lote_m2"] > 0):
+        c.falla("area_lote_m2", "número > 0", d["area_lote_m2"])
     if not (_ent(d.get("pisos_max")) and d.get("pisos_max") >= 1):
         c.falla("pisos_max", "entero >= 1", d.get("pisos_max"))
     ppp = d.get("poligonos_por_piso_m")
@@ -48,8 +52,8 @@ def validar_envolvente(d, archivo: str) -> list[Falla]:
     if fr is not None and not (isinstance(fr, dict) and isinstance(fr.get("lado"), str)
                                and isinstance(fr.get("normal"), list) and len(fr["normal"]) == 2
                                and all(_num(x) for x in fr["normal"])
-                               and (fr.get("borde_m") is None or _poligono_ok(fr["borde_m"] + [fr["borde_m"][0]])
-                                    and len(fr["borde_m"]) == 2)):
+                               and (fr.get("borde_m") is None or isinstance(fr["borde_m"], list)
+                                    and len(fr["borde_m"]) == 2 and all(_punto(p) for p in fr["borde_m"]))):
         c.falla("frente", "{lado, normal: [x, y], borde_m: [[x, y], [x, y]] o null}", fr)
     ex = d.get("exigencias") or {}
     if not isinstance(ex, dict):
@@ -60,6 +64,14 @@ def validar_envolvente(d, archivo: str) -> list[Falla]:
     return c.fallas
 
 
+def _num(v) -> bool:
+    """Número finito (un .inf o .nan del YAML no pasa)."""
+    return _es_numero(v) and math.isfinite(v)
+
+
+def _punto(p) -> bool:
+    return isinstance(p, list) and len(p) == 2 and all(_num(x) for x in p)
+
+
 def _poligono_ok(pol) -> bool:
-    return (isinstance(pol, list) and len(pol) >= 3
-            and all(isinstance(p, list) and len(p) == 2 and all(_num(x) for x in p) for p in pol))
+    return isinstance(pol, list) and len(pol) >= 3 and all(_punto(p) for p in pol)

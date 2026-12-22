@@ -24,9 +24,10 @@ from shapely.ops import unary_union
 from programa_34.comun import esquemas
 from programa_34.comun.errores import ErrorValidacion
 from programa_34.comun.meta import construir_meta, fallas_de_vigencia
-from programa_34.comun.normativa import retiro, validar_normativa
+from programa_34.comun.normativa import (ANCHO_GARAJE_M, SEPARACION_R302_M, SEPARACION_SIN_ABERTURAS_M, retiro,
+                                         validar_normativa)
 from programa_34.comun.numeros import r1, r2
-from programa_34.comun.sitio import validar_sitio
+from programa_34.comun.sitio import COS_FRENTE, normal_exterior, validar_sitio
 
 AREA_MIN_M2 = 0.01      # menos que esto es un polígono vacío
 PASO_RASTER_M = 0.05    # resolución del ancho útil en polígonos que no son rectángulos
@@ -34,25 +35,17 @@ PASO_RASTER_M = 0.05    # resolución del ancho útil en polígonos que no son r
 
 # --- geometría -------------------------------------------------------------------------------------------------
 
-COS_FRENTE = 0.7   # un borde del polígono edificable mira a la calle si su normal exterior se aparta < ~45° de la del frente
-
-
-def _normal_exterior(de, a, antihorario: bool) -> tuple:
-    dx, dy = a[0] - de[0], a[1] - de[1]
-    n = math.hypot(dx, dy)
-    return (dy / n, -dx / n) if antihorario else (-dy / n, dx / n)
-
-
 def _frente(sitio: dict, pol) -> dict:
-    """{lado, normal, borde_m} del frente: el borde es el más largo del polígono edificable que mira a la calle."""
+    """{lado, normal, borde_m} del frente: el borde es el más largo del polígono edificable que mira a la calle
+    (normal a < ~45° de la del frente, `COS_FRENTE`)."""
     lado = next(x for x in sitio["lados"] if x["posicion"] == "frente")
-    n = _normal_exterior(lado["de"], lado["a"], Polygon(sitio["lote"]["poligono_m"]).exterior.is_ccw)
+    n = normal_exterior(lado["de"], lado["a"], Polygon(sitio["lote"]["poligono_m"]).exterior.is_ccw)
     borde = None
     if pol is not None:
         pts = _normalizar(pol)
         bordes = [(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
         mira = [(a, b) for a, b in bordes if math.dist(a, b) > 0
-                and sum(u * v for u, v in zip(_normal_exterior(a, b, True), n)) > COS_FRENTE]
+                and sum(u * v for u, v in zip(normal_exterior(a, b, True), n)) > COS_FRENTE]
         if mira:
             borde = [list(p) for p in max(mira, key=lambda ab: math.dist(*ab))]
     return {"lado": lado["id"], "normal": [round(n[0] + 0.0, 3) + 0.0, round(n[1] + 0.0, 3) + 0.0], "borde_m": borde}
@@ -157,6 +150,26 @@ def calcular_envolvente(sitio: dict, normativa: dict, generado: str, entradas: d
     salida["frente"] = _frente(sitio, pol)
     salida["reglas_computo"] = dict(normativa["reglas_computo"])
     salida["exigencias"] = dict(normativa["exigencias"])
-    salida["advertencias"] = ([f"el polígono edificable quedó en {piezas} partes: se usa la mayor"]
-                              if pol is not None and piezas > 1 else [])
+    avisos = ([f"el polígono edificable quedó en {piezas} partes: se usa la mayor"]
+              if pol is not None and piezas > 1 else [])
+    avisos += _avisos_separacion(sitio["lados"], retiros)
+    autos = min(normativa["exigencias"]["parqueaderos_min"], max(ANCHO_GARAJE_M))
+    if salida["edificable"] and autos and ancho < ANCHO_GARAJE_M[autos]:
+        avisos.append(f"ancho útil {r2(ancho)} m menor que un garaje de {autos} auto(s) lado a lado "
+                      f"({ANCHO_GARAJE_M[autos]} m): el estacionamiento exigido tendría que ir en tándem o fuera "
+                      "de la casa")
+    salida["advertencias"] = avisos
     return salida
+
+
+def _avisos_separacion(lados: list, retiros: dict) -> list:
+    """CRC R302.1: un retiro de lindero vecino (lateral o fondo) de menos de 5 ft deja los muros a menos de 5 ft."""
+    avisos = []
+    for x in lados:
+        if x["tipo"] == "via":
+            continue           # la separación a la calle se mide al eje de la vía (R302.1): no aplica el lindero
+        r = retiro(retiros, x["posicion"])
+        if r < SEPARACION_R302_M - 0.01:
+            avisos.append(f"lado {x['id']}: retiro {r2(r)} m < 5 ft (CRC R302.1): muro de 1 h y aberturas "
+                          + ("prohibidas" if r < SEPARACION_SIN_ABERTURAS_M - 0.01 else "limitadas"))
+    return avisos

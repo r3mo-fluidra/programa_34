@@ -82,13 +82,49 @@ def test_lote_rotado():
 
 
 def test_lote_de_esquina_y_trapecio():
-    # trapecio: fondo más angosto; dos vías (esquina): la más larga es el frente, la otra es lateral
+    # trapecio: fondo más angosto; dos vías (esquina): la más corta es el frente (regla común en las ordenanzas de
+    # California), la otra es lateral_via
     s = _analizar(_lote(poligono_m=[[0, 0], [12, 0], [10, 20], [0, 20]], tipos_lado={"L1": "via", "L4": "via"}))
     pos = {x["id"]: (x["tipo"], x["posicion"]) for x in s["lados"]}
-    assert pos == {"L1": ("via", "lateral_via"), "L2": ("vecino", "fondo"), "L3": ("vecino", "lateral"),
-                   "L4": ("via", "frente")}    # el frente es L4 (x = 0): el fondo es el lado opuesto, L2
-    assert s["lote"]["frente_m"] == 20.0      # solo el lado frente (antes sumaba las dos vías: 32)
+    assert pos == {"L1": ("via", "frente"), "L2": ("vecino", "lateral"), "L3": ("vecino", "fondo"),
+                   "L4": ("via", "lateral_via")}
+    assert s["lote"]["frente_m"] == 12.0      # solo el lado frente (antes sumaba las dos vías: 32)
     assert s["lote"]["area_m2"] == 220.0
+
+
+def test_esquina_del_ejemplo_frente_en_la_via_corta():
+    s = _analizar(_lote(tipos_lado={"L1": "via", "L4": "via"}))
+    assert {x["id"]: x["posicion"] for x in s["lados"]} == {"L1": "frente", "L2": "lateral", "L3": "fondo",
+                                                            "L4": "lateral_via"}
+    # al revés (las vías en L2 y L3): el frente sigue siendo la corta, L3
+    s = _analizar(_lote(tipos_lado={"L2": "via", "L3": "via"}))
+    assert next(x["id"] for x in s["lados"] if x["posicion"] == "frente") == "L3"
+
+
+def test_frente_partido_cuenta_la_calle_entera():
+    # la calle de abajo en dos tramos (con quiebre real): 8 + 8 m; la lateral, 14 m: el frente es la lateral
+    s = _analizar(_lote(poligono_m=[[0, 0], [8, -0.5], [16, 0], [16, 14], [0, 14]],
+                        tipos_lado={"L1": "via", "L2": "via", "L3": "via"}))
+    assert next(x["id"] for x in s["lados"] if x["posicion"] == "frente") == "L3"
+
+
+def test_lote_pasante_via_opuesta_es_fondo_con_aviso():
+    s = _analizar(_lote(tipos_lado={"L1": "via", "L3": "via"}))
+    pos = {x["id"]: x["posicion"] for x in s["lados"]}
+    assert pos["L1"] == "frente" and pos["L3"] == "fondo"
+    assert any("lote pasante" in a for a in s["advertencias"])
+
+
+def test_vecino_que_mira_a_la_calle_avisa():
+    # lote bandera simplificado: el cuerpo detrás del vecino de adelante tiene un lado vecino que mira a la calle
+    s = _analizar(_lote(poligono_m=[[6, 0], [10, 0], [10, 10], [20, 10], [20, 30], [0, 30], [0, 10], [6, 10]],
+                        tipos_lado={"L1": "via"}))
+    assert any("vecino orientado hacia la calle" in a for a in s["advertencias"])
+
+
+def test_vertice_colineal_es_error():
+    assert "poligono_m" in _campos_fallidos(_lote(poligono_m=[[0, 0], [10, 0], [15.24, 0], [15.24, 30.48],
+                                                              [0, 30.48]]))
 
 
 def test_patio_se_respeta():

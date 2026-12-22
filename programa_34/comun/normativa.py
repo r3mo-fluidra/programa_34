@@ -14,6 +14,12 @@ from programa_34.comun.validacion import es_entero, es_numero, validar_esquema
 
 POSICIONES = ("frente", "fondo", "lateral", "lateral_via")   # lateral_via: a una vía, sin ser el frente (esquina)
 REQUERIDAS = ("frente", "fondo", "lateral")                     # sin retiros_m.lateral_via vale el lateral
+# CRC R302.1 (tabla R302.1(1)): un muro exterior a menos de 5 ft del lindero va con 1 h de resistencia al fuego y
+# aberturas limitadas; a menos de 3 ft, sin aberturas. El m2 lo avisa; el m6 limita las ventanas de cada muro.
+SEPARACION_R302_M = 1.524        # 5 ft
+SEPARACION_SIN_ABERTURAS_M = 0.914   # 3 ft
+# Ancho libre de un garaje por número de autos (práctica de mercado: 12 ft para uno, 20 ft para dos lado a lado).
+ANCHO_GARAJE_M = {1: 3.66, 2: 6.10}
 
 
 def retiro(retiros: dict, posicion: str) -> float:

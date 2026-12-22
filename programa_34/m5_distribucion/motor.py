@@ -1,13 +1,13 @@
 """Núcleo del módulo 5: de las entradas ya leídas (dicts) a 05_plantas.yaml (dict). Sin I/O."""
 from __future__ import annotations
 
+from programa_34.comun.sitio import COS_FRENTE as COS_VIA   # el 05 supone la calle en y mínima: normal ~ (0, -1)
 from programa_34.m5_distribucion import salida
 from programa_34.m5_distribucion.generador import distribuir
 from programa_34.m5_distribucion.modelos import con_catalogo, config_desde_dict, contexto_desde_variante
 from programa_34.m5_distribucion.reglas import CLAVES
 from programa_34.m5_distribucion.validacion import validar_entradas
 
-COS_VIA = 0.7          # el 05 supone la calle en y mínima: normal del frente ~ (0, -1)
 AVISO_EXCESO_PCT = 15   # criterio: más que esto sobre el 04 es circulación que encarece la casa
 
 

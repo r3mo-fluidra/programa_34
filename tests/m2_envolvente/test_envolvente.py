@@ -250,16 +250,64 @@ def test_frente_del_ejemplo():
 
 
 def test_esquina_usa_el_retiro_lateral_via():
-    # L4 (x = 0) es frente por ser la vía más larga; L1 (y = 0) es la otra vía: retiro lateral_via (10 ft)
+    # L1 (y = 0) es frente por ser la vía más corta; L4 (x = 0) es la otra vía: retiro lateral_via (10 ft)
     e = _env(_sitio(tipos_lado={"L1": "via", "L4": "via"}))
     ys = [p[1] for p in e["poligono_edificable_m"]]
     xs = [p[0] for p in e["poligono_edificable_m"]]
-    assert min(ys) == pytest.approx(RET["lateral_via"], abs=0.01) and min(xs) == pytest.approx(RET["frente"], abs=0.01)
-    assert e["frente"]["lado"] == "L4" and e["frente"]["normal"] == [-1.0, 0.0]
+    assert min(ys) == pytest.approx(RET["frente"], abs=0.01) and min(xs) == pytest.approx(RET["lateral_via"], abs=0.01)
+    assert e["frente"]["lado"] == "L1" and e["frente"]["normal"] == [0.0, -1.0]
+    assert e["ancho_util_m"] >= 10.6           # con el frente en la vía larga quedaba una franja de 4,57 m
     # sin retiros_m.lateral_via vale el lateral
     n = _norm(retiros_m={k: v for k, v in RET.items() if k != "lateral_via"})
     e = _env(_sitio(tipos_lado={"L1": "via", "L4": "via"}), n)
-    assert min(p[1] for p in e["poligono_edificable_m"]) == pytest.approx(RET["lateral"], abs=0.01)
+    assert min(p[0] for p in e["poligono_edificable_m"]) == pytest.approx(RET["lateral"], abs=0.01)
+
+
+def test_aviso_r302_con_retiro_lateral_menor_de_5_ft():
+    assert not [a for a in _env()["advertencias"] if "R302.1" in a]        # 1,52 m = 5 ft: no avisa
+    e = _env(normativa=_norm(retiros_m={**RET, "lateral": 0.91}))
+    avisos = [a for a in e["advertencias"] if "R302.1" in a]
+    assert len(avisos) == 2 and all("limitadas" in a for a in avisos)       # L2 y L4
+    e = _env(normativa=_norm(retiros_m={**RET, "lateral": 0.5}))
+    assert all("prohibidas" in a for a in e["advertencias"] if "R302.1" in a)
+
+
+def test_aviso_sin_ancho_para_garaje_doble():
+    assert not [a for a in _env()["advertencias"] if "garaje" in a]
+    angosto = _sitio(poligono_m=[[0, 0], [8.6, 0], [8.6, 30.48], [0, 30.48]])   # 8,6 − 2 × 1,52 = 5,56 m
+    e = _env(angosto)
+    assert e["edificable"] and [a for a in e["advertencias"] if "garaje de 2 auto(s)" in a]
+    e = _env(angosto, _norm(exigencias={"parqueaderos_min": 1, "patio_min_m2": 0}))
+    assert not [a for a in e["advertencias"] if "garaje" in a]
+
+
+@pytest.mark.parametrize("borde", ["xy", 5, {}, [[0, 0]], [[0, 0], [1, "a"]]])
+def test_frente_borde_mal_formado_es_error_de_validacion(borde):
+    d = copy.deepcopy(_02)
+    d["frente"]["borde_m"] = borde
+    assert "frente" in [f.campo for f in validar_envolvente(d, "02.yaml")]
+
+
+def test_02_con_numeros_no_finitos_es_error():
+    d = copy.deepcopy(_02)
+    d["area_lote_m2"] = float("inf")
+    d["huella_max_m2"] = float("nan")
+    assert {"area_lote_m2", "huella_max_m2"} <= {f.campo for f in validar_envolvente(d, "02.yaml")}
+
+
+def _lados_mal(cambio):
+    s = _sitio()
+    cambio(s)
+    return _campos_fallidos(s)
+
+
+def test_01_con_lados_incoherentes_es_error():
+    assert "lados" in _lados_mal(lambda s: s["lados"].pop(1))                         # falta un lado
+    assert "lados" in _lados_mal(lambda s: s["lados"].reverse())                      # en otro orden
+    assert "lados" in _lados_mal(lambda s: s["lados"][1].update(id="L1"))             # id repetido
+    assert "lados[1].posicion" in _lados_mal(lambda s: s["lados"][1].update(posicion="lateral_via"))
+    assert "lote.area_m2" in _lados_mal(lambda s: s["lote"].update(area_m2=s["lote"]["area_m2"] * 10))
+    assert "lote" in _lados_mal(lambda s: s["lote"].update(area_m2=float("inf")))
 
 
 def test_01_sin_frente_es_error():

@@ -5,7 +5,8 @@ Sin I/O y sin reloj. Pasos (spec del workflow, módulo 1; v1 sin pendiente ni or
 2. medir el lote: área, frente, fondo y ancho mínimo (rectángulo mínimo rotado);
 3. nombrar los lados L1..Ln en el orden de los vértices, con su tipo (`via`, `vecino`, `patio`) y su
    posición respecto a la vía principal (`frente`, `fondo`, `lateral`, `lateral_via` si es otra vía), que el
-   módulo 2 usa para los retiros;
+   módulo 2 usa para los retiros. En un lote de esquina el frente es la calle más corta (la regla más común en
+   las ordenanzas de California); una vía opuesta al frente (lote pasante) es `fondo`, con aviso;
 4. convertir cada árbol que se conserva (copa + margen de raíz de la normativa) y cada servidumbre en una zona
    `no_construible`, recortada al lote;
 5. copiar accesos y acometidas, verificando que estén sobre el lote.
@@ -23,7 +24,7 @@ from programa_34.comun.errores import Colector, ErrorValidacion
 from programa_34.comun.meta import construir_meta
 from programa_34.comun.normativa import validar_normativa
 from programa_34.comun.numeros import r1, r2
-from programa_34.comun.sitio import TIPOS_LADO
+from programa_34.comun.sitio import COS_FRENTE, TIPOS_LADO, normal_exterior
 from programa_34.comun.sitio import punto as _punto
 from programa_34.comun.perfil import PATRON_PERFIL
 from programa_34.comun.validacion import agregar, es_numero, es_texto, validar_esquema
@@ -32,6 +33,7 @@ SERVICIOS = ("agua", "alcantarillado", "electricidad", "gas", "telecomunicacione
 CLAVES_ENTRADA = {"meta", "normativa", "poligono_m", "tipos_lado", "arboles", "servidumbres", "accesos", "servicios"}
 TOL_M = 0.01           # un punto está "sobre" un lado o dentro del lote con esta holgura
 COS_FONDO = -0.7       # un lado es fondo si su normal exterior se opone a la del frente (más de ~135°)
+SEN_COLINEAL = 0.0175  # dos lados seguidos con menos de ~1° de quiebre son el mismo lado: un vértice de sobra
 SEGMENTOS_CUARTO = 4   # vértices por cuarto de círculo en la zona de un árbol (16 en total)
 
 
@@ -68,6 +70,9 @@ def validar_entrada(d, archivo: str) -> list:
         c.falla("poligono_m", "al menos 3 vértices distintos", len(pts))
     elif any(pts[i] == pts[i - 1] for i in range(len(pts))):
         c.falla("poligono_m", "vértices consecutivos distintos")
+    elif colineales := _colineales(pts):
+        c.falla("poligono_m", "sin vértices en la mitad de un lado recto (quitar el vértice "
+                              + ", ".join(str(i + 1) for i in colineales) + ")")
     else:
         lote = Polygon(pts)
         if not lote.is_valid or lote.area <= 0:
@@ -143,38 +148,61 @@ def _lista(c: Colector, d: dict, clave: str) -> list:
 
 # --- geometría -------------------------------------------------------------------------------------------------
 
+def _colineales(pts: list) -> list:
+    """Índices de los vértices en los que el borde sigue recto (quiebre < ~1°)."""
+    fuera = []
+    for i, b in enumerate(pts):
+        a, c = pts[i - 1], pts[(i + 1) % len(pts)]
+        u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
+        nu, nv = math.hypot(*u), math.hypot(*v)
+        if nu and nv and abs(u[0] * v[1] - u[1] * v[0]) / (nu * nv) < SEN_COLINEAL and u[0] * v[0] + u[1] * v[1] > 0:
+            fuera.append(i)
+    return fuera
+
+
 def _lados(pts: list) -> dict:
     """{L<n>: LineString} del vértice n-1 al n (L1 va del primer vértice al segundo)."""
     return {f"L{i + 1}": LineString([pts[i], pts[(i + 1) % len(pts)]]) for i in range(len(pts))}
 
 
-def _normal_exterior(de, a, antihorario: bool) -> tuple:
-    dx, dy = a[0] - de[0], a[1] - de[1]
-    n = math.hypot(dx, dy)
-    return (dy / n, -dx / n) if antihorario else (-dy / n, dx / n)
+def _medir_lados(pts: list, tipos: dict) -> tuple[list, tuple, list, list]:
+    """Lados con tipo y posición, la normal exterior del frente, su punto de partida y los avisos.
 
-
-def _medir_lados(pts: list, tipos: dict) -> tuple[list, tuple, list]:
-    """Lados con tipo y posición, la normal exterior del frente y su punto de partida."""
+    El frente es un lado de la calle más corta: cada vía suma los lados de vía que miran hacia el mismo lado
+    (normales a < ~45°), así un frente partido o curvo cuenta entero; dentro de esa calle, el lado más largo.
+    """
     antihorario = Polygon(pts).exterior.is_ccw
     lados = []
     for i, de in enumerate(pts):
         a = pts[(i + 1) % len(pts)]
         lados.append({"id": f"L{i + 1}", "de": [r2(de[0]), r2(de[1])], "a": [r2(a[0]), r2(a[1])],
                       "longitud_m": r2(math.dist(de, a)), "tipo": tipos.get(f"L{i + 1}", "vecino"),
-                      "_n": _normal_exterior(de, a, antihorario), "_de": de})
-    frente = max((x for x in lados if x["tipo"] == "via"), key=lambda x: x["longitud_m"])
+                      "_n": normal_exterior(de, a, antihorario), "_de": de, "_largo": math.dist(de, a)})
+
+    def coseno(x, y):
+        return x["_n"][0] * y["_n"][0] + x["_n"][1] * y["_n"][1]
+
+    vias = [x for x in lados if x["tipo"] == "via"]
+    calle = {x["id"]: sum(y["_largo"] for y in vias if coseno(x, y) > COS_FRENTE) for x in vias}
+    frente = min(vias, key=lambda x: (round(calle[x["id"]], 2), -x["_largo"], lados.index(x)))
     nf = frente["_n"]
+    avisos = []
     for x in lados:
+        c = coseno(x, frente)
         if x is frente:
             x["posicion"] = "frente"
-        elif x["tipo"] == "via":
-            x["posicion"] = "lateral_via"        # otra vía (lote de esquina): su propio retiro
-        elif x["_n"][0] * nf[0] + x["_n"][1] * nf[1] < COS_FONDO:
+        elif c < COS_FONDO:
             x["posicion"] = "fondo"
+            if x["tipo"] == "via":
+                avisos.append(f"lado {x['id']}: vía opuesta al frente (lote pasante); se le aplica el retiro de fondo")
+        elif x["tipo"] == "via":
+            x["posicion"] = "lateral_via"        # otra vía (lote de esquina o tramo de la misma calle): su retiro
         else:
             x["posicion"] = "lateral"
-    return lados, nf, frente["_de"]
+            if c > COS_FRENTE:
+                avisos.append(f"lado {x['id']}: vecino orientado hacia la calle (lote bandera o frente escalonado); "
+                              "se le aplica el retiro lateral: revisar la ordenanza")
+    return lados, nf, frente["_de"], avisos
 
 
 def _zonas(motivo: str, origen: str, geom, lote: Polygon) -> list:
@@ -197,13 +225,13 @@ def analizar_sitio(entrada: dict, normativa: dict, generado: str, entradas: dict
     pts = poligono_lote(entrada)
     lote = Polygon(pts)
     tipos = entrada.get("tipos_lado") or {}
-    lados, nf, origen_frente = _medir_lados(pts, tipos)
+    lados, nf, origen_frente, avisos = _medir_lados(pts, tipos)
     fondo = max((p[0] - origen_frente[0]) * -nf[0] + (p[1] - origen_frente[1]) * -nf[1] for p in pts)
     rect = lote.minimum_rotated_rectangle
     lados_rect = [math.dist(a, b) for a, b in zip(rect.exterior.coords[:2], rect.exterior.coords[1:3])]
 
     margen = normativa["arboles"]["margen_raiz_m"]
-    zonas, avisos = [], []
+    zonas = []
     for a in entrada.get("arboles") or []:
         if not a["conservar"]:
             continue

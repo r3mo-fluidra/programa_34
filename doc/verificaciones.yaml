@@ -15,3 +15,19 @@
   m5_tiempo_s_mediana: 6.25
   m5_plantas: 17
   tokens: {hoy: 17.77, semana: 50.3}
+- fecha: 2026-12-22   # segunda vuelta de m1, m2, m6 y m7
+  commit: fdc3890
+  modulos:
+    m0: {promedio: 7.75, minimo: 7.5, contratos: verde, dry_run: verde}   # notas viejas (de8ce90)
+    m1: {promedio: 7.75, minimo: 7.5, contratos: verde, dry_run: verde}
+    m2: {promedio: 7.90, minimo: 7.6, contratos: verde, dry_run: verde}
+    m3: {promedio: 7.67, minimo: 7.0, contratos: verde, dry_run: verde}   # viejas
+    m4: {promedio: 7.33, minimo: 6.0, contratos: verde, dry_run: verde}   # arq y cód sin commit
+    m5: {promedio: 6.29, minimo: 5.5, contratos: verde, dry_run: verde}   # viejas (e5c1667)
+    m6: {promedio: 7.53, minimo: 7.3, contratos: verde, dry_run: verde}
+    m7: {promedio: 6.97, minimo: 6.0, contratos: verde, dry_run: verde}
+  pruebas: {pasan: 707, fallan: 0}
+  pipeline_test_s: 7.2
+  m5_tiempo_s_mediana: null   # no medido
+  m5_plantas: 17
+  tokens: {hoy: 9.84, semana: 10.5}   # estimación local; /usage antes del pase: sesión 27 %, semana 5 %

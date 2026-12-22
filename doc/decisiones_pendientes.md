@@ -28,9 +28,13 @@ una preferencia del usuario. Cada una con recomendación. Ninguna se aplica hast
     `ajuste_area` (0,10, exceso 25 %), compacidad y ventilación cruzada a 0,05, circulación 30 % / alerta 20 %.
 
 ## Ronda 2 de las críticas de m0–m7 (2026-12-22; necesitan tu decisión, detalle en `doc/criticas_m0_m7_2026-12-22.md`)
-11. `frente` en el 02 (dónde está la calle para el m5). Recomiendo sí: es la más importante de arquitectura.
-12. `recorridos` en el 06 (visitas, servicio y familia medidos con las aberturas; cruces). Recomiendo sí.
-13. Severidad dura/blanda por código de falla en el m7. Recomiendo sí.
-14. `lateral_via` para lotes de esquina (retiro ~10 ft en la vía lateral). Recomiendo sí, con la normativa sintética.
-15. `teletrabajo: 1` en el arquetipo `familia_tipo` (cambia el 00 y todo lo que sigue). Recomiendo evaluarlo.
-16. Campos nuevos en el 06: `bisagra`, `montaje` y `ventilacion_mecanica`. Recomiendo sí (aditivos).
+11. ~~`frente` en el 02~~: hecho (`230b3ae`). El m5 avisa si el frente no mira a y mínima; que el m5 gire la
+    planta según el frente queda para cuando haya un lote así.
+12. ~~`recorridos` en el 06~~: hecho (`cb40418`). Los tipos `hacia` y `evitar` de cada recorrido son criterio
+    (`aberturas.yaml`): revisarlos.
+13. ~~Severidad dura/blanda en el m7~~: hecho (`82553f4`). Blandas: `lado_catalogo` y `cruce_recorrido`, 0,03 cada
+    una. Revisar si alguna otra debe ser blanda.
+14. ~~`lateral_via`~~: hecho (`230b3ae`), retiro 3,05 m (10 ft) supuesto en la normativa sintética.
+15. `teletrabajo: 1` en el arquetipo `familia_tipo` (cambia el 00 y todo lo que sigue). **Pendiente**: recomiendo
+    evaluarlo; no se aplicó.
+16. ~~`bisagra`, `montaje` y `ventilacion_mecanica` en el 06~~: hecho (`8739019`).

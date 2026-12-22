@@ -18,8 +18,8 @@ regeneró** a propósito: se regenera una sola vez cuando existan m0, m1 y m2 (c
 **m1 v1 hecho (2026-12-21):** ver `doc/bitacora_10_dias.md`. **m2 v1 hecho (2026-12-22).**
 **Ejemplo regenerado con m0 → m5 (2026-12-22): solo cambió `meta` en 03/04/05.** **m6 y m7 v1 hechos (2026-12-22); dry run 0 → 7 byte a byte (`tests/test_pipeline.py`).**
 **Pase de críticos hecho (m0 7,75, m1 7,4, m2 7,6, m6 7,0, m7 6,4) y ronda 1 aplicada (commits `c5093fc`,
-`f664f46`, `9fbce19`; ver la bitácora). Siguiente: el usuario decide la ronda 2 (decisiones 11–16 de
-`doc/decisiones_pendientes.md`); después, con `/usage`, volver a pasar los críticos de m6 y m7.**
+`f664f46`, `9fbce19`) y ronda 2 (11, 12, 13, 14 y 16; commits `230b3ae` a `82553f4`; ver la bitácora).
+Siguiente: decidir la 15 (`teletrabajo`) y, con `/usage`, volver a pasar los críticos de m1, m2, m6 y m7.**
 
 ## Empezar aquí (2026-12-10, estado de m5)
 

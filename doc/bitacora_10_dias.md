@@ -71,5 +71,13 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
     y huella como proyección de todos los pisos. m1: `frente_m` es solo el lado frente. Mejores: min p1-min-v3
     (0,514), opt p2-opt-v4 (0,469; antes v3 con +22,9 % de construida), max p2-max-v5 (0,639).
   - 00–05 del ejemplo sin cambios; 06 y 07 regenerados. Suite: 698 pasan. Dry run 0 → 7 byte a byte.
-- **Siguiente:** las decisiones 11–16 de `doc/decisiones_pendientes.md` (ronda 2) y, con `/usage`, volver a pasar
-  los críticos de m6 y m7.
+- **Ronda 2 (2026-12-22): decisiones 11, 12, 13, 14 y 16** (las recomendadas con «sí»; la 15 queda pendiente).
+  - `230b3ae`: `frente` en el 02 (lado, normal hacia la calle, borde del polígono edificable) y aviso del m5 si no
+    mira a y mínima; `lateral_via` en m1 (la otra vía de una esquina) con retiro propio (3,05 m) en la normativa.
+  - `8739019`: en el 06, `bisagra` y `montaje` por abertura y `ventilacion_mecanica` por planta (campana en cocinas,
+    extractor en baños; Title 24 parte 6, 150.0(o)).
+  - `cb40418`: `recorridos` en el 06 (grafo de aberturas, visitas / servicio / familia, `cruza`); 3 plantas con un
+    cruce en el ejemplo.
+  - `82553f4`: severidad dura/blanda en el m7; `lado_catalogo` y `cruce_recorrido` son blandas (−0,03 c/u).
+  - Ejemplo: 01–05 solo cambian `meta` (normativa y 02 nuevos); 06 y 07 regenerados. Suite: 707 pasan.
+- **Siguiente:** decidir la 15 (`teletrabajo`) y, con `/usage`, volver a pasar los críticos de m1, m2, m6 y m7.

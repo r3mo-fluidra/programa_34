@@ -20,3 +20,5 @@ PROGRAMA = "programa@4"          # proyectos/<id>/03_programa.yaml (salida del m
 VARIANTES = "variantes@5"        # proyectos/<id>/04_variantes.yaml (salida del módulo 4)
 DISTRIBUCION = "distribucion@1"  # datos/perfiles/<perfil>/distribucion.yaml (módulo 5; luego el 6)
 PLANTAS = "plantas@2"            # proyectos/<id>/05_plantas.yaml (salida del módulo 5; @2: anexos y vacíos, etapa 3)
+DATOS_ABERTURAS = "datos_aberturas@1"  # datos/perfiles/<perfil>/aberturas.yaml (módulo 6)
+ABERTURAS = "aberturas@1"        # proyectos/<id>/06_aberturas.yaml (salida del módulo 6)

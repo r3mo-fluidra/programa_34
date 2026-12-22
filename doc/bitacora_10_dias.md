@@ -32,4 +32,13 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
 - **Ejemplo regenerado una sola vez** (m0 → m5, `generado` 2026-12-22): 03, 04 y 05 con el cuerpo idéntico; solo cambian
   `meta.generado` y `meta.entradas`. Dry run 0 → 5 sin errores (m5 en ~6 s). Dos pruebas de m5 ajustadas (editaban el
   02 como texto; `GENERADO` del conftest). Suite: 599 pasan.
-- **Siguiente:** m6 (aberturas).
+- **m6 v1** (`programa_34/m6_aberturas/`, 2026-12-22): lee 05 + 02 (vigencia y autos) + 01 (lados del lote) y
+  `datos/perfiles/california/aberturas.yaml` (`datos_aberturas@1`, nuevo); escribe `06_aberturas.yaml`
+  (`aberturas@1`). Muros compartidos desde los rectángulos; exterior = sin vecino del mismo piso (vacíos incluidos);
+  una abertura por par comunicado del 05 (vínculo entre recintos, `hacia_circulacion` por tipo); satélites con una
+  sola abertura (anfitrión, garaje al final, si no la circulación); puertas a >= marco de las esquinas, barridos
+  dentro del recinto y sin choques, corrediza de bolsillo si la batiente choca; cortafuego garaje–casa (R302.5.1);
+  principal y portón a la vía, puerta al patio; ventanas por R303.1 (8 % / 4 %), egreso R310 en dormitorios,
+  R302.1 cerca del lindero. Ejemplo: 16 de 17 plantas sin fallas; la otra es del 05 (closet de blancos que solo
+  toca el baño por su lado de 0,6 m). 32 pruebas; suite: 631 pasan.
+- **Siguiente:** m7 (evaluación).

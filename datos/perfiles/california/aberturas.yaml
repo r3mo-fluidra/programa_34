@@ -1,0 +1,81 @@
+# Datos del módulo 6 (aberturas: puertas, vanos y ventanas) para el perfil california.
+# Medidas: puertas y ventanas estándar de EE. UU. (pulgadas pasadas a metros). Normas citadas: CRC 2025 (= IRC 2024
+# con enmiendas de California). Lo que no es norma es criterio: fuente supuesto hasta calibrarlo (módulo 7).
+meta:
+  esquema: datos_aberturas@1
+perfil: california
+fuente: supuesto
+
+general:
+  marco_m: 0.10              # muro mínimo entre una esquina (o un muro que llega) y el marco de una puerta o ventana
+  paso_m: 0.30               # paso con que se prueban posiciones a lo largo de un muro
+  altura_muro_m: 2.44        # piso a cielo (8 ft); área de muro para el límite de aberturas cerca del lindero
+  luz_pct: 8                 # vidrio >= 8 % del área del recinto (CRC R303.1), norma
+  ventilacion_pct: 4         # parte operable >= 4 % del área (CRC R303.1), norma
+  separacion_lindero:        # CRC R302.1 (tabla R302.1(1)): aberturas según la distancia del muro al lindero, norma
+    sin_aberturas_m: 0.91    # a menos de 3 ft: ninguna abertura
+    limitado_m: 1.52         # de 3 a 5 ft: aberturas <= 25 % del área del muro
+    limitado_pct: 25
+
+puertas:                     # ancho de hoja (lo que se dibuja); el paso libre es menor por el tope y las bisagras
+  principal: {ancho_m: 0.91, operacion: batiente}     # 36 in
+  exterior: {ancho_m: 0.81, operacion: batiente}      # 32 in (puerta al patio)
+  porton_por_auto_m: 2.44                              # portón de garaje: 8 ft por auto (2 autos: 16 ft = 4,88 m)
+  cortafuego: {ancho_m: 0.81, operacion: batiente}     # garaje–vivienda: sólida 1 3/8 in o 20 min (CRC R302.5.1), norma
+  vano_ancho_max_m: 1.20     # un vano (sin puerta) ocupa el muro compartido hasta este ancho
+
+ventanas:                    # tamaño de cada ventana: alto fijo y ancho según lo que pide el recinto
+  alto_m: 1.20
+  antepecho_m: 0.90          # altura del sillar sobre el piso
+  ancho_min_m: 0.60
+  ancho_max_m: 2.40          # una ventana más ancha se parte en dos
+  fraccion_operable: {corrediza: 0.5, abatible: 0.9}   # parte que abre (ventilación)
+  marco_m: 0.30              # muro mínimo entre una esquina y una ventana
+  neto: {corrediza: [0.45, 0.95], abatible: [0.90, 0.90]}   # [fracción del ancho, fracción del alto] libres al abrir (egreso)
+  egreso:                    # CRC R310.2: una ventana de escape por dormitorio, norma
+    area_neta_min_m2: 0.53   # 5,7 sq ft (5,0 en planta a nivel del suelo: 0,46)
+    area_neta_min_suelo_m2: 0.46
+    ancho_neto_min_m: 0.51   # 20 in
+    alto_neto_min_m: 0.61    # 24 in
+    antepecho_max_m: 1.12    # 44 in
+
+# Por tipo de recinto del 05 (incluye los fusionados del 04). Un tipo que no está aquí usa `por_defecto`.
+# hacia_circulacion: cómo abre a la circulación (puerta, vano o abierto: sin muro).
+# puerta_m y operacion: la puerta que lleva cuando abre con puerta (corrediza: sin barrido; closets).
+# una_abertura: true = un satélite (closet, despensa, ...) abre solo por un lado: a su anfitrión si tiene vínculo,
+#   si no a la circulación.
+# luz: requerida (habitable: falla sin ventana suficiente), opcional (si tiene fachada, una ventana mínima) o ninguna.
+# egreso: dormitorio (ventana de escape, R310). ventana: corrediza | abatible.
+# solo_lado_corto: abre solo por un lado corto (la escalera en U, por su descanso).
+por_defecto: {hacia_circulacion: puerta, puerta_m: 0.81, operacion: batiente, una_abertura: false, luz: ninguna}
+espacios:
+  entrada:            {hacia_circulacion: abierto, luz: opcional, ventana: corrediza}
+  sala:               {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
+  comedor:            {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
+  cocina:             {hacia_circulacion: vano, luz: opcional, ventana: corrediza}
+  cocina_comedor:     {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
+  sala_familiar:      {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
+  great_room:         {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
+  planta_abierta:     {hacia_circulacion: vano, luz: requerida, ventana: corrediza}
+  estudio:            {puerta_m: 0.81, luz: requerida, ventana: corrediza}
+  loft:               {hacia_circulacion: abierto, luz: requerida, ventana: corrediza}
+  dorm_principal:     {puerta_m: 0.81, luz: requerida, egreso: true, ventana: abatible}
+  dorm:               {puerta_m: 0.81, luz: requerida, egreso: true, ventana: abatible}
+  dorm_huespedes:     {puerta_m: 0.81, luz: requerida, egreso: true, ventana: abatible}
+  bano_principal:     {puerta_m: 0.76, luz: opcional, ventana: abatible}     # ventilación mecánica si no hay (R303.3)
+  bano:               {puerta_m: 0.76, luz: opcional, ventana: abatible}
+  bano_vestier:       {puerta_m: 0.76, luz: opcional, ventana: abatible}
+  medio_bano:         {puerta_m: 0.71, una_abertura: true, luz: ninguna}
+  vestier:            {puerta_m: 0.71, luz: ninguna}
+  lavanderia:         {puerta_m: 0.76, luz: opcional, ventana: corrediza}
+  mudroom:            {puerta_m: 0.81, luz: opcional, ventana: corrediza}
+  lavanderia_mudroom: {puerta_m: 0.81, luz: opcional, ventana: corrediza}
+  despensa:           {puerta_m: 0.61, operacion: corrediza, una_abertura: true, luz: ninguna}
+  cuarto_maquinas:    {puerta_m: 0.71, una_abertura: true, luz: ninguna}
+  closet_abrigos:     {puerta_m: 0.61, operacion: corrediza, una_abertura: true, luz: ninguna}
+  closet_blancos:     {puerta_m: 0.61, operacion: corrediza, una_abertura: true, luz: ninguna}
+  garaje:             {puerta_m: 0.81, luz: ninguna}
+  escalera:           {hacia_circulacion: abierto, solo_lado_corto: true, luz: ninguna}   # abre por el descanso (m5)
+
+puerta_patio: [sala_familiar, great_room, planta_abierta, cocina_comedor, comedor, sala, cocina]   # en este orden, el
+                             # primero con muro al fondo (o a un patio) lleva la puerta exterior al patio

@@ -55,8 +55,11 @@ def validar_arquetipos(d, archivo: str, campos: dict, perfil: str) -> list:
     if not isinstance(arq, dict) or not arq:
         c.falla("arquetipos", "mapa no vacío {id: {campos}}", arq)
         return c.fallas
+    for aid in arq:
+        if not es_texto(aid):
+            c.falla("arquetipos", "ids de texto", aid)
     if not en(d.get("por_defecto"), arq):
-        c.falla("por_defecto", f"un id de arquetipos ({', '.join(arq)})", d.get("por_defecto"))
+        c.falla("por_defecto", f"un id de arquetipos ({', '.join(map(str, arq))})", d.get("por_defecto"))
     for aid, a in arq.items():
         valores = a.get("campos") if isinstance(a, dict) else None
         if not isinstance(valores, dict):
@@ -75,16 +78,21 @@ def _esperado(regla: dict) -> str:
 
 
 def _numero_valido(v, regla: dict):
-    """El valor como entero (bool → 0/1) si cumple tipo y rango; si no, None."""
+    """El valor como entero si cumple tipo y rango; si no, None. true/false solo vale en los campos binarios."""
     if isinstance(v, bool):
+        if regla["tipo"] != "binario":
+            return None
         v = int(v)
     elif not es_entero(v):
         return None
     return v if regla["min"] <= v <= regla["max"] else None
 
 
-def validar_entrada(d, archivo: str, campos: dict) -> list:
-    """Errores de la entrada del usuario (los campos desconocidos no son error: van como advertencia)."""
+def validar_entrada(d, archivo: str, campos: dict, edades: dict | None = None) -> list:
+    """Errores de la entrada del usuario (los campos desconocidos no son error: van como advertencia).
+
+    Con `edades` (el bloque `miembros` del esquema) también se revisa el rango de los conteos inferidos.
+    """
     c = Colector(archivo)
     if not isinstance(d, dict):
         c.falla("(raíz)", "un mapa YAML")
@@ -116,7 +124,11 @@ def validar_entrada(d, archivo: str, campos: dict) -> list:
             c.falla(f"{r}.id", "id único", b["id"])
         agregar(ids, b.get("id"))
         _validar_campos(c, r, b.get("campos", {}), campos)
-        _validar_miembros(c, r, b.get("miembros", []))
+        if _validar_miembros(c, r, b.get("miembros", [])) and edades and b.get("miembros"):
+            usuario = b.get("campos") if isinstance(b.get("campos"), dict) else {}
+            for k, v in _inferir(b["miembros"], edades).items():
+                if k in campos and k not in usuario and _numero_valido(v, campos[k]) is None:
+                    c.falla(f"{r}.miembros", f"que el conteo inferido de {k} sea {_esperado(campos[k])}", v)
         for lista in ("forzar", "excluir"):
             v = b.get(lista, [])
             if not (isinstance(v, list) and all(es_texto(x) for x in v)):
@@ -147,19 +159,24 @@ def _validar_campos(c: Colector, r: str, valores, campos: dict) -> None:
             c.falla(f"{r}.campos.{k}", _esperado(campos[k]), v)
 
 
-def _validar_miembros(c: Colector, r: str, miembros) -> None:
+def _validar_miembros(c: Colector, r: str, miembros) -> bool:
+    """True si la lista está bien formada (o falta)."""
     if miembros is None:
-        return
+        return True
     if not isinstance(miembros, list):
         c.falla(f"{r}.miembros", "lista de {edad, movilidad_reducida?, teletrabajo?}", miembros)
-        return
+        return False
+    ok = True
     for j, m in enumerate(miembros):
         if not isinstance(m, dict) or not (es_entero(m.get("edad")) and 0 <= m["edad"] <= 110):
             c.falla(f"{r}.miembros[{j}].edad", "entero entre 0 y 110", m.get("edad") if isinstance(m, dict) else m)
+            ok = False
             continue
         for k in ("movilidad_reducida", "teletrabajo"):
             if k in m and not isinstance(m[k], bool):
                 c.falla(f"{r}.miembros[{j}].{k}", "true o false", m[k])
+                ok = False
+    return ok
 
 
 def _inferibles(miembros) -> set:
@@ -181,7 +198,7 @@ def _inferir(miembros: list, edades: dict) -> dict:
     }
 
 
-def _advertencias(b: dict, campos_usuario: dict, conocidos: dict, valores: dict) -> list[str]:
+def _advertencias(b: dict, campos_usuario: dict, conocidos: dict, valores: dict, inferido: dict) -> list[str]:
     avisos = [f"campo desconocido ignorado: {k}" for k in campos_usuario if k not in conocidos]
     avisos += [f"clave desconocida ignorada: {k}" for k in b if k not in CLAVES_BRIEF]
     for j, m in enumerate(b.get("miembros") or []):
@@ -193,6 +210,18 @@ def _advertencias(b: dict, campos_usuario: dict, conocidos: dict, valores: dict)
         avisos.append(f"teletrabajo ({valores['teletrabajo']}) mayor que adultos + mayores ({adultos})")
     if valores.get("movilidad_reducida") == 1 and "dorm_principal" in (b.get("excluir") or []):
         avisos.append("movilidad_reducida: 1 con dorm_principal excluido (no hay dormitorio en planta baja)")
+    for k, v in inferido.items():
+        if k in campos_usuario and k in conocidos and valores[k] != v:
+            avisos.append(f"campos.{k} ({valores[k]}) no coincide con lo que sale de miembros ({v}); manda campos")
+    # campos que el programa (módulo 3) todavía no usa: se dice, para que el usuario no crea que se atendieron
+    if valores.get("mayores", 0) > 0 and valores.get("movilidad_reducida") != 1:
+        avisos.append(f"mayores ({valores['mayores']}) no cambia el programa; si alguien necesita vivir sin "
+                      "escaleras, marcar movilidad_reducida: 1")
+    if adultos > 2:   # decisión 28 (parejas), por ahora solo aviso
+        avisos.append(f"adultos + mayores = {adultos}: el programa da un solo dormitorio principal y cuenta los "
+                      "demás dormitorios por hijos; los otros adultos no suman dormitorio")
+    if valores.get("servicio_interno") == 1:
+        avisos.append("servicio_interno: 1 no cambia el programa todavía (el catálogo no tiene cuarto de servicio)")
     return avisos
 
 
@@ -214,8 +243,16 @@ def _resolver_uno(b: dict, campos: dict, edades: dict, base: dict) -> dict:
         "forzar": list(b.get("forzar") or []),
         "excluir": list(b.get("excluir") or []),
         "tope_construida_m2": b.get("tope_construida_m2"),
-        "advertencias": _advertencias(b, usuario, campos, valores),
+        "advertencias": _advertencias(b, usuario, campos, valores, inferido),
     }
+
+
+def validar_sin_arquetipos(entrada, esquema_brief, archivos: dict) -> list:
+    """Fallas del esquema y de la entrada, sin los arquetipos (que dependen de un perfil válido)."""
+    fallas = validar_esquema_brief(esquema_brief, archivos["esquema_brief"])
+    # con el esquema roto, la entrada se valida igual (sin sus campos) para juntar todas las fallas de una vez
+    campos, edades = ({}, None) if fallas else (esquema_brief["campos"], esquema_brief["miembros"])
+    return fallas + validar_entrada(entrada, archivos["entrada"], campos, edades)
 
 
 def resolver_brief(entrada: dict, esquema_brief: dict, arquetipos: dict, generado: str, entradas: dict,
@@ -224,10 +261,9 @@ def resolver_brief(entrada: dict, esquema_brief: dict, arquetipos: dict, generad
 
     `archivos` = {entrada, esquema_brief, arquetipos} -> ruta, para los mensajes.
     """
-    fallas = validar_esquema_brief(esquema_brief, archivos["esquema_brief"])
-    # con el esquema roto, la entrada se valida igual (sin sus campos) para juntar todas las fallas de una vez
-    campos = {} if fallas else esquema_brief["campos"]
-    fallas += validar_entrada(entrada, archivos["entrada"], campos)
+    fallas = validar_sin_arquetipos(entrada, esquema_brief, archivos)
+    esquema_ok = not any(f.archivo == archivos["esquema_brief"] for f in fallas)
+    campos = esquema_brief["campos"] if esquema_ok else {}
     perfil = entrada.get("perfil") if isinstance(entrada, dict) else None
     fallas += validar_arquetipos(arquetipos, archivos["arquetipos"], campos, perfil)
     if fallas:

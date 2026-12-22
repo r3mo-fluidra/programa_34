@@ -7,10 +7,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from programa_34.comun.almacen import Almacen, normalizar, unir
+from programa_34.comun.errores import ErrorValidacion
 from programa_34.comun.meta import entradas_desde
 from programa_34.comun.perfil import leer_archivos, perfil_de, ruta_perfil
 from programa_34.comun.yaml_io import cargar, volcar
-from programa_34.m0_brief.brief import resolver_brief
+from programa_34.m0_brief.brief import resolver_brief, validar_sin_arquetipos
 
 SALIDA = "00_brief.yaml"
 ENTRADA = "insumos/brief.yaml"
@@ -32,7 +33,11 @@ def ejecutar(almacen: Almacen, proyecto: str, generado: str) -> Resultado:
     rutas = {"entrada": unir(proyecto, ENTRADA), "esquema_brief": ESQUEMA_BRIEF}
     crudos = leer_archivos(almacen, rutas, "que exista (lo escribe el usuario o el formulario)")
     datos = {k: cargar(v, rutas[k]) for k, v in crudos.items()}
-    perfil = perfil_de(datos["entrada"], rutas["entrada"])
+    try:
+        perfil = perfil_de(datos["entrada"], rutas["entrada"])
+    except ErrorValidacion:
+        # sin perfil no hay arquetipos, pero el resto de la entrada se valida igual: todas las fallas de una vez
+        raise ErrorValidacion(validar_sin_arquetipos(datos["entrada"], datos["esquema_brief"], rutas)) from None
     rutas["arquetipos"] = ruta_perfil(perfil, ARQUETIPOS)
     crudos.update(leer_archivos(almacen, {"arquetipos": rutas["arquetipos"]},
                                 f"que exista para el perfil '{perfil}'"))

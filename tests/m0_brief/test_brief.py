@@ -170,6 +170,8 @@ def test_contradiccion_movilidad_sin_principal():
     ({"id": "x", "forzar": ["estudio"], "excluir": ["estudio"]}, "briefs[0].forzar / excluir"),
     ({"id": "x", "tope_construida_m2": 0}, "briefs[0].tope_construida_m2"),
     ({"campos": {}}, "briefs[0].id"),
+    ({"id": "x", "campos": {"adultos": True}}, "briefs[0].campos.adultos"),
+    ({"id": "x", "miembros": [{"edad": 5}] * 21}, "briefs[0].miembros"),
 ])
 def test_entrada_invalida(pedido, campo):
     assert campo in _campos_fallidos(entrada=_entrada(briefs=[pedido]))
@@ -204,6 +206,45 @@ def test_arquetipos_incompletos_o_fuera_de_rango():
                                                      "arquetipos.familia_tipo.campos.visitas"}
 
 
+def test_binario_acepta_true():
+    b = _resolver(_entrada(briefs=[{"id": "x", "campos": {"visitas": True}}]))["briefs"][0]
+    assert b["campos"]["visitas"] == 1
+
+
+def test_inferido_fuera_de_rango_no_cuenta_si_el_usuario_lo_da():
+    pedido = {"id": "x", "campos": {"hijos": 3}, "miembros": [{"edad": 40}] + [{"edad": 5}] * 21}
+    assert _resolver(_entrada(briefs=[pedido]))["briefs"][0]["campos"]["hijos"] == 3
+
+
+def test_usuario_distinto_de_miembros_avisa():
+    pedido = {"id": "x", "campos": {"hijos": 3}, "miembros": [{"edad": 40}, {"edad": 5}]}
+    avisos = _resolver(_entrada(briefs=[pedido]))["briefs"][0]["advertencias"]
+    assert "campos.hijos (3) no coincide con lo que sale de miembros (1); manda campos" in avisos
+
+
+@pytest.mark.parametrize("campos, inicio", [
+    ({"mayores": 1}, "mayores (1) no cambia el programa"),
+    ({"servicio_interno": 1}, "servicio_interno: 1 no cambia el programa"),
+    ({"adultos": 3}, "adultos + mayores = 3: el programa da un solo dormitorio principal"),
+])
+def test_campos_sin_efecto_avisan(campos, inicio):
+    avisos = _resolver(_entrada(briefs=[{"id": "x", "campos": campos}]))["briefs"][0]["advertencias"]
+    assert any(a.startswith(inicio) for a in avisos)
+
+
+def test_mayores_con_movilidad_no_avisa():
+    pedido = {"id": "x", "campos": {"mayores": 1, "movilidad_reducida": 1}}
+    avisos = _resolver(_entrada(briefs=[pedido]))["briefs"][0]["advertencias"]
+    assert not any(a.startswith("mayores") for a in avisos)
+
+
+def test_id_de_arquetipo_no_texto_es_falla_y_no_cae():
+    arq = copy.deepcopy(_ARQ)
+    arq["arquetipos"][7] = arq["arquetipos"]["familia_tipo"]
+    arq["por_defecto"] = "otro"
+    assert {"arquetipos", "por_defecto"} <= set(_campos_fallidos(arquetipos=arq))
+
+
 # --- caso de uso, CLI y contrato con m3 ------------------------------------------------------------------------
 
 def _almacen() -> AlmacenMemoria:
@@ -236,6 +277,15 @@ def test_aplicacion_perfil_sin_arquetipos():
         aplicacion.ejecutar(almacen, "proyectos/ejemplo", GENERADO)
     assert [f.archivo for f in e.value.fallas] == ["datos/perfiles/marte/arquetipos_familia.yaml"]
     assert "proyectos/ejemplo/00_brief.yaml" not in almacen.archivos
+
+
+def test_aplicacion_perfil_invalido_junta_las_fallas_de_la_entrada():
+    almacen = _almacen()
+    almacen.archivos[ENTRADA] = (b"meta: {esquema: entrada_brief@1}\nperfil: Marte\nmodo: otro\n"
+                                 b"briefs: [{id: x, campos: {adultos: -1}}]\n")
+    with pytest.raises(ErrorValidacion) as e:
+        aplicacion.ejecutar(almacen, "proyectos/ejemplo", GENERADO)
+    assert {f.campo for f in e.value.fallas} == {"perfil", "modo", "briefs[0].campos.adultos"}
 
 
 def _copia_repo(tmp_path: Path) -> Path:

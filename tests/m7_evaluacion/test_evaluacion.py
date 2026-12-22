@@ -49,9 +49,13 @@ def ejemplo():
 # --- el ejemplo ------------------------------------------------------------------------------------------------
 
 def test_ejemplo_resumen(ejemplo):
-    # con el 06 de la ronda 1 (closets con puerta de medio frente, garaje satélite) las 17 plantas pasan
+    # con el 06 de la ronda 1 las 17 plantas pasan; tres con un cruce de recorrido (falla blanda)
     assert ejemplo["resumen"] == {"plantas": 17, "pasan": 17, "no_pasan": 0, "grupos_sin_planta": 0}
-    assert all(f["score"] is not None and not f["fallas"] for f in ejemplo["ranking"])
+    assert all(f["score"] is not None for f in ejemplo["ranking"])
+    blandas = {f["planta"]: [x["codigo"] for x in f["fallas"]] for f in ejemplo["ranking"] if f["fallas"]}
+    assert blandas == {"familia_tipo-p2-max-v6-d1": ["cruce_recorrido"], "familia_tipo-p2-min-v3-d1": ["cruce_recorrido"],
+                       "familia_tipo-p1-min-v3-d1": ["cruce_recorrido"]}
+    assert all(x["severidad"] == "blanda" for f in ejemplo["ranking"] for x in f["fallas"])
 
 
 def test_ejemplo_ranking_por_brief_y_nivel(ejemplo):
@@ -69,8 +73,10 @@ def test_ejemplo_metricas_entre_0_y_1(ejemplo):
     for f in ejemplo["ranking"]:
         assert all(0 <= f["metricas"][k] <= 1 for k in pesos)
         if f["pasa"]:
+            sev = _DATOS["pesos"]["severidad"]
+            blandas = sum(1 for x in f["fallas"] if x["severidad"] == "blanda")
             esperado = sum(f["metricas"][k] * w for k, w in pesos.items()) / sum(pesos.values())
-            assert f["score"] == pytest.approx(esperado, abs=0.001)
+            assert f["score"] == pytest.approx(max(0, esperado - sev["descuento_blanda"] * blandas), abs=0.001)
 
 
 def test_ejemplo_factores_medidos_y_propuesta(ejemplo):
@@ -301,3 +307,21 @@ def test_pisos_max_y_huella_de_todos_los_pisos():
     datos["envolvente"]["huella_max_m2"] = round(w * h + 1, 1)
     p2["huella_m"] = [x + w - 1, y, p2["huella_m"][2], p2["huella_m"][3]]
     assert "huella_max" in _codigos(_evaluar(datos), pid)
+
+
+def test_severidad_dura_y_blanda():
+    pid = "familia_tipo-p2-max-v3-d1"
+    datos = copy.deepcopy(_DATOS)
+    sev = datos["pesos"]["severidad"]
+    base = _fila(_evaluar(datos), pid)["score"]
+    # un lado del catálogo que no se cumple es blando: pasa y pierde el descuento
+    variante = next(v for v in datos["variantes"]["variantes"]
+                    if v["id"] == next(p["variante"] for p in datos["plantas"]["plantas"] if p["id"] == pid))
+    variante["espacios"][0]["lado_min_m"] = 99
+    fila = _fila(_evaluar(datos), pid)
+    assert fila["pasa"] and [x["codigo"] for x in fila["fallas"]] == ["lado_catalogo"]
+    assert fila["score"] == pytest.approx(base - sev["descuento_blanda"], abs=0.0011)
+    # si se quita de blandas, es dura
+    sev["blandas"] = []
+    fila = _fila(_evaluar(datos), pid)
+    assert not fila["pasa"] and fila["score"] is None and fila["fallas"][0]["severidad"] == "dura"

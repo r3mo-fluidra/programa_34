@@ -1,9 +1,11 @@
 """Núcleo del módulo 7: filtra, puntúa y ordena las plantas, y propone factores medidos (`evaluacion@1`).
 
 Sin I/O y sin reloj. Pasos (spec del workflow, módulo 7; decisiones 5 y 6 del plan):
-1. filtro duro: fallas del 06 (acceso, puertas, luz, ventilación, egreso, lindero), norma del 02 (huella, índice de
+1. filtro: fallas del 06 (acceso, puertas, luz, ventilación, egreso, lindero), norma del 02 (huella, índice de
    construcción, retiros), área y lado mínimos (catálogo del 04 y CRC R312, antes R304), escalera (R318, antes
-   R311.7) y, si el brief pide movilidad reducida, dormitorio y baño completo en el piso 1; cada falla con su código y recinto;
+   R311.7), si el brief pide movilidad reducida, dormitorio y baño completo en el piso 1, y los cruces de los
+   recorridos del 06; cada falla con su código, recinto y severidad: una dura y la planta no pasa, cada blanda
+   (`severidad.blandas`) resta `descuento_blanda` del puntaje;
 2. métricas blandas de 0 a 1 y puntaje con los pesos de `pesos_evaluacion.yaml`;
 3. ranking por brief y nivel, y la mejor planta que pasa de cada grupo;
 4. factores medidos por número de pisos (plantas que pasan) y la propuesta de `recalibrar` (el usuario la aplica:
@@ -71,6 +73,11 @@ def validar_pesos(d, archivo: str, perfil: str) -> list:
         c.falla("escalera.ancho_min_m", "número > 0", esc.get("ancho_min_m"))
     if not (isinstance(esc.get("tramos"), int) and esc["tramos"] in (1, 2)):
         c.falla("escalera.tramos", "1 o 2", esc.get("tramos"))
+    sev = _mapa(c, d, "severidad")
+    if not (isinstance(sev.get("blandas"), list) and all(es_texto(x) for x in sev["blandas"])):
+        c.falla("severidad.blandas", "lista de códigos de falla", sev.get("blandas"))
+    if not (es_numero(sev.get("descuento_blanda")) and 0 <= sev["descuento_blanda"] <= 1):
+        c.falla("severidad.descuento_blanda", "número entre 0 y 1", sev.get("descuento_blanda"))
     if not (es_numero(d.get("tolerancia_m2")) and d["tolerancia_m2"] >= 0):
         c.falla("tolerancia_m2", "número >= 0", d.get("tolerancia_m2"))
     return c.fallas
@@ -106,6 +113,11 @@ def _validar_aberturas(d, archivo: str) -> list:
             for j, x in enumerate(lista):
                 if not (isinstance(x, dict) and ok(x)):
                     c.falla(f"{r}.{clave}[{j}]", esperado, x)
+        rec = p.get("recorridos", [])            # opcional: 06 anteriores a la ronda 2 no lo tienen
+        if not (isinstance(rec, list) and all(isinstance(x, dict) and es_texto(x.get("recorrido"))
+                                               and es_texto(x.get("hacia")) and isinstance(x.get("cruza"), list)
+                                               and all(es_texto(y) for y in x["cruza"]) for x in rec)):
+            c.falla(f"{r}.recorridos", "lista de {recorrido, hacia, cruza: [recintos]}", rec)
     return c.fallas
 
 
@@ -177,6 +189,10 @@ def _huella(piso: dict):
 
 def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, pesos: dict) -> list:
     fallas = [{"codigo": f["regla"], "recinto": f["recinto"], "detalle": f["detalle"]} for f in p6["fallas"]]
+    for r in p6.get("recorridos") or []:
+        for x in r["cruza"]:
+            fallas.append({"codigo": "cruce_recorrido", "recinto": x,
+                           "detalle": f"{r['recorrido']} hacia {r['hacia']} atraviesa {x}"})
     tol = pesos["tolerancia_m2"]
     pisos = pisos_de(p5)
     huellas = {k: _huella(q) for k, q in pisos.items()}
@@ -207,7 +223,8 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
             corto, area = min(r["rect_m"][2], r["rect_m"][3]), r["rect_m"][2] * r["rect_m"][3]
             minimo = lado_min.get(r["id"])
             if es_numero(minimo) and corto < minimo - 0.005:
-                fallas.append({"codigo": "lado_min", "recinto": r["id"], "detalle": f"lado {corto} m < {minimo} m (catálogo)"})
+                fallas.append({"codigo": "lado_catalogo", "recinto": r["id"],
+                               "detalle": f"lado {corto} m < {minimo} m (catálogo)"})
             if r["tipo"] in m["habitables"]:
                 if area < m["habitable_area_m2"] - 0.005:
                     fallas.append({"codigo": "area_min", "recinto": r["id"],
@@ -294,15 +311,20 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
 
     w = pesos["pesos"]
     suma_w = sum(w.values())
+    blandas, descuento = set(pesos["severidad"]["blandas"]), pesos["severidad"]["descuento_blanda"]
     filas = []
     for p in datos["plantas"]["plantas"]:
         variante = variantes[p["variante"]]
         prog = programas[variante["programa"]]
         brief = briefs[prog["brief"]]
         fallas_p = _fallas_planta(p, p6[p["id"]], variante, datos["envolvente"], brief, pesos)
+        for f in fallas_p:
+            f["severidad"] = "blanda" if f["codigo"] in blandas else "dura"
         metricas = _metricas(p, p6[p["id"]], variante, pesos)
-        pasa = not fallas_p
-        score = r3(sum(metricas[k] * w[k] for k in METRICAS) / suma_w) if pasa else None
+        pasa = not any(f["severidad"] == "dura" for f in fallas_p)
+        n_blandas = sum(1 for f in fallas_p if f["severidad"] == "blanda")
+        score = (r3(max(0.0, sum(metricas[k] * w[k] for k in METRICAS) / suma_w - descuento * n_blandas))
+                 if pasa else None)
         filas.append({"planta": p["id"], "brief": prog.get("brief"), "pisos": prog.get("pisos"),
                       "nivel": prog.get("nivel"), "pasa": pasa, "score": score, "fallas": fallas_p,
                       "metricas": metricas})

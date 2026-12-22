@@ -33,4 +33,7 @@ minimos:                      # CRC R312 (antes R304): habitable >= 70 sq ft (6,
 escalera:                     # CRC R318, antes R311.7.1: ancho libre >= 36 in (0,91 m); la U tiene dos tramos lado a lado
   ancho_min_m: 0.91
   tramos: 2
+severidad:                    # dura (todo código que no esté aquí): la planta no pasa; blanda: pasa y pierde
+  blandas: [lado_catalogo, cruce_recorrido]   # descuento_blanda del puntaje por cada una. lado_catalogo: lado mínimo
+  descuento_blanda: 0.03      # del catálogo (criterio, no R312); cruce_recorrido: un cruce de los recorridos del 06
 tolerancia_m2: 0.05           # holgura de redondeo al comparar áreas con los topes de la norma

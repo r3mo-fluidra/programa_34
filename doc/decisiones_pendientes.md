@@ -1,0 +1,40 @@
+# Decisiones pendientes para el usuario
+
+Las anota la corrida diaria cuando algo toca el catálogo congelado, borra o renombra un campo de un contrato, o es
+una preferencia del usuario. Cada una con recomendación. Ninguna se aplica hasta que el usuario la apruebe.
+
+## De las críticas de m3 y m4 (2026-12-09; detalle en `doc/criticas_m3_m4_2026-12-09.md`)
+1. `cuenta_como: dormitorio` en dorm, dorm_principal, dorm_huespedes y estudio (catálogo). Recomiendo sí.
+2. Con `movilidad_reducida = 1` en 2 pisos, un baño completo por piso con dormitorios (catálogo). Recomiendo sí.
+3. `bano_compartido` y `ala_privada` publicados por el 04 (contrato `variantes`, aditivo). Recomiendo sí.
+4. Tope `max_opcionales_completa` ≤ 14 en `catalogo@4`. Recomiendo sí.
+5. Citas del catálogo a CRC 2025 (comentarios del catálogo). Recomiendo sí.
+6. Familia sin pasar por nodos de servicio; lavandería con relaciones a ≤ 1 zona fuera de servicio (alternativas). Recomiendo evaluarlo tras el D7.
+7. Suite en planta baja usable para envejecer en casa (baño ≥ 6,7 m², lado ≥ 1,6). Recomiendo dejarlo para un segundo arquetipo.
+
+## De los módulos 1, 2, 6 y 7 (2026-12-22)
+8. **Factores medidos** (ronda 1, 2026-12-22): el m7 ya no usa las plantas con circulación > 20 %. En el ejemplo
+   queda una sola (2 pisos: muros 11,3 %, circulación 18,3 %; propuesta 9,06 / 13,26). Las otras 16 tienen 20,5 a
+   34,2 % de circulación (advertencia en el 07). Recomiendo **no aplicarla**: una planta no alcanza; primero bajar la
+   circulación en el m5 (D-M5-14).
+9. ~~Closet de blancos sin acceso en `p2-opt-v6-d1`~~: resuelto en la ronda 1 sin tocar el m5 (puertas de closet
+   según su frente y garaje con una sola cortafuego liberan muro). Sigue valiendo como regla preventiva para el m5:
+   un satélite con un muro de comunicación >= su puerta.
+10. **Supuestos nuevos en datos** para revisar: `ancho_min_habitable_m: 4.0` y `arboles.margen_raiz_m: 1.0`
+    (normativa sintética); medidas de puertas y ventanas y `luz` por tipo (`aberturas.yaml`); pesos del puntaje
+    (`pesos_evaluacion.yaml`). Recomiendo dejarlos como están hasta tener referencias. Ronda 1 sumó (criterio,
+    fuente supuesto): `vidrio_fraccion` 0,85, `manija_m` 0,15, `bolsillo_m` 0,05, corrediza de vidrio de 1,83 al
+    patio, closets con puerta del 50 % del frente hasta 1,83, garaje con anfitriones mudroom/lavandería; en m7
+    `ajuste_area` (0,10, exceso 25 %), compacidad y ventilación cruzada a 0,05, circulación 30 % / alerta 20 %.
+
+## Ronda 2 de las críticas de m0–m7 (2026-12-22; necesitan tu decisión, detalle en `doc/criticas_m0_m7_2026-12-22.md`)
+11. ~~`frente` en el 02~~: hecho (`230b3ae`). El m5 avisa si el frente no mira a y mínima; que el m5 gire la
+    planta según el frente queda para cuando haya un lote así.
+12. ~~`recorridos` en el 06~~: hecho (`cb40418`). Los tipos `hacia` y `evitar` de cada recorrido son criterio
+    (`aberturas.yaml`): revisarlos.
+13. ~~Severidad dura/blanda en el m7~~: hecho (`82553f4`). Blandas: `lado_catalogo` y `cruce_recorrido`, 0,03 cada
+    una. Revisar si alguna otra debe ser blanda.
+14. ~~`lateral_via`~~: hecho (`230b3ae`), retiro 3,05 m (10 ft) supuesto en la normativa sintética.
+15. `teletrabajo: 1` en el arquetipo `familia_tipo` (cambia el 00 y todo lo que sigue). **Pendiente**: recomiendo
+    evaluarlo; no se aplicó.
+16. ~~`bisagra`, `montaje` y `ventilacion_mecanica` en el 06~~: hecho (`8739019`).

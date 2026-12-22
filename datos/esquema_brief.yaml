@@ -1,0 +1,17 @@
+# Campos del brief que entiende el módulo 0 (vale para todos los perfiles).
+# El orden de esta lista es el orden de `campos` y `origen` en 00_brief.yaml.
+# tipo: entero (un conteo) o binario (0/1; también acepta true/false). min y max: rango aceptado.
+meta:
+  esquema: esquema_brief@1
+campos:
+  adultos:            {tipo: entero, min: 0, max: 20}    # personas de 18 a 64 años
+  hijos:              {tipo: entero, min: 0, max: 20}    # menores de 18
+  mayores:            {tipo: entero, min: 0, max: 20}    # 65 años o más
+  vehiculos:          {tipo: entero, min: 0, max: 10}    # autos que se guardan en la casa
+  teletrabajo:        {tipo: entero, min: 0, max: 20}    # personas que trabajan desde la casa
+  visitas:            {tipo: binario, min: 0, max: 1}    # recibe huéspedes que se quedan a dormir
+  movilidad_reducida: {tipo: binario, min: 0, max: 1}    # alguien necesita vivir sin escaleras
+  servicio_interno:   {tipo: binario, min: 0, max: 1}    # personal de servicio que vive en la casa
+miembros:             # cómo se resume la lista de miembros en conteos (origen: inferido)
+  edad_adulto: 18     # edad < 18 → hijos
+  edad_mayor: 65      # edad >= 65 → mayores; lo demás → adultos

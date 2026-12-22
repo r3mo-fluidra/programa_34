@@ -46,7 +46,7 @@ def test_ejemplo_30_variantes_una_por_grafo(programa, catalogo, alternativas):
     # sala->estudio no reparte su área. Implantación con el ancho útil del 02 (12,2 m): el garaje lateral necesita
     # 6,0 + 7,3 m y nunca cabe; social_hacia × 3 y principal_hacia × 2 por grafo, menos las que pasan el frente.
     # p1-opt (casi igual a p1-max) no cuenta.
-    assert s["resumen"] == {"programas": 6, "candidatos": 806, "variantes": 30, "duplicados": 1, "descartadas": 3}
+    assert s["resumen"] == {"programas": 6, "candidatos": 814, "variantes": 30, "duplicados": 1, "descartadas": 3}
     assert all(v["implantacion"]["garaje"] == "via" for v in s["variantes"])
     assert s["duplicados"] == [CASI_IGUAL] and s["advertencias"] == []
     assert [(d["programa"], d["alternativa"]) for d in s["descartadas"]] == [
@@ -156,7 +156,7 @@ def test_programas_iguales_una_sola_serie(programa, catalogo, alternativas):
     assert CASI_IGUAL in s["duplicados"]
     assert not any(v["programa"] == "familia_tipo-copia" for v in s["variantes"])
     assert s["resumen"]["programas"] == 7 and s["resumen"]["variantes"] == 30
-    assert s["resumen"]["candidatos"] == 806 and s["resumen"]["duplicados"] == 2
+    assert s["resumen"]["candidatos"] == 814 and s["resumen"]["duplicados"] == 2
 
 
 def test_valida_antes_de_generar(programa, catalogo, alternativas):

@@ -16,17 +16,17 @@ ENTRADAS = {k: {"archivo": v, "sha256_12": "000000000000"} for k, v in ARCHIVOS.
 
 # Caso de familia_tipo: (útil, garaje, construida, FAR sin garaje) — catálogo de la meta v1 (doc/meta_v1.md).
 # Con 1 piso, opt y max los limita la huella: el garaje baja a su mínimo (36 m²) y queda una advertencia de alcance.
-# Brief sin visitas (D12): el núcleo no tiene dorm_huespedes. Con 1 piso, opt (141.8) cabe justo en la capacidad
-# (141.9); max lo limita la huella.
+# Brief sin visitas (D12): el núcleo no tiene dorm_huespedes. Con 1 piso, reserva_huella_pct 4 %: la capacidad
+# baja a (209 − 36) × 0,96 × 0,82 = 136,2 y limita opt (141,8) y max; min no topa con la huella.
 ESPERADOS = {
     (1, "min"): (93.7, 36.0, 150.3, 114.3),
-    (1, "opt"): (141.8, 36.0, 208.9, 172.9),
-    (1, "max"): (141.8, 36.0, 208.9, 172.9),
+    (1, "opt"): (136.1, 36.0, 202.0, 166.0),
+    (1, "max"): (136.1, 36.0, 202.0, 166.0),
     (2, "min"): (106.5, 36.0, 170.0, 134.0),
     (2, "opt"): (155.0, 40.0, 235.0, 195.0),
     (2, "max"): (201.9, 48.0, 302.0, 254.0),
 }
-LIMITADOS = {(1, "max")}
+LIMITADOS = {(1, "opt"), (1, "max")}
 
 
 def _generar(brief, envolvente, catalogo, factores):
@@ -48,9 +48,10 @@ def test_valores_esperados_del_ejemplo(brief, envolvente, catalogo, factores, pi
     assert p["computable_m2"] == pytest.approx(far, abs=0.1)
     assert p["computable_m2"] <= 278.7                     # area_construible_m2 del lote
     assert p["metodo_seleccion"] == "completa"
-    avisos = [a for a in p["advertencias"] if not a.startswith("alcance")]
+    avisos = [a for a in p["advertencias"] if not a.startswith(("alcance", "reserva_huella_pct"))]
     assert avisos == []
-    assert (len(p["advertencias"]) == 1) == ((pisos, nivel) in LIMITADOS)
+    assert any(a.startswith("alcance") for a in p["advertencias"]) == ((pisos, nivel) in LIMITADOS)
+    assert any(a.startswith("reserva_huella_pct 4 %") for a in p["advertencias"]) == (pisos == 1)
     # la suma de los espacios útiles coincide con el útil del programa y de las plantas
     suma = sum(e["area_m2"] for e in p["espacios"] if e["computa_util"])
     assert suma == pytest.approx(p["util_m2"], abs=1e-6)
@@ -65,8 +66,8 @@ def test_esquema_y_escalera(brief, envolvente, catalogo, factores):
     assert s["perfil"] == "california"
     assert len(s["factibilidad"]) == 6                     # 1 brief × 2 pisos × 3 niveles
     p1 = _programa(s, 1, "max")
-    assert p1["fraccion_reparto"] == pytest.approx(0.426, abs=0.001)
-    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 19.1
+    assert p1["fraccion_reparto"] == pytest.approx(0.355, abs=0.001)
+    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 18.3
     assert all(e["vertical"] is None for e in p1["espacios"])
     p2 = _programa(s, 2, "min")
     esc = [e for e in p2["espacios"] if e["vertical"] is not None]

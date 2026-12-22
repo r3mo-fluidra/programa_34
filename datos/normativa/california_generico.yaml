@@ -1,0 +1,20 @@
+# Normativa sintética de un municipio genérico de California (decisión 2 del plan de 10 días).
+# Son los supuestos que ya usaba el 02_envolvente.yaml escrito a mano; cambian por ciudad: fuente supuesto.
+# El módulo 1 usa `arboles`; el módulo 2, lo demás (lo valida él).
+meta:
+  esquema: normativa@1
+nombre: California genérico
+fuente: supuesto
+retiros_m:                  # por posición del lado (01_sitio.yaml, lados[].posicion)
+  frente: 6.10              # 20 ft
+  fondo: 4.57               # 15 ft
+  lateral: 1.52             # 5 ft
+  lateral_via: 3.05         # 10 ft: el lado a la vía que no es el frente (lote de esquina); supuesto
+ocupacion_max_pct: 45       # lot coverage
+indice_construccion_max: 0.6  # FAR
+pisos_max: 2
+ancho_min_habitable_m: 4.0    # ancho útil mínimo para una vivienda; menos es edificable: false
+reglas_computo: {parqueadero_cuenta_ic: false, escalera_cuenta_ic: true}   # el garaje no cuenta en el FAR
+exigencias: {parqueaderos_min: 2, patio_min_m2: 0}                         # 2 estacionamientos cubiertos
+arboles:
+  margen_raiz_m: 1.0        # se suma al radio de la copa de un árbol que se conserva (zona no construible)

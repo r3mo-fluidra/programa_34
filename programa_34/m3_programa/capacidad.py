@@ -34,9 +34,19 @@ def huellas_m2(env: Envolvente, pisos: int) -> dict:
     return {i: huella_piso_m2(env, i) for i in range(1, pisos + 1)}
 
 
-def capacidad_util_m2(huella_piso_m2: float, no_util_piso_m2: float, factor: float) -> float:
-    """(huella del piso − área no útil del piso) × factor. Única definición de la capacidad útil."""
-    return (huella_piso_m2 - no_util_piso_m2) * factor
+def reserva_pct(factores: Factores, pisos: int) -> float:
+    """reserva_huella_pct para ese número de pisos (0 si el perfil no la declara)."""
+    return factores.reserva_pct.get(pisos, 0.0)
+
+
+def capacidad_util_m2(huella_piso_m2: float, no_util_piso_m2: float, factor: float,
+                      reserva_pct: float = 0.0) -> float:
+    """(huella del piso − área no útil del piso) × (1 − reserva/100) × factor. Única definición de la capacidad útil.
+
+    La reserva es la parte de la huella útil que el 03 deja sin llenar para el módulo 5 (pasillo, grilla y
+    escalera); solo pesa cuando la huella es el tope. No es la `HOLGURA_HUELLA` del módulo 5 (filas de celdas).
+    """
+    return (huella_piso_m2 - no_util_piso_m2) * (1.0 - reserva_pct / 100.0) * factor
 
 
 def tope_util_lote_m2(env: Envolvente, factor: float, no_util_m2: float) -> float:

@@ -1,23 +1,27 @@
-# Entrada sintética para desarrollar los módulos 3 y 4 (en el workflow completo la genera el módulo 2).
-# Lote típico de California de 50 × 100 ft (15.24 × 30.48 m). Origen en la esquina del lote, y crece hacia el fondo.
-# Retiros: 20 ft adelante (6.10 m), 15 ft atrás (4.57 m) y 5 ft a cada lado (1.52 m).
-# Ocupación (lot coverage) 45 %, FAR 0.6, 2 pisos. Los valores cambian por ciudad: son supuestos.
+# Salida del módulo 2 (envolvente@1). No se edita a mano: editar insumos/lote.yaml o la normativa y volver
+# a correr los módulos 1 y 2.
 meta:
   esquema: envolvente@1
   modulo: 2
-  generado: 2026-12-07
-  entradas: {}            # sintético: sin sitio ni normativa de origen
+  generado: '2026-12-22T00:00:00Z'
+  entradas:
+    sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: c3fdf0f0da22}
+    normativa: {archivo: datos/normativa/california_generico.yaml, sha256_12: 2ec2b899bb31}
 edificable: true
 motivo: null
 area_lote_m2: 464.5
-poligono_edificable_m: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]   # 12.2 × 19.81 m = 241.7 m²
-poligonos_por_piso_m:
-  1: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]
-  2: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]
-huella_max_m2: 209.0      # min(0.45 × 464.5, 241.7)
-area_construible_m2: 278.7  # min(0.6 × 464.5, 209.0 × 2)
+poligono_edificable_m:
+- [1.52, 6.1]
+- [13.72, 6.1]
+- [13.72, 25.91]
+- [1.52, 25.91]
+poligonos_por_piso_m: {1: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]], 2: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]}
+huella_max_m2: 209.0
+area_construible_m2: 278.7
 pisos_max: 2
 ancho_util_m: 12.2
 zonas_costo_extra: []
-reglas_computo: {parqueadero_cuenta_ic: false, escalera_cuenta_ic: true}   # el garaje no cuenta en el FAR
-exigencias: {parqueaderos_min: 2, patio_min_m2: 0}                         # 2 estacionamientos cubiertos
+frente: {lado: L1, normal: [0.0, -1.0], borde_m: [[1.52, 6.1], [13.72, 6.1]]}
+reglas_computo: {parqueadero_cuenta_ic: false, escalera_cuenta_ic: true}
+exigencias: {parqueaderos_min: 2, patio_min_m2: 0}
+advertencias: []

@@ -1,0 +1,8 @@
+# Lo que el usuario dijo del hogar (entrada del módulo 0). Vacío: el módulo 0 usa la familia tipo del perfil.
+# Cada brief puede traer `campos` (cualquier campo de datos/esquema_brief.yaml), `miembros` ([{edad, movilidad_reducida?,
+# teletrabajo?}]), `forzar`, `excluir` y `tope_construida_m2`. Lo que falta se completa (modo default) o es error (modo dado).
+meta:
+  esquema: entrada_brief@1
+perfil: california
+modo: default       # default | dado | catalogo
+briefs: []

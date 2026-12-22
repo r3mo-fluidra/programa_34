@@ -61,7 +61,11 @@ El código no conoce ids de espacios: la escalera se reconoce por `planta: todas
 
 1. Validar: dependencias sin ciclos, `min <= opt <= max`, valores conocidos, habitables contra `norma_minimos`.
 2. Factor útil = 1 − (muros_pct + circulacion_pct) / 100. Capacidad útil del piso i =
-   (min(huella_max_m2, área del polígono del piso i) − no útil del piso) × factor.
+   (min(huella_max_m2, área del polígono del piso i) − no útil del piso) × (1 − reserva / 100) × factor.
+   `reserva` es `reserva_huella_pct` de `factores.yaml` para ese número de pisos (opcional, 0 si falta, < 50):
+   la parte de la huella útil que el 03 deja sin llenar para el módulo 5 (pasillo, grilla, escalera). Solo pesa
+   cuando la huella es el tope; con reserva > 0 el caso lleva una advertencia `reserva_huella_pct …` con los m²
+   reservados por piso, y el aviso de alcance dice «menos reserva_huella_pct X %». `recalibrar` no la toca.
 3. Núcleo: `nucleo`, `nucleo_desde_pisos` <= pisos, `forzar` con sus dependencias (pasa por encima de
    `activa`), menos `excluir` y lo que dependa de ello. `existe_desde_pisos` quita el espacio.
 4. Elegibles del nivel: núcleo + opcionales activos con prioridad >= `umbral_prioridad[nivel]`.

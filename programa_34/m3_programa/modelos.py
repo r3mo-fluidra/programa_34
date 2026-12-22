@@ -102,6 +102,7 @@ class Envolvente:
 class Factores:
     perfil: str
     por_pisos: dict = field(default_factory=dict)   # pisos -> (muros_pct, circulacion_pct)
+    reserva_pct: dict = field(default_factory=dict)  # pisos -> reserva_huella_pct (falta = 0)
 
 
 def _espacio(id_: str, d: dict) -> Espacio:
@@ -185,7 +186,9 @@ def envolvente_desde_dict(d: dict) -> Envolvente:
 def factores_desde_dict(d: dict) -> Factores:
     return Factores(perfil=d.get("perfil"),
                     por_pisos={int(k): (float(v["muros_pct"]), float(v["circulacion_pct"]))
-                               for k, v in d["factores"].items()})
+                               for k, v in d["factores"].items()},
+                    reserva_pct={int(k): float(v["reserva_huella_pct"])
+                                 for k, v in d["factores"].items() if "reserva_huella_pct" in v})
 
 
 @dataclass(frozen=True)

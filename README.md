@@ -64,6 +64,7 @@ El código es un paquete Python instalable (`pyproject.toml`, Python 3.12 o más
 pip install /ruta/a/programa_34            # o: pip install "programa_34 @ git+https://github.com/<org>/programa_34"
 programa34-m3 proyectos/<id> --raiz /ruta/al/proyecto
 programa34-m4 proyectos/<id> --raiz /ruta/al/proyecto
+programa34-m5 proyectos/<id> --raiz /ruta/al/proyecto
 ```
 
 El paquete no trae datos. El proyecto que lo use necesita, bajo `--raiz`:
@@ -72,6 +73,7 @@ El paquete no trae datos. El proyecto que lo use necesita, bajo `--raiz`:
 datos/perfiles/<perfil>/catalogo_espacios.yaml   # catalogo@4
 datos/perfiles/<perfil>/factores.yaml            # factores@1
 datos/perfiles/<perfil>/alternativas.yaml        # alternativas@3
+datos/perfiles/<perfil>/distribucion.yaml        # distribucion@1 (módulo 5)
 proyectos/<id>/00_brief.yaml                     # brief@3 (en el workflow completo, módulo 0)
 proyectos/<id>/02_envolvente.yaml                # envolvente@1 (en el workflow completo, módulo 2)
 ```
@@ -81,9 +83,11 @@ Desde código (por ejemplo, un handler de Lambda con un almacén de S3 que imple
 ```python
 from programa_34.m3_programa import aplicacion as m3
 from programa_34.m4_variantes import aplicacion as m4
+from programa_34.m5_distribucion import aplicacion as m5
 m3.ejecutar(almacen, "proyectos/<id>", generado)   # escribe proyectos/<id>/03_programa.yaml
 r = m4.ejecutar(almacen, "proyectos/<id>", generado)   # escribe proyectos/<id>/04_variantes.yaml
 r.advertencias                                     # avisos para el log
+m5.ejecutar(almacen, "proyectos/<id>", generado)   # escribe proyectos/<id>/05_plantas.yaml
 ```
 
 Las entradas `00_brief.yaml` y `02_envolvente.yaml` de `proyectos/ejemplo/` se escriben a mano. En el workflow completo las generan los módulos 0 y 2.

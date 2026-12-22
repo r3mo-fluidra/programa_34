@@ -1,0 +1,108 @@
+# Datos del módulo 5 (distribución en planta) para el perfil california.
+# Van aparte de catalogo_espacios.yaml para no cambiar su hash (el módulo 4 lo compara con el del 03) y para que
+# el módulo 6 (aberturas) también pueda leerlos. Los tipos nombrados aquí son ids de espacios del catálogo del
+# mismo perfil. Todos los valores son supuestos de criterio hasta calibrarlos con referencias/ (módulo 7).
+meta:
+  esquema: distribucion@1
+  modulo: null            # dato editable, no lo genera un módulo
+  generado: 2026-12-09
+  entradas: {}
+perfil: california
+fuente: supuesto
+
+algoritmo:
+  grilla_m: 0.6                 # lado de la celda: todo rect_m es múltiplo de esto desde la esquina del polígono
+  tolerancia_area_pct: 10       # un recinto vale si su área queda a ±10 % del área del 04 ...
+  tolerancia_area_min_m2: 0.72  # ... o a menos de 2 celdas (0,72 m²): un closet de 1,2 m² no cabe a ±10 % en la grilla
+  proporcion_max: 2.5           # lado largo / lado corto por defecto (tipos sin proporcion_max propia)
+  ancho_pasillo_m: 1.2          # ancho del pasillo (2 celdas); >= norma_minimos.ancho_pasillo_m del catálogo (0,91)
+  puerta_min_m: 0.9             # muro compartido mínimo para que dos recintos se comuniquen (puerta de 36 in; en la grilla, 1,2)
+  muro_exterior_m: 0.2          # espesor de muro exterior (2x6 + revestimiento); solo para medir muros_pct
+  muro_interior_m: 0.12         # espesor de muro interior (2x4 + yeso); solo para medir muros_pct
+  circulacion_max_pct: 40       # circulación (pasillos, descansos y sobrantes) sobre la huella sin garaje con la que el
+                                #   componente vale 0. Era 20: toda planta > 20 % sacaba 0 y la búsqueda no distinguía
+                                #   28 % de 34 % (etapa 3.1). Meta de la etapa 3: 16–20 %
+  tolerancia_construida_pct: 25 # la suma de las huellas no pasa la construida del 04 más este % (regla `construida`; la
+                                #   U de 8,64 m² contra 5,5 del 03 y el redondeo de lo chico a la grilla ya suman ~10 %)
+  intentos: 300                 # presupuesto de intentos por variante, repartido entre posiciones de pasillo y escalera
+  pesos:                        # puntaje de una planta (0 a 100); se normalizan por su suma
+    directas: 0.3               # relaciones directa del 04 cumplidas como muro compartido >= puerta_min_m
+    negativas: 0.15             # pares negativa del 04 que NO quedan adyacentes
+    circulacion: 0.25           # 1 - circulación / circulacion_max_pct
+    compacidad: 0.05            # lado corto / lado largo de cada recinto, ponderado por área
+    fachadas: 0.15              # pares [espacio, fachada] del 04 cumplidos (el recinto toca ese borde)
+    cruces: 0.15                # recorridos (visitas, servicio, familia) sin cruces (etapa 3)
+    mobiliario: 0.1             # recintos con lado_min_m del perfil que lo cumplen (etapa 3)
+    puertas_privadas: 0.1       # puerta del baño compartido a <= 1,2 m de las de sus dormitorios (etapa 3)
+    apoyo: 0.1                  # medido.apoyo_carga_pct / 100: muros exteriores y del pasillo de arriba sobre muro de
+                                #   abajo (decisión (e); como regla dura, recorte <= 1,2 m y nunca sobre el garaje, perdía 6 plantas)
+    apilar: 0.1                 # filas de `apilar` del 04 cuyo húmedo de arriba queda sobre uno de abajo
+
+formas_escalera:                # [lado_corto_m, lado_largo_m] del rectángulo de cada forma (múltiplos de grilla_m; cualquier orientación)
+  recta: [1.2, 4.8]             # un tramo: 17 contrahuellas de 0,18 m (3,05 m) y 16 huellas de 0,28 m = 4,48 m
+  u: [2.4, 3.6]                 # dos tramos de 8 huellas (2,24 m) + descanso de 1,2 m (crítica de arquitectura)
+
+# Por tipo de espacio. Un tipo que no está aquí usa exige_fachada: false y la proporcion_max por defecto.
+# exige_fachada: el recinto debe tocar el borde exterior de la huella de su piso. En dormitorios es norma (ventana
+#   de egreso, IRC R310); en sala, comedor, estudio y loft es criterio (R303 admite luz artificial y ventilación
+#   mecánica). proporcion_max: lado largo / lado corto. formas: solo la escalera (nombres de formas_escalera).
+# en_suite: tipo dueño; el recinto se comunica con él y nunca con la circulación (regla `suite`).
+# fachada_04: la fachada que el 04 le asignó a este espacio (implantación) es regla dura, no solo puntaje.
+# lado_min_m (opcional): lado mínimo por mobiliario (crítica de mobiliario, etapa 3), con un tope automático: el mayor
+#   múltiplo de grilla_m cuyo cuadrado cabe en el área (con su tolerancia), y nunca menos que el lado del 04 (dorm
+#   3,0; principal 3,6, aun en min). Es aviso (`medido.bajo_lado_mobiliario`),
+#   no regla: como regla dejaba sin planta 3 o 4 variantes (y la p1-max).
+# largo_min_m (opcional, >= lado_min_m): lado largo mínimo por mobiliario (decisión del usuario del 2026-12-09: el
+#   lado de 3,6/4,2 daba avisos falsos y empujaba a cuadrados). Tope automático: el mayor múltiplo de grilla_m que con
+#   el lado corto cabe en el área con su tolerancia (dorm de 10 m²: 3,0 × 3,6; principal de 14: 3,6 × 4,2). Mismo aviso.
+# Un fusionado del 04 (great_room, bano_vestier, ...) toma exige_fachada de cualquiera de sus partes y la mayor
+# proporcion_max de ellas (D-M5-13).
+espacios:
+  entrada:         {exige_fachada: true, proporcion_max: 3.0, fachada_04: true}    # la puerta principal da a la vía
+  sala:            {exige_fachada: true, proporcion_max: 2.0}
+  comedor:         {exige_fachada: true, proporcion_max: 2.0}
+  cocina:          {exige_fachada: false, proporcion_max: 2.5}   # criterio: cocina interior con isla es habitual en California
+  sala_familiar:   {exige_fachada: true, proporcion_max: 2.0}
+  estudio:         {exige_fachada: true, proporcion_max: 2.0}
+  loft:            {exige_fachada: true, proporcion_max: 2.0}
+  dorm_principal:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.6, largo_min_m: 4.2}   # cama king con pasos a los dos lados
+  dorm:            {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}   # cama queen y paso al closet
+  dorm_huespedes:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}
+  bano_principal:  {exige_fachada: false, proporcion_max: 2.5, en_suite: dorm_principal}   # ventilación mecánica (IRC R303.3); se entra por el vestier (D-M5-23)
+  bano:            {exige_fachada: false, proporcion_max: 2.5}
+  medio_bano:      {exige_fachada: false, proporcion_max: 2.5}
+  vestier:         {exige_fachada: false, proporcion_max: 3.0, en_suite: dorm_principal}
+  lavanderia:      {exige_fachada: false, proporcion_max: 3.0}
+  mudroom:         {exige_fachada: false, proporcion_max: 3.0}
+  despensa:        {exige_fachada: false, proporcion_max: 4.0}
+  cuarto_maquinas: {exige_fachada: false, proporcion_max: 4.0}
+  closet_abrigos:  {exige_fachada: false, proporcion_max: 4.0}
+  closet_blancos:  {exige_fachada: false, proporcion_max: 4.0}
+  garaje:          {exige_fachada: true, proporcion_max: 2.0, fachada_04: true}    # el portón, a la fachada del 04
+  escalera:        {exige_fachada: false, formas: [u]}           # la U arranca y llega por el mismo lado corto (un descanso
+                                                                 #   hacia el pasillo); la recta necesita descansos en los dos extremos, que la v1 no dibuja
+
+# Por par de tipos: cómo se comunican si quedan adyacentes. puerta, vano (abertura sin puerta) o abierto (sin
+# muro: un mismo ambiente). Una relación directa del 04 sin fila aquí se comunica con puerta. Un par que no es
+# directa solo se comunica si está en esta lista. Un par negativa del catálogo no puede estar aquí.
+vinculos:
+  - [entrada, sala, vano]
+  - [entrada, escalera, abierto]
+  - [entrada, closet_abrigos, puerta]
+  - [entrada, medio_bano, puerta]           # powder room junto al vestíbulo
+  - [sala, comedor, abierto]
+  - [comedor, cocina, abierto]
+  - [comedor, sala_familiar, abierto]
+  - [cocina, sala_familiar, abierto]        # great room
+  - [cocina, despensa, puerta]
+  - [sala_familiar, medio_bano, puerta]
+  - [garaje, mudroom, puerta]               # puerta cortafuego (IRC R302.5)
+  - [garaje, cuarto_maquinas, puerta]       # en California el calentador suele ir en el garaje
+  - [mudroom, cocina, vano]
+  - [mudroom, lavanderia, vano]
+  - [mudroom, cuarto_maquinas, puerta]
+  - [dorm_principal, vestier, vano]
+  - [vestier, bano_principal, puerta]      # suite en cadena: al baño se llega por el vestier (D-M5-23)
+  - [dorm, bano, puerta]                    # baño compartido (jack and jill)
+  - [bano, closet_blancos, puerta]
+  - [escalera, loft, abierto]

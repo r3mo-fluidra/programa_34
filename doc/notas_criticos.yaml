@@ -21,12 +21,18 @@ m5_distribucion:   # críticos de cierre de la etapa 3
 m0_brief:
   - {critico: arquitectura, nota: 7.5, fecha: 2026-12-22, commit: de8ce90}
   - {critico: codigo, nota: 8.0, fecha: 2026-12-22, commit: de8ce90}
+  # tercera vuelta, tras la ronda 3
+  - {critico: arquitectura, nota: 7.5, fecha: 2026-12-22, commit: 8b709d0}
+  - {critico: codigo, nota: 8.2, fecha: 2026-12-22, commit: 8b709d0}
 m1_sitio:
   - {critico: arquitectura, nota: 7.0, fecha: 2026-12-22, commit: de8ce90}
   - {critico: codigo, nota: 7.8, fecha: 2026-12-22, commit: de8ce90}
   # segunda vuelta, tras las rondas 1 y 2
   - {critico: arquitectura, nota: 7.5, fecha: 2026-12-22, commit: 58aea6d}
   - {critico: codigo, nota: 8.0, fecha: 2026-12-22, commit: 58aea6d}
+  # tercera vuelta, tras la ronda 3
+  - {critico: arquitectura, nota: 7.8, fecha: 2026-12-22, commit: 8b709d0}
+  - {critico: codigo, nota: 8.25, fecha: 2026-12-22, commit: 8b709d0}
 m2_envolvente:
   - {critico: normativa, nota: 8.2, fecha: 2026-12-22, commit: de8ce90}
   - {critico: arquitectura, nota: 7.0, fecha: 2026-12-22, commit: de8ce90}
@@ -35,6 +41,10 @@ m2_envolvente:
   - {critico: normativa, nota: 8.3, fecha: 2026-12-22, commit: 58aea6d}
   - {critico: arquitectura, nota: 7.6, fecha: 2026-12-22, commit: 58aea6d}
   - {critico: codigo, nota: 7.8, fecha: 2026-12-22, commit: 58aea6d}
+  # tercera vuelta, tras la ronda 3
+  - {critico: normativa, nota: 8.6, fecha: 2026-12-22, commit: 8b709d0}
+  - {critico: arquitectura, nota: 8.2, fecha: 2026-12-22, commit: 8b709d0}
+  - {critico: codigo, nota: 8.0, fecha: 2026-12-22, commit: 8b709d0}
 m6_aberturas:
   - {critico: normativa, nota: 7.2, fecha: 2026-12-22, commit: de8ce90}
   - {critico: codigo, nota: 7.0, fecha: 2026-12-22, commit: de8ce90}
@@ -45,6 +55,11 @@ m6_aberturas:
   - {critico: codigo, nota: 7.3, fecha: 2026-12-22, commit: 58aea6d}
   - {critico: circulaciones, nota: 7.4, fecha: 2026-12-22, commit: 58aea6d}
   - {critico: carpinteria, nota: 7.6, fecha: 2026-12-22, commit: 58aea6d}
+  # tercera vuelta, tras la ronda 3
+  - {critico: normativa, nota: 8.1, fecha: 2026-12-22, commit: 8b709d0}
+  - {critico: codigo, nota: 7.6, fecha: 2026-12-22, commit: 8b709d0}
+  - {critico: circulaciones, nota: 7.7, fecha: 2026-12-22, commit: 8b709d0}
+  - {critico: carpinteria, nota: 7.9, fecha: 2026-12-22, commit: 8b709d0}
 m7_evaluacion:
   - {critico: arquitectura, nota: 5.5, fecha: 2026-12-22, commit: de8ce90}
   - {critico: normativa, nota: 7.0, fecha: 2026-12-22, commit: de8ce90}
@@ -53,3 +68,7 @@ m7_evaluacion:
   - {critico: arquitectura, nota: 6.0, fecha: 2026-12-22, commit: 58aea6d}
   - {critico: normativa, nota: 7.5, fecha: 2026-12-22, commit: 58aea6d}
   - {critico: codigo, nota: 7.4, fecha: 2026-12-22, commit: 58aea6d}
+  # tercera vuelta, tras la ronda 3
+  - {critico: arquitectura, nota: 7.0, fecha: 2026-12-22, commit: 8b709d0}
+  - {critico: normativa, nota: 7.8, fecha: 2026-12-22, commit: 8b709d0}
+  - {critico: codigo, nota: 7.7, fecha: 2026-12-22, commit: 8b709d0}

@@ -58,7 +58,7 @@ def test_ejemplo_ranking_por_brief_y_nivel(ejemplo):
     claves = [(f["brief"], INDICE_NIVEL[f["nivel"]], not f["pasa"], -(f["score"] or 0)) for f in ejemplo["ranking"]]
     assert claves == sorted(claves)
     assert [(m["nivel"], m["planta"]) for m in ejemplo["mejores"]] == [
-        ("min", "familia_tipo-p1-min-v3-d1"), ("opt", "familia_tipo-p2-opt-v3-d1"), ("max", "familia_tipo-p2-max-v3-d1")]
+        ("min", "familia_tipo-p1-min-v3-d1"), ("opt", "familia_tipo-p2-opt-v4-d1"), ("max", "familia_tipo-p2-max-v5-d1")]
     for m in ejemplo["mejores"]:
         assert m["score"] == max(f["score"] for f in ejemplo["ranking"]
                                  if f["pasa"] and f["nivel"] == m["nivel"] and f["brief"] == m["brief"])
@@ -75,7 +75,12 @@ def test_ejemplo_metricas_entre_0_y_1(ejemplo):
 
 def test_ejemplo_factores_medidos_y_propuesta(ejemplo):
     medidos = {m["pisos"]: m for m in ejemplo["factores_medidos"]}
-    assert sum(m["plantas_usadas"] for m in medidos.values()) == 17
+    # solo las que pasan con circulación <= circulacion_alerta_pct (en el ejemplo, una de 2 pisos)
+    alerta = _DATOS["pesos"]["normalizacion"]["circulacion_alerta_pct"]
+    usables = [f for f in ejemplo["ranking"] if f["pasa"] and f["metricas"]["circulacion_pct"] <= alerta]
+    assert sum(m["plantas_usadas"] for m in medidos.values()) == len(usables) == 1
+    altas = len(ejemplo["ranking"]) - len(usables)
+    assert ejemplo["advertencias"] and ejemplo["advertencias"][0].startswith(f"{altas} plantas con circulación")
     alfa = _DATOS["factores"]["recalibracion"]["alfa"]
     for c in ejemplo["factores_propuestos"]["cambios"]:
         antes = _DATOS["factores"]["factores"][c["pisos"]][c["campo"]]
@@ -270,3 +275,29 @@ def test_cli_sin_06_sale_con_2(tmp_path, capsys):
     (tmp_path / ARCHIVOS["aberturas"]).unlink()
     assert cli.main([str(proyecto), "--raiz", str(tmp_path), "--generado", GENERADO]) == 2
     assert "06_aberturas.yaml" in capsys.readouterr().err
+
+
+def test_sobretamano_castiga_y_la_cocina_no_es_habitable(ejemplo):
+    # ajuste_area = 1 - exceso / exceso_max_pct (sin premio por quedar corto); cocina fuera de R312 (habitables)
+    n = _DATOS["pesos"]["normalizacion"]
+    for f in ejemplo["ranking"]:
+        m = f["metricas"]
+        assert m["ajuste_area"] == pytest.approx(max(0, 1 - max(0, m["construida_exceso_pct"]) / n["exceso_max_pct"]),
+                                                 abs=0.001)
+    assert "cocina" not in _DATOS["pesos"]["minimos"]["habitables"]
+
+
+def test_pisos_max_y_huella_de_todos_los_pisos():
+    datos = copy.deepcopy(_DATOS)
+    datos["envolvente"]["pisos_max"] = 1
+    ev = _evaluar(datos)
+    pid = "familia_tipo-p2-max-v3-d1"
+    assert "pisos_max" in _codigos(ev, pid)
+    # el piso 2 se sale de la huella del piso 1: cuenta la proyección de los dos
+    datos = copy.deepcopy(_DATOS)
+    planta = next(p for p in datos["plantas"]["plantas"] if p["id"] == pid)
+    p2 = planta["pisos"][2]
+    x, y, w, h = planta["pisos"][1]["huella_m"]
+    datos["envolvente"]["huella_max_m2"] = round(w * h + 1, 1)
+    p2["huella_m"] = [x + w - 1, y, p2["huella_m"][2], p2["huella_m"][3]]
+    assert "huella_max" in _codigos(_evaluar(datos), pid)

@@ -222,7 +222,7 @@ def analizar_sitio(entrada: dict, normativa: dict, generado: str, entradas: dict
         "meta": meta,
         "normativa": entrada["normativa"],
         "lote": {"poligono_m": [[r2(x), r2(y)] for x, y in pts], "area_m2": r1(lote.area),
-                 "frente_m": r2(sum(x["longitud_m"] for x in lados if x["tipo"] == "via")),
+                 "frente_m": next(x["longitud_m"] for x in lados if x["posicion"] == "frente"),
                  "fondo_m": r2(fondo), "ancho_min_m": r2(min(lados_rect))},
         "lados": [{k: v for k, v in x.items() if not k.startswith("_")} for x in lados],
         "pendiente": None,

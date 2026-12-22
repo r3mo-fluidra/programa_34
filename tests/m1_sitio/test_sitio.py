@@ -87,7 +87,7 @@ def test_lote_de_esquina_y_trapecio():
     pos = {x["id"]: (x["tipo"], x["posicion"]) for x in s["lados"]}
     assert pos == {"L1": ("via", "lateral"), "L2": ("vecino", "fondo"), "L3": ("vecino", "lateral"),
                    "L4": ("via", "frente")}    # el frente es L4 (x = 0): el fondo es el lado opuesto, L2
-    assert s["lote"]["frente_m"] == 32.0
+    assert s["lote"]["frente_m"] == 20.0      # solo el lado frente (antes sumaba las dos vías: 32)
     assert s["lote"]["area_m2"] == 220.0
 
 

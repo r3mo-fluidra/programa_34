@@ -28,7 +28,8 @@ from programa_34.comun.recalibrar import recalibrar
 from programa_34.comun.sitio import punto
 from programa_34.comun.validacion import es_numero, es_texto, validar_esquema
 
-METRICAS = ("relaciones", "eficiencia", "circulacion", "compacidad", "ventilacion_cruzada", "programa", "distribucion")
+METRICAS = ("relaciones", "eficiencia", "circulacion", "ajuste_area", "compacidad", "ventilacion_cruzada", "programa",
+            "distribucion")
 BANOS_COMPLETOS = ("bano", "bano_principal", "bano_vestier")
 DORMITORIOS = ("dorm", "dorm_principal", "dorm_huespedes")
 
@@ -53,8 +54,9 @@ def validar_pesos(d, archivo: str, perfil: str) -> list:
         if all(es_numero(v) for v in p.values()) and sum(p.values()) <= 0:
             c.falla("pesos", "al menos un peso > 0")
     n = _mapa(c, d, "normalizacion")
-    if not (es_numero(n.get("circulacion_max_pct")) and n["circulacion_max_pct"] > 0):
-        c.falla("normalizacion.circulacion_max_pct", "número > 0", n.get("circulacion_max_pct"))
+    for k in ("circulacion_max_pct", "circulacion_alerta_pct", "exceso_max_pct"):
+        if not (es_numero(n.get(k)) and n[k] > 0):
+            c.falla(f"normalizacion.{k}", "número > 0", n.get(k))
     e = n.get("eficiencia")
     if not (isinstance(e, list) and len(e) == 2 and all(es_numero(x) for x in e) and 0 <= e[0] < e[1] <= 1):
         c.falla("normalizacion.eficiencia", "[mínimo, máximo] con 0 <= mínimo < máximo <= 1", e)
@@ -179,10 +181,13 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
     pisos = pisos_de(p5)
     huellas = {k: _huella(q) for k, q in pisos.items()}
     garaje = sum(r["rect_m"][2] * r["rect_m"][3] for q in pisos.values() for r in q["recintos"] if r["tipo"] == "garaje")
-    # norma: huella (ocupación), índice de construcción y retiros
-    if huellas[min(huellas)].area > env["huella_max_m2"] + tol:
+    # norma: pisos, huella (ocupación: la proyección de todos los pisos), índice de construcción y retiros
+    if len(pisos) > env["pisos_max"]:
+        fallas.append({"codigo": "pisos_max", "recinto": "-", "detalle": f"{len(pisos)} pisos > {env['pisos_max']}"})
+    cobertura = unary_union(list(huellas.values())).area
+    if cobertura > env["huella_max_m2"] + tol:
         fallas.append({"codigo": "huella_max", "recinto": "-",
-                       "detalle": f"huella {r1(huellas[min(huellas)].area)} m² > {env['huella_max_m2']} m²"})
+                       "detalle": f"huella {r1(cobertura)} m² > {env['huella_max_m2']} m²"})
     construida = sum(h.area for h in huellas.values())
     if not (env.get("reglas_computo") or {}).get("parqueadero_cuenta_ic", True):
         construida -= garaje
@@ -231,6 +236,7 @@ def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, p
 
 
 def _metricas(p5: dict, p6: dict, variante: dict, pesos: dict) -> dict:
+    """Métricas de 0 a 1 de una planta; además eficiencia, circulación y muros en % (para los factores)."""
     n = pesos["normalizacion"]
     pisos = pisos_de(p5)
     huellas = {k: _huella(q) for k, q in pisos.items()}
@@ -243,7 +249,10 @@ def _metricas(p5: dict, p6: dict, variante: dict, pesos: dict) -> dict:
     compacidad = sum(16 * h.area / h.length ** 2 * h.area for h in huellas.values()) / total if total else 0.0
     habitables = {c["recinto"] for c in p6["cumplimiento"] if c["luz_req_m2"] > 0}
     lineas = {}
-    for v in p6["ventanas"]:
+    exteriores = [{"recinto": a["entre"][0], "de_m": a["de_m"], "a_m": a["a_m"]} for a in p6.get("aberturas") or []
+                  if isinstance(a, dict) and a.get("clase") == "exterior" and isinstance(a.get("entre"), list)
+                  and a["entre"][-1:] == ["exterior"] and punto(a.get("de_m")) and punto(a.get("a_m"))]
+    for v in p6["ventanas"] + exteriores:
         (x1, y1), (x2, y2) = v["de_m"], v["a_m"]
         lineas.setdefault(v["recinto"], set()).add(("x", y1) if y1 == y2 else ("y", x1))
     cruzada = sum(1 for r in habitables if len(lineas.get(r, ())) >= 2) / len(habitables) if habitables else 0.0
@@ -252,6 +261,7 @@ def _metricas(p5: dict, p6: dict, variante: dict, pesos: dict) -> dict:
         "relaciones": (medido.get("relaciones_directas_cumplidas_pct") or 0) / 100,
         "eficiencia": (eficiencia - e0) / (e1 - e0),
         "circulacion": 1 - (medido.get("circulacion_pct") or 0) / n["circulacion_max_pct"],
+        "ajuste_area": 1 - max(0.0, medido.get("construida_exceso_pct") or 0) / n["exceso_max_pct"],
         "compacidad": compacidad,
         "ventilacion_cruzada": cruzada,
         "programa": ((variante.get("evaluacion") or {}).get("puntaje") or 0) / 100,
@@ -259,7 +269,7 @@ def _metricas(p5: dict, p6: dict, variante: dict, pesos: dict) -> dict:
     }
     salida = {k: r3(min(1.0, max(0.0, v))) for k, v in crudo.items()}
     salida.update(eficiencia_pct=r1(100 * eficiencia), circulacion_pct=medido.get("circulacion_pct"),
-                  muros_pct=medido.get("muros_pct"))
+                  muros_pct=medido.get("muros_pct"), construida_exceso_pct=medido.get("construida_exceso_pct"))
     return salida
 
 
@@ -323,10 +333,17 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
                             "fallas_por_codigo": dict(sorted(conteo.items(), key=lambda t: (-t[1], t[0]))),
                             "volver_a": 5 if g else 4})
 
+    # los factores medidos salen de las plantas que pasan y no tienen circulación excesiva (no se legitima un
+    # pasillo de más en la próxima estimación del programa)
+    alerta = pesos["normalizacion"]["circulacion_alerta_pct"]
+    altas = [f["planta"] for f in filas if (f["metricas"]["circulacion_pct"] or 0) > alerta]
+    advertencias = [f"{len(altas)} plantas con circulación > {alerta} % (volver al módulo 5; no entran en los "
+                    f"factores medidos): {', '.join(altas)}"] if altas else []
     mediciones = [{"pisos": f["pisos"], "muros_pct": f["metricas"]["muros_pct"],
                    "circulacion_pct": f["metricas"]["circulacion_pct"]}
                   for f in filas if f["pasa"] and f["metricas"]["muros_pct"] is not None
-                  and f["metricas"]["circulacion_pct"] is not None and f["pisos"] is not None]
+                  and f["metricas"]["circulacion_pct"] is not None and f["pisos"] is not None
+                  and f["metricas"]["circulacion_pct"] <= alerta]
     medidos = []
     for pisos in sorted({m["pisos"] for m in mediciones}):
         filas_p = [m for m in mediciones if m["pisos"] == pisos]
@@ -347,5 +364,5 @@ def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
         "factores_propuestos": {"cambios": nuevos,
                                 "nota": "propuesta: no se aplica sola; el usuario la copia a factores.yaml"},
         "diagnostico": diagnostico,
-        "advertencias": [],
+        "advertencias": advertencias,
     }

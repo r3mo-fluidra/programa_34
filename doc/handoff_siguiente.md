@@ -1,8 +1,59 @@
 # Handoff para el próximo chat (programa_34)
 
-Fecha: 2026-12-10. **Leer primero la sección «Empezar aquí (2026-12-10)».** Lo demás es historia y detalle.
+Fecha: 2026-12-22. **Leer primero la sección «Empezar aquí (2026-12-22)».** Lo demás es historia y detalle.
 
-## Empezar aquí (2026-12-10, D1 del plan de 10 días)
+## Empezar aquí (2026-12-22): pase de críticos de m1, m2, m6 y m7
+
+**Reglas de siempre** (memoria del usuario): responder en español; avanzar por etapas. **Nunca usar créditos**: antes de
+algo caro (críticos, `verificador-meta`), **pedir la lectura de `/usage`** (solo el usuario la puede correr) y
+trabajar solo bajo el 85 % de la sesión de 5 h y de la semana (Team; la semana se reinicia el miércoles a las 3:00).
+No tocar el catálogo (`catalogo_espacios.yaml`, `alternativas.yaml`, valores de `factores.yaml`) sin aprobación;
+contratos solo con cambios aditivos. Commit por paso, con la suite en verde; push solo a `m5-distribucion`, sin
+force-push ni unir PRs. Python: `.venv/bin/python`.
+
+**Estado.** Rama `m5-distribucion`, último commit `4ea6bfe`, **17 commits locales sin push** (el usuario no lo ha
+pedido). Pipeline 0 → 7 completo; suite: `.venv/bin/python -m pytest -q -m "lento or not lento"` → **707 pasan**
+(~46 s; el dry run 0 → 7 byte a byte es `tests/test_pipeline.py`). Ejemplo regenerado con
+`--generado 2026-12-22T00:00:00Z`: 17 plantas, las 17 pasan el 06 y el 07.
+
+**Hecho el 2026-12-22** (detalle en `doc/bitacora_10_dias.md`):
+- Pase de críticos en `de8ce90`: m0 7,75, m1 7,4, m2 7,6, m6 7,0, m7 6,4 (`doc/notas_criticos.yaml`; resumen de
+  hallazgos en `doc/criticas_m0_m7_2026-12-22.md`). Ninguno llega a la meta (promedio ≥ 8 y ningún crítico < 7,5).
+- **Ronda 1** (lo que no pedía decisión): `c5093fc` validadores en `comun/` y entradas mal formadas
+  (`tests/test_entradas_malformadas.py`); `f664f46` m6 (vidrio 0,85, egreso, tope R302.1 por muro, garaje nunca a
+  dormitorio, bolsillo, manija, closets anchos, garaje satélite, portón centrado, patio); `9fbce19` m7
+  (`ajuste_area`, circulación 30 % / alerta 20 %, cocina fuera de habitables, pisos_max, huella de todos los pisos) y
+  `frente_m` en m1.
+- **Ronda 2** (decisiones 11, 12, 13, 14 y 16): `230b3ae` `frente` en el 02 + aviso en m5 y `lateral_via`;
+  `8739019` `bisagra`, `montaje`, `ventilacion_mecanica` en el 06; `cb40418` `recorridos` en el 06;
+  `82553f4` severidad dura/blanda en m7 (`lado_catalogo` y `cruce_recorrido` blandas, −0,03).
+
+**Siguiente paso: volver a pasar los críticos** (las notas de m1, m2, m6 y m7 son viejas: son de `de8ce90`).
+1. Pedir `/usage` al usuario. Según la lectura de la sesión: bajo ~60 % → pase completo; 60–75 % → solo m6 y m7
+   (los que más cambiaron); sobre 75 % (o semana sobre 85 %) → no lanzar nada.
+2. Críticos por módulo (los mismos del pase anterior): m1 arquitectura + código; m2 normativa + arquitectura + código;
+   m6 normativa + código + circulaciones + carpintería; m7 arquitectura + normativa + código. Lanzarlos en paralelo
+   (un mensaje con varias llamadas a Agent). A cada uno: qué cambió desde `de8ce90` (las rondas 1 y 2, arriba), las
+   rutas del módulo, sus datos y su salida del ejemplo, y pedir nota de 0 a 10 + hallazgos marcados S (solo
+   código/datos) o D (decisión del usuario). No pasarles la conclusión propia.
+3. Registrar las notas en `doc/notas_criticos.yaml` con el commit evaluado, resumir los hallazgos en un
+   `doc/criticas_*.md` nuevo, y correr `verificador-meta` (también con `/usage`).
+4. Proponer al usuario la ronda siguiente (S sin preguntar; D en `doc/decisiones_pendientes.md`).
+
+**Pendiente del usuario:** decisión 15 (`teletrabajo: 1` en el arquetipo: cambia el 00 y todo lo que sigue;
+recomendé evaluarla) y las 1–10 de `doc/decisiones_pendientes.md`. Propuesta de mobiliario: recordarla tras unir el
+PR #1.
+
+**Avisos útiles.**
+- Estimación local de tokens: `/private/tmp/claude-502/s/649369308776/scratchpad/tok.py` (puede no existir en otro
+  chat; es solo una estimación, `/usage` manda). Al cierre de este chat: sesión ~65 %, semana ~11 %.
+- Fuzz de entradas mal formadas: los casos viven ya en `tests/test_entradas_malformadas.py`.
+- Para regenerar el ejemplo: `python -m programa_34.mN_... proyectos/ejemplo --generado 2026-12-22T00:00:00Z` en
+  orden m0 → m7 (m5 tarda ~6 s). Al cambiar la normativa o el 02 cambian solo los `meta` de 01–05.
+- 16 de 17 plantas tienen circulación > 20 % (advertencia del 07): es el punto débil que más arrastra las notas de
+  arquitectura y circulaciones; su arreglo es del m5 (D-M5-14), no de m6/m7.
+
+## Historia: empezar aquí (2026-12-10, D1 del plan de 10 días)
 
 **Leer primero `doc/plan_10_dias.md`.** Decisión del usuario (2026-12-09): **un solo arquetipo** (`familia_tipo`) y
 **confirmar el pipeline completo primero**; las decisiones 1–7 del plan siguen pendientes (shapely, normativa

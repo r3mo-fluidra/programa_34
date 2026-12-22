@@ -87,3 +87,18 @@ revisado y sus cuatro puntos abiertos según la recomendación.
 - A la sesión del m5: 25b (15/20 ft), garaje de 2 autos (6,6 × 6,6, a luz libre). A la de m3/m4: catálogo 1–5
   (1: el estudio cuenta como dormitorio solo para norma; 2: baño completo por piso con dormitorios, siempre).
 - Siguen pospuestas: 15, 28 (solo aviso), triángulo de visibilidad, 8 y 10 igual.
+
+## Aprobadas el 2026-12-22 para m4 y m5 (plan `doc/plan_m4_m5_2026-12-22.md` y sus críticas)
+- **S sin preguntar:** circulación de una sola pieza por piso (sin puente por recintos); un satélite `una_abertura`
+  nunca es de paso; baño de dormitorio como regla dura en el m5; cruces del m5 con las listas `evitar` del m6;
+  sin pasillo doble; arnés con 3 semillas y el m6; principal con lado ≥ 3,6 m como regla dura; recorte de la planta
+  alta alineado con muros de abajo; criterio compartido en `comun/acceso.py`.
+- **M1** Planta baja sin pasillo (vestíbulo → great room) como modelo a probar; se acepta solo si la circulación
+  queda en una pieza y visitas da 0 cruces.
+- **M2** La cola del pasillo sale de la huella como vacío (muesca, como la casa en L).
+- **M3** Planta alta sobre el garaje: proporción entre pisos ≥ 0,8 cuando hay garaje.
+- **M4** No cambiar ahora la circulación prevista del m4; actualizar `factores.yaml` con lo medido tras la fase B.
+- **M5** El 04 publica `bano_compartido` y `ala_privada` (aditivo; decisión 3).
+- **M6** Metas: circulación mediana ≤ 20 % y máx. ≤ 24 % (2 pisos), ≤ 16 % (1 piso); directas críticas al 100 %
+  (cocina–comedor, garaje–mudroom, entrada–escalera, principal–vestier) y el resto ≥ 60 %; apoyo 100 % en
+  exteriores y pasillo con una viga declarada por piso; ≥ 90 % de las variantes publicadas con planta.

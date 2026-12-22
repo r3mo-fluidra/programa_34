@@ -14,8 +14,8 @@ pesos:
   ajuste_area: 0.10           # 1 - construida_exceso_pct (05) / exceso_max_pct: castiga la casa más grande que el programa
   compacidad: 0.05            # 16 × área / perímetro² de la huella de cada piso (1 = cuadrado), ponderada por área;
                               # baja: casi todas las plantas son rectángulos y la eficiencia ya premia lo compacto
-  ventilacion_cruzada: 0.05   # habitables con ventanas o puerta al exterior en dos o más muros (06); débil: el 06
-                              # pone las ventanas justas para la luz
+  ventilacion_cruzada: 0.05   # habitables cuyo rectángulo toca dos o más lados de la huella (esquina o pasante):
+                              # la ventilación cruzada que la planta permite, no las ventanas justas que pone el 06
   programa: 0.10              # puntaje del 04 / 100 (afinidad, privacidad, zonificación, equilibrio, implantación)
   distribucion: 0.15          # puntaje del 05 / 100 (reglas blandas del módulo 5)
   fachadas: 0.05              # opcional (0 si falta): fachadas_cumplidas_pct del 05 / 100; bajo porque el puntaje del
@@ -48,8 +48,8 @@ accesibilidad:                # con movilidad_reducida: un dormitorio y un baño
   banos_completos: [bano, bano_principal, bano_vestier]
 severidad:                    # dura (todo código que no esté aquí): la planta no pasa; blanda: pasa y pierde
   # descuento_blanda del puntaje por cada una. lado_catalogo: lado mínimo del catálogo (criterio, no R312);
-  # cruce_recorrido: un cruce de los recorridos del 06; negativa_adyacente: una relación negativa del 04 que el 05
-  # dejó como muro compartido; bajo_mobiliario: un recinto bajo el lado mínimo de su mobiliario (05);
+  # cruce_recorrido: un cruce de los recorridos del 06; negativa_adyacente: una relación negativa del 04 con una
+  # puerta, vano o abertura entre los dos en el 06 (un muro sin abertura no cuenta); bajo_mobiliario: un recinto bajo el lado mínimo de su mobiliario (05);
   # habitable_sin_bano: un estudio o loft que no llega a un baño completo sin cruzar un dormitorio (06)
   blandas: [lado_catalogo, cruce_recorrido, negativa_adyacente, bajo_mobiliario, habitable_sin_bano]
   descuento_blanda: 0.03      # por cada blanda que no sea un cruce

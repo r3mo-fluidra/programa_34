@@ -19,7 +19,8 @@ P = "proyectos/ejemplo/"
 PERFIL = "datos/perfiles/california/"
 ARCHIVOS = {"aberturas": P + "06_aberturas.yaml", "plantas": P + "05_plantas.yaml", "variantes": P + "04_variantes.yaml",
             "programa": P + "03_programa.yaml", "envolvente": P + "02_envolvente.yaml", "brief": P + "00_brief.yaml",
-            "pesos": PERFIL + "pesos_evaluacion.yaml", "factores": PERFIL + "factores.yaml"}
+            "pesos": PERFIL + "pesos_evaluacion.yaml", "factores": PERFIL + "factores.yaml",
+            "catalogo": PERFIL + "catalogo_espacios.yaml", "alternativas": PERFIL + "alternativas.yaml"}
 _DATOS = {k: cargar((RAIZ / v).read_bytes()) for k, v in ARCHIVOS.items()}
 
 
@@ -63,12 +64,10 @@ def test_ejemplo_resumen(ejemplo):
         "familia_tipo-p1-min-v6-d1": [("bajo_mobiliario", b)],
         "familia_tipo-p2-min-v2-d1": [("bajo_mobiliario", b), ("sin_recorrido", d)],
         "familia_tipo-p2-opt-v3-d1": [("sin_recorrido", d)],
-        "familia_tipo-p2-opt-v4-d1": [("habitable_sin_bano", b), ("negativa_adyacente", b), ("sin_acceso", d),
-                                      ("sin_bano", d)],
-        "familia_tipo-p2-max-v1-d1": [("negativa_adyacente", b)],
+        "familia_tipo-p2-opt-v4-d1": [("habitable_sin_bano", b), ("sin_acceso", d), ("sin_bano", d)],
         "familia_tipo-p2-max-v6-d1": [("cruce_recorrido", b)],
         "familia_tipo-p1-max-v2-d1": [("sin_bano", d)],
-        "familia_tipo-p2-max-v3-d1": [("negativa_adyacente", b), ("sin_recorrido", d)],
+        "familia_tipo-p2-max-v3-d1": [("sin_recorrido", d)],
     }
 
 
@@ -122,9 +121,9 @@ def test_falla_del_06_no_pasa():
     ab = copy.deepcopy(_DATOS["aberturas"])
     pid = "familia_tipo-p2-max-v4-d1"   # una planta que pasa sin fallas
     next(p for p in ab["plantas"] if p["id"] == pid)["fallas"].append(
-        {"regla": "separacion_lindero", "recinto": "dorm_1", "detalle": "x"})
+        {"regla": "egreso", "recinto": "dorm_1", "detalle": "x"})
     ev = _evaluar(_datos(aberturas=ab))
-    assert not _fila(ev, pid)["pasa"] and _codigos(ev, pid) == {"separacion_lindero"}
+    assert not _fila(ev, pid)["pasa"] and _codigos(ev, pid) == {"egreso"}
     assert next(m for m in ev["mejores"] if m["nivel"] == "max")["planta"] != pid
 
 
@@ -363,16 +362,73 @@ def test_puntaje_exacto_de_una_planta(ejemplo):
         assert f["score"] == pytest.approx(esperado, abs=0.0011), f["planta"]
 
 
-def test_codigos_emitidos_estan_en_el_registro():
-    """Todo código que emiten el 06 y el 07 está en comun/codigos_falla.py (la severidad se valida contra él)."""
-    import re
-    from programa_34.comun.codigos_falla import DEL_06, DEL_07
-    fuente6 = (RAIZ / "programa_34/m6_aberturas/aberturas.py").read_text()
-    del6 = set(re.findall(r'falla\("([a-z_]+)"', fuente6)) | set(re.findall(r'return \("([a-z_]+)"', fuente6))
-    del6 |= {"barrido"}       # (regla, ...) armada con una variable
-    fuente7 = (RAIZ / "programa_34/m7_evaluacion/evaluacion.py").read_text()
-    del7 = set(re.findall(r'"codigo": "([a-z_]+)"', fuente7))
-    assert del6 <= set(DEL_06) and del7 <= set(DEL_07)
+def test_codigos_emitidos_estan_en_el_registro(ejemplo):
+    """Lo que emiten el 06 y el 07 está en comun/codigos_falla.py, y una regla desconocida del 06 es un error."""
+    from programa_34.comun.codigos_falla import TODOS
+    assert {x["codigo"] for f in ejemplo["ranking"] for x in f["fallas"]} <= set(TODOS)
+    aberturas = copy.deepcopy(_DATOS["aberturas"])
+    aberturas["plantas"][0]["fallas"].append({"regla": "inventada", "recinto": "x", "detalle": "x"})
+    with pytest.raises(ErrorValidacion):
+        _evaluar(_datos(aberturas=aberturas))
+
+
+@pytest.mark.parametrize("ruta, valor", [
+    (("minimos", "habitables"), ["dormm"]),
+    (("accesibilidad", "dormitorios"), ["dorm_princpal"]),
+    (("severidad", "dura_por_tipo"), ["escalra"]),
+    (("severidad", "cruces", "dura_en"), ["bano_x"]),
+])
+def test_errata_en_una_lista_de_tipos_es_error(ruta, valor):
+    pesos = copy.deepcopy(_DATOS["pesos"])
+    d = pesos
+    for k in ruta[:-1]:
+        d = d[k]
+    d[ruta[-1]] = valor
+    with pytest.raises(ErrorValidacion) as e:
+        _evaluar(_datos(pesos=pesos))
+    assert ".".join(ruta) in [f.campo for f in e.value.fallas]
+
+
+def test_habitables_cubren_los_del_catalogo():
+    cat = _DATOS["catalogo"]["espacios"]
+    assert {t for t, e in cat.items() if e.get("habitable") and t != "cocina"} <= set(
+        _DATOS["pesos"]["minimos"]["habitables"])
+
+
+@pytest.mark.parametrize("cambio", [
+    lambda d: d["plantas"]["plantas"][0]["medido"].update(circulacion_pct=float("nan")),
+    lambda d: d["plantas"]["plantas"][0]["medido"].update(circulacion_pct=-50),
+    lambda d: d["plantas"]["plantas"][0].update(evaluacion=[1]),
+    lambda d: d["variantes"]["variantes"][0].update(evaluacion=[1]),
+    lambda d: d["brief"]["briefs"][0]["campos"].update(movilidad_reducida="si"),
+    lambda d: d["plantas"]["plantas"][0]["medido"].update(construida_exceso_pct=float("inf")),
+])
+def test_entradas_raras_son_error_de_validacion(cambio):
+    d = _datos()
+    cambio(d)
+    with pytest.raises(ErrorValidacion):
+        _evaluar(d)
+
+
+def test_fecha_imposible_es_error():
+    with pytest.raises(ErrorValidacion):
+        evaluar(_datos(), "2026-13-45T99:99:99Z", {}, ARCHIVOS)
+
+
+def test_negativa_solo_con_abertura_y_nombra_la_pareja():
+    """Una relación negativa del 04 cuenta solo si el 06 abrió algo entre los dos; el recinto nombra la pareja."""
+    pid = "familia_tipo-p2-max-v5-d1"
+    aberturas = copy.deepcopy(_DATOS["aberturas"])
+    p6 = next(p for p in aberturas["plantas"] if p["id"] == pid)
+    variantes = copy.deepcopy(_DATOS["variantes"])
+    vid = _planta05(_DATOS["plantas"], pid)["variante"]
+    v = next(x for x in variantes["variantes"] if x["id"] == vid)
+    a, b = p6["aberturas"][0]["entre"]
+    if b == "exterior":
+        a, b = next(x["entre"] for x in p6["aberturas"] if "exterior" not in x["entre"])
+    v["relaciones"].append([a, b, "negativa"])
+    fila = _fila(_evaluar(_datos(aberturas=aberturas, variantes=variantes)), pid)
+    assert ("negativa_adyacente", "|".join(sorted((a, b)))) in {(x["codigo"], x["recinto"]) for x in fila["fallas"]}
 
 
 def test_blanda_con_errata_es_error_de_validacion():

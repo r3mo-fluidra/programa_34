@@ -17,7 +17,8 @@ from programa_34.m7_evaluacion.evaluacion import evaluar
 SALIDA = "07_evaluacion.yaml"
 PROYECTO = {"aberturas": "06_aberturas.yaml", "plantas": "05_plantas.yaml", "variantes": "04_variantes.yaml",
             "programa": "03_programa.yaml", "envolvente": ENVOLVENTE, "brief": "00_brief.yaml"}
-PERFIL = {"pesos": "pesos_evaluacion.yaml", "factores": "factores.yaml"}
+PERFIL = {"pesos": "pesos_evaluacion.yaml", "factores": "factores.yaml", "catalogo": "catalogo_espacios.yaml",
+          "alternativas": "alternativas.yaml"}     # catálogo y alternativas: solo los tipos que validan los pesos
 # (archivo cuyo meta registra, nombre de la entrada registrada)
 VIGENCIA = (("aberturas", "plantas"), ("aberturas", "envolvente"), ("plantas", "variantes"),
             ("variantes", "programa"), ("programa", "brief"))
@@ -46,7 +47,8 @@ def ejecutar(almacen: Almacen, proyecto: str, generado: str, aceptar_desactualiz
     entradas = entradas_desde(rutas, crudos)
     advertencias = revisar_vigencia(VIGENCIA, datos, entradas, rutas, aceptar_desactualizado)
     salida = evaluar(datos, generado, {k: entradas[k] for k in ("aberturas", "plantas", "variantes", "programa",
-                                                                 "envolvente", "brief", "pesos", "factores")}, rutas)
+                                                                 "envolvente", "brief", "pesos", "factores",
+                                                                 "catalogo", "alternativas")}, rutas)
     salida["advertencias"] = advertencias + salida["advertencias"]
     destino = unir(proyecto, SALIDA)
     almacen.escribir(destino, volcar(salida, COMENTARIO).encode("utf-8"))

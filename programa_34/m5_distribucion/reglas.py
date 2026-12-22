@@ -14,7 +14,7 @@ import networkx as nx
 
 from programa_34.comun import acceso
 from programa_34.m5_distribucion.geometria import EPS, area, area_neta, bordes, dentro, muro, solape
-from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
+from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto, minimos_mobiliario
 
 DURAS = frozenset({"completa", "dentro", "envolvente", "construida", "solape", "escalera", "conexion", "suite",
                    "circulacion", "bano"})
@@ -342,6 +342,11 @@ def _reglas_recinto(ctx: Contexto, e, r, huella, vacios=()) -> list:
         fallas.append(("area", f"{e.id}: {a:.2f} m² contra {ref:.2f} m²"))
     if min(w, h) < e.lado_min_m - EPS:
         fallas.append(("lado_min", f"{e.id}: lado {min(w, h):.2f} m contra {e.lado_min_m} m"))
+    elif any(ctx.config.tipos[t].mobiliario_regla for t in e.tipos if t in ctx.config.tipos):
+        minimos = minimos_mobiliario(ctx.config, e)       # el dormitorio principal: cama king con pasos (plan m4/m5)
+        # solo el lado corto: el largo (4,2 m) como regla dejaba 10 plantas de 13 (arnés); sigue como aviso
+        if minimos and min(w, h) < minimos[0] - EPS:
+            fallas.append(("lado_min", f"{e.id}: lado {min(w, h):.2f} m contra {minimos[0]} m por mobiliario"))
     if min(w, h) <= EPS or max(w, h) / min(w, h) > ctx.proporcion_max(e) + EPS:
         fallas.append(("proporcion", f"{e.id}: {w:.2f} × {h:.2f} m"))
     b = bordes(r, huella)

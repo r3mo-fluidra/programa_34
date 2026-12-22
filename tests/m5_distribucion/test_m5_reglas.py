@@ -435,3 +435,12 @@ def test_cruces_con_los_recorridos_del_06(ejemplo):
     planta = _planta(recintos, [[0.0, 0.0, 1.2, 12.0]])       # el pasillo no toca la cocina
     rec = Recorridos(planta, ctx, grafo_comunicacion(planta, ctx))
     assert any(d.startswith("servicio (garaje_1 -> cocina_1): cruza sala_1") for d in rec.cruces_06())
+
+
+def test_principal_con_lado_de_mobiliario_como_regla(ejemplo):
+    """`mobiliario_regla` (dorm_principal): el lado corto por mobiliario (3,6 m, cama king) es `lado_min`."""
+    dp = E("dorm_principal_1", "dorm_principal", "privado", 15.0, 1, None, 3.4, "propio", ("dorm_principal",))
+    ctx = _ctx(ejemplo["config"], [dp])
+    huella = (0.0, 0.0, 12.0, 12.0)
+    assert ("lado_min" in {k for k, _ in _reglas_recinto(ctx, dp, (0.0, 0.0, 3.4, 4.4), huella)})
+    assert ("lado_min" not in {k for k, _ in _reglas_recinto(ctx, dp, (0.0, 0.0, 3.6, 4.2), huella)})

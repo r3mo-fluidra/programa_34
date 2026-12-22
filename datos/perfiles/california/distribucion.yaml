@@ -65,7 +65,7 @@ espacios:
   sala_familiar:   {exige_fachada: true, proporcion_max: 2.0}
   estudio:         {exige_fachada: true, proporcion_max: 2.0}
   loft:            {exige_fachada: true, proporcion_max: 2.0}
-  dorm_principal:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.6, largo_min_m: 4.2}   # cama king con pasos a los dos lados
+  dorm_principal:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.6, largo_min_m: 4.2, mobiliario_regla: true}   # cama king con pasos a los dos lados; el lado es regla (plan m4/m5)
   dorm:            {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}   # cama queen y paso al closet
   dorm_huespedes:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}
   bano_principal:  {exige_fachada: false, proporcion_max: 2.5, en_suite: dorm_principal}   # ventilación mecánica (CRC 2025 R325.2, antes R303.3); se entra por el vestier (D-M5-23)

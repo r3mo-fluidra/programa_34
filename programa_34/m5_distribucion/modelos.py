@@ -17,6 +17,7 @@ class TipoDist:
     fachada_04: bool = False                 # la fachada que le asignó el 04 (implantación) es regla dura
     lado_min_m: float | None = None          # lado mínimo por mobiliario (aviso en `medido`; tope por área)
     largo_min_m: float | None = None         # lado largo mínimo por mobiliario (aviso; tope por área)
+    mobiliario_regla: bool = False           # el lado corto por mobiliario es regla dura (`lado_min`), no aviso
 
 
 @dataclass(frozen=True)
@@ -47,7 +48,8 @@ def config_desde_dict(d: dict) -> Config:
     tipos = {t: TipoDist(bool(v.get("exige_fachada", False)), v.get("proporcion_max"), tuple(v.get("formas") or ()),
                          v.get("en_suite"), bool(v.get("fachada_04", False)),
                          None if v.get("lado_min_m") is None else float(v["lado_min_m"]),
-                         None if v.get("largo_min_m") is None else float(v["largo_min_m"]))
+                         None if v.get("largo_min_m") is None else float(v["largo_min_m"]),
+                         bool(v.get("mobiliario_regla", False)))
              for t, v in (d.get("espacios") or {}).items()}
     return Config(
         grilla_m=float(a["grilla_m"]), tolerancia_area_pct=float(a["tolerancia_area_pct"]),

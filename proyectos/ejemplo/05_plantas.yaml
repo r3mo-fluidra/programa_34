@@ -8,7 +8,7 @@ meta:
     programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: 6fcdfa7264f3}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 4587f7c6ef98}
     catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
-    distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: 656ec1e2ac5f}
+    distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: c237ba936ba0}
     aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: 25d3f301a1ce}
 perfil: california
 resumen: {variantes: 30, plantas: 12, sin_planta: 18}

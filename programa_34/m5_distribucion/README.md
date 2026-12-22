@@ -62,7 +62,8 @@ Reglas duras y métricas: `reglas.py` (validador independiente del generador, so
 | `empaque.py` | `repartir` y `empacar` (filas de una franja) |
 | `bolsillos.py` | bolsillos de circulación como closets de guardado (`anexos`, decisión D1) |
 | `zonificacion.py` | Objetivo vía–fondo, orden guiado por el grafo, satélites y suite, perturbación, semilla |
-| `generador.py` | Huella, pasillo, escalera, reparto, franja social, equilibrio y búsqueda |
+| `generador.py` | Huella, pasillo, escalera, reparto, franja social y equilibrio: construye una planta por combo |
+| `busqueda.py` | `distribuir`: combinaciones, búsqueda local y elección de la mejor planta válida |
 | `casa_en_l.py` | Vacío de esquina y recorte del pasillo junto a él (funciones puras, de arriba abajo) |
 | `reglas.py` | Reglas duras y grafo de comunicación (networkx) |
 | `metricas.py` | Puntaje, `medido` y `adyacencias` |

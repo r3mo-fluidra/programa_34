@@ -5,7 +5,7 @@ from programa_34.comun.acceso import reglas_acceso
 from programa_34.comun.errores import ErrorValidacion
 from programa_34.comun.sitio import COS_FRENTE as COS_VIA   # el 05 supone la calle en y mínima: normal ~ (0, -1)
 from programa_34.m5_distribucion import salida
-from programa_34.m5_distribucion.generador import distribuir
+from programa_34.m5_distribucion.busqueda import distribuir
 from programa_34.m5_distribucion.modelos import con_acceso, con_catalogo, config_desde_dict, contexto_desde_variante
 from programa_34.m5_distribucion.reglas import CLAVES
 from programa_34.m5_distribucion.validacion import validar_entradas

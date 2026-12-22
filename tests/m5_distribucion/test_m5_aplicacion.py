@@ -66,7 +66,7 @@ def test_mas_intentos_nunca_bajan_el_puntaje(ejemplo, vid):
     """Etapa 3.7: la búsqueda es monótona en el presupuesto (la secuencia con n intentos es prefijo de la de n + k)."""
     from dataclasses import replace
 
-    from programa_34.m5_distribucion.generador import distribuir
+    from programa_34.m5_distribucion.busqueda import distribuir
     from programa_34.m5_distribucion.modelos import contexto_desde_variante
     puntajes = []
     for n in (120, 200, 300, 400):

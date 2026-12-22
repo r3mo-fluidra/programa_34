@@ -8,27 +8,21 @@ from __future__ import annotations
 
 import math
 import random
-from collections import Counter
 from dataclasses import dataclass
 
 from programa_34.m5_distribucion.casa_en_l import vacios_del_piso
 from programa_34.m5_distribucion.empaque import absorber, empacar
-from programa_34.m5_distribucion.geometria import area_neta
-from programa_34.m5_distribucion.zonificacion import orden_inicial, perturbar, semilla
-from programa_34.m5_distribucion.metricas import evaluar
+from programa_34.m5_distribucion.zonificacion import orden_inicial, perturbar
 from programa_34.m5_distribucion.modelos import ATRAVESABLE, Contexto
-from programa_34.m5_distribucion.bolsillos import guardar
-from programa_34.m5_distribucion.reglas import DURAS, circulacion_id, grafo_comunicacion, validar_planta
+from programa_34.m5_distribucion.reglas import circulacion_id
 
 _TOL = 1e-9
 AJUSTE_MAX = 0.07      # cuánto más chicos (fracción) se dibujan los recintos si la huella aprieta
 HOLGURA_HUELLA = 1     # filas de celdas que se reservan para el redondeo al ajustar a la huella
-TOP_ESTADOS = 8       # estados de los que parte la búsqueda local
 MIN_FRANJA = 6        # celdas mínimas de una franja (3,6 m: un dormitorio de lado 3,4)
 RECORTES = (0, 2, 4)  # celdas que puede perder arriba la franja sin escalera
 ANCHOS_MENOS = 8      # la huella prueba anchos de hasta 8 celdas (4,8 m) menos que el polígono, de 2 en 2
 HOLGURA_FRANJA = 6    # celdas que una franja puede ir adelante de la otra para recibir un recinto que cabe solo
-COMBOS_FASE1 = 150    # combinaciones de la fase 1 de la búsqueda (con 300 intentos, la mitad, como antes)
 
 
 @dataclass(frozen=True)
@@ -39,15 +33,6 @@ class Combo:
     por_zonas: bool = False # reparto por zonas (servicio con el garaje; entrada y privado en la otra franja)
     ancho: int = 0          # ancho de la huella en celdas (desde el borde izquierdo del polígono)
     recorte: int = 0        # celdas que pierde arriba la franja sin escalera por su lado exterior (planta alta menor)
-
-
-@dataclass
-class Resultado:
-    planta: dict | None
-    intentos: int
-    validos: int
-    fallas: Counter
-    mas_cerca: tuple = ()    # (reglas duras, reglas de forma) que rompe el mejor intento, para el diagnóstico
 
 
 def _celdas(m: float, g: float) -> int:
@@ -497,81 +482,3 @@ class Generador:
             avance[lado] += area / bandas[lado][1]
             salida[lado] += bloque
         return salida
-
-    # --- búsqueda ---
-    def buscar(self) -> Resultado:
-        ctx = self.ctx
-        fallas: Counter = Counter()
-        if len(self.verticales) > 1:
-            fallas["escalera"] += 1      # v1: un solo vertical
-            return Resultado(None, 0, 0, fallas)
-        combos = self.combos()
-        if not combos:
-            fallas["dentro"] += 1
-            return Resultado(None, 0, 0, fallas)
-        rng = random.Random(semilla(ctx.id + ctx.config.semilla))
-        mejor, validos, n = None, 0, ctx.config.intentos
-        estados = []          # (clave, combo, ordenes, planta): clave = (duras, forma, huella, -puntaje, i), menor es mejor
-
-        def probar(i, combo, ordenes, azar):
-            nonlocal mejor, validos
-            planta = self.construir(combo, ordenes, azar)
-            if planta is None:
-                fallas["reparto"] += 1
-                return None
-            g = grafo_comunicacion(planta, ctx)
-            f = validar_planta(planta, ctx, self.poligonos, self.limites, g)
-            for clave in {k for k, _ in f}:
-                fallas[clave] += 1
-            duras = sum(k in DURAS for k, _ in f)
-            puntaje, servicio = 0.0, 0
-            if not f:
-                validos += 1
-                antes = planta
-                planta = guardar(planta, ctx.config.ancho_pasillo_m, ctx.config.puerta_min_m, lambda q: not validar_planta(
-                    q, ctx, self.poligonos, self.limites, grafo_comunicacion(q, ctx)), self.g)
-                if planta is not antes:
-                    g = grafo_comunicacion(planta, ctx)
-                evaluacion, medido, ady = evaluar(planta, ctx, g)
-                planta.update({"evaluacion": evaluacion, "adyacencias": ady, "medido": medido})
-                puntaje = evaluacion["puntaje"] - medido["circulacion_pct"] / 1000   # desempate: menos circulación
-                # servicio como regla (etapa 3): garaje -> cocina sin cruzar gana siempre; si ninguna planta lo
-                # logra, se entrega la mejor con aviso (motor)
-                servicio = int(any(d.startswith("servicio") for d in medido["cruces_detalle"]))
-                # carpintería: entre las válidas, la que no deja closets que abren por la punta (antes que el puntaje)
-                punta = medido["closets_por_la_punta"]
-                if mejor is None or (-servicio, -len(punta), puntaje) > mejor[0]:
-                    mejor = ((-servicio, -len(punta), puntaje), planta)
-            # mientras rompe reglas, una huella menor (menos desperdicio) acerca a la envolvente
-            huella = sum(area_neta(q) for q in planta["pisos"].values()) if f else 0.0
-            return (duras, len(f) - duras + servicio, round(huella, 2), -puntaje, i), combo, ordenes, planta
-
-        # Búsqueda monótona (etapa 3.7). 1) Combinaciones con el orden inicial: las primeras `COMBOS_FASE1` de las
-        # barajadas una vez (un número fijo, no una fracción de `intentos`). 2) El resto es búsqueda local. Cada
-        # intento depende solo de los anteriores, así que la secuencia con `n` intentos es el comienzo de la de
-        # `n + k`: más intentos nunca dan una planta peor (prueba en test_m5_aplicacion).
-        rng.shuffle(combos)
-        combos = combos[:min(n, COMBOS_FASE1)]
-        for i, combo in enumerate(combos):
-            r = probar(i, combo, self.ordenes(combo), None)
-            if r is not None:
-                estados.append(r)
-        # 2) búsqueda local: se perturba el orden de uno de los mejores estados y se acepta si no empeora
-        i = len(combos)
-        estados.sort(key=lambda e: e[0])
-        estados = estados[:TOP_ESTADOS]
-        while i < n and estados:
-            k = rng.randrange(len(estados))
-            clave, combo, ordenes, _ = estados[k]
-            r = probar(i, combo, self.perturbar(ordenes, rng), rng)
-            i += 1
-            if r is not None and r[0][:4] <= clave[:4]:
-                estados[k] = r
-        estados.sort(key=lambda e: e[0])
-        cerca = estados[0][0][:2] if estados else ()
-        return Resultado(mejor and mejor[1], i, validos, fallas, cerca)
-
-
-def distribuir(ctx: Contexto, poligonos: dict, limites: dict | None = None) -> Resultado:
-    """La mejor planta válida de la variante (o None) con el conteo de fallas de los intentos."""
-    return Generador(ctx, poligonos, limites).buscar()

@@ -229,3 +229,19 @@ mudroom. Muro cocina–garaje con yeso de 1/2 in.
 - **D4. Un piso:** una sola ala por defecto. Split-bedroom es tipología enumerada cuando hay suite principal y
   ≥ 2 dormitorios, y solo si la circulación queda ≤ 20 %. Cada núcleo húmedo a ≤ 9 m del calentador o con
   recirculación.
+
+## Diseño del módulo `esquema` aprobado (2026-12-22)
+
+Paquete `programa_34/m5_distribucion/esquema/` (`modelos`, `dimensionar`, `tipologias`, `ejes`, `reglas`), tipologías
+fijas cortadas en franjas (guillotina) y dimensionadas con las áreas, ≤ 16 por variante, se guardan las 3 mejores.
+Herramienta `herramientas/dibujar_esquema.py` y pruebas en `tests/m5/test_esquema.py`. Decisiones del usuario:
+
+- **E1. El patio va siempre al fondo.** No hay patio lateral, aunque el 04 diga `social_hacia: lateral`: en ese caso
+  lo social va contra el lateral **y** toca el fondo. El retiro lateral sirve de circulación exterior para llegar al
+  patio desde la vía.
+- **E2.** En Z1 el esquema no se escribe en el 05 (solo herramienta y pruebas); en Z4 entra como campo aditivo
+  `esquema`.
+- **E3. Los baños no tienen que quedar sobre la cocina.** El esquema busca el apilado primero sobre mudroom,
+  lavandería o medio baño; lo que pide `apilar` del 04 es preferencia que puntúa, no regla de descarte.
+- **E4. Construir sobre el garaje es la última opción.** Las tipologías sin habitable encima del garaje van primero;
+  la que lo cubre solo entra si ninguna otra pasa los descartes, y con viga declarada (R2).

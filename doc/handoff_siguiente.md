@@ -1,5 +1,7 @@
 # Handoff para el próximo chat (programa_34)
 
+> **2026-12-22, pausa:** solo el m5 hasta llevarlo a 8. Empezar en `doc/handoff_m5_a_8.md`.
+
 Fecha: 2026-12-22. **Leer primero la sección «Empezar aquí (2026-12-22, última)».** Lo demás es historia y detalle.
 
 ## Empezar aquí (2026-12-22, última): plan de m4 y m5 en curso

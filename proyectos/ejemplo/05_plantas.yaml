@@ -8,7 +8,7 @@ meta:
     programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: 6fcdfa7264f3}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 4587f7c6ef98}
     catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: 5937ff2bb489}
-    distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: 1cb5ad3a04eb}
+    distribucion: {archivo: datos/perfiles/california/distribucion.yaml, sha256_12: 656ec1e2ac5f}
 perfil: california
 resumen: {variantes: 30, plantas: 17, sin_planta: 13}
 advertencias: ['1 plantas sin recorrido de servicio limpio (garaje -> cocina cruza; ninguna planta de la variante lo logra): familia_tipo-p2-max-v6-d1', '9 plantas construyen más de 15 % sobre la construida del 04 (medido.construida_exceso_pct): familia_tipo-p2-opt-v3-d1, familia_tipo-p2-opt-v5-d1, familia_tipo-p2-opt-v6-d1, familia_tipo-p2-min-v1-d1, familia_tipo-p2-min-v2-d1, familia_tipo-p2-min-v3-d1, familia_tipo-p1-min-v3-d1, familia_tipo-p1-min-v5-d1, familia_tipo-p1-min-v6-d1']

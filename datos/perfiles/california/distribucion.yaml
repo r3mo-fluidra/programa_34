@@ -44,8 +44,8 @@ formas_escalera:                # [lado_corto_m, lado_largo_m] del rectángulo d
 
 # Por tipo de espacio. Un tipo que no está aquí usa exige_fachada: false y la proporcion_max por defecto.
 # exige_fachada: el recinto debe tocar el borde exterior de la huella de su piso. En dormitorios es norma (ventana
-#   de egreso, IRC R310); en sala, comedor, estudio y loft es criterio (R303 admite luz artificial y ventilación
-#   mecánica). proporcion_max: lado largo / lado corto. formas: solo la escalera (nombres de formas_escalera).
+#   de egreso, CRC 2025 R319, antes R310); en sala, comedor, estudio y loft es criterio (R325, antes R303, admite
+#   luz artificial y ventilación mecánica). proporcion_max: lado largo / lado corto. formas: solo la escalera (nombres de formas_escalera).
 # en_suite: tipo dueño; el recinto se comunica con él y nunca con la circulación (regla `suite`).
 # fachada_04: la fachada que el 04 le asignó a este espacio (implantación) es regla dura, no solo puntaje.
 # lado_min_m (opcional): lado mínimo por mobiliario (crítica de mobiliario, etapa 3), con un tope automático: el mayor
@@ -68,7 +68,7 @@ espacios:
   dorm_principal:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.6, largo_min_m: 4.2}   # cama king con pasos a los dos lados
   dorm:            {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}   # cama queen y paso al closet
   dorm_huespedes:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}
-  bano_principal:  {exige_fachada: false, proporcion_max: 2.5, en_suite: dorm_principal}   # ventilación mecánica (IRC R303.3); se entra por el vestier (D-M5-23)
+  bano_principal:  {exige_fachada: false, proporcion_max: 2.5, en_suite: dorm_principal}   # ventilación mecánica (CRC 2025 R325.2, antes R303.3); se entra por el vestier (D-M5-23)
   bano:            {exige_fachada: false, proporcion_max: 2.5}
   medio_bano:      {exige_fachada: false, proporcion_max: 2.5}
   vestier:         {exige_fachada: false, proporcion_max: 3.0, en_suite: dorm_principal}

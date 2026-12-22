@@ -88,8 +88,9 @@ def circulacion_sin_puerta(g: nx.Graph, ctx: Contexto) -> list:
     Un conjunto de tramos sobra si sin ellos ningún recinto queda más lejos, contado en recintos atravesados
     (`_atravesados`), ni desde la entrada ni desde el garaje: el baño compartido no pasa a alcanzarse solo por un
     dormitorio y garaje -> cocina no pasa a cruzar un estar (crítica de circulaciones). Los tramos que tocan la escalera
-    (su descanso, IRC R311.7.6) y el inicio no se quitan. Por piso, de abajo arriba, el conjunto de mayor área (exacto:
-    quitar más tramos nunca acerca nada, así que solo se combinan los que sobran solos); empate por ids.
+    (su descanso, CRC 2025 R318.7.6, antes R311.7.6) y el inicio no se quitan. Por piso, de abajo arriba, el conjunto
+    de mayor área (exacto: quitar más tramos nunca acerca nada, así que solo se combinan los que sobran solos); empate
+    por ids.
     """
     origenes = [o for o in (_inicio(g, ctx), sorted(i for i, e in ctx.espacios.items() if e.tipo == "garaje" and i in g))
                 if o]
@@ -149,7 +150,7 @@ def _lados_cortos(r) -> tuple:
 
 
 def descansos(planta: dict, ctx: Contexto) -> dict:
-    """{id de escalera: su lado corto (rectángulo de ancho 0) cubierto entero por un descanso, o None}. IRC R311.7.6:
+    """{id de escalera: su lado corto (rectángulo de ancho 0) cubierto entero por un descanso, o None}. CRC R318.7.6:
     el descanso es circulación de al menos `ancho_circulacion_m`, o un recinto con vínculo con la escalera (la
     entrada). Si los dos lados cortos tienen descanso, el primero (izquierdo o inferior)."""
     salida = {}

@@ -141,3 +141,10 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
   el resto del ancho como circulación) y 8 % finales de franja. Ampliar la fila parcial empeoró (revertido): hace
   falta otro empaque. La M3 (proporción ≥ 0,8) no actúa en el m4: los programas del 03 ya vienen con 0,5–0,7 y el
   m4 no descarta por una falla que el programa trae; lo decide el m3.
+- Empaque (fase B), tres pruebas medidas con el arnés y revertidas, todas PEOR:
+  1. fila parcial con compañeros entre los 4 siguientes: construida +7 puntos;
+  2. pila flexible (satélites en una columna de 2–3 celdas junto al anfitrión): 13 → 10 plantas y circulación de 2
+     pisos 22,6 → 30,2 %, porque el anfitrión más angosto alarga la franja y el pasillo;
+  3. grilla de 0,3 m: 13 → 8 plantas, 2 caen en el 06, directas 55,6 → 50 %.
+  Conclusión: el límite es el modelo (franjas + pasillo central + filas). Los bolsillos son satélites
+  (closets, cuarto de máquinas, despensa, medio baño: ~200 m² en 12 plantas) que quedan solos en su fila.

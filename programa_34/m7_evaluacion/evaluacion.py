@@ -1,0 +1,285 @@
+"""Núcleo del módulo 7: filtra, puntúa y ordena las plantas, y propone factores medidos (`evaluacion@1`).
+
+Sin I/O y sin reloj. Pasos (spec del workflow, módulo 7; decisiones 5 y 6 del plan):
+1. filtro duro: fallas del 06 (acceso, puertas, luz, ventilación, egreso, lindero), norma del 02 (huella, índice de
+   construcción, retiros), área y lado mínimos (catálogo del 04 y CRC R304), escalera (R311.7) y, si el brief pide
+   movilidad reducida, dormitorio y baño completo en el piso 1; cada falla con su código y recinto;
+2. métricas blandas de 0 a 1 y puntaje con los pesos de `pesos_evaluacion.yaml`;
+3. ranking por brief y nivel, y la mejor planta que pasa de cada grupo;
+4. factores medidos por número de pisos (plantas que pasan) y la propuesta de `recalibrar` (el usuario la aplica:
+   el 07 no escribe en datos/);
+5. diagnóstico de los grupos sin ninguna planta que pase (qué falló y a qué módulo volver).
+Fuera de la v1: costo, asoleamiento (sin norte, decisión del usuario) y DXF.
+"""
+from __future__ import annotations
+
+from shapely.geometry import Polygon, box
+from shapely.ops import unary_union
+
+from programa_34.comun import esquemas
+from programa_34.comun.errores import Colector, ErrorValidacion
+from programa_34.comun.meta import construir_meta
+from programa_34.comun.numeros import INDICE_NIVEL, r1, r3
+from programa_34.comun.validacion import es_numero, es_texto, validar_esquema
+from programa_34.m3_programa.recalibrar import recalibrar
+
+METRICAS = ("relaciones", "eficiencia", "circulacion", "compacidad", "ventilacion_cruzada", "programa", "distribucion")
+BANOS_COMPLETOS = ("bano", "bano_principal", "bano_vestier")
+DORMITORIOS = ("dorm", "dorm_principal", "dorm_huespedes")
+
+
+# --- validación ------------------------------------------------------------------------------------------------
+
+def validar_pesos(d, archivo: str, perfil: str) -> list:
+    c = Colector(archivo)
+    if not isinstance(d, dict):
+        c.falla("(raíz)", "un mapa YAML")
+        return c.fallas
+    validar_esquema(c, d, esquemas.PESOS_EVALUACION)
+    if d.get("perfil") != perfil:
+        c.falla("perfil", f"'{perfil}' (el perfil del 05)", d.get("perfil"))
+    p = d.get("pesos")
+    if not isinstance(p, dict) or set(p) != set(METRICAS):
+        c.falla("pesos", f"mapa con exactamente {', '.join(METRICAS)}", sorted(p) if isinstance(p, dict) else p)
+    else:
+        for k, v in p.items():
+            if not (es_numero(v) and v >= 0):
+                c.falla(f"pesos.{k}", "número >= 0", v)
+        if all(es_numero(v) for v in p.values()) and sum(p.values()) <= 0:
+            c.falla("pesos", "al menos un peso > 0")
+    n = d.get("normalizacion") or {}
+    if not (es_numero(n.get("circulacion_max_pct")) and n["circulacion_max_pct"] > 0):
+        c.falla("normalizacion.circulacion_max_pct", "número > 0", n.get("circulacion_max_pct"))
+    e = n.get("eficiencia")
+    if not (isinstance(e, list) and len(e) == 2 and all(es_numero(x) for x in e) and 0 <= e[0] < e[1] <= 1):
+        c.falla("normalizacion.eficiencia", "[mínimo, máximo] con 0 <= mínimo < máximo <= 1", e)
+    m = d.get("minimos") or {}
+    for k in ("habitable_area_m2", "habitable_lado_m"):
+        if not (es_numero(m.get(k)) and m[k] > 0):
+            c.falla(f"minimos.{k}", "número > 0", m.get(k))
+    if not (isinstance(m.get("habitables"), list) and all(es_texto(x) for x in m["habitables"])):
+        c.falla("minimos.habitables", "lista de tipos", m.get("habitables"))
+    esc = d.get("escalera") or {}
+    if not (es_numero(esc.get("ancho_min_m")) and esc["ancho_min_m"] > 0):
+        c.falla("escalera.ancho_min_m", "número > 0", esc.get("ancho_min_m"))
+    if not (isinstance(esc.get("tramos"), int) and esc["tramos"] in (1, 2)):
+        c.falla("escalera.tramos", "1 o 2", esc.get("tramos"))
+    if not (es_numero(d.get("tolerancia_m2")) and d["tolerancia_m2"] >= 0):
+        c.falla("tolerancia_m2", "número >= 0", d.get("tolerancia_m2"))
+    return c.fallas
+
+
+def _validar_salida(d, archivo: str, esquema: str, modulo: int, lista: str) -> list:
+    c = Colector(archivo)
+    if not isinstance(d, dict):
+        c.falla("(raíz)", "un mapa YAML")
+        return c.fallas
+    validar_esquema(c, d, esquema, modulo=modulo)
+    if not isinstance(d.get(lista), list):
+        c.falla(lista, "lista", d.get(lista))
+    else:
+        for i, x in enumerate(d[lista]):
+            if not (isinstance(x, dict) and es_texto(x.get("id"))):
+                c.falla(f"{lista}[{i}]", "un mapa con id", x)
+    return c.fallas
+
+
+def validar_entradas(datos: dict, archivos: dict) -> list:
+    """Estructura mínima de lo que generaron los módulos 0 a 6 (cada uno ya validó lo suyo al escribirlo)."""
+    fallas = _validar_salida(datos["aberturas"], archivos["aberturas"], esquemas.ABERTURAS, 6, "plantas")
+    fallas += _validar_salida(datos["plantas"], archivos["plantas"], esquemas.PLANTAS, 5, "plantas")
+    fallas += _validar_salida(datos["variantes"], archivos["variantes"], esquemas.VARIANTES, 4, "variantes")
+    fallas += _validar_salida(datos["programa"], archivos["programa"], esquemas.PROGRAMA, 3, "programas")
+    fallas += _validar_salida(datos["brief"], archivos["brief"], esquemas.BRIEF, 0, "briefs")
+    return fallas
+
+
+# --- geometría de una planta -----------------------------------------------------------------------------------
+
+def _huella(piso: dict):
+    """Polígono construido de un piso: la huella menos sus vacíos."""
+    x, y, w, h = piso["huella_m"]
+    geom = box(x, y, x + w, y + h)
+    vacios = [box(v[0], v[1], v[0] + v[2], v[1] + v[3]) for v in piso.get("vacios_m") or []]
+    return geom.difference(unary_union(vacios)) if vacios else geom
+
+
+# --- evaluación de una planta ----------------------------------------------------------------------------------
+
+def _fallas_planta(p5: dict, p6: dict, variante: dict, env: dict, brief: dict, pesos: dict) -> list:
+    fallas = [{"codigo": f["regla"], "recinto": f["recinto"], "detalle": f["detalle"]} for f in p6["fallas"]]
+    tol = pesos["tolerancia_m2"]
+    pisos = {int(k): q for k, q in p5["pisos"].items()}
+    huellas = {k: _huella(q) for k, q in pisos.items()}
+    garaje = sum(r["rect_m"][2] * r["rect_m"][3] for q in pisos.values() for r in q["recintos"] if r["tipo"] == "garaje")
+    # norma: huella (ocupación), índice de construcción y retiros
+    if huellas[min(huellas)].area > env["huella_max_m2"] + tol:
+        fallas.append({"codigo": "huella_max", "recinto": "-",
+                       "detalle": f"huella {r1(huellas[min(huellas)].area)} m² > {env['huella_max_m2']} m²"})
+    construida = sum(h.area for h in huellas.values())
+    if not (env.get("reglas_computo") or {}).get("parqueadero_cuenta_ic", True):
+        construida -= garaje
+    if construida > env["area_construible_m2"] + tol:
+        fallas.append({"codigo": "indice_construccion", "recinto": "-",
+                       "detalle": f"construida {r1(construida)} m² > {env['area_construible_m2']} m² (IC)"})
+    ppp = env.get("poligonos_por_piso_m") or {}
+    for k, h in huellas.items():
+        pol = ppp.get(k, ppp.get(str(k), env.get("poligono_edificable_m")))
+        if pol and not Polygon(pol).buffer(0.01).contains(h):
+            fallas.append({"codigo": "retiros", "recinto": "-", "detalle": f"la huella del piso {k} sale del polígono edificable"})
+    # área y lado mínimos: catálogo (lado_min_m del 04) y R304 en habitables
+    lado_min = {e["id"]: e.get("lado_min_m") for e in variante.get("espacios") or []}
+    m = pesos["minimos"]
+    for q in pisos.values():
+        for r in q["recintos"]:
+            corto, area = min(r["rect_m"][2], r["rect_m"][3]), r["rect_m"][2] * r["rect_m"][3]
+            minimo = lado_min.get(r["id"])
+            if es_numero(minimo) and corto < minimo - 0.005:
+                fallas.append({"codigo": "lado_min", "recinto": r["id"], "detalle": f"lado {corto} m < {minimo} m (catálogo)"})
+            if r["tipo"] in m["habitables"]:
+                if area < m["habitable_area_m2"] - 0.005:
+                    fallas.append({"codigo": "area_min", "recinto": r["id"],
+                                   "detalle": f"{r1(area)} m² < {m['habitable_area_m2']} m² (R304.1)"})
+                if corto < m["habitable_lado_m"] - 0.005:
+                    fallas.append({"codigo": "lado_min", "recinto": r["id"],
+                                   "detalle": f"lado {corto} m < {m['habitable_lado_m']} m (R304.2)"})
+    # escalera: en todos los pisos, apilada y con ancho para sus tramos
+    if len(pisos) > 1:
+        esc = {k: [r["rect_m"] for r in q["recintos"] if r["tipo"] == "escalera"] for k, q in pisos.items()}
+        e = pesos["escalera"]
+        if not all(esc.values()):
+            fallas.append({"codigo": "escalera", "recinto": "-", "detalle": "falta la escalera en algún piso"})
+        elif any(esc[k][0] != esc[min(esc)][0] for k in esc):
+            fallas.append({"codigo": "escalera", "recinto": "-", "detalle": "la escalera no está apilada entre pisos"})
+        elif min(esc[min(esc)][0][2:]) < e["ancho_min_m"] * e["tramos"] - 0.005:
+            fallas.append({"codigo": "escalera", "recinto": "-",
+                           "detalle": f"ancho menor que {e['tramos']} × {e['ancho_min_m']} m (R311.7.1)"})
+    # accesibilidad: con movilidad reducida, dormitorio y baño completo en el piso 1
+    if (brief.get("campos") or {}).get("movilidad_reducida") == 1:
+        tipos1 = {r["tipo"] for r in pisos[min(pisos)]["recintos"]}
+        if not (tipos1 & set(DORMITORIOS) and tipos1 & set(BANOS_COMPLETOS)):
+            fallas.append({"codigo": "accesibilidad", "recinto": "-",
+                           "detalle": "movilidad reducida sin dormitorio y baño completo en el piso 1"})
+    return fallas
+
+
+def _metricas(p5: dict, p6: dict, variante: dict, pesos: dict) -> dict:
+    n = pesos["normalizacion"]
+    pisos = {int(k): q for k, q in p5["pisos"].items()}
+    huellas = {k: _huella(q) for k, q in pisos.items()}
+    garaje = sum(r["rect_m"][2] * r["rect_m"][3] for q in pisos.values() for r in q["recintos"] if r["tipo"] == "garaje")
+    recintos = sum(r["rect_m"][2] * r["rect_m"][3] for q in pisos.values() for r in q["recintos"] if r["tipo"] != "garaje")
+    construida = sum(h.area for h in huellas.values()) - garaje
+    eficiencia = recintos / construida if construida > 0 else 0.0
+    e0, e1 = n["eficiencia"]
+    total = sum(h.area for h in huellas.values())
+    compacidad = sum(16 * h.area / h.length ** 2 * h.area for h in huellas.values()) / total if total else 0.0
+    habitables = {c["recinto"] for c in p6["cumplimiento"] if c["luz_req_m2"] > 0}
+    lineas = {}
+    for v in p6["ventanas"]:
+        (x1, y1), (x2, y2) = v["de_m"], v["a_m"]
+        lineas.setdefault(v["recinto"], set()).add(("x", y1) if y1 == y2 else ("y", x1))
+    cruzada = sum(1 for r in habitables if len(lineas.get(r, ())) >= 2) / len(habitables) if habitables else 0.0
+    medido = p5.get("medido") or {}
+    crudo = {
+        "relaciones": (medido.get("relaciones_directas_cumplidas_pct") or 0) / 100,
+        "eficiencia": (eficiencia - e0) / (e1 - e0),
+        "circulacion": 1 - (medido.get("circulacion_pct") or 0) / n["circulacion_max_pct"],
+        "compacidad": compacidad,
+        "ventilacion_cruzada": cruzada,
+        "programa": ((variante.get("evaluacion") or {}).get("puntaje") or 0) / 100,
+        "distribucion": ((p5.get("evaluacion") or {}).get("puntaje") or 0) / 100,
+    }
+    salida = {k: r3(min(1.0, max(0.0, v))) for k, v in crudo.items()}
+    salida.update(eficiencia_pct=r1(100 * eficiencia), circulacion_pct=medido.get("circulacion_pct"),
+                  muros_pct=medido.get("muros_pct"))
+    return salida
+
+
+def evaluar(datos: dict, generado: str, entradas: dict, archivos: dict) -> dict:
+    """El contenido de 07_evaluacion.yaml.
+
+    `datos` = {aberturas (06), plantas (05), variantes (04), programa (03), envolvente (02), brief (00), pesos,
+    factores}. Lanza ErrorValidacion con todas las fallas de las entradas.
+    """
+    perfil = datos["plantas"].get("perfil") if isinstance(datos["plantas"], dict) else None
+    fallas = validar_entradas(datos, archivos) + validar_pesos(datos["pesos"], archivos["pesos"], perfil)
+    if fallas:
+        raise ErrorValidacion(fallas)
+    pesos = datos["pesos"]
+    p6 = {p["id"]: p for p in datos["aberturas"]["plantas"]}
+    variantes = {v["id"]: v for v in datos["variantes"]["variantes"]}
+    programas = {p["id"]: p for p in datos["programa"]["programas"]}
+    briefs = {b["id"]: b for b in datos["brief"]["briefs"]}
+    c = Colector(archivos["aberturas"])
+    for p in datos["plantas"]["plantas"]:
+        if p["id"] not in p6:
+            c.falla("plantas", f"una fila para la planta {p['id']} del 05 (volver a correr el módulo 6)")
+    c.lanzar_si_hay()
+
+    w = pesos["pesos"]
+    suma_w = sum(w.values())
+    filas = []
+    for p in datos["plantas"]["plantas"]:
+        variante = variantes.get(p.get("variante"), {})
+        prog = programas.get(variante.get("programa"), {})
+        brief = briefs.get(prog.get("brief"), {})
+        fallas_p = _fallas_planta(p, p6[p["id"]], variante, datos["envolvente"], brief, pesos)
+        metricas = _metricas(p, p6[p["id"]], variante, pesos)
+        pasa = not fallas_p
+        score = r3(sum(metricas[k] * w[k] for k in METRICAS) / suma_w) if pasa else None
+        filas.append({"planta": p["id"], "brief": prog.get("brief"), "pisos": prog.get("pisos"),
+                      "nivel": prog.get("nivel"), "pasa": pasa, "score": score, "fallas": fallas_p,
+                      "metricas": metricas})
+    filas.sort(key=lambda f: (str(f["brief"]), INDICE_NIVEL.get(f["nivel"], 9), not f["pasa"],
+                              -(f["score"] or 0), f["planta"]))
+
+    grupos = {}
+    for f in filas:
+        grupos.setdefault((f["brief"], f["nivel"]), []).append(f)
+    mejores, diagnostico = [], []
+    sin_planta = {}
+    for s in datos["plantas"].get("sin_planta") or []:
+        prog = programas.get(variantes.get(s.get("variante"), {}).get("programa"), {})
+        sin_planta[(prog.get("brief"), prog.get("nivel"))] = sin_planta.get((prog.get("brief"), prog.get("nivel")), 0) + 1
+    claves = sorted(set(grupos) | set(sin_planta), key=lambda k: (str(k[0]), INDICE_NIVEL.get(k[1], 9)))
+    for k in claves:
+        g = grupos.get(k, [])
+        buenas = [f for f in g if f["pasa"]]
+        if buenas:
+            mejores.append({"brief": k[0], "nivel": k[1], "planta": buenas[0]["planta"], "pisos": buenas[0]["pisos"],
+                            "score": buenas[0]["score"]})
+            continue
+        conteo = {}
+        for f in g:
+            for x in f["fallas"]:
+                conteo[x["codigo"]] = conteo.get(x["codigo"], 0) + 1
+        diagnostico.append({"brief": k[0], "nivel": k[1], "plantas": len(g), "sin_planta_05": sin_planta.get(k, 0),
+                            "fallas_por_codigo": dict(sorted(conteo.items(), key=lambda t: (-t[1], t[0]))),
+                            "volver_a": 5 if g else 4})
+
+    mediciones = [{"pisos": f["pisos"], "muros_pct": f["metricas"]["muros_pct"],
+                   "circulacion_pct": f["metricas"]["circulacion_pct"]}
+                  for f in filas if f["pasa"] and f["metricas"]["muros_pct"] is not None
+                  and f["metricas"]["circulacion_pct"] is not None and f["pisos"] is not None]
+    medidos = []
+    for pisos in sorted({m["pisos"] for m in mediciones}):
+        filas_p = [m for m in mediciones if m["pisos"] == pisos]
+        medidos.append({"pisos": pisos, "muros_pct": r3(sum(m["muros_pct"] for m in filas_p) / len(filas_p)),
+                        "circulacion_pct": r3(sum(m["circulacion_pct"] for m in filas_p) / len(filas_p)),
+                        "plantas_usadas": len(filas_p)})
+    propuesta = recalibrar(datos["factores"], mediciones, generado[:10])
+    nuevos = propuesta["historial"][len(datos["factores"].get("historial") or []):]
+
+    return {
+        "meta": construir_meta(esquemas.EVALUACION, 7, generado, entradas),
+        "perfil": perfil,
+        "resumen": {"plantas": len(filas), "pasan": sum(1 for f in filas if f["pasa"]),
+                    "no_pasan": sum(1 for f in filas if not f["pasa"]), "grupos_sin_planta": len(diagnostico)},
+        "mejores": mejores,
+        "ranking": filas,
+        "factores_medidos": medidos,
+        "factores_propuestos": {"cambios": nuevos,
+                                "nota": "propuesta: no se aplica sola; el usuario la copia a factores.yaml"},
+        "diagnostico": diagnostico,
+    }

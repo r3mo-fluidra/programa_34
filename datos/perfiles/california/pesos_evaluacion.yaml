@@ -1,0 +1,31 @@
+# Datos del módulo 7 (evaluación) para el perfil california: filtro duro y puntaje de las plantas.
+# Lo que cita norma es CRC 2025; lo demás es criterio (fuente supuesto) hasta calibrarlo con referencias/.
+meta:
+  esquema: pesos_evaluacion@1
+perfil: california
+fuente: supuesto
+
+# Puntaje de una planta que pasa el filtro: suma de métrica × peso / suma de pesos (0 a 1). Cada métrica ya va de 0 a 1.
+pesos:
+  relaciones: 0.20            # relaciones directa del 04 cumplidas como muro compartido (05: medido)
+  eficiencia: 0.15            # área de recintos / área construida, sin el garaje (normalizada abajo)
+  circulacion: 0.20           # 1 - circulación / circulacion_max_pct
+  compacidad: 0.10            # 16 × área / perímetro² de la huella de cada piso (1 = cuadrado), ponderada por área
+  ventilacion_cruzada: 0.10   # habitables con ventanas en dos o más muros (06)
+  programa: 0.10              # puntaje del 04 / 100 (afinidad, privacidad, zonificación, equilibrio, implantación)
+  distribucion: 0.15          # puntaje del 05 / 100 (reglas blandas del módulo 5)
+
+normalizacion:
+  circulacion_max_pct: 40     # la misma escala que distribucion.yaml (algoritmo.circulacion_max_pct)
+  eficiencia: [0.60, 0.90]    # eficiencia de 0,60 vale 0 y de 0,90 vale 1 (lineal, recortada)
+
+# Filtro duro: una planta con cualquiera de estas fallas no pasa. Las del 06 entran todas (sus `regla`).
+minimos:                      # CRC R304: habitable >= 70 sq ft (6,5 m²) y ningún lado < 7 ft (2,13 m), norma
+  habitable_area_m2: 6.5
+  habitable_lado_m: 2.13
+  habitables: [sala, comedor, cocina, cocina_comedor, sala_familiar, great_room, planta_abierta, estudio, loft,
+               dorm_principal, dorm, dorm_huespedes]
+escalera:                     # CRC R311.7.1: ancho libre >= 36 in (0,91 m); la U tiene dos tramos lado a lado
+  ancho_min_m: 0.91
+  tramos: 2
+tolerancia_m2: 0.05           # holgura de redondeo al comparar áreas con los topes de la norma

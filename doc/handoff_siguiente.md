@@ -16,7 +16,8 @@ vacía reproduce los `briefs` del `00_brief.yaml` actual (verificado en un tempo
 regeneró** a propósito: se regenera una sola vez cuando existan m0, m1 y m2 (cambian los hashes de 03/04/05).
 **Pruebas de m0 hechas (2026-12-21, 37 en `tests/m0_brief/test_brief.py`).**
 **m1 v1 hecho (2026-12-21):** ver `doc/bitacora_10_dias.md`. **m2 v1 hecho (2026-12-22).**
-**Ejemplo regenerado con m0 → m5 (2026-12-22): solo cambió `meta` en 03/04/05.** **m6 v1 hecho (2026-12-22).** **Siguiente: m7 (evaluación).**
+**Ejemplo regenerado con m0 → m5 (2026-12-22): solo cambió `meta` en 03/04/05.** **m6 y m7 v1 hechos (2026-12-22); dry run 0 → 7 byte a byte (`tests/test_pipeline.py`).** **Siguiente: pase de
+críticos por módulo y `verificador-meta` para subir notas (pedir `/usage` antes: es caro).**
 
 ## Empezar aquí (2026-12-10, estado de m5)
 

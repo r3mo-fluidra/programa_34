@@ -41,4 +41,14 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
   principal y portón a la vía, puerta al patio; ventanas por R303.1 (8 % / 4 %), egreso R310 en dormitorios,
   R302.1 cerca del lindero. Ejemplo: 16 de 17 plantas sin fallas; la otra es del 05 (closet de blancos que solo
   toca el baño por su lado de 0,6 m). 32 pruebas; suite: 631 pasan.
-- **Siguiente:** m7 (evaluación).
+- **m7 v1** (`programa_34/m7_evaluacion/`, 2026-12-22): lee 06, 05, 04, 03, 02, 00, `pesos_evaluacion.yaml`
+  (`pesos_evaluacion@1`, nuevo) y `factores.yaml`; escribe `07_evaluacion.yaml` (`evaluacion@1`). Vigencia en
+  cadena (06 ← 05 y 02, 05 ← 04, 04 ← 03, 03 ← 00). Filtro duro: fallas del 06, huella, IC (garaje según
+  `reglas_computo`), retiros, lado del catálogo y R304, escalera (R311.7) y accesibilidad si el brief la pide.
+  Puntaje 0–1 con 7 métricas y pesos; ranking por brief y nivel; `mejores`; `factores_medidos` y
+  `factores_propuestos` (con `recalibrar`, sin escribir `datos/`); `diagnostico` por grupo (volver al 5, o al 4 si
+  el 05 no dio plantas). Ejemplo: pasan 16 de 17; mejores min p1-min-v3 (0,574), opt p2-opt-v3 (0,501),
+  max p2-max-v3 (0,628). 30 pruebas.
+- **Dry run 0 → 7** desde `insumos/` en una copia limpia: las 8 salidas iguales byte a byte a las del repo
+  (`tests/test_pipeline.py`, marcada `lento`). Suite: 662 pasan. **Pipeline completo con contratos.**
+- **Siguiente:** subir notas (pase de críticos por módulo, `verificador-meta`), con `/usage` antes.

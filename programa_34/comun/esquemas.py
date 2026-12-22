@@ -22,3 +22,5 @@ DISTRIBUCION = "distribucion@1"  # datos/perfiles/<perfil>/distribucion.yaml (m�
 PLANTAS = "plantas@2"            # proyectos/<id>/05_plantas.yaml (salida del módulo 5; @2: anexos y vacíos, etapa 3)
 DATOS_ABERTURAS = "datos_aberturas@1"  # datos/perfiles/<perfil>/aberturas.yaml (módulo 6)
 ABERTURAS = "aberturas@1"        # proyectos/<id>/06_aberturas.yaml (salida del módulo 6)
+PESOS_EVALUACION = "pesos_evaluacion@1"  # datos/perfiles/<perfil>/pesos_evaluacion.yaml (módulo 7)
+EVALUACION = "evaluacion@1"      # proyectos/<id>/07_evaluacion.yaml (salida del módulo 7)

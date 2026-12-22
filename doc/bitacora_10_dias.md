@@ -52,3 +52,24 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
 - **Dry run 0 → 7** desde `insumos/` en una copia limpia: las 8 salidas iguales byte a byte a las del repo
   (`tests/test_pipeline.py`, marcada `lento`). Suite: 662 pasan. **Pipeline completo con contratos.**
 - **Siguiente:** subir notas (pase de críticos por módulo, `verificador-meta`), con `/usage` antes.
+- **Pase de críticos (2026-12-22, commit `de8ce90`)**: m0 7,75, m1 7,4, m2 7,6, m6 7,0, m7 6,4; ninguno llega a la
+  meta. Resumen en `doc/criticas_m0_m7_2026-12-22.md` y notas en `doc/notas_criticos.yaml`.
+- **Ronda 1 (2026-12-22): lo que no pedía decisión.** Tres commits, cada uno con la suite completa en verde:
+  - **A** (`c5093fc`): validadores comunes en `comun/` (`normativa.py`, `sitio.py`, `plantas.py`, `factores.py`;
+    `recalibrar.py` movido desde m3, que deja un reexporte; `r2`; `revisar_vigencia`). m0, m1, m2, m6 y m7 los usan;
+    m2 ya no importa de m1 ni m6 de m2. m1: una zona por pieza del recorte (antes la envolvente convexa). m7:
+    estructura del 06, factores, envolvente e integridad 05 → 04 → 03 → 00; `advertencias` siempre.
+    `tests/test_entradas_malformadas.py`: 25 casos del fuzz; el fuzz ya no da ninguna excepción fuera de
+    `ErrorValidacion`.
+  - **B** (`f664f46`): m6 con vidrio 0,85, egreso 0,465 m² y 1,11 m, tope del 25 % de R302.1 por muro restando lo
+    ya abierto, garaje nunca a un dormitorio, bolsillo de la corrediza, lado de la manija, closets con puerta del 50 %
+    del frente, garaje con una sola cortafuego (mudroom o lavandería primero), portón centrado, corrediza de vidrio
+    al patio (cuenta como luz) y, si no hay recinto social al fondo, puerta de servicio o desde la circulación.
+    Ejemplo: 17 de 17 plantas sin fallas y todas con puerta al patio.
+  - **C** (`9fbce19`): m7 con `ajuste_area` (castiga la construida de más), compacidad y ventilación cruzada a 0,05,
+    circulación 30 % y alerta 20 % (advertencia y fuera de los factores), cocina fuera de los habitables, pisos_max
+    y huella como proyección de todos los pisos. m1: `frente_m` es solo el lado frente. Mejores: min p1-min-v3
+    (0,514), opt p2-opt-v4 (0,469; antes v3 con +22,9 % de construida), max p2-max-v5 (0,639).
+  - 00–05 del ejemplo sin cambios; 06 y 07 regenerados. Suite: 698 pasan. Dry run 0 → 7 byte a byte.
+- **Siguiente:** las decisiones 11–16 de `doc/decisiones_pendientes.md` (ronda 2) y, con `/usage`, volver a pasar
+  los críticos de m6 y m7.

@@ -13,12 +13,24 @@ una preferencia del usuario. Cada una con recomendación. Ninguna se aplica hast
 7. Suite en planta baja usable para envejecer en casa (baño ≥ 6,7 m², lado ≥ 1,6). Recomiendo dejarlo para un segundo arquetipo.
 
 ## De los módulos 1, 2, 6 y 7 (2026-12-22)
-8. **Factores medidos** (07 del ejemplo, 16 plantas): 1 piso muros 11,3 % y circulación 29,4 %; 2 pisos 11,6 % y
-   25,2 %. La propuesta con alfa 0,2 (1 piso: 8,66 / 13,88; 2 pisos: 9,11 / 14,64) está en `factores_propuestos`.
-   Recomiendo **no aplicarla todavía**: cambia el 03 y todo lo que sigue, y la circulación medida incluye la
-   reserva del pasillo que el m5 aún no recorta (D-M5-14). Revisarla después del pase de críticos del m5.
-9. **Closet de blancos sin acceso** en `p2-opt-v6-d1` (06 y 07): el m5 lo dejó tocando solo el baño por su lado de
-   0,6 m. Recomiendo que el m5 exija a un satélite un muro de comunicación >= su puerta (regla de m5; sin tocar el catálogo).
+8. **Factores medidos** (ronda 1, 2026-12-22): el m7 ya no usa las plantas con circulación > 20 %. En el ejemplo
+   queda una sola (2 pisos: muros 11,3 %, circulación 18,3 %; propuesta 9,06 / 13,26). Las otras 16 tienen 20,5 a
+   34,2 % de circulación (advertencia en el 07). Recomiendo **no aplicarla**: una planta no alcanza; primero bajar la
+   circulación en el m5 (D-M5-14).
+9. ~~Closet de blancos sin acceso en `p2-opt-v6-d1`~~: resuelto en la ronda 1 sin tocar el m5 (puertas de closet
+   según su frente y garaje con una sola cortafuego liberan muro). Sigue valiendo como regla preventiva para el m5:
+   un satélite con un muro de comunicación >= su puerta.
 10. **Supuestos nuevos en datos** para revisar: `ancho_min_habitable_m: 4.0` y `arboles.margen_raiz_m: 1.0`
     (normativa sintética); medidas de puertas y ventanas y `luz` por tipo (`aberturas.yaml`); pesos del puntaje
-    (`pesos_evaluacion.yaml`). Recomiendo dejarlos como están hasta tener referencias.
+    (`pesos_evaluacion.yaml`). Recomiendo dejarlos como están hasta tener referencias. Ronda 1 sumó (criterio,
+    fuente supuesto): `vidrio_fraccion` 0,85, `manija_m` 0,15, `bolsillo_m` 0,05, corrediza de vidrio de 1,83 al
+    patio, closets con puerta del 50 % del frente hasta 1,83, garaje con anfitriones mudroom/lavandería; en m7
+    `ajuste_area` (0,10, exceso 25 %), compacidad y ventilación cruzada a 0,05, circulación 30 % / alerta 20 %.
+
+## Ronda 2 de las críticas de m0–m7 (2026-12-22; necesitan tu decisión, detalle en `doc/criticas_m0_m7_2026-12-22.md`)
+11. `frente` en el 02 (dónde está la calle para el m5). Recomiendo sí: es la más importante de arquitectura.
+12. `recorridos` en el 06 (visitas, servicio y familia medidos con las aberturas; cruces). Recomiendo sí.
+13. Severidad dura/blanda por código de falla en el m7. Recomiendo sí.
+14. `lateral_via` para lotes de esquina (retiro ~10 ft en la vía lateral). Recomiendo sí, con la normativa sintética.
+15. `teletrabajo: 1` en el arquetipo `familia_tipo` (cambia el 00 y todo lo que sigue). Recomiendo evaluarlo.
+16. Campos nuevos en el 06: `bisagra`, `montaje` y `ventilacion_mecanica`. Recomiendo sí (aditivos).

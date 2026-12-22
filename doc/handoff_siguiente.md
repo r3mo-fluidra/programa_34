@@ -14,7 +14,9 @@ Antes de trabajar: pedir `/usage` al usuario (nunca créditos; parar al 85 % de 
 `datos/perfiles/california/arquetipos_familia.yaml`, entrada `proyectos/ejemplo/insumos/brief.yaml`. Con la entrada
 vacía reproduce los `briefs` del `00_brief.yaml` actual (verificado en un temporal). **El 00 del ejemplo NO se
 regeneró** a propósito: se regenera una sola vez cuando existan m0, m1 y m2 (cambian los hashes de 03/04/05).
-**Pruebas de m0 hechas (2026-12-21, 37 en `tests/m0_brief/test_brief.py`).** **Siguiente: m1 (sitio).**
+**Pruebas de m0 hechas (2026-12-21, 37 en `tests/m0_brief/test_brief.py`).**
+**m1 v1 hecho (2026-12-21):** ver `doc/bitacora_10_dias.md`. **Siguiente: m2 (envolvente)**, que lee `01_sitio.yaml`
+(`lados[].posicion` → `retiros_m` de la normativa) y debe reproducir el `02_envolvente.yaml` actual salvo `meta.entradas`.
 
 ## Empezar aquí (2026-12-10, estado de m5)
 

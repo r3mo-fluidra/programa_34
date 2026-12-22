@@ -16,4 +16,11 @@ Formato: fecha y día del plan, hecho (commits), tabla antes/después, pendiente
   miembros inferidos, usuario > inferido; modos dado/catálogo; desconocidos y contradicciones como advertencia;
   entradas, esquema y arquetipos inválidos; caso de uso sin I/O; CLI = memoria y código 2; m3 sobre la salida de m0
   da el mismo 03 salvo `meta.entradas.brief`. Suite: 529 pasan.
-- **Siguiente:** m1 (sitio, con shapely).
+- **m1 v1** (`programa_34/m1_sitio/`, CLI `python -m programa_34.m1_sitio proyectos/ejemplo`): entrada
+  `insumos/lote.yaml` (`entrada_sitio@1`), normativa sintética `datos/normativa/california_generico.yaml`
+  (`normativa@1`, decisión 2), salida `01_sitio.yaml` (`sitio@1`). Valida el polígono con shapely; área, frente, fondo,
+  ancho mínimo; lados L1..Ln con `tipo` (via/vecino/patio) y `posicion` (frente/fondo/lateral, para los retiros del m2);
+  árboles conservados (copa + margen de raíz) y servidumbres → zonas `no_construible` recortadas al lote; accesos y
+  servicios verificados. Sin pendiente ni orientación (decisión 3, sin `norte_deg`). shapely en `pyproject.toml`.
+  42 pruebas en `tests/m1_sitio/`; suite: 571 pasan. El lote del ejemplo da 464,5 m² y un lado `via`.
+- **Siguiente:** m2 (envolvente desde 01 + normativa; debe reproducir el 02 actual) y luego regenerar 00/02/03/04/05 una vez.

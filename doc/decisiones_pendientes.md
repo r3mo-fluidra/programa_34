@@ -56,3 +56,34 @@ una preferencia del usuario. Cada una con recomendación. Ninguna se aplica hast
 25. **Retiro frontal distinto para el garaje (20 ft) y lo habitable (15 ft)**, y `frente.vias_secundarias` en el 02.
 26. **Edición de la norma declarada** (`norma_ref: {codigo: CRC, edicion: 2025}`) en la normativa.
 27. **Publicar la cavidad del bolsillo** en el 06 y el **recorrido de evacuación** dormitorio → exterior.
+
+## Aprobadas el 2026-12-22 tras pasar las recomendaciones por cinco críticos (ronda 4)
+Detalle del pase en `doc/criticas_m0_m1_m2_m6_m7_2026-12-22c.md` y en la bitácora. El usuario aprobó el paquete
+revisado y sus cuatro puntos abiertos según la recomendación.
+- **Luz libre en el m7**: mínimos de norma (7 ft, escalera, pasillo) sobre el lado menos el espesor del muro
+  interior (dato opcional). Medido: no cae ninguna planta.
+- **`paso_min_m` 0,914** solo entre piezas que son pasillo; 0,60 en circulación abierta (criterio).
+- **17**: tope `circulacion_max_pct` 40 **provisional** (volver a 30 cuando la mediana del ejemplo sea ≤ 22 %),
+  `mejores[].alertas` desde el 20 %, falla dura desde el 45 %.
+- **18**: el 0,15 de `eficiencia` se reparte: +0,05 circulación, 0,05 `fachadas` (opcional), +0,05 relaciones.
+- **19**: falla dura al cruzar un dormitorio o baño **ajeno** (no el propio de origen ni su suite); mudroom y
+  planta abierta no descuentan; descuento por tipo de recorrido (visitas 0,06, servicio 0,03, familia 0,02) con
+  tope total 0,10.
+- **23**: recorrido familia dormitorios → cocina/estar, sin evitar sala ni comedor (planta abierta). La 6 se
+  reformula: la familia sí puede pasar por el mudroom.
+- **Jack-and-Jill**: aceptado; falla blanda solo si en ese piso un estudio, loft o dormitorio de huéspedes no llega
+  a un baño completo sin cruzar un dormitorio.
+- **27**: recorrido de evacuación dormitorio → puerta exterior (sin garaje) en la ronda 4, como falla blanda; la
+  cavidad del bolsillo, prioridad media.
+- **20 + R328.1.3**: `paso_libre_m` por puerta en el 06 (aditivo; `ancho_m` sigue siendo la hoja); un dormitorio y
+  un baño del nivel de entrada (o del siguiente) con ≥ 0,813 libres (hoja 0,91). Aplicar tras confirmar el texto
+  oficial. Nivel `movilidad_reducida` (hoja ≥ 0,914, criterio) después: exige que el m6 lea el 00.
+- **21**: herrajes de la cortafuego (autocierre, autotrabado, batiente obligatoria).
+- **22**: tabla R302.1(2) citando R309.2; rociadores como dato.
+- **24**: `frente: L<n>` opcional en la entrada del m1; frente curvo por agrupación y aviso en el m2.
+- **25a + 26**: `retiros_m.fondo_via` (lote pasante) y `norma_ref` en una sola edición de la normativa.
+- **Abatibles**: fracción de paso por operación y hoja de egreso ≥ 0,65 m (supuesto).
+- **Numeración CRC 2025**: auditar citas R310/R311 (→ R318/R319) tras confirmar en el texto oficial.
+- A la sesión del m5: 25b (15/20 ft), garaje de 2 autos (6,6 × 6,6, a luz libre). A la de m3/m4: catálogo 1–5
+  (1: el estudio cuenta como dormitorio solo para norma; 2: baño completo por piso con dormitorios, siempre).
+- Siguen pospuestas: 15, 28 (solo aviso), triángulo de visibilidad, 8 y 10 igual.

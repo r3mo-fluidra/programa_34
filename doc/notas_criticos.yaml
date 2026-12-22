@@ -24,16 +24,32 @@ m0_brief:
 m1_sitio:
   - {critico: arquitectura, nota: 7.0, fecha: 2026-12-22, commit: de8ce90}
   - {critico: codigo, nota: 7.8, fecha: 2026-12-22, commit: de8ce90}
+  # segunda vuelta, tras las rondas 1 y 2
+  - {critico: arquitectura, nota: 7.5, fecha: 2026-12-22, commit: 58aea6d}
+  - {critico: codigo, nota: 8.0, fecha: 2026-12-22, commit: 58aea6d}
 m2_envolvente:
   - {critico: normativa, nota: 8.2, fecha: 2026-12-22, commit: de8ce90}
   - {critico: arquitectura, nota: 7.0, fecha: 2026-12-22, commit: de8ce90}
   - {critico: codigo, nota: 7.6, fecha: 2026-12-22, commit: de8ce90}
+  # segunda vuelta, tras las rondas 1 y 2
+  - {critico: normativa, nota: 8.3, fecha: 2026-12-22, commit: 58aea6d}
+  - {critico: arquitectura, nota: 7.6, fecha: 2026-12-22, commit: 58aea6d}
+  - {critico: codigo, nota: 7.8, fecha: 2026-12-22, commit: 58aea6d}
 m6_aberturas:
   - {critico: normativa, nota: 7.2, fecha: 2026-12-22, commit: de8ce90}
   - {critico: codigo, nota: 7.0, fecha: 2026-12-22, commit: de8ce90}
   - {critico: circulaciones, nota: 6.8, fecha: 2026-12-22, commit: de8ce90}
   - {critico: carpinteria, nota: 7.0, fecha: 2026-12-22, commit: de8ce90}
+  # segunda vuelta, tras las rondas 1 y 2
+  - {critico: normativa, nota: 7.8, fecha: 2026-12-22, commit: 58aea6d}
+  - {critico: codigo, nota: 7.3, fecha: 2026-12-22, commit: 58aea6d}
+  - {critico: circulaciones, nota: 7.4, fecha: 2026-12-22, commit: 58aea6d}
+  - {critico: carpinteria, nota: 7.6, fecha: 2026-12-22, commit: 58aea6d}
 m7_evaluacion:
   - {critico: arquitectura, nota: 5.5, fecha: 2026-12-22, commit: de8ce90}
   - {critico: normativa, nota: 7.0, fecha: 2026-12-22, commit: de8ce90}
   - {critico: codigo, nota: 6.6, fecha: 2026-12-22, commit: de8ce90}
+  # segunda vuelta, tras las rondas 1 y 2
+  - {critico: arquitectura, nota: 6.0, fecha: 2026-12-22, commit: 58aea6d}
+  - {critico: normativa, nota: 7.5, fecha: 2026-12-22, commit: 58aea6d}
+  - {critico: codigo, nota: 7.4, fecha: 2026-12-22, commit: 58aea6d}

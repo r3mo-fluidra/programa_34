@@ -1,0 +1,26 @@
+# San Diego, zona RS-1-7 (unifamiliar, lote mínimo 5.000 sf). Usuario (2026-12-23): el antejardín y los retiros con la
+# norma de San Diego. Fuente: San Diego Municipal Code, cap. 13, art. 1, div. 4, Table 131-04D (edición 9-2026) y
+# §131.0443(a)(2) (fondo); FAR: Table 131-04J (lote de 4.001–5.000 sf: 0,60). Lo demás, como el genérico.
+# El módulo 1 usa `arboles`; el módulo 2, lo demás (lo valida él).
+meta:
+  esquema: normativa@1
+nombre: San Diego RS-1-7
+fuente: norma
+norma_ref: {codigo: CRC, edicion: 2025}   # la edición del código residencial de California que citan los datos
+rociadores: true            # CRC 2025 R309.2: rociadores obligatorios en vivienda unifamiliar nueva; con ellos
+                            # rige la tabla R302.1(2) (separación al lindero), norma
+retiros_m:                  # por posición del lado (01_sitio.yaml, lados[].posicion)
+  frente: 4.57              # 15 ft (Table 131-04D, RS-1-7)
+  fondo: 3.96               # 13 ft (Table 131-04D; lote de 100 ft de fondo: §131.0443(a)(2) no la cambia)
+  lateral: 1.22             # 4 ft (Table 131-04D)
+  lateral_via: 1.52         # 5 ft: street side setback (Table 131-04D)
+  fondo_via: 6.10           # 20 ft: la vía opuesta al frente (lote pasante): retiro de frente en las dos calles,
+                            # lo más común en las ordenanzas de California; supuesto
+ocupacion_max_pct: 45       # lot coverage: supuesto (RS-1-7 solo la limita en lotes con pendiente, §131.0445(a))
+indice_construccion_max: 0.6  # FAR: Table 131-04J (4.001–5.000 sf)
+pisos_max: 2
+ancho_min_habitable_m: 4.0    # criterio, no norma (la CRC pide 7 ft de lado en habitables): ancho útil mínimo para una vivienda; menos es edificable: false
+reglas_computo: {parqueadero_cuenta_ic: false, escalera_cuenta_ic: true}   # el garaje no cuenta en el FAR
+exigencias: {parqueaderos_min: 2, patio_min_m2: 0}                         # 2 estacionamientos cubiertos
+arboles:
+  margen_raiz_m: 1.0        # se suma al radio de la copa de un árbol que se conserva (zona no construible)

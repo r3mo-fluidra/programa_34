@@ -15,18 +15,19 @@ GENERADO = "2026-12-07T00:00:00Z"
 ENTRADAS = {k: {"archivo": v, "sha256_12": "000000000000"} for k, v in ARCHIVOS.items()}
 
 # Caso de familia_tipo: (útil, garaje, construida, FAR sin garaje) — catálogo de la meta v1 (doc/meta_v1.md).
-# Con 1 piso, opt y max los limita la huella: el garaje baja a su mínimo (36 m²) y queda una advertencia de alcance.
-# Brief sin visitas (D12): el núcleo no tiene dorm_huespedes. Con 1 piso, reserva_huella_pct 4 %: la capacidad
-# baja a (209 − 36) × 0,96 × 0,82 = 136,2 y limita opt (141,8) y max; min no topa con la huella.
+# Brief sin visitas (D12): el núcleo no tiene dorm_huespedes.
+# E2-D7: garaje de 20,5 m² por plaza en los tres niveles (2 plazas = 41 m²); la despensa sale del núcleo y entra
+# desde opt; la sala entra solo en max (umbral 3) y, con 2 pisos, también el loft (estar ≤ 3). Con 1 piso,
+# reserva_huella_pct 4 %: max lo limita la huella (opt, 123,8, ya no topa); con 2 pisos max lo limita el FAR.
 ESPERADOS = {
-    (1, "min"): (93.7, 36.0, 150.3, 114.3),
-    (1, "opt"): (136.1, 36.0, 202.0, 166.0),
-    (1, "max"): (136.1, 36.0, 202.0, 166.0),
-    (2, "min"): (106.5, 36.0, 170.0, 134.0),
-    (2, "opt"): (155.0, 40.0, 235.0, 195.0),
-    (2, "max"): (201.9, 48.0, 302.0, 254.0),
+    (1, "min"): (92.2, 41.0, 153.4, 112.4),
+    (1, "opt"): (123.8, 41.0, 192.0, 151.0),
+    (1, "max"): (132.2, 41.0, 202.2, 161.2),
+    (2, "min"): (105.0, 41.0, 173.1, 132.1),
+    (2, "opt"): (137.0, 41.0, 213.3, 172.3),
+    (2, "max"): (221.5, 41.0, 319.6, 278.6),
 }
-LIMITADOS = {(1, "opt"), (1, "max")}
+LIMITADOS = {(1, "max"), (2, "max")}
 
 
 def _generar(brief, envolvente, catalogo, factores):
@@ -66,8 +67,8 @@ def test_esquema_y_escalera(brief, envolvente, catalogo, factores):
     assert s["perfil"] == "california"
     assert len(s["factibilidad"]) == 6                     # 1 brief × 2 pisos × 3 niveles
     p1 = _programa(s, 1, "max")
-    assert p1["fraccion_reparto"] == pytest.approx(0.355, abs=0.001)
-    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 18.3
+    assert p1["fraccion_reparto"] == pytest.approx(0.306, abs=0.001)     # E2-D7: era 0,355
+    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 17.7  # E2-D7: era 18,3
     assert all(e["vertical"] is None for e in p1["espacios"])
     p2 = _programa(s, 2, "min")
     esc = [e for e in p2["espacios"] if e["vertical"] is not None]
@@ -78,7 +79,7 @@ def test_esquema_y_escalera(brief, envolvente, catalogo, factores):
     assert all(re.fullmatch(r"[a-z_]+_\d+(_p\d+)?", i) for i in ids)
     assert {"dorm_1", "dorm_2", "garaje_1"} <= set(ids) and "garaje_2" not in ids
     garaje = next(e for e in p2["espacios"] if e["id"] == "garaje_1")
-    assert garaje["unidades"] == 2 and garaje["area_m2"] == 36.0
+    assert garaje["unidades"] == 2 and garaje["area_m2"] == 41.0      # E2-D7: 2 × 20,5 m² (era 36)
 
 
 def test_determinista_y_puro(brief, envolvente, catalogo, factores):
@@ -167,12 +168,13 @@ def test_pisos_huella_chica_rechaza_dos_pisos(brief, envolvente, catalogo, facto
 
 
 def test_tope_del_brief(brief, envolvente, catalogo, factores):
-    # el tope limita: el garaje baja a su mínimo (36 m²) y (250 − 36) × 0.795 = 170.1 útiles en 2 pisos
+    # el tope limita: el garaje baja a su mínimo y (250 − 41) × 0.795 = 166.2 útiles en 2 pisos
+    # E2-D7: el mínimo del garaje es 2 × 20,5 = 41 m² (era 36 m² y 170,1 útiles)
     brief["briefs"][0]["tope_construida_m2"] = 250.0
     s = _generar(brief, envolvente, catalogo, factores)
     p = _programa(s, 2, "max")
-    assert p["viable"] and p["tope_util_m2"] == pytest.approx(170.1, abs=0.1)
-    assert p["no_util_m2"] == 36.0
+    assert p["viable"] and p["tope_util_m2"] == pytest.approx(166.2, abs=0.1)
+    assert p["no_util_m2"] == 41.0
     assert any(a.startswith("alcance") and "tope del brief" in a for a in p["advertencias"])
     assert p["util_m2"] <= p["tope_util_m2"]
     assert p["construida_m2"] <= 250.0 + 0.1                # el garaje ya no deja pasar el tope

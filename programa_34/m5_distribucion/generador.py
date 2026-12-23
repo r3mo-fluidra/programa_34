@@ -146,6 +146,9 @@ class Generador:
         """Posiciones candidatas de la escalera (la del primer vertical): forma × orientación × lado × y."""
         filas = next(iter(self.verticales.values()))
         formas = self.ctx.formas(filas[0]) or list(self.ctx.config.formas_escalera.values())
+        # la v1 no dibuja los descansos de la escalera recta (usuario, 2026-12-23: la recta es del esquema nuevo); si
+        # hay otra forma, la recta (largo ≥ 3 × ancho) queda fuera de este motor
+        formas = [f for f in formas if max(f) < 3 * min(f)] or formas
         pisos = [e.planta for e in filas]
         hmin = min(prof[p][0] for p in pisos)
         salida = []

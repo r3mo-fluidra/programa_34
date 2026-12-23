@@ -80,12 +80,13 @@ def test_grafos_con_fusiones_e_intercambio(programa, catalogo, alternativas_simp
     grafos, descartadas = grafos_de_programa(p, cat)
     f0, f1 = (f.id for f in cat.alternativas.fusiones)
     i0 = cat.alternativas.intercambios[0].id
-    assert [g.alternativas for g in grafos] == [(), (f0,), (f1,), (i0,), (f0, f1), (f0, i0), (f1, i0),
-                                                (f0, f1, i0)]
+    # E2-D7: p2-opt ya no tiene sala: sala_comedor (f1) no aplica; la combinación de las dos fusiones con un
+    # intercambio la prueba test_grafos_del_ejemplo_con_huespedes_opcional en max
+    assert "sala" not in {e.tipo for e in p.espacios}
+    assert [g.alternativas for g in grafos] == [(), (f0,), (i0,), (f0, i0)]
     assert descartadas == []
     ultimo = grafos[-1]
-    assert [("intercambiar" in c, "fusionar" in c) for c in ultimo.cambios] == [(True, False), (False, True),
-                                                                                (False, True)]
+    assert [("intercambiar" in c, "fusionar" in c) for c in ultimo.cambios] == [(True, False), (False, True)]
     assert "intercambiar" in ultimo.cambios[0]          # primero los intercambios, luego las fusiones
 
 
@@ -110,7 +111,7 @@ def test_excede_tope_util(programa, catalogo, alternativas_simples):
     assert isinstance(r, Descarte) and "tope_util_m2" in r.motivo
     p = modelos.programa_desde_dict(d)
     grafos, descartadas = grafos_de_programa(p, modelos.catalogo_desde_dict(catalogo, alternativas_simples))
-    assert len(grafos) == 4
+    assert len(grafos) == 2                    # base y great_room (E2-D7: sin sala no hay sala_comedor; eran 4)
     assert [x["alternativa"] for x in descartadas] == [modelos.catalogo_desde_dict(catalogo, alternativas_simples).alternativas
                                                       .intercambios[0].id]
 
@@ -192,8 +193,10 @@ def test_intercambio_que_deja_el_programa_sin_estar_se_descarta(programa, catalo
 
 
 def test_intercambio_que_conserva_otro_estar_aplica(programa, catalogo, alternativas_simples):
-    """p2-opt tiene además la sala: sin la sala familiar sigue teniendo estar."""
-    _, (grafos, descartadas) = _sin_unico_estar(programa, catalogo, alternativas_simples, "p2-opt")
+    """p1-max tiene además la sala: sin la sala familiar sigue teniendo estar.
+
+    E2-D7: era p2-opt, que ya no tiene sala; p2-max no sirve (todo en su máximo: el área liberada no cabe)."""
+    _, (grafos, descartadas) = _sin_unico_estar(programa, catalogo, alternativas_simples, "p1-max")
     assert descartadas == [] and [g.alternativas for g in grafos] == [(), ("sala_familiar->estudio",)]
 
 

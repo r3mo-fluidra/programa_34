@@ -3,7 +3,7 @@
 # Los lados se nombran L1..Ln en el orden de los vértices (L1 va del primer vértice al segundo).
 meta:
   esquema: entrada_sitio@1
-normativa: california_generico     # datos/normativa/<nombre>.yaml
+normativa: san_diego_rs_1_7       # datos/normativa/<nombre>.yaml (usuario, 2026-12-23: norma de San Diego)
 poligono_m: [[0, 0], [15.24, 0], [15.24, 30.48], [0, 30.48]]
 tipos_lado: {L1: via}              # via | vecino | patio; los que no aparecen son vecino
 arboles: []                        # [{id, centro_m: [x, y], copa_radio_m, conservar: true|false}]

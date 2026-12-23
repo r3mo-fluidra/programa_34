@@ -141,16 +141,18 @@ def descartes(pisos: dict, conex: list, ce, huella1, huella_max_m2: float | None
     return motivos
 
 
-def forma(rects: list, lado_min: float, ce) -> list:
-    """S3: avisos de forma de un bloque (lado mínimo de su programa y proporción)."""
+def forma(rects: list, lado_min: float, ce, nombre: str = "") -> list:
+    """S3: avisos de forma de un bloque (lado mínimo de su programa y proporción). `proporcion_franja` da su propia
+    proporción a los bloques que son franjas (escalera recta, vestíbulo-pasillo, servicio tras el garaje, G1/G5/G7)."""
     g = ce.grilla_m
     avisos = []
+    tope = ce.proporcion_franja.get(nombre, ce.proporcion_max)
     for r in rects:
         a, b = sorted(((r[2] - r[0]) * g, (r[3] - r[1]) * g))
         if a < lado_min - 1e-6:
             avisos.append(f"lado {a:.1f} < {lado_min:g}")
-        if b / a > ce.proporcion_max + 1e-6 and len(rects) == 1:
-            avisos.append(f"proporcion {b / a:.2f} > {ce.proporcion_max:g}")
+        if b / a > tope + 1e-6 and len(rects) == 1:
+            avisos.append(f"proporcion {b / a:.2f} > {tope:g}")
     return avisos
 
 

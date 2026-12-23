@@ -89,7 +89,9 @@ def test_area_fuera_del_redondeo_no_es_duplicado(programa):
 def test_relacion_distinta_no_es_duplicado(programa):
     d = programa_por_id(programa, "p1-opt")
     otro = _copia(d, "otro", 1.0)
-    otro["relaciones"][0][2] = "indirecta"
+    # E2-D7: sin sala en opt, la primera relación ya es indirecta (era [entrada_1, sala_1, directa]): se cambia
+    # por otra distinta de la que tenga
+    otro["relaciones"][0][2] = "directa" if d["relaciones"][0][2] == "indirecta" else "indirecta"
     progs = [modelos.programa_desde_dict(x) for x in (d, otro)]
     g1, g2 = (grafo_de_programa(p, PASO) for p in progs)
     assert not isomorfos(g1, g2)

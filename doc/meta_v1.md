@@ -18,7 +18,7 @@ hijos, mayores, vehículos, pisos, presupuesto).
 | M3-5 | Las relaciones positivas forman un grafo conexo por piso. Solo la escalera une pisos. No hay pares repetidos. |
 | M3-6 | La cocina está en la zona social. |
 | M3-7 | Con hijos hay sala familiar; sin hijos, sala. Siempre hay al menos un estar. Con menos de 200 m² útiles hay como mucho 2 estares. |
-| M3-8 | La despensa, los closets y el mudroom son núcleo. |
+| M3-8 | Los closets y el mudroom son núcleo; la despensa es opcional de prioridad alta y entra desde el opt (E2-D7, aprobada 2026-12-23). |
 | M3-9 | Lo que pide el brief está en los tres niveles: estudio con teletrabajo y cuarto de huéspedes con visitas (v1.1). |
 | M3-10 | Medio baño solo con 2 pisos o más. Cocina atravesable. Estudio con lado convertible en dormitorio. El garaje agrupado declara el lado mínimo del rectángulo de plazas lado a lado (v1.1). |
 

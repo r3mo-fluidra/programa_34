@@ -22,9 +22,11 @@ LOTE = "proyectos/ejemplo/insumos/lote.yaml"
 SITIO = "proyectos/ejemplo/01_sitio.yaml"
 NORMATIVA = "datos/normativa/california_generico.yaml"
 ARCHIVOS = {"sitio": SITIO, "normativa": NORMATIVA}
+NORMATIVA_EJEMPLO = "datos/normativa/san_diego_rs_1_7.yaml"   # lote de San Diego (2026-12-23): la que cita el lote
 
 _LOTE = cargar((RAIZ / LOTE).read_bytes())
 _NORMATIVA = cargar((RAIZ / NORMATIVA).read_bytes())
+_NORMATIVA_EJEMPLO = cargar((RAIZ / NORMATIVA_EJEMPLO).read_bytes())
 _02 = cargar((RAIZ / "proyectos/ejemplo/02_envolvente.yaml").read_bytes())
 RET = _NORMATIVA["retiros_m"]
 
@@ -55,7 +57,7 @@ def _campos_fallidos(sitio=None, normativa=None) -> list[str]:
 # --- contrato: el lote del ejemplo reproduce el 02 actual ------------------------------------------------------
 
 def test_reproduce_02_actual():
-    e = _env()
+    e = _env(normativa=_NORMATIVA_EJEMPLO)   # lote de San Diego (2026-12-23)
     claves = [k for k in _02 if k != "meta"]
     assert {k: e[k] for k in claves} == {k: _02[k] for k in claves}
     assert e["advertencias"] == []
@@ -178,7 +180,8 @@ def test_normativa_cambiada_despues_del_01():
 # --- caso de uso, CLI y contrato con m3 ------------------------------------------------------------------------
 
 def _almacen() -> AlmacenMemoria:
-    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (SITIO, NORMATIVA)})
+    # lote de San Diego (2026-12-23)
+    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (SITIO, NORMATIVA_EJEMPLO)})
 
 
 def test_aplicacion_escribe_02_con_entradas():
@@ -186,7 +189,8 @@ def test_aplicacion_escribe_02_con_entradas():
     r = aplicacion.ejecutar(almacen, "proyectos/ejemplo", GENERADO)
     assert r.destino == "proyectos/ejemplo/02_envolvente.yaml"
     assert cargar(almacen.archivos[r.destino]) == r.envolvente
-    assert {k: v["archivo"] for k, v in r.envolvente["meta"]["entradas"].items()} == ARCHIVOS
+    assert {k: v["archivo"] for k, v in r.envolvente["meta"]["entradas"].items()} == {
+        "sitio": SITIO, "normativa": NORMATIVA_EJEMPLO}   # lote de San Diego (2026-12-23)
 
 
 def test_aplicacion_sin_io(monkeypatch):
@@ -202,7 +206,7 @@ def test_aplicacion_sin_io(monkeypatch):
 
 def test_aplicacion_normativa_editada_despues_del_01():
     almacen = _almacen()
-    almacen.archivos[NORMATIVA] += b"# cambio\n"
+    almacen.archivos[NORMATIVA_EJEMPLO] += b"# cambio\n"   # lote de San Diego (2026-12-23)
     with pytest.raises(ErrorValidacion) as e:
         aplicacion.ejecutar(almacen, "proyectos/ejemplo", GENERADO)
     assert [(f.archivo, f.campo) for f in e.value.fallas] == [(SITIO, "meta.entradas.normativa.sha256_12")]

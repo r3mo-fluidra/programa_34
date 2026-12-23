@@ -18,6 +18,7 @@ GENERADO = "2026-12-21T00:00:00Z"
 LOTE = "proyectos/ejemplo/insumos/lote.yaml"
 NORMATIVA = "datos/normativa/california_generico.yaml"
 ARCHIVOS = {"lote": LOTE, "normativa": NORMATIVA}
+NORMATIVA_EJEMPLO = "datos/normativa/san_diego_rs_1_7.yaml"   # lote de San Diego (2026-12-23): la que cita el lote
 
 _LOTE = cargar((RAIZ / LOTE).read_bytes())
 _NORMATIVA = cargar((RAIZ / NORMATIVA).read_bytes())
@@ -49,7 +50,7 @@ def test_lote_del_ejemplo():
                          "frente_m": 15.24, "fondo_m": 30.48, "ancho_min_m": 15.24}
     assert [(x["id"], x["tipo"], x["posicion"]) for x in s["lados"]] == [
         ("L1", "via", "frente"), ("L2", "vecino", "lateral"), ("L3", "vecino", "fondo"), ("L4", "vecino", "lateral")]
-    assert s["normativa"] == "california_generico"
+    assert s["normativa"] == "san_diego_rs_1_7"   # lote de San Diego (2026-12-23)
     assert s["pendiente"] is None and s["zonas"] == [] and s["advertencias"] == []
 
 
@@ -234,7 +235,8 @@ def test_junta_todas_las_fallas():
 # --- caso de uso y CLI -----------------------------------------------------------------------------------------
 
 def _almacen() -> AlmacenMemoria:
-    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (LOTE, NORMATIVA)})
+    # lote de San Diego (2026-12-23)
+    return AlmacenMemoria({r: (RAIZ / r).read_bytes() for r in (LOTE, NORMATIVA_EJEMPLO)})
 
 
 def test_aplicacion_escribe_01_con_entradas():
@@ -243,7 +245,8 @@ def test_aplicacion_escribe_01_con_entradas():
     assert r.destino == "proyectos/ejemplo/01_sitio.yaml"
     assert cargar(almacen.archivos[r.destino]) == r.sitio
     assert r.sitio["meta"]["esquema"] == "sitio@1" and r.sitio["meta"]["modulo"] == 1
-    assert {k: v["archivo"] for k, v in r.sitio["meta"]["entradas"].items()} == ARCHIVOS
+    assert {k: v["archivo"] for k, v in r.sitio["meta"]["entradas"].items()} == {
+        "lote": LOTE, "normativa": NORMATIVA_EJEMPLO}   # lote de San Diego (2026-12-23)
 
 
 def test_salida_del_ejemplo_esta_al_dia():
@@ -267,7 +270,8 @@ def test_aplicacion_sin_io(monkeypatch):
 
 def test_aplicacion_normativa_inexistente():
     almacen = _almacen()
-    almacen.archivos[LOTE] = almacen.archivos[LOTE].replace(b"normativa: california_generico", b"normativa: marte", 1)
+    # lote de San Diego (2026-12-23)
+    almacen.archivos[LOTE] = almacen.archivos[LOTE].replace(b"normativa: san_diego_rs_1_7", b"normativa: marte", 1)
     with pytest.raises(ErrorValidacion) as e:
         aplicacion.ejecutar(almacen, "proyectos/ejemplo", GENERADO)
     assert [f.archivo for f in e.value.fallas] == ["datos/normativa/marte.yaml"]

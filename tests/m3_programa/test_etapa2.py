@@ -24,7 +24,8 @@ def test_factor_util(factores, brief, envolvente, catalogo):
 
 def test_capacidad_por_piso(brief, envolvente, catalogo, factores):
     _, _, env, fac = construir(brief, envolvente, catalogo, factores)
-    assert capacidad.area_poligono(env.poligonos_por_piso_m[1]) == pytest.approx(241.68, abs=0.01)
+    # lote de San Diego (2026-12-23): 12,8 × 21,95 m (era 241.68)
+    assert capacidad.area_poligono(env.poligonos_por_piso_m[1]) == pytest.approx(280.96, abs=0.01)
     assert capacidad.huella_piso_m2(env, 1) == pytest.approx(209.0)
     # 1 piso, nivel max: garaje de 48 m² en el piso 1
     assert capacidad.capacidad_util_m2(capacidad.huella_piso_m2(env, 1), 48.0, 0.82) == pytest.approx(132.02)
@@ -36,17 +37,21 @@ def test_banda_calculada(brief, envolvente, catalogo, factores):
     _, b1, _ = _banda(cat, br, 1)
     _, b2, _ = _banda(cat, br, 2)
     # núcleo sin visitas (D12) con vestier (3 m² en min); medio_bano solo con 2 pisos
-    assert b1["min"] == pytest.approx(93.7)
-    assert b2["min"] == pytest.approx(106.5)
-    assert b1["opt"] == pytest.approx(141.8)
-    assert b2["opt"] == pytest.approx(155.0)
-    assert b2["max"] == pytest.approx(201.9)
+    # E2-D7: la despensa sale del núcleo (−1,5 m² en min); en opt entra la despensa y ya no la sala (umbral 7)
+    assert b1["min"] == pytest.approx(92.2)
+    assert b2["min"] == pytest.approx(105.0)
+    assert b1["opt"] == pytest.approx(123.8)
+    assert b2["opt"] == pytest.approx(137.0)
+    assert b2["max"] == pytest.approx(223.9)
 
 
 def test_pisos_escalera_y_garaje(brief, envolvente, catalogo, factores):
     # el perfil ya no usa nucleo_desde_pisos: se prueba con un tipo sintético (copia del comedor)
     catalogo["espacios"]["comedor_formal"] = {**catalogo["espacios"]["comedor"], "nucleo_desde_pisos": 2}
     del catalogo["espacios"]["comedor_formal"]["nucleo"]
+    # E2-D7: el perfil usa 20,5 m² por plaza en los tres niveles; para ver que el garaje toma el área de su nivel
+    # se le dan áreas distintas
+    catalogo["espacios"]["garaje"]["area_m2"] = [18.0, 20.0, 24.0]
     cat, br, _, _ = construir(brief, envolvente, catalogo, factores)
     sel1, _, niveles1 = _banda(cat, br, 1)
     sel2, _, _ = _banda(cat, br, 2)

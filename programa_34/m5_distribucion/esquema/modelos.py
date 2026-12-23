@@ -43,6 +43,8 @@ class ConfigEsquema:
     holgura_privado_pct: float = 10.0     # Z3: holgura del ala privada (acomodo de recintos a sus mínimos)
     filas_privado_extra: int = 4          # Z3: filas de grilla que se prueban de más en el privado del piso 1
     anchos_zona: int = 8                  # Z3: anchos por tipología en los que se prueba llenar la zona privada
+    proporcion_franja: dict = field(default_factory=dict)   # bloque -> proporción máxima propia (franjas)
+    circ_meta_pisos: dict = field(default_factory=dict)   # E2-D2: {pisos: (min %, max %)}; si falta, circ_meta
     entrante_lado_min_m: float = 1.8     # escalón de la casa escalonada: fondo mínimo del antejardín de la entrada
     entrante_area_min_m2: float = 0.0
     recinto_min: dict = field(default_factory=dict)   # Z3-4: {tipo: (corto, largo)} de zona_privada.minimos_m
@@ -67,6 +69,7 @@ def config_esquema(distribucion: dict) -> ConfigEsquema:
         holgura_pct=float(c["holgura_pct"]), circ_meta=(float(c["meta_min_pct"]), float(c["meta_max_pct"])),
         luz_max_m=float(d["luz_max_m"]), luz_garaje_m=float(d["luz_garaje_m"]),
         arriostramiento_max_m=float(d["arriostramiento_max_m"]), proporcion_max=float(d["proporcion_max"]),
+        proporcion_franja={k: float(v) for k, v in (d.get("proporcion_franja") or {}).items()},
         rectangular_min_pct=float(d["rectangular_min_pct"]),
         conexion_min={k: float(v) for k, v in d["conexion_min_m"].items()},
         porton_m=float(d["porton_m"]), porton_margen_m=float(d["porton_margen_m"]),
@@ -85,6 +88,7 @@ def config_esquema(distribucion: dict) -> ConfigEsquema:
         entrante_area_min_m2=float((d.get("entrante") or {}).get("area_min_m2", 0)),
         recinto_min={k: (float(v[0]), float(v[1]))
                      for k, v in ((d.get("zona_privada") or {}).get("minimos_m") or {}).items()},
+        circ_meta_pisos={int(k): (float(v[0]), float(v[1])) for k, v in (c.get("meta_por_pisos") or {}).items()},
         brazo_min_m=float((d.get("zona_privada") or {}).get("brazo_min_m", 3.0)),
         brazo_tolerancia_m2=float((d.get("zona_privada") or {}).get("brazo_tolerancia_m2", 3.0)))
 
@@ -148,6 +152,18 @@ class Conexion:
         return self.largo_m >= self.minimo_m - 1e-6
 
 
+@dataclass(frozen=True)
+class Semilla:
+    """Lo que el esquema del min fija para que el opt y el max crezcan sobre él (mutación, E2-D8 de
+    doc/e1_e2_referencias.md). Todo en celdas de la grilla, con el origen en la esquina del polígono del 02."""
+    variante: str                    # la variante del min de la que sale
+    tipologia: str                   # nombre del árbol (sin espejo ni ancho)
+    espejar: bool
+    ancho: int                       # ancho de la huella del piso 1: opt y max no la angostan
+    fijos: tuple                     # ((bloque, (x0, y0, x1, y1)), ...) del piso 1 que no se mueven (garaje, escalera)
+    alto: tuple                      # piezas del piso alto del min: el alto del opt y del max las contiene
+
+
 @dataclass
 class Esquema:
     variante: str
@@ -163,6 +179,7 @@ class Esquema:
     puntaje: float
     accesos: list = field(default_factory=list)   # Z2: Acceso por conexión (vacío si no se pasaron las aberturas)
     zonas: dict = field(default_factory=dict)     # Z3: {(piso, bloque): ResultadoZona}
+    semilla: Semilla | None = None                # E2-D8: lo que este esquema fija si es el del min
 
     @property
     def valido(self) -> bool:

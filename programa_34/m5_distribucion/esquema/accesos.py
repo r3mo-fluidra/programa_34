@@ -33,6 +33,8 @@ class Acceso:
     zona_libre: tuple | None = None  # (x0, y0, x1, y1) que el módulo de zona no puede ocupar
     margen_m: float = 0.0            # borde que sobra para deslizar el acceso sin cambiar de borde
     obligatoria: bool = True
+    bisagra: tuple | None = None     # batientes: la jamba de las bisagras, en la punta del borde (la hoja abre contra
+                                     #   el muro de la esquina, usuario 2026-12-23)
     fallas: list = field(default_factory=list)
     avisos: list = field(default_factory=list)   # no impiden el acceso: p. ej. poco margen para deslizarlo en Z3
 
@@ -45,6 +47,7 @@ class Acceso:
         return {"id": self.id, "piso": self.piso, "entre": list(self.entre), "tipo": self.tipo,
                 "operacion": self.operacion, "ancho_m": self.ancho_m,
                 "tramo": None if self.tramo is None else [r(p) for p in self.tramo], "abre_hacia": self.abre_hacia,
+                "bisagra": r(self.bisagra),
                 "zona_libre": r(self.zona_libre), "margen_m": round(self.margen_m, 2),
                 "obligatoria": self.obligatoria, "fallas": list(self.fallas), "avisos": list(self.avisos)}
 
@@ -63,6 +66,7 @@ def datos_accesos(aberturas: dict, esquema_cfg: dict) -> dict:
         "margen": float(a.get("margen_m", 0.3)), "paso": float(a.get("paso_m", 0.3)),
         "porton_margen": float(esquema_cfg.get("porton_margen_m", 0.6)),
         "servicio_exterior": bool(a.get("servicio_exterior", True)),
+        "cocina_abierta": bool(a.get("cocina_abierta", True)),
         "zona_privada": _datos_zona(esquema_cfg) if esquema_cfg.get("zona_privada") else None,
     }
 
@@ -143,7 +147,8 @@ def _pisa(z: tuple, otras: list) -> bool:
 
 
 def _colocar(acc: Acceso, borde: tuple, holgura: float, objetivo: tuple | None, lado_zona: int | None,
-             rects_zona: list | None, fondo: float, d: dict, centrado: bool = False, evitar: list = ()) -> Acceso:
+             rects_zona: list | None, fondo: float, d: dict, centrado: bool = False, evitar: list = (),
+             evitar_acc: list = ()) -> Acceso:
     """Pone `acc` sobre `borde` con `holgura` libre a cada punta; elige la posición más cercana a `objetivo` (o
     centrada) cuya zona libre no pise las de `evitar` (los accesos ya puestos en el piso), si hay alguna así.
     Llena tramo, zona libre, margen y fallas."""
@@ -160,7 +165,22 @@ def _colocar(acc: Acceso, borde: tuple, holgura: float, objetivo: tuple | None, 
 
         def pisa(s):
             return bool(lado_zona) and bool(evitar) and _pisa(_zona(borde, s, acc.ancho_m, lado_zona, prof), evitar)
-        if centrado or objetivo is None:
+        if acc.operacion == "batiente":
+            # usuario (2026-12-23): la puerta batiente va a una punta del borde, con la bisagra del lado de la esquina,
+            # para que la hoja abra contra el muro y no quede en medio del recinto
+            hb = holgura if acc.tipo in ("principal", "servicio_exterior") else min(holgura, d["marco"])
+            puntas = sorted({round(hb, 3), round(L - acc.ancho_m - hb, 3)})
+            ref = objetivo
+            if ref is None:   # sin objetivo: la punta más lejos de los accesos ya puestos (p. ej. del portón)
+                otros_c = [_centro_acceso(x) for x in evitar_acc]
+                ref = None if not otros_c else min(otros_c, key=lambda c: math.dist(c, _punto(borde, L / 2)))
+                clave = (lambda s: (pisa(s), -math.dist(_punto(borde, s + acc.ancho_m / 2), ref), s)) if ref else \
+                    (lambda s: (pisa(s), s))
+            else:
+                clave = lambda s: (pisa(s), math.dist(_punto(borde, s + acc.ancho_m / 2), ref), s)   # noqa: E731
+            s = min(puntas, key=clave)
+            acc.bisagra = _punto(borde, s) if s <= (L - acc.ancho_m) / 2 else _punto(borde, s + acc.ancho_m)
+        elif centrado or objetivo is None:
             centro = round(holgura + libre / 2, 3)
             s = min(cand, key=lambda s: (pisa(s), abs(s - centro), s))
         else:
@@ -222,7 +242,8 @@ def accesos(esq, ctx, d: dict) -> list:
         acc = Acceso(id_, p, (a, b), tipo, oper, round(ancho, 3), abre_hacia=hacia, obligatoria=obligatoria)
         lado = _lado(rects(p, hacia), borde) if hacia else None
         evitar = [x.zona_libre for x in salida if x.piso == p and x.zona_libre]
-        _colocar(acc, borde, holgura, objetivo, lado, rects(p, hacia) if hacia else None, fondo, d, centrado, evitar)
+        _colocar(acc, borde, holgura, objetivo, lado, rects(p, hacia) if hacia else None, fondo, d, centrado, evitar,
+                 [x for x in salida if x.piso == p and x.tramo])
         salida.append(acc)
         ya[id_] = acc
         return acc
@@ -234,8 +255,11 @@ def accesos(esq, ctx, d: dict) -> list:
     # 2. puerta principal en el frente de la entrada, abre hacia la entrada; lo más lejos posible del portón dentro
     #    de su borde no hace falta: basta el marco exterior y el centro del vestíbulo
     ent = rects(1, "entrada")
+    # usuario (2026-12-23): la hoja abre del lado del muro del garaje (la punta del borde más cerca del portón), para
+    # que el recorrido no deje bolsillos hacia la cocina
+    obj_pr = _centro_acceso(ya["porton"]) if "porton" in ya else None
     nuevo("principal", 1, "entrada", "via", "principal", "batiente", d["principal"], "entrada", d["marco_ext"],
-          None, centrado=True)
+          obj_pr, centrado=True)
     principal = _centro_acceso(ya["principal"]) if "principal" in ya else (_centro(ent) if ent else None)
     # 3. mudroom → cocina (servicio–social): vano, lo más cerca del garaje; lleva el ancla de la cocina
     gs = conexion(1, "garaje", "servicio")
@@ -246,7 +270,11 @@ def accesos(esq, ctx, d: dict) -> list:
     nuevo("garaje_servicio", 1, "garaje", "servicio", "cortafuego", "batiente", d["cortafuego"], "servicio",
           interior, obj_v)
     # 5. entrada → social: vano alineado con la puerta principal
-    nuevo("entrada_social", 1, "entrada", "social", "vano", "vano", d["vano"], "social", d["marco"], principal)
+    es = conexion(1, "entrada", "social")
+    ancho_es = d["vano"]
+    if es and _largo(es.borde) < d["vano"] + 2 * d["marco"]:   # vestíbulo-pasillo (franja R10): paso abierto de su ancho
+        ancho_es = max(d["puerta"], round(_largo(es.borde) - 2 * d["marco"], 3))
+    nuevo("entrada_social", 1, "entrada", "social", "vano", "vano", ancho_es, "social", d["marco"], principal)
     # 6. social → patio: corrediza en el fondo, del lado lejos del servicio (ahí va la cocina)
     serv = rects(1, "servicio")
     soc_patio = conexion(1, "social", "patio")
@@ -256,11 +284,22 @@ def accesos(esq, ctx, d: dict) -> list:
         (x0, y0), (x1, y1) = soc_patio.borde
         obj_p = (max(x0, x1), y0) if abs(cx - min(x0, x1)) < abs(cx - max(x0, x1)) else (min(x0, x1), y0)
     nuevo("patio", 1, "social", "patio", "patio", "corrediza", d["patio"], "social", d["marco_ext"], obj_p)
-    # 7. escalera en el piso 1: llegada desde la entrada o lo social (la obligatoria de Z1), cerca de la principal
+    # 7. escalera en el piso 1: llegada desde la entrada o lo social (la obligatoria de Z1), cerca de la principal.
+    #    La recta (usuario, 2026-12-23) arranca por la punta opuesta a la que llega arriba (la que cae dentro del alto)
+    puntas = _puntas_recta(esq)
     for c in esq.conexiones:
         if c.piso == 1 and "escalera" in (c.a, c.b) and c.obligatoria:
             otro = c.b if c.a == "escalera" else c.a
-            nuevo("escalera_1", 1, "escalera", otro, "escalera", "llegada", d["llegada"], otro, 0.0, principal)
+            borde = None
+            if puntas:
+                pie = puntas[0]
+                for nombre in ("entrada", "social", "flex"):
+                    t = _sobre(pie, rects(1, nombre))
+                    if t:
+                        otro, borde = nombre, t
+                        break
+            nuevo("escalera_1", 1, "escalera", otro, "escalera", "llegada", d["llegada"], otro, 0.0, principal,
+                  borde=borde, centrado=bool(borde))
     # 8. flex → entrada
     if conexion(1, "flex", "entrada"):
         nuevo("flex", 1, "flex", "entrada", "puerta", "batiente", d["puerta"], "flex", interior, principal)
@@ -273,6 +312,10 @@ def accesos(esq, ctx, d: dict) -> list:
     # 10. pisos altos: llegada de la escalera al privado, hacia el centro del ala (ahí empieza su pasillo)
     for p in sorted(esq.bloques):
         if p > 1 and conexion(p, "escalera", "privado"):
+            if puntas and _sobre(puntas[1], rects(p, "privado")):
+                nuevo(f"escalera_{p}", p, "escalera", "privado", "escalera", "llegada", d["llegada"], "privado", 0.0,
+                      None, fondo=1.2, borde=_sobre(puntas[1], rects(p, "privado")), centrado=True)
+                continue
             nuevo(f"escalera_{p}", p, "escalera", "privado", "escalera", "llegada", d["llegada"], "privado", 0.0,
                   _centro(rects(p, "privado")), fondo=1.2)
     # 11. opcional: puerta de servicio al retiro lateral (camino exterior al patio), si el servicio lo toca
@@ -307,10 +350,49 @@ def accesos(esq, ctx, d: dict) -> list:
     return salida
 
 
-def ancla_cocina(esq, ctx) -> str:
-    """Cocina–social dentro del bloque social (decisión 2 de Z2): abierto si la variante fusiona la cocina en great
-    room o planta abierta; si no, vano."""
-    if esq.envolvente.get("tipo") == "escalonada":   # usuario, 2026-12-23: la escalonada siempre en planta abierta
+def _puntas_recta(esq):
+    """(pie, llegada) de una escalera recta del piso 1: sus dos lados cortos, la llegada es la que da a lo que el
+    piso alto tiene delante de ella (el privado); None si la escalera no es recta o la casa es de un piso."""
+    b = esq.bloque(1, "escalera")
+    if b is None or 2 not in esq.bloques:
+        return None
+    x0, y0, x1, y1 = b.rects[0]
+    if max(x1 - x0, y1 - y0) < 2 * min(x1 - x0, y1 - y0) - 1e-6:
+        return None
+    if y1 - y0 >= x1 - x0:
+        a, z = ((x0, y0), (x1, y0)), ((x0, y1), (x1, y1))
+    else:
+        a, z = ((x0, y0), (x0, y1)), ((x1, y0), (x1, y1))
+    alto = esq.bloque(2, "privado")
+    if alto and _sobre(a, alto.rects) and not _sobre(z, alto.rects):
+        return z, a
+    return a, z
+
+
+def _sobre(seg, rects):
+    """El tramo de `seg` que comparte con el borde de alguno de `rects` (el más largo), o None."""
+    (x0, y0), (x1, y1) = seg
+    hor = abs(y0 - y1) < 1e-6
+    mejor = None
+    for r in rects:
+        if hor and (abs(r[1] - y0) < 1e-6 or abs(r[3] - y0) < 1e-6):
+            lo, hi = max(min(x0, x1), r[0]), min(max(x0, x1), r[2])
+            t = ((lo, y0), (hi, y0))
+        elif not hor and (abs(r[0] - x0) < 1e-6 or abs(r[2] - x0) < 1e-6):
+            lo, hi = max(min(y0, y1), r[1]), min(max(y0, y1), r[3])
+            t = ((x0, lo), (x0, hi))
+        else:
+            continue
+        if hi - lo > 1e-6 and (mejor is None or hi - lo > _largo(mejor)):
+            mejor = t
+    return mejor
+
+
+def ancla_cocina(esq, ctx, abierta: bool = True) -> str:
+    """Cocina–social dentro del bloque social (decisión 2 de Z2). Usuario (2026-12-23): planta abierta mientras se
+    pueda, así que es `abierto` salvo que los datos lo apaguen (`esquema.accesos.cocina_abierta: false`); entonces,
+    abierto si la variante fusiona la cocina en great room o planta abierta (o la casa es escalonada) y vano si no."""
+    if abierta or esq.envolvente.get("tipo") == "escalonada":   # la escalonada siempre en planta abierta
         return "abierto"
     social = esq.bloque(1, "social")
     fus = {ctx.espacios[e].tipo for e in (social.espacios if social else [])}

@@ -101,6 +101,10 @@ class ResultadoZona:
 DORMITORIOS = ("dorm", "dorm_principal", "dorm_huespedes", "estudio")
 SUITE = ("bano_principal", "vestier", "bano_vestier")
 HUMEDOS = ("bano", "bano_principal", "bano_vestier", "lavanderia", "medio_bano", "lavanderia_mudroom")
+# usuario (2026-12-23): el closet de blancos es un mueble empotrado en el muro del pasillo, no un recinto con puerta
+EMPOTRADOS = ("closet_blancos",)
+FONDO_EMPOTRADO = 0.6
+HOLGURA_HOJA = 0.15   # distancia mínima entre el barrido de una hoja y el vano de otra puerta (criterio)
 
 
 def datos_zona(esquema_cfg: dict) -> dict:
@@ -113,6 +117,7 @@ def datos_zona(esquema_cfg: dict) -> dict:
         "paso": float(z.get("paso_m", 0.3)), "fachada_min": float(z.get("fachada_dormitorio_min_m", 1.5)),
         "bano_dist_max": float(z.get("bano_a_dormitorio_max_m", 3.0)), "eje_tol": float(z.get("eje_tolerancia_m", 0.3)),
         "pesos": {k: float(v) for k, v in (z.get("puntaje") or {}).items()},
+        "suite_atras": bool(z.get("suite_atras", True)),
     }
 
 
@@ -134,7 +139,9 @@ def _recintos(bloque, ctx, dz) -> list:
         t = e.tipo
         corto, largo = dz["minimos"].get(t, (e.lado_min_m, e.lado_min_m))
         corto = max(corto, min(e.lado_min_m, largo))
-        if t == "dorm_principal" or t in SUITE:
+        if t in EMPOTRADOS:
+            clase = "empotrado"
+        elif t == "dorm_principal" or t in SUITE:
             clase = "suite"
         elif t in DORMITORIOS or ctx.exige_fachada(e):
             clase = "dormitorio"
@@ -179,6 +186,20 @@ def _franja_max(base: tuple, eje: str, signo: int, poli: list, ocupado: list, pa
             break
         mejor = r
     return (mejor, _r((mejor[2] - mejor[0]) if eje == "x" else (mejor[3] - mejor[1]))) if mejor else None
+
+
+def _extender_banda(rb, eje, poli, ocupado, paso):
+    """Alarga la banda `rb` a lo largo de `eje` hacia ambos lados mientras quepa con todo su fondo."""
+    for signo in (-1, 1):
+        if eje == "x":
+            base = (rb[1], rb[3], rb[0] if signo < 0 else rb[2])
+        else:
+            base = (rb[0], rb[2], rb[1] if signo < 0 else rb[3])
+        ext = _franja_max(base, eje, signo, poli, ocupado, paso)
+        if ext:
+            e = ext[0]
+            rb = _rect(min(rb[0], e[0]), min(rb[1], e[1]), max(rb[2], e[2]), max(rb[3], e[3]))
+    return rb
 
 
 def _limite(r, eje, signo, poli, ocupado):
@@ -291,6 +312,10 @@ def _candidato(poli, otros, acceso_tramo, entra, recintos, dz, legs, ctx, huella
             if fm and fm[1] >= 0.6:
                 rb, fondo = fm
                 puerta = _borde_comun(rb, t)
+                # E5 (referencias, G9): la banda sigue más allá de las puntas del pasillo (sobre la escalera, el
+                # rincón del hall) con su mismo fondo; el recinto de la punta abre al pasillo por lo que toca
+                if dz.get("banda_extendida", True):
+                    rb = _extender_banda(rb, eje, poli, ocupado, dz["paso"])
                 if puerta and _largo_tramo(puerta) >= dz["puerta_lado"] - 1e-6:
                     bandas.append((rb, puerta, fondo, eje))
                     ocupado.append(rb)
@@ -314,7 +339,8 @@ def _repartir(tramos, remate, bandas, resto, recintos, dz, entra, otros, ctx, hu
     suite = [r for r in recintos if r.clase == "suite"]
     principal = next((r for r in suite if r.tipo == "dorm_principal"), suite[0] if suite else None)
     sats = [r for r in suite if r is not principal]
-    demas = [r for r in recintos if r.clase != "suite"]
+    demas = [r for r in recintos if r.clase not in ("suite", "empotrado")]
+    empotrados = [r for r in recintos if r.clase == "empotrado"]
     rects: dict = {}
     fallas: list = []
     sobrante = list(resto)
@@ -345,43 +371,52 @@ def _repartir(tramos, remate, bandas, resto, recintos, dz, entra, otros, ctx, hu
 
     # 1. la suite
     puesta = False
-    if principal and rem:
-        fondo = rem["fondo"]
-        rng = {r.id: _rango_largo(r, fondo, None) for r in suite}
-        if all(rng.values()):
-            objs = {r.id: min(max(r.area / fondo, rng[r.id][0]), rng[r.id][1]) for r in suite}
-            izq_cap, der_cap = rem["pa"] - rem["a"], rem["b"] - rem["pb"]
-            izq, der = [], []
-            for s_ in sorted(sats, key=lambda r: -objs[r.id]):
-                si = sum(objs[x.id] for x in izq) + objs[s_.id]
-                sd = sum(objs[x.id] for x in der) + objs[s_.id]
-                if si <= izq_cap + 1e-6 and (si <= sd or sd > der_cap + 1e-6):
-                    izq.append(s_)
-                elif sd <= der_cap + 1e-6:
-                    der.append(s_)
-                else:
-                    izq = None
-                    break
-            if izq is not None:
-                total = rem["b"] - rem["a"]
-                lp = total - sum(objs[r.id] for r in sats)
-                lo, hi = rng[principal.id]
-                if lp >= lo - 1e-6:
-                    extra = max(0.0, lp - hi)
-                    lp = min(lp, hi)
-                    orden = [(r, objs[r.id]) for r in izq] + [(principal, lp)] + [(r, objs[r.id]) for r in der]
-                    if extra > 1e-3:   # lo que el principal no toma sobra del lado sin pasillo
-                        if rem["b"] - rem["pb"] >= rem["pa"] - rem["a"]:
-                            fin = tira(rem["rect"], rem["eje"], rem["a"], orden)
-                            sobrante.append(_rect(fin, remate[1], rem["b"], remate[3]) if rem["eje"] == "x"
-                                            else _rect(remate[0], fin, remate[2], rem["b"]))
-                        else:
-                            tira(rem["rect"], rem["eje"], rem["a"] + extra, orden)
-                            sobrante.append(_rect(rem["a"], remate[1], rem["a"] + extra, remate[3]) if rem["eje"] == "x"
-                                            else _rect(remate[0], rem["a"], remate[2], rem["a"] + extra))
-                    else:
-                        tira(rem["rect"], rem["eje"], rem["a"], orden)
+    if principal and dz.get("suite_atras", True):
+        # usuario (2026-12-23): la suite entera (principal, vestier y baño) atrás, en la banda que da a la fachada que
+        # pide el 04; el remate queda para otro dormitorio
+        f04 = ctx.fachada_04(ctx.espacios[principal.id]) or dict(ctx.fachadas).get(principal.id)
+        todos = ([remate] if remate else []) + [b[0] for b in bandas] + list(tramos) + list(resto) + list(otros)
+        lim = (min(q[0] for q in todos), min(q[1] for q in todos), max(q[2] for q in todos), max(q[3] for q in todos))
+        for z in sorted(zonas, key=lambda z: -z["L"]):
+            if _toca_fachada(z["rect"], f04, lim) is not True:
+                continue
+            rng = {r.id: _rango_largo(r, z["fondo"], dz["puerta_lado"] if r is principal else None) for r in suite}
+            if not all(rng.values()) or sum(v[0] for v in rng.values()) > z["L"] + 1e-6:
+                continue
+            z["suite"] = True
+            z["rec"] = [principal] + sats
+            puesta = True
+            break
+        if not puesta and rem and sats:
+            # si no cabe entera: el principal toma el remate (cubre la llegada del pasillo) y el vestier y el baño van
+            # en la banda de atrás, en su punta pegada al remate (vestier junto al principal)
+            L_r = rem["b"] - rem["a"]
+            rngp = _rango_largo(principal, rem["fondo"], None)
+            if rngp and rngp[0] - 1e-6 <= L_r <= rngp[1] + 1e-6:
+                for z in sorted(zonas, key=lambda z: -z["L"]):
+                    if _toca_fachada(z["rect"], f04, lim) is not True or not _borde_comun(z["rect"], remate):
+                        continue
+                    rng = [_rango_largo(r, z["fondo"], None) for r in sats]
+                    if not all(rng) or sum(v[0] for v in rng) > z["L"] + 1e-6:
+                        continue
+                    rects[principal.id] = remate
+                    z["suite"] = True
+                    z["rec"] = list(sats)
                     puesta = True
+                    break
+    if principal and rem and not puesta:
+        planes = [p for p in (_suite_lado(rem, principal, sats), _suite_fila(rem, principal, sats, eje_f, -1),
+                              _suite_fila(rem, principal, sats, eje_f, 1)) if p]
+        if planes:
+            f04 = ctx.fachada_04(ctx.espacios[principal.id]) or dict(ctx.fachadas).get(principal.id)
+            todos = [remate] + [b[0] for b in bandas] + list(tramos) + list(resto) + list(otros)
+            lim = (min(q[0] for q in todos), min(q[1] for q in todos),
+                   max(q[2] for q in todos), max(q[3] for q in todos))
+            # E5 (referencias): gana el primero que deja al principal en la fachada que pide el 04
+            plan = next((p for p in planes if _toca_fachada(p[0][principal.id], f04, lim) is not False), planes[0])
+            rects.update(plan[0])
+            sobrante.extend(plan[1])
+            puesta = True
     if principal and not puesta:   # al extremo lejano de la banda más lejana que la contenga
         for z in sorted(zonas, key=lambda z: (-z["dist"])):
             rng = {r.id: _rango_largo(r, z["fondo"], dz["puerta_lado"] if r is principal else None) for r in suite}
@@ -393,6 +428,7 @@ def _repartir(tramos, remate, bandas, resto, recintos, dz, entra, otros, ctx, hu
             break
     if principal and not puesta:
         fallas.append("la suite no cabe ni en el remate ni en una banda")
+    en_remate = None
     # 2. si el remate quedó libre, un recinto que cubra la llegada del pasillo (el mayor que quepa)
     if rem and not puesta_en_remate(rects, principal):
         for r in sorted(demas, key=lambda r: (r.clase != "dormitorio", -r.area)):
@@ -409,10 +445,12 @@ def _repartir(tramos, remate, bandas, resto, recintos, dz, entra, otros, ctx, hu
                     sobrante.append(_rect(lo_, remate[1], hi_, remate[3]) if rem["eje"] == "x"
                                     else _rect(remate[0], lo_, remate[2], hi_))
             demas = [x for x in demas if x is not r]
+            en_remate = r
             break
         else:
             sobrante.append(remate)
-    # 3. los demás en las bandas
+    # 3. los demás en las bandas (usuario, 2026-12-23: el baño compartido va entre dos dormitorios, así que busca
+    #    primero la banda que ya tiene dos)
     for r in sorted(demas, key=lambda r: ({"dormitorio": 0, "humedo": 1, "otro": 2}[r.clase], -r.area)):
         mejor = None
         for i, z in enumerate(zonas):
@@ -424,8 +462,10 @@ def _repartir(tramos, remate, bandas, resto, recintos, dz, entra, otros, ctx, hu
             if usado + rng[0] > z["L"] + 1e-6:
                 continue
             fach = r.clase == "dormitorio"
-            clave = (fach and z["fachada"] < dz["fachada_min"] - 1e-6, -z["fachada"] if fach else z["fachada"],
-                     z["dist"], i)
+            dorms_z = sum(1 for x in z["rec"] if x.clase == "dormitorio")
+            entre = r.tipo == "bano" and dorms_z < 2
+            clave = (fach and z["fachada"] < dz["fachada_min"] - 1e-6, entre,
+                     -z["fachada"] if fach else z["fachada"], z["dist"], i)
             if mejor is None or clave < mejor[0]:
                 mejor = (clave, i)
         if mejor is None:
@@ -444,14 +484,159 @@ def _repartir(tramos, remate, bandas, resto, recintos, dz, entra, otros, ctx, hu
         objs = [min(max(r.area / fondo, lo), hi) for r, (lo, hi) in zip(recs, rngs)]
         largos = _ajustar(objs, rngs, z["L"])
         clase_orden = {"humedo": 0, "otro": 1, "dormitorio": 2, "suite": 3}
-        idx = sorted(range(len(recs)), key=lambda k: (clase_orden[recs[k].clase],
-                                                       0 if recs[k] is principal else -1))
+        idx = sorted(range(len(recs)), key=lambda k: (clase_orden[recs[k].clase],   # baño, vestier, principal
+                                                       0 if recs[k] is principal else
+                                                       -1 if recs[k].tipo == "vestier" else -2))
+        dorms_i = [k for k in idx if recs[k].clase == "dormitorio"]
+        banos_i = [k for k in idx if recs[k].tipo == "bano"]
+        if len(dorms_i) >= 2 and banos_i:   # dormitorio, baño compartido, dormitorio (usuario, 2026-12-23)
+            b = banos_i[0]
+            resto_i = [k for k in idx if k != b]
+            pos = resto_i.index(dorms_i[0]) + 1
+            idx = resto_i[:pos] + [b] + resto_i[pos:]
+        elif len(dorms_i) == 1 and banos_i and en_remate is not None and en_remate.clase == "dormitorio":
+            # el otro dormitorio está en el remate: el baño al extremo lejano, pegado a él
+            idx = [k for k in idx if k != banos_i[0]] + [banos_i[0]]
         if not _lejos_alto(rb, eje, entra):
             idx = list(reversed(idx))
         fin = tira(rb, eje, a, [(recs[k], largos[k]) for k in idx])
         if b - fin > 1e-3:
             sobrante.append(_rect(fin, rb[1], b, rb[3]) if eje == "x" else _rect(rb[0], fin, rb[2], b))
+    # 4. empotrados (blancos): en un sobrante que toque el pasillo, con su fondo de mueble; si no hay, en la punta
+    #    libre de una banda
+    for r in empotrados:
+        hecho = False
+        for k, sb in enumerate(sorted(sobrante, key=_area, reverse=True)):
+            for t in tramos:
+                b = _borde_comun(sb, t)
+                if b is None or _largo_tramo(b) < 0.9 - 1e-6:
+                    continue
+                rr = _nicho(sb, b, min(_largo_tramo(b), max(r.area / FONDO_EMPOTRADO, 0.9)))
+                if rr:
+                    rects[r.id] = rr
+                    sobrante.remove(sb)
+                    sobrante.extend(x for x in _menos(sb, rr) if _area(x) > 1e-3)
+                    hecho = True
+                    break
+            if hecho:
+                break
+        if not hecho:
+            fallas.append(f"{r.id} (empotrado) sin lugar junto al pasillo")
     return rects, sobrante, fallas
+
+
+def _nicho(sb, borde, largo):
+    """Rectángulo de `largo` × FONDO_EMPOTRADO dentro de `sb`, pegado al `borde` que comparte con el pasillo."""
+    (x0, y0), (x1, y1) = borde
+    if abs(y0 - y1) < 1e-6:
+        a = min(x0, x1)
+        fondo = min(FONDO_EMPOTRADO, sb[3] - sb[1])
+        if fondo < FONDO_EMPOTRADO - 1e-6:
+            return None
+        return _rect(a, y0, a + largo, y0 + fondo) if abs(sb[1] - y0) < 1e-6 else _rect(a, y0 - fondo, a + largo, y0)
+    a = min(y0, y1)
+    fondo = min(FONDO_EMPOTRADO, sb[2] - sb[0])
+    if fondo < FONDO_EMPOTRADO - 1e-6:
+        return None
+    return _rect(x0, a, x0 + fondo, a + largo) if abs(sb[0] - x0) < 1e-6 else _rect(x0 - fondo, a, x0, a + largo)
+
+
+def _menos(r, q):
+    return restar_rect([r], q)
+
+
+def _toca_fachada(rr, f04, lim):
+    """True/False si `rr` toca la fachada `f04` (fondo, via, lateral) de la caja `lim`; None si no aplica."""
+    toca = {"fondo": abs(rr[3] - lim[3]) < 1e-6, "via": abs(rr[1] - lim[1]) < 1e-6,
+            "lateral": abs(rr[0] - lim[0]) < 1e-6 or abs(rr[2] - lim[2]) < 1e-6}
+    return toca.get(f04)
+
+
+def _en(rect, eje, a, b):
+    """El rect con su tramo en `eje` cambiado a [a, b]."""
+    return _rect(a, rect[1], b, rect[3]) if eje == "x" else _rect(rect[0], a, rect[2], b)
+
+
+def _tirar(zona_rect, eje, desde, largos_orden) -> dict:
+    out, cur = {}, desde
+    for r, l in largos_orden:
+        out[r.id] = _en(zona_rect, eje, cur, cur + l)
+        cur += l
+    return out
+
+
+def _suite_lado(rem, principal, sats):
+    """La suite a lo ancho del remate: el principal cubre la llegada del pasillo y los satélites a sus costados.
+    Devuelve ({id: rect}, sobrante) o None."""
+    fondo, remate = rem["fondo"], rem["rect"]
+    suite = [principal] + sats
+    rng = {r.id: _rango_largo(r, fondo, None) for r in suite}
+    if not all(rng.values()):
+        return None
+    objs = {r.id: min(max(r.area / fondo, rng[r.id][0]), rng[r.id][1]) for r in suite}
+    izq_cap, der_cap = rem["pa"] - rem["a"], rem["b"] - rem["pb"]
+    # usuario (2026-12-23): la suite es dormitorio → vestier → baño; los satélites van en cadena de un solo costado,
+    # el vestier junto al principal
+    cadena = _cadena(sats)
+    largo_c = sum(objs[r.id] for r in cadena)
+    if largo_c <= izq_cap + 1e-6 and (izq_cap >= der_cap or largo_c > der_cap + 1e-6):
+        izq, der = list(reversed(cadena)), []
+    elif largo_c <= der_cap + 1e-6:
+        izq, der = [], cadena
+    else:
+        return None
+    total = rem["b"] - rem["a"]
+    lp = total - sum(objs[r.id] for r in sats)
+    lo, hi = rng[principal.id]
+    if lp < lo - 1e-6:
+        return None
+    extra = max(0.0, lp - hi)
+    lp = min(lp, hi)
+    orden = [(r, objs[r.id]) for r in izq] + [(principal, lp)] + [(r, objs[r.id]) for r in der]
+    if extra <= 1e-3:
+        return _tirar(remate, rem["eje"], rem["a"], orden), []
+    # lo que el principal no toma sobra del lado sin pasillo
+    if rem["b"] - rem["pb"] >= rem["pa"] - rem["a"]:
+        out = _tirar(remate, rem["eje"], rem["a"], orden)
+        return out, [_en(remate, rem["eje"], rem["b"] - extra, rem["b"])]
+    return _tirar(remate, rem["eje"], rem["a"] + extra, orden), [_en(remate, rem["eje"], rem["a"], rem["a"] + extra)]
+
+
+def _cadena(sats) -> list:
+    """Los satélites de la suite desde el principal hacia afuera: vestier, luego el baño (dormitorio → vestier → baño)."""
+    return sorted(sats, key=lambda r: (0 if r.tipo == "vestier" else 1, r.id))
+
+
+def _suite_fila(rem, principal, sats, eje_f, lado):
+    """E5 (referencias): baño y vestier en fila a un costado del pasillo (lado -1: el de `a`, 1: el de `b`), cada uno
+    abre al principal, que toma el resto del remate desde la llegada del pasillo hasta la fachada opuesta."""
+    if not sats:
+        return None
+    # usuario (2026-12-23): el baño junto a la llegada del pasillo y el vestier al fondo, para que la puerta del
+    # vestier no choque con la de entrada al dormitorio (el baño igual se entra por el vestier)
+    sats = list(reversed(_cadena(sats)))
+    remate, fondo = rem["rect"], rem["fondo"]
+    a, b, pa, pb = rem["a"], rem["b"], rem["pa"], rem["pb"]
+    s0, s1 = (a, pa) if lado < 0 else (pb, b)
+    p0, p1 = (pa, b) if lado < 0 else (a, pb)
+    d = s1 - s0
+    if d < 0.6:
+        return None
+    rng = [_rango_largo(r, d, None) for r in sats]
+    if not all(rng) or sum(x[0] for x in rng) > fondo + 1e-6:
+        return None
+    rngp = _rango_largo(principal, fondo, None)
+    if rngp is None or not rngp[0] - 1e-6 <= p1 - p0 <= rngp[1] + 1e-6:
+        return None
+    franja = _en(remate, rem["eje"], s0, s1)
+    objs = [min(max(r.area / d, lo), hi) for r, (lo, hi) in zip(sats, rng)]
+    largos = _ajustar(objs, rng, fondo)
+    if abs(sum(largos) - fondo) > 1e-3:
+        return None
+    c0 = remate[0] if eje_f == "x" else remate[1]
+    out = _tirar(franja, eje_f, c0, list(zip(sats, largos)))
+    out[principal.id] = _en(remate, rem["eje"], p0, p1)
+    return out, []
 
 
 def puesta_en_remate(rects, principal) -> bool:
@@ -489,12 +674,17 @@ def _ajustar(objs, rngs, L):
         for k in libres:
             nuevo = largos[k] + dif * largos[k] / tot
             largos[k] = min(max(nuevo, rngs[k][0]), rngs[k][1])
-    return [_r(x) for x in largos]
+    largos = [_r(x) for x in largos]
+    exceso = _r(sum(largos) - L)
+    if 0 < exceso < 0.01:   # el redondeo no puede pasarse del largo de la banda (solape de 1 mm)
+        k = max(range(len(largos)), key=lambda i: largos[i])
+        largos[k] = _r(largos[k] - exceso)
+    return largos
 
 
 # --- puertas, medidas y elección ----------------------------------------------------------------------------------
 
-def _puerta(r, t, ancho: float, cerca: tuple, marco: float = 0.10):
+def _puerta(r, t, ancho: float, cerca: tuple, marco: float = 0.10, invertir: bool = False):
     """Puerta de `ancho` sobre el borde común de r y t, pegada (con su marco) a la punta más cercana a `cerca`."""
     b = _borde_comun(r, t)
     if b is None or _largo_tramo(b) < ancho + 2 * marco - 1e-6:
@@ -503,8 +693,75 @@ def _puerta(r, t, ancho: float, cerca: tuple, marco: float = 0.10):
     hor = abs(y0 - y1) < 1e-6
     a, z = (min(x0, x1), max(x0, x1)) if hor else (min(y0, y1), max(y0, y1))
     p = cerca[0] if hor else cerca[1]
-    s = a + marco if abs(a - p) <= abs(z - p) else z - marco - ancho
+    # usuario (2026-12-23): la hoja abre contra un muro del recinto, así que la puerta va a una punta del borde que
+    # sea esquina de `r` (si las dos lo son, la más cerca de `cerca`; si ninguna, la más cerca, como antes)
+    lo_r, hi_r = (r[0], r[2]) if hor else (r[1], r[3])
+    esquinas = [e for e, ok in (("a", abs(a - lo_r) < 1e-6), ("z", abs(z - hi_r) < 1e-6)) if ok]
+    if len(esquinas) == 1:
+        lado = esquinas[0]
+    else:
+        lado = "a" if abs(a - p) <= abs(z - p) else "z"
+    if invertir:   # la otra punta, cuando la preferida choca con otra puerta
+        lado = "z" if lado == "a" else "a"
+    s = a + marco if lado == "a" else z - marco - ancho
     return (((_r(s), y0), (_r(s + ancho), y0)) if hor else ((x0, _r(s)), (x0, _r(s + ancho))))
+
+
+def _bisagra(tramo, r, t):
+    """La jamba de las bisagras de la puerta `tramo` en el borde común de r y t: la que queda junto a la punta (la
+    hoja abre contra el muro de la esquina, usuario 2026-12-23)."""
+    (x0, y0), (x1, y1) = _borde_comun(r, t)
+    (p0, q0), (p1, q1) = tramo
+    hor = abs(y0 - y1) < 1e-6
+    a, z = (min(x0, x1), max(x0, x1)) if hor else (min(y0, y1), max(y0, y1))
+    s0, s1 = (min(p0, p1), max(p0, p1)) if hor else (min(q0, q1), max(q0, q1))
+    lo_r, hi_r = (r[0], r[2]) if hor else (r[1], r[3])
+    if abs(a - lo_r) < 1e-6 and not abs(z - hi_r) < 1e-6:
+        v = s0
+    elif abs(z - hi_r) < 1e-6 and not abs(a - lo_r) < 1e-6:
+        v = s1
+    else:
+        v = s0 if s0 - a <= z - s1 else s1
+    return (v, y0) if hor else (x0, v)
+
+
+def _barrido(tramo, r) -> tuple:
+    """El cuadrado que barre la hoja de la puerta `tramo` al abrir hacia el recinto `r`."""
+    (x0, y0), (x1, y1) = tramo
+    if abs(y0 - y1) < 1e-6:
+        w = abs(x1 - x0)
+        lo, hi = min(x0, x1), max(x0, x1)
+        return (lo, y0, hi, y0 + w) if r[3] > y0 + 1e-6 and r[1] >= y0 - 1e-6 else (lo, y0 - w, hi, y0)
+    w = abs(y1 - y0)
+    lo, hi = min(y0, y1), max(y0, y1)
+    return (x0, lo, x0 + w, hi) if r[2] > x0 + 1e-6 and r[0] >= x0 - 1e-6 else (x0 - w, lo, x0, hi)
+
+
+def _seg_en(seg, q) -> bool:
+    """True si el segmento (puerta) entra con largo positivo en el rectángulo q (con borde)."""
+    (x0, y0), (x1, y1) = seg
+    if abs(y0 - y1) < 1e-6:
+        if not q[1] - 1e-6 <= y0 <= q[3] + 1e-6:
+            return False
+        return min(max(x0, x1), q[2]) - max(min(x0, x1), q[0]) > 1e-3
+    if not q[0] - 1e-6 <= x0 <= q[2] + 1e-6:
+        return False
+    return min(max(y0, y1), q[3]) - max(min(y0, y1), q[1]) > 1e-3
+
+
+def _choca(p, otras, rects) -> bool:
+    """usuario (2026-12-23): ninguna hoja abate sobre otra puerta. La puerta `p` choca si su barrido toca el vano de
+    otra, o si los dos barridos se cruzan."""
+    bp = _barrido(p["tramo"], rects[p["abre_hacia"]])
+    g = HOLGURA_HOJA
+    for o in otras:
+        bo = _barrido(o["tramo"], rects[o["abre_hacia"]])
+        cruce = _inter(bp, bo)
+        # la hoja abierta queda contra el muro de la esquina: si el vano del otro está a menos de la holgura, la tapa
+        if (_seg_en(o["tramo"], (bp[0] - g, bp[1] - g, bp[2] + g, bp[3] + g))
+                or _seg_en(p["tramo"], (bo[0] - g, bo[1] - g, bo[2] + g, bo[3] + g)) or (cruce and _area(cruce) > 1e-3)):
+            return True
+    return False
 
 
 def _centro_tramo(t):
@@ -522,32 +779,45 @@ def _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo_humedos):
         fallas.append(f"faltan {faltan}")
     puerta_ancho = 0.81
     puertas = []
+    pend = []
     principal = next((r.id for r in recintos if r.tipo == "dorm_principal"), None)
     for rid, rr in rects.items():
         rec = por_id[rid]
         if rec.clase == "suite" and rid != principal:
-            pr = rects.get(principal)
-            t = _puerta(rr, pr, 0.71, _centro_tramo(tramos[-1] and ((tramos[-1][0], tramos[-1][1]), (tramos[-1][2], tramos[-1][3])))) if pr else None
-            if t is None:   # el vestier puede entrar por el baño de la suite
-                otro = next((x for x in rects if x != rid and por_id[x].clase == "suite" and x != principal), None)
-                t = _puerta(rr, rects[otro], 0.71, entra) if otro else None
-                destino = otro
+            # usuario (2026-12-23): dormitorio → vestier → baño. El vestier abre al principal; el baño, al vestier
+            # (al principal solo si la suite no tiene vestier)
+            vest = next((x for x in rects if por_id[x].tipo == "vestier" and x != rid), None)
+            destino = vest if (rec.tipo != "vestier" and vest) else principal
+            dr = rects.get(destino)
+            ops = [(_puerta(rr, dr, 0.71, entra, invertir=v), dr) for v in (False, True)] if dr else []
+            ops = [{"entre": [rid, destino], "tramo": t, "abre_hacia": rid, "bisagra": _bisagra(t, rr, d_)}
+                   for t, d_ in ops if t]
+            if not ops:
+                fallas.append(f"{rid} sin puerta a {'el vestier' if destino == vest else 'el principal'}")
             else:
-                destino = principal
-            if t is None:
-                fallas.append(f"{rid} sin puerta a la suite")
-            else:
-                puertas.append({"entre": [rid, destino], "tramo": t, "abre_hacia": rid})
+                pend.append(ops)
             continue
-        t = None
-        for tr in tramos:
-            t = _puerta(rr, tr, puerta_ancho, entra)
-            if t:
-                break
-        if t is None:
+        if rec.clase == "empotrado":   # mueble en el muro del pasillo: frente abierto, sin puerta
+            continue
+        ops = [{"entre": [rid, "pasillo"], "tramo": t, "abre_hacia": rid, "bisagra": _bisagra(t, rr, tr)}
+               for tr in tramos for v in (False, True) for t in [_puerta(rr, tr, puerta_ancho, entra, invertir=v)] if t]
+        if not ops:
             fallas.append(f"{rid} sin puerta al pasillo")
         else:
-            puertas.append({"entre": [rid, "pasillo"], "tramo": t, "abre_hacia": rid})
+            pend.append(ops)
+    # usuario (2026-12-23): sin hojas que abatan sobre otra puerta; cada puerta toma la primera opción (punta
+    # preferida, luego la otra) que no choca con las ya puestas
+    # (las del pasillo primero: las de dentro de la suite se acomodan a ellas)
+    chocan = 0
+    for ops in sorted(pend, key=lambda ops: ops[0]["entre"][1] != "pasillo"):
+        k = next((i for i, o in enumerate(ops) if not _choca(o, puertas, rects)), None)
+        if k is None:
+            chocan += 1
+            k = 0
+        p_ = dict(ops[k])
+        if k:
+            p_["por_choque"] = True   # dejó su punta preferida para no chocar
+        puertas.append(p_)
     # medidas
     largo_pas = sum(max(t[2] - t[0], t[3] - t[1]) for t in tramos) - (dz["pasillo"] if len(tramos) > 1 else 0)
     circ_m2 = sum(_area(t) for t in tramos) - (dz["pasillo"] ** 2 if len(tramos) > 1 else 0)
@@ -577,6 +847,14 @@ def _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo_humedos):
         if r.tipo in ("bano", "closet_blancos") and r.id in pdoor and dorms:
             d = min(abs(pdoor[r.id][0] - q[0]) + abs(pdoor[r.id][1] - q[1]) for q in dorms)
             lejos += d > dz["bano_dist_max"] + 1e-6
+    # usuario (2026-12-23): el baño compartido entre los dos dormitorios (pegado a dos)
+    dorm_ids = [r.id for r in recintos if r.clase == "dormitorio" and r.id in rects]
+    fuera_entre = 0
+    if len(dorm_ids) >= 2:
+        for r in recintos:
+            if r.tipo == "bano" and r.id in rects:
+                junto = sum(1 for d in dorm_ids if _borde_comun(rects[r.id], rects[d]))
+                fuera_entre += junto < 2
     # lavandería contra un dormitorio (Z3-7)
     lav_dorm = sum(1 for r in recintos if r.tipo == "lavanderia" and r.id in rects
                    for q in recintos if q.clase in ("dormitorio",) and q.id in rects
@@ -599,19 +877,22 @@ def _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo_humedos):
     puntaje = (100 - p.get("area_pct", 1) * 100 * dif / prog - p.get("sobrante_m2", 2) * sob_m2
                - p.get("circulacion_pct", 1) * circ_pct - p.get("sin_fachada", 10) * len(sin_fachada)
                - p.get("bano_lejos", 5) * lejos - p.get("lavanderia_dorm", 5) * lav_dorm
-               + p.get("pasillo_en_eje", 3) * en_eje + p.get("apilado", 2) * apilados)
+               + p.get("pasillo_en_eje", 3) * en_eje + p.get("apilado", 2) * apilados
+               - p.get("bano_entre", 8) * fuera_entre - p.get("puertas_chocan", 20) * chocan)
     res.recintos = [{"id": rid, "rect_m": list(rr)} for rid, rr in sorted(rects.items())]
     res.circulacion = [list(t) for t in tramos]
     res.sobrante = [list(r) for r in c["sobrante"]]
     res.puertas = [{"entre": p_["entre"], "tramo": [list(p_["tramo"][0]), list(p_["tramo"][1])],
-                    "abre_hacia": p_["abre_hacia"]} for p_ in puertas]
+                    "abre_hacia": p_["abre_hacia"], "bisagra": list(p_["bisagra"]),
+                    **({"por_choque": True} if p_.get("por_choque") else {})} for p_ in puertas]
     res.fallas = fallas
     res.puntaje = round(puntaje, 2)
     res.medido = {"pasillo_largo_m": round(largo_pas, 2), "circulacion_m2": round(circ_m2, 2),
                   "circulacion_pct": round(circ_pct, 1), "sobrante_m2": round(sob_m2, 2),
                   "area_dif_pct": round(100 * dif / prog, 1), "dormitorios_sin_fachada": sin_fachada,
                   "humedos_lejos": lejos, "lavanderia_contra_dormitorio": lav_dorm, "pasillo_en_eje": en_eje,
-                  "humedos_apilados": apilados, "tramos": len(tramos)}
+                  "humedos_apilados": apilados, "tramos": len(tramos), "bano_fuera_de_dormitorios": fuera_entre,
+                  "puertas_que_chocan": chocan}
     return res
 
 

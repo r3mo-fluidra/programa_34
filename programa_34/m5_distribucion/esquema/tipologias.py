@@ -19,6 +19,9 @@ from programa_34.m5_distribucion.esquema.ejes import bordes, interseccion, largo
 
 # Casas con privado arriba (el piso 1 solo lleva entrada, flex, servicio, social, garaje y escalera).
 SIN_PRIVADO = {
+    # usuario (2026-12-23, G2 de las referencias): la puerta principal escalonada detrás de un porche (`entrante`)
+    # junto al garaje, en vez de un vestíbulo largo
+    "fondo_l_porche": ("y", [("x", [("y", ["garaje", "servicio"]), ("y", ["entrante", "EG", "social*"])]), "social"]),
     "fondo_l": ("y", [("x", [("y", ["garaje", "servicio"]), ("y", ["EG", "social*"])]), "social"]),
     "fondo_banda": ("y", [("x", [("y", ["garaje", "servicio"]), "EG"]), "social"]),
     "lateral": ("x", [("y", ["garaje", "servicio"]), ("y", ["EG", "social"])]),
@@ -222,30 +225,56 @@ def _contacto(a, b) -> bool:
     return False
 
 
-def delgado(rs: list, b: int) -> int:
-    """Celdas de `rs` que no cubre ningún cuadrado de `b` × `b` celdas metido entero en `rs` (brazos angostos)."""
+def delgado(rs: list, b: int, hall: tuple = ()) -> int:
+    """Celdas de `rs` que no cubre ningún cuadrado de `b` × `b` celdas metido entero en `rs` (brazos angostos). Las
+    celdas de los rectángulos `hall` no cuentan (el hall de llegada de la escalera, G9)."""
     celdas_ = {(x, y) for r in rs for x in range(r[0], r[2]) for y in range(r[1], r[3])}
+    libres = {(x, y) for r in hall for x in range(r[0], r[2]) for y in range(r[1], r[3])}
     cubiertas = set()
     for (x, y) in celdas_:
         cuadro = {(x + i, y + j) for i in range(b) for j in range(b)}
         if cuadro <= celdas_:
             cubiertas |= cuadro
-    return len(celdas_ - cubiertas)
+    return len(celdas_ - cubiertas - libres)
+
+
+def _cubre(forma: list, base: tuple) -> bool:
+    """True si las piezas (sin solaparse) de `forma` cubren entero cada rectángulo de `base`."""
+    for q in base:
+        dentro = sum((min(a[2], q[2]) - max(a[0], q[0])) * (min(a[3], q[3]) - max(a[1], q[1]))
+                     for a in forma if interseccion(a, q))
+        if dentro < (q[2] - q[0]) * (q[3] - q[1]):
+            return False
+    return True
 
 
 def huella_alta(piso1: dict, escalera: tuple, objetivo: float, muros1: dict, permitir_garaje: bool,
-                humedos: list, pesos: dict, g: float, brazo: int = 0, tolerancia: int = 0):
+                humedos: list, pesos: dict, g: float, brazo: int = 0, tolerancia: int = 0, base: tuple = ()):
     """Huella del piso alto (celdas) sobre los ejes del piso 1: un rectángulo que contiene la escalera (misma posición
     en los dos pisos), menos el garaje salvo `permitir_garaje` (E4). Así el piso alto puede envolver el garaje por
     encima de la entrada (decisión del usuario del 2026-12-22) en vez de quedarse corto. El privado (huella menos la
     escalera) queda en una sola pieza de hasta 3 rectángulos. Elige el de menor costo: diferencia de área, muro alto
     sin muro debajo, habitable sobre el garaje y apilado (E3).
+    `base` (mutación, E2-D8): piezas del alto del min que la huella tiene que contener (el alto solo crece).
     Devuelve (huella [rects], privado [rects], costo) o None."""
     from programa_34.m5_distribucion.esquema.ejes import contornos
     todos = [r for rs in piso1.values() for r in rs]
     xs = sorted({v for r in todos for v in (r[0], r[2])})
     ys = sorted({v for r in todos for v in (r[1], r[3])})
     garaje = piso1.get("garaje", [])
+    # E6 (referencias, G9): delante de cada punta de la escalera, a lo ancho de ella y hasta `brazo` de fondo, va el
+    # hall de llegada; ahí una pieza angosta no es un brazo inservible
+    ex0, ey0, ex1, ey1 = escalera
+    if ey1 - ey0 >= ex1 - ex0:
+        hall = ((ex0, ey1, ex1, ey1 + brazo), (ex0, ey0 - brazo, ex1, ey0))
+    else:
+        hall = ((ex1, ey0, ex1 + brazo, ey1), (ex0 - brazo, ey0, ex0, ey1))
+    largo_e, ancho_e = max(ex1 - ex0, ey1 - ey0), min(ex1 - ex0, ey1 - ey0)
+    if largo_e >= 2 * ancho_e:   # escalera recta (usuario, 2026-12-23): el paso a su lado, de su ancho, es pasillo
+        if ey1 - ey0 >= ex1 - ex0:
+            hall += ((ex1, ey0, ex1 + ancho_e, ey1), (ex0 - ancho_e, ey0, ex0, ey1))
+        else:
+            hall += ((ex0, ey1, ex1, ey1 + ancho_e), (ex0, ey0 - ancho_e, ex1, ey0))
     mejor = None
     for i, xa in enumerate(xs):
         for xb in xs[i + 1:]:
@@ -265,11 +294,19 @@ def huella_alta(piso1: dict, escalera: tuple, objetivo: float, muros1: dict, per
                     area = sum((a[2] - a[0]) * (a[3] - a[1]) for a in forma)
                     if not 0.8 * objetivo <= area <= 1.2 * objetivo or not conexa(forma):
                         continue
+                    # usuario (2026-12-23, G2): el alto no vuela sobre el porche ni otro vacío del piso 1
+                    vuela = forma
+                    for q in todos:
+                        vuela = restar_rect(vuela, q)
+                    if vuela:
+                        continue
+                    if base and not _cubre(forma, base):
+                        continue
                     sobre_g = any(interseccion(a, q) for a in forma for q in garaje)
                     privado = restar_rect(forma, escalera)
                     if not conexa(privado) or len(privado) > 3:
                         continue
-                    if brazo and delgado(privado, brazo) > tolerancia:   # opción (a): sin brazos angostos
+                    if brazo and delgado(privado, brazo, hall) > tolerancia:   # opción (a): sin brazos angostos
                         continue
                     sin_muro = sum(largo(restar(t, muros1.get(k, [])))
                                    for k, t in contornos({"alto": forma}).items()) * g

@@ -5,23 +5,23 @@ meta:
   modulo: 2
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: 6844da2a1e02}
-    normativa: {archivo: datos/normativa/california_generico.yaml, sha256_12: 45877b2aebd8}
+    sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: 2d28cab06bd5}
+    normativa: {archivo: datos/normativa/san_diego_rs_1_7.yaml, sha256_12: dabbf0fd8eda}
 edificable: true
 motivo: null
 area_lote_m2: 464.5
 poligono_edificable_m:
-- [1.52, 6.1]
-- [13.72, 6.1]
-- [13.72, 25.91]
-- [1.52, 25.91]
-poligonos_por_piso_m: {1: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]], 2: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]}
+- [1.22, 4.57]
+- [14.02, 4.57]
+- [14.02, 26.52]
+- [1.22, 26.52]
+poligonos_por_piso_m: {1: [[1.22, 4.57], [14.02, 4.57], [14.02, 26.52], [1.22, 26.52]], 2: [[1.22, 4.57], [14.02, 4.57], [14.02, 26.52], [1.22, 26.52]]}
 huella_max_m2: 209.0
 area_construible_m2: 278.7
 pisos_max: 2
-ancho_util_m: 12.2
+ancho_util_m: 12.8
 zonas_costo_extra: []
-frente: {lado: L1, normal: [0.0, -1.0], borde_m: [[1.52, 6.1], [13.72, 6.1]]}
+frente: {lado: L1, normal: [0.0, -1.0], borde_m: [[1.22, 4.57], [14.02, 4.57]]}
 reglas_computo: {parqueadero_cuenta_ic: false, escalera_cuenta_ic: true}
 exigencias: {parqueaderos_min: 2, patio_min_m2: 0}
 advertencias: []

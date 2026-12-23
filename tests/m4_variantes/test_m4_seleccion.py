@@ -81,17 +81,17 @@ def test_mismos_espacios_en_fachada_misma_clave(programa, catalogo, alternativas
     assert [(x["variante_candidata"], x["igual_a"]) for x in res.duplicados] == [(f"{p.id}-c3", f"{p.id}-c2")]
 
 
-# grafos por programa con las alternativas simples y el cuarto de huéspedes opcional: min 4 (great_room ×
-# intercambio; sin sala), opt y max 8 (dos fusiones × intercambio)
-GRAFOS = {"min": 4, "opt": 8, "max": 8}
+# grafos por programa con las alternativas simples y el cuarto de huéspedes opcional: min y opt 4 (great_room ×
+# intercambio; sin sala), max 8 (dos fusiones × intercambio). E2-D7: la sala solo entra en max (opt era 8)
+GRAFOS = {"min": 4, "opt": 4, "max": 8}
 IMPLANTACIONES = {1: 2, 2: 6}           # social_hacia × escalera (sin escalera con 1 piso)
 
 
 def test_ejemplo_cuentas_y_diversidad(programa_huespedes_opcional, catalogo, alternativas_simples):
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
     res = generar(modelos.programas_viables(programa_huespedes_opcional), cat)
-    # grafos × implantaciones: (4 + 8 + 8) × 2 con 1 piso + (4 + 8 + 8) × 6 con 2 pisos
-    assert res.candidatos == 160 and res.duplicados == [] and res.descartadas == []
+    # grafos × implantaciones: (4 + 4 + 8) × 2 con 1 piso + (4 + 4 + 8) × 6 con 2 pisos (E2-D7: era 160)
+    assert res.candidatos == 128 and res.duplicados == [] and res.descartadas == []
     assert res.grafos == {p.id: GRAFOS[p.nivel] for p, _ in candidatos_elegidos(res)}
     assert [p.puntaje for p, _ in candidatos_elegidos(res)] == sorted((p.puntaje for p, _ in candidatos_elegidos(res)), reverse=True)
     assert sum(len(e) for _, e in candidatos_elegidos(res)) == 24                           # 6 programas × n_max 4
@@ -114,9 +114,10 @@ def test_n_max_nunca_se_pasa(programa_huespedes_opcional, catalogo, alternativas
             assert len(elegidos) == min(n, GRAFOS[p.nivel] * IMPLANTACIONES[p.pisos])
             assert len({(c.alternativas, c.firma_implantacion()) for c in elegidos}) == len(elegidos)
     res = generar(progs, _cat(catalogo, alternativas_simples, n_max=10))
-    p2opt = next(e for p, e in candidatos_elegidos(res) if p.id.endswith("p2-opt"))
-    assert len({c.alternativas for c in p2opt}) == 8                       # antes de repetir, todos los grafos
-    assert len({c.alternativas for c in p2opt[:8]}) == 8
+    # E2-D7: p2-max (era p2-opt), el que tiene los 8 grafos
+    p2max = next(e for p, e in candidatos_elegidos(res) if p.id.endswith("p2-max"))
+    assert len({c.alternativas for c in p2max}) == 8                       # antes de repetir, todos los grafos
+    assert len({c.alternativas for c in p2max[:8]}) == 8
 
 
 def test_umbral_limita_la_seleccion(programa_huespedes_opcional, catalogo, alternativas_simples):
@@ -158,9 +159,9 @@ def _variante_igual_en_fusion(programa_d, catalogo_d, alternativas_d):
     """Otro programa cuyo base difiere, pero que coincide con el original tras la 2.ª fusión."""
     fusion = alternativas_d["fusiones"][1]
     a_t, b_t = fusion["tipos"]
-    d = copy.deepcopy(programa_por_id(programa_d, "p2-opt"))
+    d = copy.deepcopy(programa_por_id(programa_d, "p2-max"))   # E2-D7: p2-max (era p2-opt), el que tiene sala
     otro = copy.deepcopy(d)
-    otro["id"] = "otro-p2-opt"
+    otro["id"] = "otro-p2-max"
     otro["puntaje"] = d["puntaje"] - 10
     ea = next(e for e in otro["espacios"] if e["tipo"] == a_t)
     eb = next(e for e in otro["espacios"] if e["tipo"] == b_t)
@@ -178,7 +179,7 @@ def test_dedup_global_no_quita_cupos(programa, catalogo, alternativas_simples):
     assert len(res.duplicados) == 12
     assert all(x["variante_candidata"].startswith("otro-") for x in res.duplicados)
     assert all(x["igual_a"].startswith(d["id"]) for x in res.duplicados)
-    perdedor = next(e for p, e in candidatos_elegidos(res) if p.id == "otro-p2-opt")
+    perdedor = next(e for p, e in candidatos_elegidos(res) if p.id == "otro-p2-max")
     ganador = next(e for p, e in candidatos_elegidos(res) if p.id == d["id"])
     # el perdedor no pierde cupos: llena n_max con sus candidatos no repetidos (2 grafos × 6 implantaciones)
     assert len(ganador) == 4 and len(perdedor) == 4
@@ -210,7 +211,7 @@ def test_gana_el_de_menos_cambios(programa, catalogo, alternativas_simples):
 def test_colision_de_hash_en_candidatos(programa_huespedes_opcional, catalogo, alternativas_simples):
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
     res = generar(modelos.programas_viables(programa_huespedes_opcional), cat, clave=lambda g: "ffffffffffff")
-    assert res.candidatos == 160 and res.duplicados == []
+    assert res.candidatos == 128 and res.duplicados == []          # E2-D7: era 160 (opt ya no tiene sala)
     assert sum(len(e) for _, e in candidatos_elegidos(res)) == 24
 
 

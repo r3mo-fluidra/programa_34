@@ -1,8 +1,10 @@
 """Dibuja los esquemas de zonas y ejes (etapa Z1 del m5) de las variantes de un proyecto, como PNG (herramienta de
 revisión; en Z1 el esquema no se escribe en el 05).
 
-Uso: python herramientas/dibujar_esquema.py <proyecto> <carpeta> [--n N] [id_variante ...]
+Uso: python herramientas/dibujar_esquema.py <proyecto> <carpeta> [--n N] [--mutar] [id_variante ...]
      (desde la raíz del repo; sin ids, todas las variantes; N esquemas por variante, por omisión 2)
+     --mutar (E2-D8/D9 de doc/e1_e2_referencias.md): el min se resuelve primero y el opt y el max de la misma casa
+     (mismo brief, pisos y número de variante; hoy solo la v1 tiene par seguro) crecen sobre su mejor esquema.
 
 Por esquema, un PNG con los pisos lado a lado y la vía abajo: el lote, el antejardín y el patio rayados, la circulación
 exterior por el retiro lateral punteada, los bloques coloreados por zona con su nombre y su área (real / objetivo),
@@ -58,9 +60,20 @@ def cargar(proyecto: str):
     return variantes["variantes"], config, config_esquema(dist), poligonos, env, lote, datos
 
 
-def esquemas_de(v: dict, config, ce, poligonos, env, lote, datos=None):
+def esquemas_de(v: dict, config, ce, poligonos, env, lote, datos=None, semilla=None):
     ctx = contexto_desde_variante(v, config)
-    return esquemas(ctx, poligonos, env.get("frente"), ce, lote, env.get("huella_max_m2"), datos)
+    return esquemas(ctx, poligonos, env.get("frente"), ce, lote, env.get("huella_max_m2"), datos, semilla)
+
+
+NIVELES = ("min", "opt", "max")
+
+
+def casa_y_nivel(vid: str):
+    """('familia_tipo-p2', 'min', 'v1') de 'familia_tipo-p2-min-v1'; None si el id no sigue esa forma."""
+    partes = vid.rsplit("-", 2)
+    if len(partes) == 3 and partes[1] in NIVELES:
+        return partes[0], partes[1], partes[2]
+    return None
 
 
 def trazo_punto(lz, a, b, c):
@@ -74,17 +87,122 @@ def trazo_punto(lz, a, b, c):
             lz.punto(x, y, c)
 
 
-def dibujar(s, ruta, lote):
+def _centro(rects):
+    r = max(rects, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
+    return (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+
+
+def explicar(s, ce) -> list:
+    """Por qué el puntaje: [(puntos, texto, [(piso, x, y)])] de cada penalización, de la mayor a la menor."""
+    pen, w = s.medido["penalizaciones"], ce.puntaje
+    bloques = [b for p in sorted(s.bloques) for b in s.bloques[p]]
+    items = []
+    if pen["area_pct"]:
+        difs = sorted(((b.area_m2 - b.area_objetivo_m2, b) for b in bloques), key=lambda x: -abs(x[0]))
+        difs = [(d, b) for d, b in difs if abs(d) >= 1.0][:4]
+        txt = ", ".join(f"{b.nombre} p{b.piso} {d:+.1f} m2 ({100 * d / b.area_objetivo_m2:+.0f}%)" for d, b in difs)
+        items.append((w["area_pct"] * pen["area_pct"], f"AREA: bloques lejos de su objetivo: {txt}",
+                      [(b.piso, *_centro(b.rects)) for _, b in difs]))
+    if pen.get("faltante_bloque_pct"):
+        cortos = [b for b in bloques if b.nombre not in ("garaje", "escalera")
+                  and b.area_m2 < 0.97 * b.area_objetivo_m2]
+        items.append((w.get("faltante_bloque_pct", 0) * pen["faltante_bloque_pct"],
+                      "FALTA AREA: " + ", ".join(f"{b.nombre} p{b.piso} {b.area_m2:.1f} de {b.area_objetivo_m2:.1f} m2"
+                                                 for b in cortos),
+                      [(b.piso, *_centro(b.rects)) for b in cortos]))
+    if pen["circulacion_fuera_pct"]:
+        c = s.medido["circulacion"]
+        holg = sorted(((b.area_m2 - b.programa_m2 - b.pasillo_m2, b) for b in bloques
+                       if b.nombre not in ("garaje", "escalera")), key=lambda x: -x[0])
+        holg = [(h, b) for h, b in holg if h >= 3.0][:3]
+        items.append((w["circulacion_pct"] * pen["circulacion_fuera_pct"],
+                      f"CIRCULACION {c['pct']:g}% (meta {c['meta_pct'][0]:g}-{c['meta_pct'][1]:g}): escalera "
+                      f"{c['escalera_m2']:g}, pasillo {c['pasillo_m2']:g} m2 (aparte, holgura {c['holgura_m2']:g} m2 en "
+                      + ", ".join(f"{b.nombre} p{b.piso} {h:.1f} m2" for h, b in holg) + ")",
+                      [(b.piso, *_centro(b.rects)) for _, b in holg]))
+    if pen["sobre_garaje"]:
+        garaje = s.bloque(1, "garaje")
+        marcas = []
+        for b in s.bloques.get(2, []):
+            for r in b.rects:
+                for q in (garaje.rects if garaje else []):
+                    x0, y0, x1, y1 = max(r[0], q[0]), max(r[1], q[1]), min(r[2], q[2]), min(r[3], q[3])
+                    if x1 > x0 and y1 > y0:
+                        marcas.append((2, (x0 + x1) / 2, (y0 + y1) / 2))
+        items.append((w["sobre_garaje"], "SOBRE GARAJE: habitable encima del garaje", marcas[:1]))
+    if pen["conexiones_cortas"]:
+        cortas = [c for c in s.conexiones if not c.obligatoria and not c.cumple]
+        items.append((w["conexion"] * pen["conexiones_cortas"],
+                      "CONEXION CORTA: " + ", ".join(f"{c.a}-{c.b} {c.largo_m:g} < {c.minimo_m:g} m" for c in cortas),
+                      [(c.piso, (c.borde[0][0] + c.borde[1][0]) / 2, (c.borde[0][1] + c.borde[1][1]) / 2)
+                       for c in cortas if c.borde]))
+    if pen["formas"]:
+        det = s.medido.get("formas_detalle", [])
+        items.append((w["forma"] * pen["formas"],
+                      "FORMA: " + ", ".join(f"{d['bloque']} p{d['piso']} {d['motivo']}" for d in det),
+                      [(d["piso"], *_centro(s.bloque(d["piso"], d["bloque"]).rects)) for d in det
+                       if s.bloque(d["piso"], d["bloque"])]))
+    if pen["implantacion"]:
+        soc = s.bloque(1, "social")
+        items.append((w["implantacion"], "IMPLANTACION: lo social no da hacia donde pide el 04 (toca: "
+                      + ", ".join(s.medido.get("social_toca", [])) + ")",
+                      [(1, *_centro(soc.rects))] if soc else []))
+    if pen["apilar"]:
+        items.append((w["apilar"] * pen["apilar"], f"APILAR: {pen['apilar']} fila(s) de apilar del 04 sin humedo debajo",
+                      []))
+    if pen["patio"]:
+        items.append((w["patio"], f"PATIO: lado {s.medido['patio_lado_m']:g} m < minimo", []))
+    if pen["crujia_exceso_m"]:
+        items.append((w["crujia_m"] * pen["crujia_exceso_m"], f"CRUJIA: {pen['crujia_exceso_m']:g} m sobre la luz", []))
+    if pen["muro_alto_sin_apoyo_m"]:
+        items.append((w["muro_alto_m"] * pen["muro_alto_sin_apoyo_m"],
+                      f"MURO ALTO SIN APOYO: {pen['muro_alto_sin_apoyo_m']:g} m (rojo en el piso alto)",
+                      [(2, (t["desde_m"] + t["hasta_m"]) / 2 if t["dir"] == "y" else t["pos_m"],
+                        t["pos_m"] if t["dir"] == "y" else (t["desde_m"] + t["hasta_m"]) / 2)
+                       for t in s.medido["muro_alto_sin_apoyo"]]))
+    for (p, _), z in sorted(s.zonas.items()):
+        if z.fallas:
+            items.append((0.0, f"Z3 PISO {p} (no resta, pero invalida la zona): " + "; ".join(z.fallas), []))
+    return sorted(items, key=lambda x: -x[0])
+
+
+def _partir(texto: str, ancho_px: int) -> list:
+    lineas, linea = [], ""
+    for palabra in texto.split(" "):
+        prueba = (linea + " " + palabra).strip()
+        if ancho_texto(prueba) > ancho_px and linea:
+            lineas.append(linea)
+            linea = "    " + palabra
+        else:
+            linea = prueba
+    return lineas + [linea]
+
+
+def dibujar(s, ruta, lote, ce=None):
     lx0, ly0, lx1, ly1 = lote
     pisos = sorted(s.bloques)
     ancho_m, alto_m = lx1 - lx0, ly1 - ly0
-    lz = Lienzo(int(len(pisos) * (ancho_m * ESCALA + MARGEN) + MARGEN), int(alto_m * ESCALA + 2 * MARGEN + 110))
+    ancho_px = int(len(pisos) * (ancho_m * ESCALA + MARGEN) + MARGEN)
+    items = explicar(s, ce) if ce is not None else []
+    panel = []
+    if items:
+        titulo = f"POR QUE EL PUNTAJE ES {s.puntaje:g}: 100 MENOS LO QUE SIGUE; EL NUMERO ROJO LO SENALA EN LA PLANTA"
+        panel += [(ln, (0, 0, 0)) for ln in _partir(titulo, ancho_px - 2 * MARGEN)]
+        for i, (pts, txt, _) in enumerate(items, 1):
+            for j, ln in enumerate(_partir(f"[{i}] -{pts:.1f}  {txt}", ancho_px - 2 * MARGEN)):
+                panel.append((ln, ROJO if pts >= 10 else (90, 40, 0)))
+    lz = Lienzo(ancho_px, int(alto_m * ESCALA + 2 * MARGEN + 110 + 14 * len(panel) + (10 if panel else 0)))
     lz.texto(MARGEN, 6, f"{s.variante}  {s.tipologia}")
     m = s.medido
     lz.texto(MARGEN, 22, f"PUNTAJE {s.puntaje:g}  CIRC {m['circulacion']['pct']:g}%  CRUJIA MAX {m['crujia_max_con_piso_m']:g} M"
                          f"  ENVOLVENTE {s.envolvente['tipo']}")
-    for i, d in enumerate(s.descartes[:3]):
-        lz.texto(MARGEN, 38 + 14 * i, "DESCARTE: " + d, ROJO)
+    mut = m.get("mutacion")
+    lineas = ([("MUTACION: crece sobre " + mut["semilla"] + (" | CONFLICTO: " + "; ".join(mut["conflictos"])
+                                                              if mut["conflictos"] else " sin conflictos"),
+                ROJO if mut["conflictos"] else VERDE)] if mut else [])
+    lineas += [("DESCARTE: " + d, ROJO) for d in s.descartes[:3]]
+    for i, (t, c) in enumerate(lineas):
+        lz.texto(MARGEN, 38 + 14 * i, t, c)
     top = 90
     for k, p in enumerate(pisos):
         ox = int(MARGEN + k * (ancho_m * ESCALA + MARGEN))
@@ -115,6 +233,21 @@ def dibujar(s, ruta, lote):
         for b in s.bloques[p]:
             for r in b.rects:
                 lz.borde(*caja(r), (0, 0, 0), 2)
+        # planta abierta: entre las partes de lo social (sala–comedor y cocina) no hay muro, solo una línea de puntos
+        abierta = any(a.get("cocina_social") == "abierto" for a in s.anclas if a.get("bloque") == "social")
+        for b in s.bloques[p]:
+            if b.nombre != "social" or not abierta:
+                continue
+            for i, r1 in enumerate(b.rects):
+                for r2 in b.rects[i + 1:]:
+                    for (a0, a1), _, fijo, hor in _comunes(r1, r2):
+                        if hor:
+                            pa, pb = px(a0, fijo), px(a1, fijo)
+                            lz.rect(pa[0] + 2, pa[1] - 2, pb[0] - 2, pa[1] + 3, COLOR.get("social"))
+                        else:
+                            pa, pb = px(fijo, a1), px(fijo, a0)
+                            lz.rect(pa[0] - 2, pa[1] + 2, pa[0] + 3, pb[1] - 2, COLOR.get("social"))
+                        trazo_punto(lz, pa, pb, (150, 150, 150))
         for b in s.bloques[p]:
             r = max(b.rects, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
             xa, ya, xb, yb = caja(r)
@@ -178,13 +311,19 @@ def dibujar(s, ruta, lote):
                 xa, ya, xb, yb = caja(rc["rect_m"])
                 lz.borde(xa, ya, xb, yb, (60, 60, 60), 1)
                 nombre = rc["id"].rsplit("_", 1)[0].replace("closet_blancos", "blancos")
+                if xb - xa <= ancho_texto(nombre) + 2:   # rótulo corto para los recintos chicos
+                    nombre = CORTOS.get(nombre, nombre)
                 if xb - xa > ancho_texto(nombre) + 2:
                     lz.texto((xa + xb) // 2 - ancho_texto(nombre) // 2, (ya + yb) // 2 - 3, nombre, (40, 40, 40))
+            rect_de = {rc["id"]: rc["rect_m"] for rc in z.recintos}
             for pu in z.puertas:
                 (x0, y0), (x1, y1) = pu["tramo"]
                 pa, pb = px(x0, y0), px(x1, y1)
                 lz.rect(min(pa[0], pb[0]) - 1, min(pa[1], pb[1]) - 1, max(pa[0], pb[0]) + 2, max(pa[1], pb[1]) + 2,
                         (255, 255, 255))
+                rr = rect_de.get(pu["abre_hacia"])
+                if rr and pu.get("bisagra"):
+                    hoja(lz, px, pu["tramo"], pu["bisagra"], ((rr[0] + rr[2]) / 2, (rr[1] + rr[3]) / 2), (60, 60, 60))
             if z.fallas:
                 lz.texto(ox, top - 30, ("Z3: " + "; ".join(z.fallas))[:110], ROJO)
         # accesos (Z2): hueco en blanco sobre el muro, zona libre rayada, barrido de la hoja y rótulo
@@ -205,53 +344,111 @@ def dibujar(s, ruta, lote):
                 lz.rect(q[0] - 2, q[1] - 2, q[0] + 3, q[1] + 3, c)
             if a.operacion == "batiente" and a.zona_libre:
                 zx0, zy0, zx1, zy1 = a.zona_libre
-                r_px = a.ancho_m * ESCALA
-                if hor:   # bisagra en la jamba izquierda, la hoja barre hacia la zona libre
-                    sy = 1 if zy0 >= y0 - 1e-6 else -1
-                    for k in range(0, 91, 3):
-                        ang = math.radians(k)
-                        lz.punto(int(pa[0] + r_px * math.cos(ang)), int(pa[1] - sy * r_px * math.sin(ang)), c)
-                    lz.rect(pa[0] - 1, int(pa[1] - (r_px if sy > 0 else 0)), pa[0] + 2,
-                            int(pa[1] + (r_px if sy < 0 else 0)), c)
-                else:
-                    sx = 1 if zx0 >= x0 - 1e-6 else -1
-                    q = pa if pa[1] > pb[1] else pb
-                    for k in range(0, 91, 3):
-                        ang = math.radians(k)
-                        lz.punto(int(q[0] + sx * r_px * math.sin(ang)), int(q[1] - r_px * math.cos(ang)), c)
-                    lz.rect(int(q[0] + min(0, sx * r_px)), q[1] - 1, int(q[0] + max(0, sx * r_px)), q[1] + 2, c)
+                hoja(lz, px, a.tramo, a.bisagra, ((zx0 + zx1) / 2, (zy0 + zy1) / 2), c)
             if not a.cabe or a.tipo in ("principal", "patio", "cortafuego", "servicio_exterior"):
                 rot = {"principal": "PUERTA", "patio": "PATIO", "cortafuego": "CF", "servicio_exterior": "SERV"}.get(
                     a.tipo, a.id)
                 mx, my = px((x0 + x1) / 2, (y0 + y1) / 2)
                 lz.texto(mx - ancho_texto(rot) // 2, my + (8 if hor else -16), rot, c)
+        # por qué el puntaje: número rojo donde ocurre cada penalización
+        usados: dict = {}
+        for i, (_, _, marcas) in enumerate(items, 1):
+            for (mp, mx, my) in marcas:
+                if mp != p:
+                    continue
+                xa, ya = px(mx, my)
+                n = usados.get((xa // 20, ya // 20), 0)
+                usados[(xa // 20, ya // 20)] = n + 1
+                et = str(i)
+                bx, by = xa - 6 + 20 * n, ya + 16
+                lz.rect(bx - 2, by - 2, bx + ancho_texto(et) + 3, by + 11, ROJO)
+                lz.texto(bx, by, et, (255, 255, 255))
         lz.texto(ox, int(top + alto_m * ESCALA + 8), f"PISO {p}  VIA ABAJO", (0, 0, 0))
     leyenda = ("BLOQUES: AREA REAL/OBJETIVO M2. EJES: AZUL BORDE, VIOLETA LUZ O ARRIOSTRE. CONEXION: VERDE OK, ROJO CORTA",
                "ACCESOS: HUECO EN BLANCO, BARRIDO DE LA HOJA, ZONA LIBRE RAYADA, CF PUERTA CORTAFUEGO")
     for i, linea in enumerate(leyenda):
         lz.texto(MARGEN, int(top + alto_m * ESCALA + 26 + 14 * i), linea, (60, 60, 60))
+    y0 = int(top + alto_m * ESCALA + 26 + 14 * len(leyenda) + 10)
+    for i, (ln, c) in enumerate(panel):
+        lz.texto(MARGEN, y0 + 14 * i, ln, c)
     lz.png(ruta)
+
+
+def _comunes(r1, r2):
+    """Tramos de borde que comparten dos rectángulos: [((desde, hasta), _, coordenada fija, horizontal)]."""
+    out = []
+    for y in (r1[1], r1[3]):
+        if any(abs(y - v) < 1e-6 for v in (r2[1], r2[3])):
+            a0, a1 = max(r1[0], r2[0]), min(r1[2], r2[2])
+            if a1 - a0 > 1e-6:
+                out.append(((a0, a1), None, y, True))
+    for x in (r1[0], r1[2]):
+        if any(abs(x - v) < 1e-6 for v in (r2[0], r2[2])):
+            a0, a1 = max(r1[1], r2[1]), min(r1[3], r2[3])
+            if a1 - a0 > 1e-6:
+                out.append(((a0, a1), None, x, False))
+    return out
+
+
+CORTOS = {"bano_principal": "BP", "vestier": "VE", "blancos": "BL", "dorm_principal": "PPAL", "bano": "B",
+          "lavanderia": "LAV", "dorm": "D"}
+
+
+def hoja(lz, px, tramo, bisagra, hacia, c):
+    """Barrido de una puerta batiente: arco de 90° con centro en la `bisagra` y la hoja abierta contra el muro, del
+    lado de `hacia` (un punto del recinto al que abre)."""
+    (x0, y0), (x1, y1) = tramo
+    if bisagra is None:
+        bisagra = (x0, y0)
+    hx, hy = bisagra
+    ox, oy = (x1, y1) if math.dist((x0, y0), bisagra) < math.dist((x1, y1), bisagra) else (x0, y0)
+    r = math.dist((hx, hy), (ox, oy))
+    if r < 1e-6:
+        return
+    ux, uy = (ox - hx) / r, (oy - hy) / r
+    nx, ny = -uy, ux
+    if (hacia[0] - hx) * nx + (hacia[1] - hy) * ny < 0:
+        nx, ny = -nx, -ny
+    for k in range(0, 91, 3):
+        t = math.radians(k)
+        lz.punto(*px(hx + r * (math.cos(t) * ux + math.sin(t) * nx), hy + r * (math.cos(t) * uy + math.sin(t) * ny)), c)
+    for k in range(0, 21):   # la hoja abierta, contra el muro
+        f = k / 20
+        q = px(hx + r * f * nx, hy + r * f * ny)
+        lz.rect(q[0] - 1, q[1] - 1, q[0] + 1, q[1] + 1, c)
 
 
 def main(argv):
     proyecto, carpeta = argv[0], Path(argv[1])
     n = 2
     ids = []
+    mutar = False
     resto = argv[2:]
     while resto:
         a = resto.pop(0)
         if a == "--n":
             n = int(resto.pop(0))
+        elif a == "--mutar":
+            mutar = True
         else:
             ids.append(a)
     variantes, config, ce, poligonos, env, lote, datos = cargar(proyecto)
     carpeta.mkdir(parents=True, exist_ok=True)
+    if mutar:   # el min antes que el opt y el max de su casa
+        variantes = sorted(variantes, key=lambda v: (casa_y_nivel(v["id"]) or (v["id"], "", ""))[0::2] +
+                           (NIVELES.index(casa_y_nivel(v["id"])[1]) if casa_y_nivel(v["id"]) else 0,))
+    semillas = {}
     for v in variantes:
         if ids and v["id"] not in ids:
             continue
-        for i, s in enumerate(esquemas_de(v, config, ce, poligonos, env, lote, datos)[:n], 1):
+        cn = casa_y_nivel(v["id"]) if mutar else None
+        semilla = semillas.get((cn[0], cn[2])) if cn and cn[1] != "min" else None
+        lista = esquemas_de(v, config, ce, poligonos, env, lote, datos, semilla)
+        if cn and cn[1] == "min" and lista:
+            semillas[(cn[0], cn[2])] = lista[0].semilla
+        for i, s in enumerate(lista[:n], 1):
             ruta = carpeta / f"{v['id']}-e{i}.png"
-            dibujar(s, ruta, lote)
+            dibujar(s, ruta, lote, ce)
             print(ruta, s.tipologia, s.puntaje, "valido" if s.valido else s.descartes,
                   "accesos que fallan:", s.medido.get("accesos", {}).get("fallan"))
 

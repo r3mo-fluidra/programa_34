@@ -18,10 +18,11 @@ def _rels(estado, nodo):
     return {(b if a == nodo else a): r for a, b, r in estado.relaciones if nodo in (a, b)}
 
 
-@pytest.mark.parametrize("sufijo, n", [("p1-min", 2), ("p1-opt", 4), ("p1-max", 4),
-                                       ("p2-min", 2), ("p2-opt", 4), ("p2-max", 4)])
+# E2-D7: la sala (prioridad 4) solo entra en max; opt ya no la tiene (era 4 y 8 grafos en opt)
+@pytest.mark.parametrize("sufijo, n", [("p1-min", 2), ("p1-opt", 2), ("p1-max", 4),
+                                       ("p2-min", 2), ("p2-opt", 2), ("p2-max", 4)])
 def test_grafos_del_ejemplo(programa_visitas, catalogo, alternativas_simples, sufijo, n):
-    """min: sin sala (con hijos es opcional) solo aplica great_room; opt y max: también sala_comedor.
+    """min y opt: sin sala (con hijos es opcional, entra solo en max) solo aplica great_room; max: también sala_comedor.
 
     Con visitas, el cuarto de huéspedes lo pide el brief: su intercambio se descarta por núcleo."""
     p, cat = _modelos(programa_visitas, catalogo, alternativas_simples, sufijo)
@@ -36,8 +37,8 @@ def test_grafos_del_ejemplo(programa_visitas, catalogo, alternativas_simples, su
         assert [g.alternativas for g in grafos] == [(), (f0,), (f1,), (f0, f1)]
 
 
-@pytest.mark.parametrize("sufijo, n", [("p1-min", 4), ("p1-opt", 8), ("p1-max", 8),
-                                       ("p2-min", 4), ("p2-opt", 8), ("p2-max", 8)])
+@pytest.mark.parametrize("sufijo, n", [("p1-min", 4), ("p1-opt", 4), ("p1-max", 8),
+                                       ("p2-min", 4), ("p2-opt", 4), ("p2-max", 8)])
 def test_grafos_del_ejemplo_con_huespedes_opcional(programa_huespedes_opcional, catalogo, alternativas_simples,
                                                     sufijo, n):
     """Con el cuarto de huéspedes opcional, su intercambio se combina con las fusiones."""
@@ -97,7 +98,8 @@ def test_dos_fusiones_juntas(programa, catalogo, alternativas_simples):
 
 
 def test_d1_pisos_distintos(programa_visitas, catalogo, alternativas_simples):
-    d = marcar_opcionales(programa_por_id(programa_visitas, "p2-opt"), "dorm_huespedes")   # solo se descarta la fusión
+    # E2-D7: p2-max (era p2-opt), que es el que tiene sala y deja aplicar sala_comedor
+    d = marcar_opcionales(programa_por_id(programa_visitas, "p2-max"), "dorm_huespedes")   # solo se descarta la fusión
     cat = modelos.catalogo_desde_dict(catalogo, alternativas_simples)
     f = _fusion(cat, 0)
     next(e for e in d["espacios"] if e["tipo"] == f.tipos[1])["planta"] = 2

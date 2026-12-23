@@ -16,13 +16,14 @@ def _caso(brief, envolvente, catalogo, factores, pisos, nivel):
     return cat, sel, {t: sel.opcionales[t] for t in cands}, fac_fn
 
 
-# vestier y dorm_huespedes (visitas) son núcleo y medio_bano solo existe con 2 pisos (núcleo): la sala es el único
-# opcional elegible del ejemplo
+# vestier y dorm_huespedes (visitas) son núcleo y medio_bano solo existe con 2 pisos (núcleo).
+# E2-D7: la despensa (prioridad 8) es opcional y entra desde opt; la sala (4) y el loft (6) solo en max (umbral 3);
+# max_por_grupo estar = 3 deja entrar el loft con 2 pisos
 @pytest.mark.parametrize("pisos,nivel,esperados", [
-    (1, "opt", {"sala"}),
-    (1, "max", {"sala"}),
-    (2, "opt", {"sala"}),
-    (2, "max", {"sala"}),       # sin loft: estar ya tiene 2 (max_por_grupo)
+    (1, "opt", {"despensa"}),
+    (1, "max", {"despensa", "sala"}),
+    (2, "opt", {"despensa"}),
+    (2, "max", {"despensa", "sala", "loft"}),
 ])
 def test_completa_y_haz_coinciden_en_el_ejemplo(brief, envolvente, catalogo, factores, pisos, nivel, esperados):
     cat, sel, cands, fac_fn = _caso(brief, envolvente, catalogo, factores, pisos, nivel)

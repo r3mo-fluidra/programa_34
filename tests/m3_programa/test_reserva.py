@@ -52,21 +52,23 @@ def test_reserva_solo_pesa_cuando_la_huella_es_el_tope(brief, envolvente, catalo
     factores["factores"][1]["reserva_huella_pct"] = RESERVA
     despues = _programas(brief, envolvente, catalogo, factores)
 
-    # 1 piso, opt y max: los limita la huella menos la reserva
-    for nivel in ("opt", "max"):
+    # 1 piso, max: lo limita la huella menos la reserva
+    # E2-D7: opt (sin sala, con despensa: 123,8 m²) ya no topa con la huella y se comporta como min (era opt y max)
+    for nivel in ("max",):
         p = despues[(1, nivel)]
         cap = p["plantas"][1]["capacidad_util_m2"]
         assert cap == pytest.approx((209.0 - p["no_util_m2"]) * 0.94 * 0.82, abs=0.05)
         assert p["util_m2"] <= cap + 0.05
         assert p["util_m2"] < antes[(1, nivel)]["util_m2"]
         assert any("menos reserva_huella_pct 6 %" in a for a in p["advertencias"])
-    # 1 piso, min: no topa con la huella, sale igual salvo la capacidad informada y la advertencia de la reserva
-    a, d = antes[(1, "min")], despues[(1, "min")]
-    for campo in ("util_m2", "no_util_m2", "construida_m2", "opcionales_elegidos"):
-        assert d[campo] == a[campo]
-    assert d["plantas"][1]["capacidad_util_m2"] < a["plantas"][1]["capacidad_util_m2"]
-    assert [x for x in d["advertencias"] if not x.startswith("reserva_huella_pct")] == a["advertencias"]
-    assert any(x.startswith("reserva_huella_pct 6 %") for x in d["advertencias"])
+    # 1 piso, min y opt: no topan con la huella, salen igual salvo la capacidad informada y la advertencia de la reserva
+    for nivel in ("min", "opt"):
+        a, d = antes[(1, nivel)], despues[(1, nivel)]
+        for campo in ("util_m2", "no_util_m2", "construida_m2", "opcionales_elegidos"):
+            assert d[campo] == a[campo]
+        assert d["plantas"][1]["capacidad_util_m2"] < a["plantas"][1]["capacidad_util_m2"]
+        assert [x for x in d["advertencias"] if not x.startswith("reserva_huella_pct")] == a["advertencias"]
+        assert any(x.startswith("reserva_huella_pct 6 %") for x in d["advertencias"])
     # 2 pisos: la reserva de 1 piso no los toca
     for nivel in ("min", "opt", "max"):
         assert despues[(2, nivel)] == antes[(2, nivel)]

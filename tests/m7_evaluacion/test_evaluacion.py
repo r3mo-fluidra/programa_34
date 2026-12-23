@@ -34,6 +34,10 @@ def _evaluar(datos=None) -> dict:
     return evaluar(datos or _datos(), GENERADO, {}, ARCHIVOS)
 
 
+# E2-D7: el ejemplo ya no tiene familia_tipo-p2-max-v1-d1; se toma la primera de 2 pisos y nivel max del 05
+_P2_MAX = next(p["id"] for p in _DATOS["plantas"]["plantas"] if len(p["pisos"]) == 2 and "-max-" in p["id"])
+
+
 def _fila(ev, planta) -> dict:
     return next(f for f in ev["ranking"] if f["planta"] == planta)
 
@@ -52,15 +56,16 @@ def ejemplo():
 def test_ejemplo_resumen(ejemplo):
     # plan m4/m5, paso A: el m5 ya rechaza lo que el 06 rechazaba (circulación partida, satélite de paso, dormitorio
     # sin baño): ninguna planta cae por fallas duras del 06; blandas: lo que el 05 midió (mobiliario)
-    assert ejemplo["resumen"] == {"plantas": 14, "pasan": 14, "no_pasan": 0, "grupos_sin_planta": 0}
+    # E2-D7: 12 plantas (antes 14)
+    assert ejemplo["resumen"] == {"plantas": 12, "pasan": 12, "no_pasan": 0, "grupos_sin_planta": 0}
     assert all((f["score"] is not None) == f["pasa"] for f in ejemplo["ranking"])
     por_planta = {f["planta"]: sorted({(x["codigo"], x["severidad"]) for x in f["fallas"]}) for f in ejemplo["ranking"]
                   if f["fallas"]}
     b, d = "blanda", "dura"
-    assert por_planta == {
+    assert por_planta == {                                  # lote de San Diego (2026-12-23): sin p2-max-v2-d1
         "familia_tipo-p1-min-v4-d1": [("bajo_mobiliario", b)],
         "familia_tipo-p1-min-v5-d1": [("bajo_mobiliario", b)],
-        "familia_tipo-p1-min-v6-d1": [("bajo_mobiliario", b)],
+        "familia_tipo-p1-min-v2-d1": [("bajo_mobiliario", b)],
     }
     assert d == "dura"
 
@@ -68,8 +73,8 @@ def test_ejemplo_resumen(ejemplo):
 def test_ejemplo_ranking_por_brief_y_nivel(ejemplo):
     claves = [(f["brief"], INDICE_NIVEL[f["nivel"]], not f["pasa"], -(f["score"] or 0)) for f in ejemplo["ranking"]]
     assert claves == sorted(claves)
-    assert [(m["nivel"], m["planta"]) for m in ejemplo["mejores"]] == [
-        ("min", "familia_tipo-p1-min-v4-d1"), ("opt", "familia_tipo-p2-opt-v3-d1"), ("max", "familia_tipo-p2-max-v5-d1")]
+    assert [(m["nivel"], m["planta"]) for m in ejemplo["mejores"]] == [         # lote de San Diego (2026-12-23)
+        ("min", "familia_tipo-p1-min-v4-d1"), ("opt", "familia_tipo-p1-opt-v4-d1"), ("max", "familia_tipo-p2-max-v3-d1")]
     for m in ejemplo["mejores"]:
         assert m["score"] == max(f["score"] for f in ejemplo["ranking"]
                                  if f["pasa"] and f["nivel"] == m["nivel"] and f["brief"] == m["brief"])
@@ -86,10 +91,11 @@ def test_ejemplo_metricas_entre_0_y_1(ejemplo):
 
 def test_ejemplo_factores_medidos_y_propuesta(ejemplo):
     medidos = {m["pisos"]: m for m in ejemplo["factores_medidos"]}
-    # solo las que pasan con circulación <= circulacion_alerta_pct (en el ejemplo, cuatro de 2 pisos)
+    # solo las que pasan con circulación <= circulacion_alerta_pct (lote de San Diego (2026-12-23): en el ejemplo,
+    # dos de 1 piso y una de 2; era una y cuatro)
     alerta = _DATOS["pesos"]["normalizacion"]["circulacion_alerta_pct"]
     usables = [f for f in ejemplo["ranking"] if f["pasa"] and f["metricas"]["circulacion_pct"] <= alerta]
-    assert sum(m["plantas_usadas"] for m in medidos.values()) == len(usables) == 4
+    assert sum(m["plantas_usadas"] for m in medidos.values()) == len(usables) == 3   # lote de San Diego (2026-12-23)
     altas = len(ejemplo["ranking"]) - len(usables)
     assert ejemplo["advertencias"] and ejemplo["advertencias"][0].startswith(f"{altas} plantas con circulación")
     alfa = _DATOS["factores"]["recalibracion"]["alfa"]
@@ -113,12 +119,14 @@ def test_salida_del_ejemplo_esta_al_dia(ejemplo):
 def test_falla_del_06_no_pasa():
     # p. ej. una ventana en un muro medianero: el 06 la deja en fallas y el 07 la filtra
     ab = copy.deepcopy(_DATOS["aberturas"])
-    pid = "familia_tipo-p2-max-v4-d1"   # una planta que pasa sin fallas
+    # lote de San Diego (2026-12-23): era p2-max-v4-d1 (ya no existe); la mejor de opt, que pasa sin fallas
+    pid = "familia_tipo-p1-opt-v4-d1"
+    assert pid == next(m for m in _evaluar()["mejores"] if m["nivel"] == "opt")["planta"]
     next(p for p in ab["plantas"] if p["id"] == pid)["fallas"].append(
         {"regla": "egreso", "recinto": "dorm_1", "detalle": "x"})
     ev = _evaluar(_datos(aberturas=ab))
     assert not _fila(ev, pid)["pasa"] and _codigos(ev, pid) == {"egreso"}
-    assert next(m for m in ev["mejores"] if m["nivel"] == "max")["planta"] != pid
+    assert next(m for m in ev["mejores"] if m["nivel"] == "opt")["planta"] != pid
 
 
 @pytest.mark.parametrize("campo, valor, codigo", [
@@ -131,12 +139,12 @@ def test_norma_del_02(campo, valor, codigo):
     env = copy.deepcopy(_DATOS["envolvente"])
     env[campo] = valor
     ev = _evaluar(_datos(envolvente=env))
-    assert codigo in _codigos(ev, "familia_tipo-p2-max-v1-d1")
+    assert codigo in _codigos(ev, _P2_MAX)                                  # E2-D7: planta por propiedad
 
 
 def test_garaje_no_cuenta_en_el_indice():
     env = copy.deepcopy(_DATOS["envolvente"])
-    pid = "familia_tipo-p2-opt-v5-d1"                    # cabe en 278,7 m² sin el garaje, no con él
+    pid = "familia_tipo-p2-max-v3-d1"    # cabe en 278,7 m² sin el garaje, no con él (E2-D7: antes p2-opt-v5-d1)
     assert "indice_construccion" not in _codigos(_evaluar(), pid)
     env["reglas_computo"]["parqueadero_cuenta_ic"] = True
     assert "indice_construccion" in _codigos(_evaluar(_datos(envolvente=env)), pid)
@@ -148,7 +156,7 @@ def _planta05(plantas, pid):
 
 def test_area_y_lado_minimos():
     plantas = copy.deepcopy(_DATOS["plantas"])
-    pid = "familia_tipo-p2-max-v1-d1"
+    pid = _P2_MAX                                                             # E2-D7
     dorm = next(r for q in _planta05(plantas, pid)["pisos"].values() for r in q["recintos"] if r["tipo"] == "dorm")
     dorm["rect_m"] = dorm["rect_m"][:2] + [2.0, 3.0]
     ev = _evaluar(_datos(plantas=plantas))
@@ -158,7 +166,7 @@ def test_area_y_lado_minimos():
 
 def test_escalera():
     plantas = copy.deepcopy(_DATOS["plantas"])
-    pid = "familia_tipo-p2-max-v1-d1"
+    pid = _P2_MAX                                                             # E2-D7
     p = _planta05(plantas, pid)
     quitar = {r["id"] for r in p["pisos"][2]["recintos"] if r["tipo"] == "escalera"}
     p["pisos"][2]["recintos"] = [r for r in p["pisos"][2]["recintos"] if r["id"] not in quitar]
@@ -304,7 +312,7 @@ def test_pisos_max_y_huella_de_todos_los_pisos():
     datos = copy.deepcopy(_DATOS)
     datos["envolvente"]["pisos_max"] = 1
     ev = _evaluar(datos)
-    pid = "familia_tipo-p2-max-v1-d1"
+    pid = _P2_MAX                                                             # E2-D7
     assert "pisos_max" in _codigos(ev, pid)
     # el piso 2 se sale de la huella del piso 1: cuenta la proyección de los dos
     datos = copy.deepcopy(_DATOS)
@@ -317,7 +325,7 @@ def test_pisos_max_y_huella_de_todos_los_pisos():
 
 
 def test_severidad_dura_y_blanda():
-    pid = "familia_tipo-p2-max-v4-d1"   # una planta que pasa sin fallas
+    pid = _P2_MAX   # una planta que pasa sin fallas (lote de San Diego (2026-12-23): era p2-max-v4-d1)
     datos = copy.deepcopy(_DATOS)
     sev = datos["pesos"]["severidad"]
     base = _fila(_evaluar(datos), pid)["score"]
@@ -411,7 +419,7 @@ def test_fecha_imposible_es_error():
 
 def test_negativa_solo_con_abertura_y_nombra_la_pareja():
     """Una relación negativa del 04 cuenta solo si el 06 abrió algo entre los dos; el recinto nombra la pareja."""
-    pid = "familia_tipo-p2-max-v5-d1"
+    pid = _P2_MAX   # lote de San Diego (2026-12-23): era p2-max-v5-d1
     aberturas = copy.deepcopy(_DATOS["aberturas"])
     p6 = next(p for p in aberturas["plantas"] if p["id"] == pid)
     variantes = copy.deepcopy(_DATOS["variantes"])
@@ -435,7 +443,7 @@ def test_blanda_con_errata_es_error_de_validacion():
 
 def test_lado_de_escalera_bajo_el_catalogo_es_dura():
     datos = copy.deepcopy(_DATOS)
-    pid = "familia_tipo-p2-max-v4-d1"
+    pid = _P2_MAX   # lote de San Diego (2026-12-23): era p2-max-v4-d1
     planta = _planta05(datos["plantas"], pid)
     variante = next(v for v in datos["variantes"]["variantes"] if v["id"] == planta["variante"])
     esc = next(r["id"] for q in planta["pisos"].values() for r in q["recintos"] if r["tipo"] == "escalera")
@@ -447,7 +455,7 @@ def test_lado_de_escalera_bajo_el_catalogo_es_dura():
 
 
 def test_escalera_corta_y_pasillo_angosto_no_pasan():
-    pid = "familia_tipo-p2-max-v4-d1"
+    pid = _P2_MAX   # lote de San Diego (2026-12-23): era p2-max-v4-d1
     plantas = copy.deepcopy(_DATOS["plantas"])
     for q in _planta05(plantas, pid)["pisos"].values():
         for r in q["recintos"]:
@@ -496,7 +504,7 @@ def test_circulacion_sin_dato_avisa():
 def test_minimos_de_norma_a_luz_libre():
     """Un dormitorio de 2,24 m a ejes deja 2,12 m libres (< 7 ft): lado_min; sin muro_interior_m pasaría."""
     plantas = copy.deepcopy(_DATOS["plantas"])
-    pid = "familia_tipo-p2-max-v4-d1"
+    pid = _P2_MAX   # lote de San Diego (2026-12-23): era p2-max-v4-d1
     dorm = next(r for q in _planta05(plantas, pid)["pisos"].values() for r in q["recintos"] if r["tipo"] == "dorm")
     dorm["rect_m"] = dorm["rect_m"][:2] + [2.24, 4.0]
     fallas = [(x["codigo"], x["recinto"]) for x in _fila(_evaluar(_datos(plantas=plantas)), pid)["fallas"]]
@@ -519,12 +527,13 @@ def test_muro_interior_fuera_de_rango_es_error():
 
 def test_alertas_del_mejor(ejemplo):
     alertas = {m["nivel"]: m["alertas"] for m in ejemplo["mejores"]}
-    assert any("circulación" in a for a in alertas["opt"]) and alertas["max"] == []
+    # E2-D7: en el ejemplo nuevo el mejor con alerta de circulación es el de min (el de opt ya no la tiene)
+    assert any("circulación" in a for a in alertas["min"]) and alertas["max"] == []
 
 
 def test_circulacion_sobre_el_tope_duro_no_pasa():
     plantas = copy.deepcopy(_DATOS["plantas"])
-    pid = "familia_tipo-p2-max-v5-d1"
+    pid = _P2_MAX   # lote de San Diego (2026-12-23): era p2-max-v5-d1
     _planta05(plantas, pid)["medido"]["circulacion_pct"] = 46.0
     fila = _fila(_evaluar(_datos(plantas=plantas)), pid)
     assert not fila["pasa"] and "circulacion_excesiva" in {x["codigo"] for x in fila["fallas"]}
@@ -532,7 +541,7 @@ def test_circulacion_sobre_el_tope_duro_no_pasa():
 
 def test_cruzar_un_dormitorio_es_dura_y_los_cruces_tienen_tope():
     aberturas = copy.deepcopy(_DATOS["aberturas"])
-    pid = "familia_tipo-p2-max-v5-d1"
+    pid = _P2_MAX   # lote de San Diego (2026-12-23): era p2-max-v5-d1
     p6 = next(p for p in aberturas["plantas"] if p["id"] == pid)
     dorm = next(r["id"] for q in _planta05(_DATOS["plantas"], pid)["pisos"].values() for r in q["recintos"]
                 if r["tipo"] == "dorm")
@@ -549,4 +558,4 @@ def test_cruzar_un_dormitorio_es_dura_y_los_cruces_tienen_tope():
 def test_pesos_sin_fachadas_siguen_validos():
     pesos = copy.deepcopy(_DATOS["pesos"])
     del pesos["pesos"]["fachadas"]
-    assert _evaluar(_datos(pesos=pesos))["resumen"]["plantas"] == 14
+    assert _evaluar(_datos(pesos=pesos))["resumen"]["plantas"] == 12             # E2-D7: antes 14

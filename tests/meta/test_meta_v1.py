@@ -241,9 +241,18 @@ def test_m3_7_jerarquia_social():
 
 
 def test_m3_8_almacenaje_y_mudroom_en_el_nucleo():
+    """M3-8 revisada por E2-D7 (doc/e1_e2_referencias.md): los closets y el mudroom siguen en el núcleo; la
+    despensa sale del núcleo y es un opcional de prioridad alta, que no está en min y entra desde opt."""
+    nucleo = tuple(t for t in ALMACENAJE_Y_TRANSICION if t != "despensa")
+    despensa = DATOS["catalogo"]["espacios"]["despensa"]
+    umbral = DATOS["catalogo"]["parametros"]["umbral_prioridad"]
+    assert despensa["nucleo"] is False and despensa["prioridad"] >= umbral["opt"]
     for p in _todos_los_programas():
         tipos = {e["tipo"] for e in p["espacios"]}
-        assert set(ALMACENAJE_Y_TRANSICION) <= tipos, (p["id"], set(ALMACENAJE_Y_TRANSICION) - tipos)
+        assert set(nucleo) <= tipos, (p["id"], set(nucleo) - tipos)
+        # E2-D7: la despensa entra como opcional elegido, solo desde opt
+        assert ("despensa" in tipos) == (p["nivel"] != "min"), p["id"]
+        assert ("despensa" in tipos) == ("despensa" in (p["opcionales_elegidos"] or [])), p["id"]
 
 
 # --- m4 -----------------------------------------------------------------------------------
@@ -610,10 +619,23 @@ def test_m4_14_reubicaciones_entre_pisos():
 
 
 def test_m4_15_programas_casi_iguales_no_repiten_variantes():
-    """D9: un programa con la misma topología y útil a menos del umbral que otro se reporta y no genera."""
-    p3, p4 = ejemplo()
+    """D9: un programa con la misma topología y útil a menos del umbral que otro se reporta y no genera.
+
+    E2-D7: en el ejemplo p1-opt ya no es casi igual a p1-max (opt sin sala, con despensa); el caso se arma con una
+    copia de p1-max con 1 m² menos de sala (útil a 0,8 %, bajo equivalencia_util_pct)."""
+    p3 = copy.deepcopy(ejemplo()[0])
+    base = next(p for p in p3["programas"] if p["id"] == "familia_tipo-p1-max")
+    copia = copy.deepcopy(base)
+    copia["id"], copia["puntaje"] = "familia_tipo-p1-casi", base["puntaje"] - 1
+    sala = next(e for e in copia["espacios"] if e["tipo"] == "sala")
+    sala["area_m2"] = round(sala["area_m2"] - 1.0, 1)
+    copia["util_m2"] = round(copia["util_m2"] - 1.0, 1)
+    copia["plantas"][sala["planta"]]["util_m2"] = round(copia["plantas"][sala["planta"]]["util_m2"] - 1.0, 1)
+    p3["programas"].append(copia)
+    p4 = correr4(p3)
     casi = [d for d in p4["duplicados"] if d.get("casi_igual")]
-    assert any(d["programa"] == "familia_tipo-p1-opt" and d["igual_a"] == "familia_tipo-p1-max" for d in casi), casi
+    assert any(d["programa"] == copia["id"] and d["igual_a"] == base["id"]
+               and d["diferencia_util_pct"] <= DATOS["alternativas"]["equivalencia_util_pct"] for d in casi), casi
     assert not [v for v in p4["variantes"] if v["programa"] in {d["programa"] for d in casi}]
 
 

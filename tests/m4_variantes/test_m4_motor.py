@@ -29,40 +29,40 @@ def _generar(programa, catalogo, alternativas, **kw):
     return generar_variantes(programa, catalogo, alternativas, GENERADO, ENTRADAS, **kw)
 
 
-# p1-opt y p1-max tienen la misma topología y el mismo útil (141,8 m²): p1-opt es `casi_igual` de p1-max
-# (equivalencia_util_pct) y no genera variantes. Quedan 5 programas × n_max 6.
-CASI_IGUAL = {"programa": "familia_tipo-p1-opt", "igual_a": "familia_tipo-p1-max", "casi_igual": True,
-              "diferencia_util_pct": 0.0}
+# E2-D7: p1-opt (sin sala, con despensa) ya no es `casi_igual` de p1-max: los 6 programas generan, 6 × n_max 6.
+# El caso casi igual se arma aparte (test_programas_iguales_una_sola_serie y meta M4-15).
 
 
-def test_ejemplo_30_variantes_una_por_grafo(programa, catalogo, alternativas):
+def test_ejemplo_36_variantes_una_por_grafo(programa, catalogo, alternativas):
     s = _generar(programa, catalogo, alternativas)
     assert s["meta"]["esquema"] == "variantes@5" and s["meta"]["modulo"] == 4
-    # grafos (max_cambios 3): p1 min 12 (great_room | cocina_comedor × lavanderia_mudroom × suite), p1 max 30
-    # (5 sociales + 3 con sala->estudio, × lavanderia_mudroom × suite, sin las de 4 cambios); con 2 pisos entra
-    # lavanderia@planta2: p2 min 28 (también la suite principal abajo: el piso 2 queda en 0,27 >= 0,25, D18),
-    # opt 44, max 30. dorm_principal@planta1 se descarta en p2-max (excede la capacidad del piso 1) y en p2-opt
-    # (piso 2 en 0,22 < pisos.proporcion_min; sus combinaciones se cuentan en `combinaciones_omitidas`). En p2-max
-    # sala->estudio no reparte su área. Implantación con el ancho útil del 02 (12,2 m): el garaje lateral necesita
-    # 6,0 + 7,3 m y nunca cabe; social_hacia × 3 y principal_hacia × 2 por grafo, menos las que pasan el frente.
-    # p1-opt (casi igual a p1-max) no cuenta.
-    assert s["resumen"] == {"programas": 6, "candidatos": 814, "variantes": 30, "duplicados": 1, "descartadas": 3}
+    # grafos (max_cambios 3): p1 min y opt 12 (great_room | cocina_comedor × lavanderia_mudroom × suite; E2-D7:
+    # opt ya no tiene sala), p1 max 30 (5 sociales + 3 con sala->estudio, × lavanderia_mudroom × suite, sin las de
+    # 4 cambios); con 2 pisos entra lavanderia@planta2: p2 min 28 (también la suite principal abajo: el piso 2
+    # queda en 0,27 >= 0,25, D18), opt 18 (E2-D7: era 44), max 30. dorm_principal@planta1 se descarta en p2-max
+    # (excede la capacidad del piso 1) y en p2-opt (piso 2 en 0,24 < pisos.proporcion_min; sus combinaciones se
+    # cuentan en `combinaciones_omitidas`). En p2-max sala->estudio no reparte su área. Implantación con el ancho
+    # útil del 02 (12,8 m con el lote de San Diego): el garaje lateral necesita 6,0 + 7,3 m y nunca cabe;
+    # social_hacia × 3 y principal_hacia × 2 por grafo, menos las que pasan el frente.
+    # E2-D7: era candidatos 814, variantes 30 y 1 duplicado (p1-opt casi igual a p1-max)
+    # lote de San Diego (2026-12-23): candidatos 730 -> 756 (con 12,8 m de ancho útil pasan más implantaciones)
+    assert s["resumen"] == {"programas": 6, "candidatos": 756, "variantes": 36, "duplicados": 0, "descartadas": 3}
     assert all(v["implantacion"]["garaje"] == "via" for v in s["variantes"])
-    assert s["duplicados"] == [CASI_IGUAL] and s["advertencias"] == []
+    assert s["duplicados"] == [] and s["advertencias"] == []
     assert [(d["programa"], d["alternativa"]) for d in s["descartadas"]] == [
         ("familia_tipo-p2-max", "sala->estudio"), ("familia_tipo-p2-max", "dorm_principal@planta1"),
         ("familia_tipo-p2-opt", "dorm_principal@planta1")]
     assert "sin pasar su máximo de catálogo" in s["descartadas"][0]["motivo"]
     assert s["descartadas"][1]["motivo"].startswith("excede la capacidad útil del piso 1")
     assert "el mínimo es 0.25" in s["descartadas"][2]["motivo"]
-    assert [d.get("combinaciones_omitidas") for d in s["descartadas"]] == [None, None, 20]
+    assert [d.get("combinaciones_omitidas") for d in s["descartadas"]] == [None, None, 9]   # E2-D7: era 20
     vs = s["variantes"]
     por_programa = {}
     for v in vs:
         por_programa.setdefault(v["programa"], []).append(v)
-    # todos llenan n_max = 6
+    # todos llenan n_max = 6 (E2-D7: también p1-opt)
     assert {pid: len(x) for pid, x in por_programa.items()} == {
-        f"familia_tipo-p{p}-{n}": 6 for p, n in ((1, "min"), (1, "max"), (2, "min"), (2, "opt"), (2, "max"))}
+        f"familia_tipo-p{p}-{n}": 6 for p in (1, 2) for n in ("min", "opt", "max")}
     # programas por puntaje descendente; ids -v1.. en orden de selección
     puntajes = [x[0]["puntaje_programa"] for x in por_programa.values()]
     assert puntajes == sorted(puntajes, reverse=True)
@@ -104,9 +104,7 @@ def test_diversidad_opt_y_max(programa, catalogo, alternativas):
     for nivel in ("opt", "max"):
         for pisos in (1, 2):
             vs = [v for v in s["variantes"] if v["programa"].endswith(f"p{pisos}-{nivel}")]
-            if (pisos, nivel) == (1, "opt"):                  # casi igual a p1-max: sin variantes propias
-                assert vs == []
-                continue
+            # E2-D7: p1-opt ya no es casi igual a p1-max: tiene variantes propias
             grafos = {tuple(c["alternativa"] for c in v["cambios"]) for v in vs}
             assert len(grafos) == len(vs) == alternativas["n_max"]
             assert len({tuple(v["implantacion"].items()) for v in vs}) >= 2
@@ -151,12 +149,23 @@ def test_programas_iguales_una_sola_serie(programa, catalogo, alternativas):
     copia["id"] = "familia_tipo-copia"
     copia["puntaje"] = 1.0
     programa["programas"].append(copia)
+    # E2-D7: el ejemplo ya no trae un casi igual (p1-opt de p1-max); se arma con una copia de p1-max con 1 m²
+    # menos de sala (útil a 0,8 %, bajo equivalencia_util_pct)
+    base = programa_por_id(programa, "p1-max")
+    casi = copy.deepcopy(base)
+    casi["id"], casi["puntaje"] = "familia_tipo-casi", base["puntaje"] - 1
+    sala = next(e for e in casi["espacios"] if e["tipo"] == "sala")
+    sala["area_m2"] = round(sala["area_m2"] - 1.0, 1)
+    casi["util_m2"] = round(casi["util_m2"] - 1.0, 1)
+    casi["plantas"][sala["planta"]]["util_m2"] = round(casi["plantas"][sala["planta"]]["util_m2"] - 1.0, 1)
+    programa["programas"].append(casi)
     s = _generar(programa, catalogo, alternativas)
     assert {"programa": "familia_tipo-copia", "igual_a": d["id"]} in s["duplicados"]
-    assert CASI_IGUAL in s["duplicados"]
-    assert not any(v["programa"] == "familia_tipo-copia" for v in s["variantes"])
-    assert s["resumen"]["programas"] == 7 and s["resumen"]["variantes"] == 30
-    assert s["resumen"]["candidatos"] == 814 and s["resumen"]["duplicados"] == 2
+    assert {"programa": "familia_tipo-casi", "igual_a": base["id"], "casi_igual": True,
+            "diferencia_util_pct": 0.8} in s["duplicados"]
+    assert not any(v["programa"] in ("familia_tipo-copia", "familia_tipo-casi") for v in s["variantes"])
+    assert s["resumen"]["programas"] == 8 and s["resumen"]["variantes"] == 36
+    assert s["resumen"]["candidatos"] == 756 and s["resumen"]["duplicados"] == 2   # lote de San Diego (2026-12-23)
 
 
 def test_valida_antes_de_generar(programa, catalogo, alternativas):
@@ -214,8 +223,8 @@ def test_cli_dos_corridas_bytes_identicos(tmp_path, capsys):
     assert meta["entradas"]["catalogo"]["archivo"] == "datos/perfiles/california/catalogo_espacios.yaml"
     assert meta["entradas"]["alternativas"]["archivo"] == "datos/perfiles/california/alternativas.yaml"
     assert all(re.fullmatch(r"[0-9a-f]{12}", e["sha256_12"]) for e in meta["entradas"].values())
-    # el 03 del repo: familia_tipo, 6 programas; p1-opt es casi igual a p1-max: 5 × n_max 6
-    assert "variantes 30" in capsys.readouterr().out
+    # el 03 del repo: familia_tipo, 6 programas × n_max 6 (E2-D7: p1-opt ya no es casi igual a p1-max; eran 30)
+    assert "variantes 36" in capsys.readouterr().out
 
 
 def test_cli_junta_errores(tmp_path, capsys):

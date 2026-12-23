@@ -53,8 +53,8 @@ def test_poligono_rectangulo():
 def test_poligono_no_rectangular_es_error():
     almacen = almacen_ejemplo()
     texto = almacen.archivos[ARCHIVOS["envolvente"]].decode()
-    texto = texto.replace("1: [[1.52, 6.1], [13.72, 6.1], [13.72, 25.91], [1.52, 25.91]]",
-                          "1: [[1.52, 6.1], [13.72, 6.1], [12.0, 25.91], [1.52, 25.91]]")
+    texto = texto.replace("1: [[1.22, 4.57], [14.02, 4.57], [14.02, 26.52], [1.22, 26.52]]",
+                          "1: [[1.22, 4.57], [14.02, 4.57], [12.0, 26.52], [1.22, 26.52]]")   # lote de San Diego
     almacen.archivos[ARCHIVOS["envolvente"]] = texto.encode()
     with pytest.raises(ErrorValidacion) as e:
         aplicacion.ejecutar(almacen, PROYECTO, GENERADO, aceptar_desactualizado=True)

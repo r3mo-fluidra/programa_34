@@ -64,10 +64,34 @@ def test_patio_al_fondo_y_circulacion_exterior_por_el_retiro(todos):
             assert ce_[0] == pytest.approx(h[2]) or ce_[2] == pytest.approx(h[0])
 
 
-def test_sin_habitable_sobre_el_garaje_si_hay_otra(todos):
-    """E4: en el ejemplo siempre hay una tipología que no construye sobre el garaje."""
+def test_habitable_sobre_el_garaje_sin_penalizacion(todos, ce):
+    """E2-D1 (doc/e1_e2_referencias.md, reemplaza a E4): sobre el garaje es normal; si pasa, la viga va declarada."""
+    assert ce.puntaje["sobre_garaje"] == 0
     for vid, es in todos.items():
-        assert not es[0].medido["penalizaciones"]["sobre_garaje"], vid
+        for s in es:
+            if s.medido["penalizaciones"]["sobre_garaje"]:
+                assert "viga_garaje" in s.envolvente, vid
+
+
+def test_mutacion_opt_y_max_crecen_sobre_el_min(ejemplo, ce):
+    """E2-D8: el opt y el max de la v1 usan la tipología y el espejo del min, no angostan la huella y el alto
+    contiene el del min; si algo se movió, queda en medido.mutacion.conflictos (no es error)."""
+    env = ejemplo["envolvente"]
+    hacer = lambda vid, sem=None: esquemas(ejemplo["contexto"](vid), ejemplo["poligonos"], env["frente"], ce,  # noqa: E731
+                                           LOTE, env["huella_max_m2"], semilla=sem)
+    for pisos in ("p1", "p2"):
+        base = hacer(f"familia_tipo-{pisos}-min-v1")[0]
+        sem = base.semilla
+        for nivel in ("opt", "max"):
+            s = hacer(f"familia_tipo-{pisos}-{nivel}-v1", sem)[0]
+            mut = s.medido["mutacion"]
+            assert mut["semilla"] == base.variante
+            if not any("desde cero" in c for c in mut["conflictos"]):
+                assert s.semilla.tipologia == sem.tipologia and s.semilla.espejar == sem.espejar
+                assert s.semilla.ancho >= sem.ancho
+                if sem.alto:
+                    cubre = __import__("programa_34.m5_distribucion.esquema.tipologias", fromlist=["_cubre"])._cubre
+                    assert cubre(list(s.semilla.alto), sem.alto)
 
 
 def test_escalera_en_la_misma_posicion_y_bloques_alineados(todos):
@@ -271,7 +295,8 @@ def test_z3_recintos_y_pasillo_dentro_del_bloque_sin_solapes(con_accesos):
             ids = {r["id"] for r in z.recintos}
             assert ids == set(bloque.espacios), (vid, p)
             con_puerta = {x for pu in z.puertas for x in pu["entre"]}
-            assert ids <= con_puerta, (vid, p, ids - con_puerta)
+            empotrados = {i for i in ids if i.startswith("closet_blancos")}   # usuario (2026-12-23): sin puerta
+            assert ids - empotrados <= con_puerta, (vid, p, ids - con_puerta)
 
 
 def test_z3_pasillo_de_ancho_y_circulacion_aprobados(con_accesos):
@@ -289,3 +314,106 @@ def test_z3_pasillo_de_ancho_y_circulacion_aprobados(con_accesos):
 def test_z3_mayoria_de_zonas_validas(con_accesos):
     zonas = [z for es in con_accesos.values() for z in es[0].zonas.values()]
     assert sum(z.valida for z in zonas) >= 25, sum(z.valida for z in zonas)
+
+
+def test_privado_alto_sin_inflar(con_accesos):
+    """E5 (referencias): con bandas extendidas y la suite en fila, el privado alto de la v1 de 2 pisos se llena sin
+    agregar filas: queda a menos de +30 % de su objetivo (antes +64 % a +92 %) y su zona privada es válida."""
+    for nivel in ("min", "opt", "max"):
+        s = con_accesos[f"familia_tipo-p2-{nivel}-v1"][0]
+        pr = s.bloque(2, "privado")
+        assert pr.area_m2 <= 1.3 * pr.area_objetivo_m2, (nivel, pr.area_m2, pr.area_objetivo_m2)
+        assert not s.zonas[(2, "privado")].fallas, nivel
+
+
+def test_suite_en_cadena_dormitorio_vestier_bano(con_accesos):
+    """Usuario (2026-12-23): el vestier abre al dormitorio principal y el baño principal al vestier."""
+    vistas = 0
+    for es in con_accesos.values():
+        for z in es[0].zonas.values():
+            if not z.valida:
+                continue
+            tipo = {rc["id"]: rc["id"].rsplit("_", 1)[0] for rc in z.recintos}
+            for p in z.puertas:
+                a, b = p["entre"]
+                if tipo.get(a) == "vestier":
+                    assert tipo.get(b) == "dorm_principal", p
+                    vistas += 1
+                if tipo.get(a) == "bano_principal" and "vestier" in tipo.values():
+                    assert tipo.get(b) == "vestier", p
+    assert vistas
+
+
+def test_puertas_batientes_contra_el_muro(con_accesos):
+    """Usuario (2026-12-23): toda batiente lleva su bisagra en una jamba, a no más de un marco exterior de la punta
+    del borde (la hoja abre contra el muro de la esquina, no en el medio)."""
+    for es in con_accesos.values():
+        s = es[0]
+        bordes = {(c.piso, frozenset((c.a, c.b))): c.borde for c in s.conexiones if c.borde is not None}
+        for a in s.accesos:
+            if a.operacion != "batiente" or a.tramo is None or a.fallas:
+                continue
+            assert a.bisagra in (a.tramo[0], a.tramo[1]), a.id
+            borde = bordes.get((a.piso, frozenset(a.entre)))
+            if borde:
+                d = min(abs(a.bisagra[0] - q[0]) + abs(a.bisagra[1] - q[1]) for q in borde)
+                assert d <= 0.31, (a.id, d)
+
+
+def test_cocina_abierta_a_lo_social(con_accesos):
+    """Usuario (2026-12-23): cocina y social en planta abierta mientras se pueda (dato `cocina_abierta`)."""
+    for es in con_accesos.values():
+        for a in es[0].anclas:
+            if a.get("bloque") == "social" and "cocina_social" in a:
+                assert a["cocina_social"] == "abierto"
+
+
+def test_puerta_principal_abre_del_lado_del_garaje(con_accesos):
+    """Usuario (2026-12-23): la hoja de la puerta de entrada abre contra el muro del lado del garaje."""
+    for vid, es in con_accesos.items():
+        acc = {a.id: a for a in es[0].accesos}
+        pr, po = acc.get("principal"), acc.get("porton")
+        if not pr or not po or pr.fallas:
+            continue
+        cx = (po.tramo[0][0] + po.tramo[1][0]) / 2
+        otra = pr.tramo[0] if pr.bisagra == pr.tramo[1] else pr.tramo[1]
+        assert abs(pr.bisagra[0] - cx) <= abs(otra[0] - cx), vid
+
+
+def test_bisagras_de_z3_en_una_esquina_del_recinto(con_accesos):
+    """Usuario (2026-12-23): la hoja apoya contra un muro del recinto: la bisagra queda a un marco de su esquina."""
+    for vid, es in con_accesos.items():
+        for z in es[0].zonas.values():
+            rect = {rc["id"]: rc["rect_m"] for rc in z.recintos}
+            for p in z.puertas:
+                if p.get("por_choque"):   # dejó la esquina para no abatir sobre otra puerta (usuario, 2026-12-23)
+                    continue
+                r = rect[p["abre_hacia"]]
+                (x0, y0), (x1, y1) = p["tramo"]
+                bx, by = p["bisagra"]
+                lados = (r[0], r[2]) if abs(y0 - y1) < 1e-6 else (r[1], r[3])
+                v = bx if abs(y0 - y1) < 1e-6 else by
+                assert min(abs(v - l) for l in lados) <= 0.11 + 1e-6, (vid, p)
+
+
+def test_escalera_en_u_en_el_esquema():
+    """Usuario (2026-12-23, tarde): la escalera recta entre los dos pisos no tiene sentido; vuelve la U (cuadrada)."""
+    import yaml
+    from pathlib import Path
+    d = yaml.safe_load(Path("datos/perfiles/california/distribucion.yaml").read_text())
+    assert d["espacios"]["escalera"]["formas"][0] == "u"
+
+
+def test_closet_blancos_empotrado_sin_puerta(con_accesos):
+    """Usuario (2026-12-23): el closet de blancos es un empotrado en el muro del pasillo, sin puerta de recinto."""
+    for vid, es in con_accesos.items():
+        for z in es[0].zonas.values():
+            assert not any("closet_blancos" in e for p in z.puertas for e in p["entre"]), vid
+
+
+def test_ninguna_hoja_abate_sobre_otra_puerta(con_accesos):
+    """Usuario (2026-12-23): ninguna puerta de la zona privada abate sobre otra."""
+    for vid, es in con_accesos.items():
+        for z in es[0].zonas.values():
+            if not z.fallas:
+                assert z.medido["puertas_que_chocan"] == 0, vid

@@ -63,13 +63,18 @@ esquema:
     pasillo_descuento_m: 3.0    # largo estimado del pasillo de un bloque privado = su lado largo − esto (un recinto
                                 #   de 3,0 m de fondo, el dormitorio, cierra el extremo); criterio
     holgura_pct: 3              # holgura residual por bloque (≤ 3 %, regla 1 de Z1)
-    meta_min_pct: 16            # meta de circulación total (D1), solo puntúa
+    meta_min_pct: 16            # meta de circulación total (D1), solo puntúa; vale si no hay fila en meta_por_pisos
     meta_max_pct: 20
-  luz_max_m: 4.9                # D3/S8: crujía máxima con piso habitable encima (viguetas de madera; criterio del
+    meta_por_pisos: {1: [6, 12], 2: [10, 16]}   # E2-D2 (referencias R01–R13): pasillos, vestíbulo y escalera, sin la
+                                #   holgura de los bloques (la holgura se mide aparte, no es circulación)
+  luz_max_m: 5.5                # E2-D4 (referencias R06, R07: sala de 5,2–5,5 m con piso encima; vigueta en I); era 4,9. D3/S8: crujía máxima con piso habitable encima (viguetas de madera; criterio del
                                 #   crítico estructural, por cotejar con la tabla R502.3.1 del CRC)
   luz_garaje_m: 6.6             # D3: sobre el garaje, con vigueta en I
   arriostramiento_max_m: 7.6    # S7: líneas de arriostramiento a ≤ 25 ft en los dos sentidos (CRC R602.10.1.2, criterio)
   proporcion_max: 2.5           # S3: proporción de un bloque 1:1 a 1:2,5 (puntúa)
+  proporcion_franja: {servicio: 4.0}   # el servicio en franja tras el garaje (G1, G3); criterio. La escalera y la
+                                #   entrada vuelven al tope general: con la U no hay escalera ni vestíbulo largos
+                                #   (usuario, 2026-12-23 tarde)
   rectangular_min_pct: 85       # regla 6 de Z1: envolvente rectangular si el piso alto ≥ 85 % del bajo
   conexion_min_m:               # S4: largo mínimo del borde compartido por tipo de paso. El m6 no tiene una función
                                 #   suelta de ancho + marcos + manija (está dentro de m6_aberturas/aberturas.py), así
@@ -83,7 +88,7 @@ esquema:
                                 #   puerta principal
   entrada_min_m2: 2.25          # S11: bloque entrada ≥ 2,25 m² (≥ 1,5 × 1,5 m)
   entrada_lado_min_m: 1.5
-  apilar_sobre: [mudroom, lavanderia, medio_bano]   # E3: el apilado de baños se busca sobre estos (no hace falta
+  apilar_sobre: [mudroom, lavanderia, medio_bano, bano, bano_principal]   # E2-D3: + baños de abajo. E3: el apilado de baños se busca sobre estos (no hace falta
                                 #   la cocina); lo que pide `apilar` del 04 solo puntúa
   patio_lado_min_m: 4.5         # D2: lado mínimo del patio (criterio; el retiro posterior viene del 02)
   accesos:                      # Z2: los anchos de puertas y marcos salen de aberturas.yaml (los mismos del m6)
@@ -96,6 +101,8 @@ esquema:
     paso_m: 0.3                 # paso con que se prueban posiciones a lo largo del borde (como general.paso_m del 06)
     servicio_exterior: true     # decisión 3 de Z2 (usuario, 2026-12-22): puerta de servicio al retiro lateral,
                                 #   opcional, si el servicio lo toca
+    cocina_abierta: true        # usuario (2026-12-23): cocina y social en planta abierta mientras se pueda; false
+                                #   vuelve a la decisión 2 de Z2 (vano salvo great room o planta abierta)
   entrante:                     # casa escalonada (usuario, 2026-12-23): el garaje sale al frente y el escalón es
     lado_min_m: 1.8             #   antejardín delante de la entrada; fondo mínimo del escalón (porche), criterio
     area_min_m2: 0
@@ -128,7 +135,7 @@ esquema:
   filas_privado_extra: 6       # Z3 en el bucle: filas de grilla de más que se prueban en el privado del piso 1
                                #   solo si aun así al privado le falta más de esto, cubre parte del garaje (viga R2)
   max_candidatos: 3             # esquemas que se guardan por variante (los de mejor puntaje)
-  max_tipologias: 16            # tipologías enumeradas por variante, como máximo
+  max_tipologias: 20            # tipologías enumeradas por variante, como máximo (18 con fondo_l_porche)
   puntaje:                      # penalizaciones sobre 100 (criterio, por calibrar con el usuario)
     area_pct: 1.0               # por cada punto de % de diferencia de área (suma de |real − objetivo| / objetivo)
     crujia_m: 10                # por metro de crujía con piso encima sobre la luz
@@ -139,7 +146,8 @@ esquema:
     forma: 5                    # por bloque con lado menor que su mínimo o proporción sobre proporcion_max
     implantacion: 5             # lo social no da hacia `implantacion.social_hacia` del 04
     apilar: 3                   # por fila de `apilar` del 04 sin bloque húmedo debajo (E3: solo puntúa)
-    sobre_garaje: 30            # E4: habitable encima del garaje (última opción, con viga declarada)
+    sobre_garaje: 0             # E2-D1 (referencias: 6 de 8 casas de 2 pisos): habitable sobre el garaje es normal,
+                                #   con viga declarada; era 30 (E4, última opción)
     circulacion_pct: 1          # por punto de % fuera de la meta de circulación
     patio: 5                    # patio con lado menor que patio_lado_min_m
 
@@ -184,8 +192,9 @@ espacios:
   closet_abrigos:  {exige_fachada: false, proporcion_max: 4.0, abre_lado_largo: true}   # de 0,6 m de fondo: abre por el
   closet_blancos:  {exige_fachada: false, proporcion_max: 4.0, abre_lado_largo: true}   #   lado largo (carpintería)
   garaje:          {exige_fachada: true, proporcion_max: 2.0, fachada_04: true}    # el portón, a la fachada del 04
-  escalera:        {exige_fachada: false, formas: [u]}           # la U arranca y llega por el mismo lado corto (un descanso
-                                                                 #   hacia el pasillo); la recta necesita descansos en los dos extremos, que la v1 no dibuja
+  escalera:        {exige_fachada: false, formas: [u, recta]}    # usuario (2026-12-23, tarde): vuelve la U (cuadrada); la recta
+                                                                 #   contra un muro, arranca por un lado corto y llega por el otro (descanso y zona
+                                                                 #   libre en los dos extremos); la U (arranca y llega por el mismo lado) queda de reserva
 
 # Por par de tipos: cómo se comunican si quedan adyacentes. puerta, vano (abertura sin puerta) o abierto (sin
 # muro: un mismo ambiente). Una relación directa del 04 sin fila aquí se comunica con puerta. Un par que no es

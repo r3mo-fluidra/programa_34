@@ -98,7 +98,7 @@ def dibujar(s, ruta, lote):
             return xa, ya, xb, yb
         lz.borde(*caja(lote), (0, 0, 0), 1)
         if p == 1:
-            for nombre in ("antejardin", "patio"):
+            for nombre in [k for k in ("antejardin", "patio", "antejardin_entrada") if k in s.exteriores]:
                 r = s.exteriores[nombre]
                 lz.rayado(*caja(r), (120, 170, 120))
                 xa, ya, xb, yb = caja(r)
@@ -126,7 +126,9 @@ def dibujar(s, ruta, lote):
                 if r2 is r:
                     continue
                 xa, ya, xb, yb = caja(r2)
-                rotulo = "paso" if b.nombre == "social" else b.nombre
+                rotulo = b.nombre
+                if b.nombre == "social":   # en la escalonada la L detrás del servicio es la cocina
+                    rotulo = "cocina" if s.envolvente.get("tipo") == "escalonada" else "paso"
                 if xb - xa >= ancho_texto(rotulo) + 4:
                     lz.texto((xa + xb) // 2 - ancho_texto(rotulo) // 2, (ya + yb) // 2 - 5, rotulo, (90, 90, 90))
         # ejes: en el piso 1 todos; en el alto, los que rigen sobre él
@@ -164,6 +166,27 @@ def dibujar(s, ruta, lote):
             lz.rect(xa - 4, ya - 4, xa + 5, ya + 5, c)
             etiqueta = f"{cx_.largo_m:g}"
             lz.texto(xa + 7, ya - 5, etiqueta, c)
+        # zonas (Z3): recintos con su nombre, pasillo rayado, sobrante en gris y puertas interiores
+        for (zp_, _), z in s.zonas.items():
+            if zp_ != p:
+                continue
+            for rr in z.circulacion:
+                lz.rayado(*caja(rr), (120, 120, 120))
+            for rr in z.sobrante:
+                lz.rect(*caja(rr), (235, 235, 235))
+            for rc in z.recintos:
+                xa, ya, xb, yb = caja(rc["rect_m"])
+                lz.borde(xa, ya, xb, yb, (60, 60, 60), 1)
+                nombre = rc["id"].rsplit("_", 1)[0].replace("closet_blancos", "blancos")
+                if xb - xa > ancho_texto(nombre) + 2:
+                    lz.texto((xa + xb) // 2 - ancho_texto(nombre) // 2, (ya + yb) // 2 - 3, nombre, (40, 40, 40))
+            for pu in z.puertas:
+                (x0, y0), (x1, y1) = pu["tramo"]
+                pa, pb = px(x0, y0), px(x1, y1)
+                lz.rect(min(pa[0], pb[0]) - 1, min(pa[1], pb[1]) - 1, max(pa[0], pb[0]) + 2, max(pa[1], pb[1]) + 2,
+                        (255, 255, 255))
+            if z.fallas:
+                lz.texto(ox, top - 30, ("Z3: " + "; ".join(z.fallas))[:110], ROJO)
         # accesos (Z2): hueco en blanco sobre el muro, zona libre rayada, barrido de la hoja y rótulo
         for a in s.accesos:
             if a.piso != p or a.tramo is None:

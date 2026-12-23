@@ -280,3 +280,33 @@ resumidas en esta sección).
 
 Notas: el retiro lateral es la ruta de egreso a la vía (el cerco lleva portón). Las secciones de norma citadas de
 memoria por los críticos quedan por cotejar.
+
+## Z3: avance y decisiones del 2026-12-23
+
+Decisiones del usuario:
+
+- **Opción (a)**: Z1 dimensiona el ala privada con los mínimos de sus recintos (Z3-4) y no solo con el área del
+  programa; el privado del piso alto no deja brazos más angostos que el dormitorio mínimo (3,0 m), salvo 3 m² (el
+  paso junto a la escalera).
+- **Casa escalonada rehecha** (reemplaza la de Z3-1): el garaje sale al frente y el escalón lo absorbe un antejardín
+  delante de la entrada; el servicio va detrás del garaje, en su misma banda; lo social del otro lado y en L detrás
+  del servicio (L sala–comedor–cocina, siempre planta abierta); el privado ocupa todo el fondo. Lo social sale al
+  patio por el retiro lateral (E1), porque el fondo es del privado. Escalón: fondo mínimo 1,8 m (criterio).
+- Se quita la regla de consumo de tokens.
+
+Cómo quedó (rama `m5-rediseno`):
+
+- `zona_privada.py`: pasillo de 1,07 m desde el acceso (hasta dos tramos), remate para la suite, bandas a los dos
+  lados, puertas, descartes Z3-3/Z3-6 y puntaje Z3-5/7/8. Caché por geometría y franjas calculadas por bordes.
+- Z3 en el bucle de Z1: por tipología se prueban anchos y filas de más del privado (`anchos_zona`,
+  `filas_privado_extra`) y se toma el primero cuya zona se llena; la pasada sobre el garaje (E4) también corre si
+  ningún esquema llena la zona.
+- Z1: el reparto solo sube el objetivo del privado o de lo social cuando quedan cortos; el garaje y la escalera no
+  crecen con los sobrantes; el faltante de área de un bloque y del privado alto penaliza (`faltante_bloque_pct`,
+  `faltante_alto_pct`).
+- Resultado en el ejemplo: 27 de 32 zonas privadas se llenan. Fallan p2-max v2 y v4 (el segundo dormitorio) y
+  p1-max v2 a v4 (el privado de 12 × 7,2 m pasa la huella máxima de 209 m²). 9 de las 18 variantes p2 construyen
+  sobre el garaje para que el ala alta quepa.
+- Pendiente: afinar el sobrante del privado de la escalonada (sale de 78 a 91 m² para 60 de objetivo), los cinco
+  casos que fallan, el rótulo de la parte en L de la cocina en el dibujo y la prueba de rendimiento (la suite tarda
+  más por Z3).

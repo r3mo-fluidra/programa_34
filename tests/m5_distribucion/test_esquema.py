@@ -193,3 +193,99 @@ def test_z2_determinista(ejemplo, ce, con_accesos):
     datos = datos_accesos(leer("aberturas"), leer("distribucion")["esquema"])
     otra = esquemas(ejemplo["contexto"](vid), ejemplo["poligonos"], env["frente"], ce, LOTE, env["huella_max_m2"], datos)
     assert [a.a_dict() for a in otra[0].accesos] == [a.a_dict() for a in con_accesos[vid][0].accesos]
+
+
+# --- casa escalonada (usuario, 2026-12-23) y opción (a) ---------------------------------------------------------
+
+def test_escalonada_garaje_al_frente_antejardin_en_la_entrada_y_privado_al_fondo(con_accesos):
+    vistos = 0
+    for vid, es in con_accesos.items():
+        s = es[0]
+        if not s.tipologia.startswith("ala_fondo_escalonada"):
+            continue
+        vistos += 1
+        assert s.envolvente["tipo"] == "escalonada", vid
+        hx0, hy0, hx1, hy1 = s.envolvente["huellas_m"][1]
+        garaje, entrada = s.bloque(1, "garaje"), s.bloque(1, "entrada")
+        assert min(r[1] for r in garaje.rects) == pytest.approx(hy0), vid          # el garaje sale al frente
+        ante = s.exteriores["antejardin_entrada"]
+        assert min(r[1] for r in entrada.rects) == pytest.approx(ante[3]), vid     # la entrada detrás del escalón
+        privado = s.bloque(1, "privado")
+        assert [r for r in privado.rects if r[0] == pytest.approx(hx0) and r[2] == pytest.approx(hx1)
+                and r[3] == pytest.approx(hy1)], vid                                  # todo el fondo
+        assert len(s.bloque(1, "social").rects) == 2, vid                            # L sala–comedor–cocina
+        assert all(a["cocina_social"] == "abierto" for a in s.anclas if a["bloque"] == "social"), vid
+        patio = [c for c in s.conexiones if c.a == "social" and c.b == "patio"]
+        assert patio and patio[0].cumple, vid                                        # por el retiro lateral (E1)
+    assert vistos >= 6
+
+
+def test_opcion_a_privado_dimensionado_con_los_minimos_de_sus_recintos(ejemplo, ce):
+    from programa_34.m5_distribucion.esquema.dimensionar import demandas
+    for vid in ejemplo["variantes"]:
+        ctx = ejemplo["contexto"](vid)
+        for (p, n), d in demandas(ctx, ce).items():
+            if n != "privado":
+                continue
+            minimos = sum(max(ctx.espacios[e].area_m2, ce.recinto_min[ctx.espacios[e].tipo][0]
+                              * ce.recinto_min[ctx.espacios[e].tipo][1])
+                          if ctx.espacios[e].tipo in ce.recinto_min else ctx.espacios[e].area_m2 for e in d.espacios)
+            assert d.programa_m2 == pytest.approx(minimos), vid
+
+
+def test_delgado_cuenta_los_brazos_angostos():
+    from programa_34.m5_distribucion.esquema.tipologias import delgado
+    assert delgado([(0, 0, 6, 6)], 5) == 0
+    assert delgado([(0, 0, 6, 6), (6, 0, 9, 3)], 5) == 9   # brazo de 3 × 3 celdas
+    assert delgado([(0, 0, 3, 10)], 5) == 30
+
+
+# --- Z3: zona privada ---------------------------------------------------------------------------------------------
+
+def _dentro_de(r, rects):
+    from programa_34.m5_distribucion.esquema.zona_privada import _dentro
+    return _dentro(tuple(r), [tuple(q) for q in rects])
+
+
+def test_z3_testigo_llenan_su_zona_privada(con_accesos):
+    for vid in ("familia_tipo-p1-min-v4", "familia_tipo-p2-min-v3", "familia_tipo-p2-opt-v5"):
+        s = con_accesos[vid][0]
+        assert s.zonas, vid
+        for (p, _), z in s.zonas.items():
+            assert z.valida, (vid, p, z.fallas)
+
+
+def test_z3_recintos_y_pasillo_dentro_del_bloque_sin_solapes(con_accesos):
+    from programa_34.m5_distribucion.esquema.zona_privada import _inter
+    for vid, es in con_accesos.items():
+        for (p, _), z in es[0].zonas.items():
+            if not z.valida:
+                continue
+            bloque = es[0].bloque(p, "privado")
+            piezas = [tuple(r["rect_m"]) for r in z.recintos] + [tuple(r) for r in z.circulacion]
+            for r in piezas:
+                assert _dentro_de(r, bloque.rects), (vid, p, r)
+            for i, a in enumerate(piezas):
+                for b in piezas[i + 1:]:
+                    assert not _inter(a, b), (vid, p, a, b)
+            ids = {r["id"] for r in z.recintos}
+            assert ids == set(bloque.espacios), (vid, p)
+            con_puerta = {x for pu in z.puertas for x in pu["entre"]}
+            assert ids <= con_puerta, (vid, p, ids - con_puerta)
+
+
+def test_z3_pasillo_de_ancho_y_circulacion_aprobados(con_accesos):
+    dz = datos_accesos(leer("aberturas"), leer("distribucion")["esquema"])["zona_privada"]
+    for vid, es in con_accesos.items():
+        for (p, _), z in es[0].zonas.items():
+            if not z.valida:
+                continue
+            for r in z.circulacion:
+                assert min(r[2] - r[0], r[3] - r[1]) == pytest.approx(dz["pasillo"], abs=1e-3), (vid, p)
+            assert z.medido["pasillo_largo_m"] <= dz["pasillo_max"] + 1e-6
+            assert z.medido["circulacion_pct"] <= dz["circ_max_pct"] + 1e-6
+
+
+def test_z3_mayoria_de_zonas_validas(con_accesos):
+    zonas = [z for es in con_accesos.values() for z in es[0].zonas.values()]
+    assert sum(z.valida for z in zonas) >= 25, sum(z.valida for z in zonas)

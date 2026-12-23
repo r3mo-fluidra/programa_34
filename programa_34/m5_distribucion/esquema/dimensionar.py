@@ -24,7 +24,8 @@ class Demanda:
     def objetivo(self, ce: ConfigEsquema, pasillo_m2: float = 0.0) -> float:
         if self.nombre in ("garaje", "escalera"):
             return self.programa_m2
-        return self.programa_m2 * (1 + ce.holgura_pct / 100) + pasillo_m2
+        h = ce.holgura_privado_pct if self.nombre == "privado" else ce.holgura_pct   # Z3: holgura de acomodo
+        return self.programa_m2 * (1 + h / 100) + pasillo_m2
 
 
 def bloque_de(ctx: Contexto, ce: ConfigEsquema, e) -> str:
@@ -47,6 +48,9 @@ def demandas(ctx: Contexto, ce: ConfigEsquema) -> dict:
         d = salida.setdefault((e.planta, nombre), Demanda(nombre, e.planta, [], 0.0, 0.0))
         d.espacios.append(e.id)
         area = e.area_m2
+        if nombre == "privado" and e.tipo in ce.recinto_min:   # opción (a): el privado con los mínimos de sus recintos
+            c, l_ = ce.recinto_min[e.tipo]
+            area = max(area, c * l_)
         if nombre == "escalera":
             formas = ctx.formas(e)
             area = max(area, formas[0][0] * formas[0][1]) if formas else area

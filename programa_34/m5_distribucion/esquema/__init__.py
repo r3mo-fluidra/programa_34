@@ -19,8 +19,8 @@ from programa_34.m5_distribucion.esquema.accesos import accesos as calcular_acce
 from programa_34.m5_distribucion.esquema.dimensionar import demandas, forma_escalera, pasillo_m2
 from programa_34.m5_distribucion.esquema.ejes import contornos, trazar
 from programa_34.m5_distribucion.esquema.modelos import Bloque, Conexion, ConfigEsquema, Eje, Esquema, config_esquema
-from programa_34.m5_distribucion.esquema.tipologias import (CON_PRIVADO, SIN_PRIVADO, NoCabe, _minimo, celdas, espejo,
-                                                            expandir, hojas, huella_alta, piso_1)
+from programa_34.m5_distribucion.esquema.tipologias import (CON_PRIVADO, SIN_PRIVADO, VACIOS, NoCabe, _minimo, celdas,
+                                                            espejo, expandir, hojas, huella_alta, piso_1)
 
 __all__ = ["Acceso", "ConfigEsquema", "Esquema", "config_esquema", "datos_accesos", "esquemas"]
 
@@ -59,19 +59,29 @@ def _mins(dem: dict, ce: ConfigEsquema, escalera) -> dict:
             d.programa_m2 = max(d.programa_m2, mins[n][0] * mins[n][1] * g * g)   # el portón con sus márgenes (S4)
         elif n == "escalera":
             mins[n] = (celdas(escalera[0], g), celdas(escalera[1], g))
+        elif n == "privado":
+            lado = max(lado, celdas(ce.privado_ancho_min_m, g))
+            mins[n] = (lado, lado)
         elif n == "entrada":
             lado = max(lado, celdas(ce.entrada_lado_min_m, g))
             mins[n] = (lado, lado)
         else:
             mins[n] = (lado, lado)
         mins[n + "*"] = (celdas(ce.conexion_min["interior"], g),) * 2
+    mins["entrante"] = (1, celdas(ce.entrante_lado_min_m, g))   # el escalón: su fondo mínimo; el ancho, la columna
+    if "servicio" in mins:   # `servicio!`: su lado contra lo social da el borde servicio–social (S1)
+        s = mins["servicio"]
+        mins["servicio!"] = (s[0], max(s[1], celdas(ce.conexion_min["servicio_social"], g)))
+    if "privado" in mins and "garaje" in mins:   # `privado!`: pasa la columna del garaje con una puerta
+        mins["privado!"] = (max(mins["privado"][0], mins["garaje"][0] + celdas(ce.conexion_min["interior"], g)),
+                            mins["privado"][1])
     if "garaje" in mins and "social" in mins:   # `social^`: lo social al fondo, más ancho que la columna del garaje
         mins["social^"] = (mins["garaje"][0] + celdas(ce.conexion_min["interior"], g), mins["social"][1])
     return mins
 
 
 def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_max, mins, escalera, permitir_garaje,
-                origen, huella_max, lote) -> Esquema | None:
+                origen, huella_max, lote, extra_privado: int = 0) -> Esquema | None:
     """Un esquema de la tipología `arbol` con la huella de `ancho` celdas, pegada al lateral del garaje (el otro
     retiro queda para la circulación exterior, E1). None si la tipología no cabe."""
     g = ce.grilla_m
@@ -81,8 +91,11 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
     extra = {n: PARTE_L * dem[(1, n)].objetivo(ce) / c2 for n in relleno}
     for _ in range(3):   # punto fijo: lo que toma la parte en L y el pasillo del privado cambian los objetivos
         obj = {n: dem[(1, n)].objetivo(ce, pas1.get(n, 0.0)) / c2 - extra.get(n, 0) for (p, n) in dem if p == 1}
+        obj["entrante"] = max(ce.entrante_area_min_m2 / c2, 1.0)
+        if "privado" in obj:   # Z3 en el bucle: filas de más para el privado, hasta que la zona se llene
+            obj["privado"] += extra_privado * ancho
         obj.update({n + "*": extra[n] for n in relleno})
-        obj.update({h: obj[h[:-1]] for h in hojas(arbol) if h.endswith("^")})
+        obj.update({h: obj[h[:-1]] for h in hojas(arbol) if h.endswith(("^", "!"))})
         try:
             hs, fondo = piso_1(arbol, ancho, fondo_max, mins, obj)
         except NoCabe:
@@ -95,8 +108,9 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
         hs = {k: (x + corrida, y, w, h) for k, (x, y, w, h) in espejo(hs, ancho).items()}
     hx = ancho_lote - ancho if espejar else 0
     piso1: dict = {}
+    entrantes = [_xyxy(hs.pop(v)) for v in VACIOS if v in hs]   # escalón: antejardín que entra en la huella
     for h, r in hs.items():
-        piso1.setdefault(h.rstrip("*^"), []).append(_xyxy(r))
+        piso1.setdefault(h.rstrip("*^!"), []).append(_xyxy(r))
     huella1 = (hx, 0, hx + ancho, fondo)
     pisos = {1: piso1}
     sobre_garaje = False
@@ -108,7 +122,9 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
         alto = None
         for _ in range(2):
             objetivo = sum(d.objetivo(ce, pas_alto.get(n, 0.0)) for (p, n), d in dem.items() if p == 2) / c2
-            alto = huella_alta(piso1, piso1["escalera"][0], objetivo, muros1, permitir_garaje, humedos, ce.puntaje, g)
+            objetivo += extra_privado * ancho   # Z3 en el bucle: filas de más para el privado alto
+            alto = huella_alta(piso1, piso1["escalera"][0], objetivo, muros1, permitir_garaje, humedos, ce.puntaje, g,
+                               celdas(ce.brazo_min_m, g), int(ce.brazo_tolerancia_m2 / c2 + 1e-9))
             if alto is None:
                 return None
             privado = alto[1]
@@ -119,12 +135,13 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
         sobre_garaje = reglas.sobre(forma_alta, piso1.get("garaje", []))
     ejes, medidas = trazar(piso1, pisos.get(2, {}), int(ce.luz_max_m / g + 1e-9), int(ce.luz_garaje_m / g + 1e-9),
                            int(ce.arriostramiento_max_m / g + 1e-9), huella1)
-    conex = reglas.conexiones(pisos, huella1, ce, Conexion)
-    motivos = reglas.descartes(pisos, conex, ce, huella1, huella_max)
+    conex = reglas.conexiones(pisos, huella1, ce, Conexion, entrantes)
+    motivos = reglas.descartes(pisos, conex, ce, huella1, huella_max, entrantes)
     # bloques en metros
     ox, oy = origen
     m = lambda r: (round(ox + r[0] * g, 3), round(oy + r[1] * g, 3), round(ox + r[2] * g, 3), round(oy + r[3] * g, 3))  # noqa: E731
     bloques, formas, area_dif, prog_tot, real_tot = {}, 0, 0.0, 0.0, 0.0
+    faltante = 0.0   # opción (a): puntos de % que le faltan a cada bloque habitable sobre un 3 % tolerado
     circ = {"escalera_m2": 0.0, "pasillo_m2": 0.0, "holgura_m2": 0.0}
     for p, bs in pisos.items():
         lista = []
@@ -137,6 +154,8 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
             avisos = reglas.forma(rs, d.lado_min_m if n != "escalera" else min(escalera), ce)
             formas += len(avisos)
             area_dif += abs(b.area_m2 - objetivo)
+            if n not in ("garaje", "escalera") and objetivo:
+                faltante += max(0.0, 100 * (objetivo - b.area_m2) / objetivo - 3)
             if n != "garaje":
                 real_tot += b.area_m2
                 if n == "escalera":
@@ -163,7 +182,8 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
     # implantación, apilar (E3), patio y exteriores
     hacia = ctx.implantacion.get("social_hacia")
     soc = piso1.get("social", [])
-    toca = {"via": any(r[1] == 0 for r in soc), "fondo": any(r[3] == fondo for r in soc),
+    toca = {"via": any(r[1] == 0 for r in soc),
+            "fondo": any(r[3] == fondo for r in soc),
             "lateral": any(r[0] == hx or r[2] == hx + ancho for r in soc)}
     # `social_hacia: via`: lo social toca el patio (E1) y mira a la vía por la franja delantera; no tiene que tocarla
     # (decisión del usuario del 2026-12-22)
@@ -178,10 +198,15 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
     hx0, hy0, hx1, hy1 = m(huella1)
     lx0, ly0, lx1, ly1 = lote if lote else (hx0, hy0, hx1, hy1)
     garaje_izq = not espejar
+    if entrantes:
+        envolvente_entrante = [m(e) for e in entrantes]
     exteriores = {"antejardin": (lx0, ly0, lx1, hy0), "patio": (lx0, hy1, lx1, ly1),
                   "circulacion_exterior": (hx1, hy0, lx1, hy1) if garaje_izq else (lx0, hy0, hx0, hy1)}
+    for k, e in enumerate(entrantes):
+        exteriores["antejardin_entrada" if k == 0 else f"antejardin_entrada_{k}"] = m(e)
     patio_lado = min(lx1 - lx0, ly1 - hy1)
-    partes = {"area_pct": round(100 * area_dif / obj_tot, 2), "crujia_exceso_m": round(exceso, 2),
+    partes = {"area_pct": round(100 * area_dif / obj_tot, 2), "faltante_bloque_pct": round(faltante, 1),
+              "crujia_exceso_m": round(exceso, 2),
               "muro_alto_sin_apoyo_m": round(sum(t["largo_m"] for t in sin_apoyo), 2),
               "conexiones_cortas": sum(1 for c in conex if not c.obligatoria and not c.cumple),
               "formas": formas, "implantacion": impl, "apilar": apilar_mal, "sobre_garaje": int(sobre_garaje),
@@ -189,7 +214,11 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
               "patio": int(patio_lado < ce.patio_lado_min_m - 1e-6)}
     # envolvente
     huellas = {1: m(huella1)}
-    envolvente = {"tipo": "rectangular", "huellas_m": huellas, "recorte": []}
+    envolvente = {"tipo": "escalonada" if entrantes else "rectangular", "huellas_m": huellas, "recorte": []}
+    if entrantes:
+        envolvente["entrante_m"] = [m(e) for e in entrantes]
+        envolvente["nota"] = ("el garaje sale al frente; el escalón es antejardín delante de la entrada; muro del "
+                              "escalón: línea de arriostramiento; esquina entrante con poste lleno")
     if 2 in pisos:
         rect = (min(r[0] for rs in pisos[2].values() for r in rs), min(r[1] for rs in pisos[2].values() for r in rs),
                 max(r[2] for rs in pisos[2].values() for r in rs), max(r[3] for rs in pisos[2].values() for r in rs))
@@ -266,19 +295,29 @@ def esquemas(ctx, poligonos: dict, frente: dict | None, config: ConfigEsquema, l
     def corto(s):   # al privado de arriba le falta más de lo admitido aun envolviendo el garaje
         return s.medido["privado_alto_faltante_pct"] > ce.faltante_alto_max_pct
 
+    zona = bool(accesos_datos and accesos_datos.get("zona_privada"))
+
     def orden(s):
-        return (not s.valido, corto(s), -s.puntaje, s.tipologia)
+        return (not s.valido, corto(s), zona and _zona_falla(s), -s.puntaje, s.tipologia)
 
     salida = []
     for permitir in (False, True):   # E4: sobre el garaje solo si ninguna otra pasa los descartes o si al privado
-        if permitir and (len(ctx.pisos) == 1 or any(s.valido and not corto(s) for s in salida)):   # le falta > 15 %
+        if permitir and (len(ctx.pisos) == 1 or any(s.valido and not corto(s) and not (zona and _zona_falla(s))
+                                                     for s in salida)):   # le falta > 15 % o su zona no se llena
             break
         for nombre, arbol, espejar in lista:
             # el ancho de la huella se dimensiona con las áreas: del ancho edificable hacia abajo, el mejor
             hechos = [_un_esquema(ctx, dem, ce, nombre, arbol, espejar, w, ancho, fondo_max, mins, escalera, permitir,
-                                  (x0, y0), huella_max_m2, lote)
-                      for w in range(ancho, _minimo(arbol, "x", mins) - 1, -1)]
+                                  (x0, y0), huella_max_m2, lote, k)
+                      for w in range(ancho, _minimo(arbol, "x", mins) - 1, -1)
+                      for k in (range(ce.filas_privado_extra + 1) if zona else (0,))]
             hechos = sorted((s for s in hechos if s is not None), key=orden)
+            if hechos and zona:   # Z3 en el bucle: de los mejores anchos, el primero cuya zona privada se llena
+                for s in hechos[:ce.anchos_zona]:
+                    _detallar(s, ctx, accesos_datos)
+                    if not _zona_falla(s):
+                        hechos.insert(0, hechos.pop(hechos.index(s)))
+                        break
             if hechos:
                 salida.append(hechos[0])
     salida.sort(key=orden)
@@ -289,14 +328,33 @@ def esquemas(ctx, poligonos: dict, frente: dict | None, config: ConfigEsquema, l
             vistos.add(base)
             distintos.append(s)
     distintos = distintos[:ce.max_candidatos]
-    if accesos_datos is not None:   # Z2: accesos concretos y el tipo de paso cocina–social en el ancla de la cocina
+    if accesos_datos is not None:
         for s in distintos:
-            s.accesos = calcular_accesos(s, ctx, accesos_datos)
-            paso = ancla_cocina(s, ctx)
-            for a in s.anclas:
-                if a["bloque"] == "social":
-                    a["cocina_social"] = paso
-            fallan = [a.id for a in s.accesos if a.obligatoria and not a.cabe]
-            s.medido["accesos"] = {"n": len(s.accesos), "fallan": fallan,
-                                   "avisos": [a.id for a in s.accesos if not a.obligatoria and not a.cabe]}
+            _detallar(s, ctx, accesos_datos)
     return distintos
+
+
+def _detallar(s: Esquema, ctx, accesos_datos: dict) -> None:
+    """Z2: accesos concretos y el tipo de paso cocina–social en el ancla de la cocina; Z3: la zona privada de cada
+    piso (si los datos la traen). Una sola vez por esquema."""
+    if s.medido.get("accesos") is not None:
+        return
+    s.accesos = calcular_accesos(s, ctx, accesos_datos)
+    paso = ancla_cocina(s, ctx)
+    for a in s.anclas:
+        if a["bloque"] == "social":
+            a["cocina_social"] = paso
+    fallan = [a.id for a in s.accesos if a.obligatoria and not a.cabe]
+    s.medido["accesos"] = {"n": len(s.accesos), "fallan": fallan,
+                           "avisos": [a.id for a in s.accesos if not a.obligatoria and not a.cabe]}
+    if accesos_datos.get("zona_privada"):
+        from programa_34.m5_distribucion.esquema.zona_privada import llenar_privado
+        for p in sorted(s.bloques):
+            z = llenar_privado(s, p, ctx, accesos_datos["zona_privada"])
+            if z is not None:
+                s.zonas[(p, "privado")] = z
+
+
+def _zona_falla(s: Esquema) -> bool:
+    acc = s.medido.get("accesos")
+    return acc is None or bool(acc["fallan"]) or any(z.fallas for z in s.zonas.values())

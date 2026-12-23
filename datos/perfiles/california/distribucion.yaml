@@ -96,7 +96,36 @@ esquema:
     paso_m: 0.3                 # paso con que se prueban posiciones a lo largo del borde (como general.paso_m del 06)
     servicio_exterior: true     # decisión 3 de Z2 (usuario, 2026-12-22): puerta de servicio al retiro lateral,
                                 #   opcional, si el servicio lo toca
+  entrante:                     # casa escalonada (usuario, 2026-12-23): el garaje sale al frente y el escalón es
+    lado_min_m: 1.8             #   antejardín delante de la entrada; fondo mínimo del escalón (porche), criterio
+    area_min_m2: 0
+  zona_privada:                 # Z3 (decisiones Z3-2 a Z3-8 del usuario, 2026-12-22, tras seis críticos)
+    pasillo_ancho_m: 1.07       # Z3-2: 42 in (norma: ≥ 0,914 m, CRC R311.6/R318.6); criterio para dos puertas
+    pasillo_max_m: 8.0          # Z3-3: largo máximo del pasillo del ala (crítico de circulaciones), criterio
+    circulacion_max_pct: 20     # Z3-3: pasillo / área del bloque; el candidato que la pasa se descarta
+    puerta_lado_m: 1.06         # muro mínimo por puerta al pasillo: hoja 0,81 + marco 0,10 + manija 0,15 (aberturas.yaml)
+    minimos_m:                  # Z3-4: [lado corto, lado largo] a eje (crítico de mobiliario), criterio
+      dorm: [3.0, 3.6]
+      dorm_huespedes: [3.0, 3.6]
+      dorm_principal: [3.6, 4.2]
+      bano: [1.5, 2.4]
+      bano_principal: [1.8, 2.4]
+      bano_vestier: [1.8, 2.4]
+      vestier: [1.5, 1.5]
+      lavanderia: [1.6, 2.4]
+    brazo_min_m: 3.0            # opción (a) (usuario, 2026-12-23): el privado alto no deja brazos más angostos
+    brazo_tolerancia_m2: 3.0    #   que el dormitorio mínimo, salvo este tanto (el paso junto a la escalera)
+    proporcion_max_dormitorio: 1.5   # Z3-4
+    proporcion_max: 2.5
+    paso_m: 0.3                 # paso con que crecen bandas y remate
+    fachada_dormitorio_min_m: 1.5    # S6
+    bano_a_dormitorio_max_m: 3.0     # Z3-5: puerta del baño compartido y de blancos a ≤ 3 m de un dormitorio
+    eje_tolerancia_m: 0.3       # Z3-8: muro del pasillo alto sobre un eje de abajo
+    puntaje: {area_pct: 1, sobrante_m2: 2, circulacion_pct: 1, sin_fachada: 10, bano_lejos: 5,
+              lavanderia_dorm: 5, pasillo_en_eje: 3, apilado: 2}
   faltante_alto_max_pct: 15    # E4 (usuario, 2026-12-22): el piso alto envuelve el garaje por encima de la entrada;
+  anchos_zona: 16              # Z3 en el bucle: candidatos de Z1 por tipología en los que se prueba llenar el privado
+  filas_privado_extra: 6       # Z3 en el bucle: filas de grilla de más que se prueban en el privado del piso 1
                                #   solo si aun así al privado le falta más de esto, cubre parte del garaje (viga R2)
   max_candidatos: 3             # esquemas que se guardan por variante (los de mejor puntaje)
   max_tipologias: 16            # tipologías enumeradas por variante, como máximo
@@ -104,6 +133,8 @@ esquema:
     area_pct: 1.0               # por cada punto de % de diferencia de área (suma de |real − objetivo| / objetivo)
     crujia_m: 10                # por metro de crujía con piso encima sobre la luz
     muro_alto_m: 2              # por metro de muro alto sin muro ni viga declarada debajo
+    faltante_alto_pct: 4        # opción (a) (usuario, 2026-12-23): por punto de % que le falta al privado alto, además
+    faltante_bloque_pct: 1      # opción (a): por punto de % que le falta a un bloque habitable sobre un 3 % tolerado
     conexion: 10                # por conexión deseable más corta que su mínimo
     forma: 5                    # por bloque con lado menor que su mínimo o proporción sobre proporcion_max
     implantacion: 5             # lo social no da hacia `implantacion.social_hacia` del 04

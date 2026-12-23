@@ -18,8 +18,9 @@ R3 → R4 → R1 de abajo; R2 (medida de vigas) ya está hecho y se mantiene.
    No cambia ninguna planta; el 05, el 06 y el 07 solo cambian el hash de sus entradas.
 4. **Z1 ajustada (E5) y Z2 hecha (2026-12-22).** El piso alto envuelve el garaje; los accesos están en
    `esquema/accesos.py` (sección Z2 de `doc/informe_z1.md`): en las 30 variantes ningún acceso obligatorio falla.
-   **Siguiente: Z3, los módulos de zona, empezando por `zona_privada`.** Proponer el diseño al usuario antes de
-   escribir código, y pedir `/usage` antes de la etapa.
+   **Z3 en curso (2026-12-23): `esquema/zona_privada.py` y la casa escalonada rehecha; ver la sección «Z3: avance y
+   decisiones del 2026-12-23» del plan.** 27 de 32 zonas privadas se llenan; siguiente: los cinco casos que fallan
+   y el sobrante del privado de la escalonada, luego `zona_social` y `zona_servicio`.
 5. Dibujos del «antes»: `herramientas/dibujar_plantas.py` sobre el 05 del ejemplo.
 6. Reglas de siempre:
    - un commit por paso con la suite en verde (841 pasan, 1 xfail);
@@ -27,7 +28,7 @@ R3 → R4 → R1 de abajo; R2 (medida de vigas) ya está hecho y se mantiene.
    - contratos aditivos y banderas en `distribucion.yaml`;
    - push solo a `m5-rediseno`, y con permiso;
    - `.venv/bin/python`;
-   - pedir `/usage` antes de etapas caras (última lectura: 50 % el 2026-12-22 por la tarde).
+   - sin regla de consumo (el usuario la quitó el 2026-12-23).
 
 Decisión del usuario del 2026-12-22, ya registrada abajo: el punto de corte de R8 es circulación de 1 piso ≤ 20 %.
 

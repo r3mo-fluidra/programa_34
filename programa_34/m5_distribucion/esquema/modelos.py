@@ -38,7 +38,16 @@ class ConfigEsquema:
     puntaje: dict
     grilla_m: float = 0.6
     viga_max_m: float = 6.6
-    faltante_alto_max_pct: float = 15.0   # E4: sobre el garaje solo si al privado alto le falta más
+    privado_ancho_min_m: float = 0.0     # Z3: dormitorio (lado corto) + pasillo del ala
+    faltante_alto_max_pct: float = 15.0
+    holgura_privado_pct: float = 10.0     # Z3: holgura del ala privada (acomodo de recintos a sus mínimos)
+    filas_privado_extra: int = 4          # Z3: filas de grilla que se prueban de más en el privado del piso 1
+    anchos_zona: int = 8                  # Z3: anchos por tipología en los que se prueba llenar la zona privada
+    entrante_lado_min_m: float = 1.8     # escalón de la casa escalonada: fondo mínimo del antejardín de la entrada
+    entrante_area_min_m2: float = 0.0
+    recinto_min: dict = field(default_factory=dict)   # Z3-4: {tipo: (corto, largo)} de zona_privada.minimos_m
+    brazo_min_m: float = 3.0             # opción (a): el privado alto no deja brazos más angostos que esto
+    brazo_tolerancia_m2: float = 3.0     #   salvo este tanto (el paso junto a la escalera)
 
     @property
     def garaje_frente_min_m(self) -> float:
@@ -67,7 +76,26 @@ def config_esquema(distribucion: dict) -> ConfigEsquema:
         max_tipologias=int(d["max_tipologias"]), puntaje={k: float(v) for k, v in d["puntaje"].items()},
         grilla_m=float(distribucion["algoritmo"]["grilla_m"]),
         viga_max_m=float((distribucion.get("estructura") or {}).get("viga_max_m", 6.6)),
-        faltante_alto_max_pct=float(d.get("faltante_alto_max_pct", 15)))
+        faltante_alto_max_pct=float(d.get("faltante_alto_max_pct", 15)),
+        anchos_zona=int(d.get("anchos_zona", 8)),
+        filas_privado_extra=int(d.get("filas_privado_extra", 4)),
+        holgura_privado_pct=float(d.get("holgura_privado_pct", c["holgura_pct"])),
+        privado_ancho_min_m=_privado_ancho_min(d.get("zona_privada") or {}),
+        entrante_lado_min_m=float((d.get("entrante") or {}).get("lado_min_m", 1.8)),
+        entrante_area_min_m2=float((d.get("entrante") or {}).get("area_min_m2", 0)),
+        recinto_min={k: (float(v[0]), float(v[1]))
+                     for k, v in ((d.get("zona_privada") or {}).get("minimos_m") or {}).items()},
+        brazo_min_m=float((d.get("zona_privada") or {}).get("brazo_min_m", 3.0)),
+        brazo_tolerancia_m2=float((d.get("zona_privada") or {}).get("brazo_tolerancia_m2", 3.0)))
+
+
+def _privado_ancho_min(z: dict) -> float:
+    """El ala privada necesita al menos un dormitorio (su lado corto) más el pasillo para tener puertas (Z3)."""
+    if not z:
+        return 0.0
+    dorm = min(float(v[0]) for k, v in (z.get("minimos_m") or {}).items() if k.startswith("dorm")) \
+        if any(k.startswith("dorm") for k in (z.get("minimos_m") or {})) else 0.0
+    return dorm + float(z.get("pasillo_ancho_m", 0.0))
 
 
 @dataclass
@@ -134,6 +162,7 @@ class Esquema:
     descartes: list
     puntaje: float
     accesos: list = field(default_factory=list)   # Z2: Acceso por conexión (vacío si no se pasaron las aberturas)
+    zonas: dict = field(default_factory=dict)     # Z3: {(piso, bloque): ResultadoZona}
 
     @property
     def valido(self) -> bool:
@@ -160,4 +189,5 @@ class Esquema:
                             "borde": None if c.borde is None else [r(p) for p in c.borde]} for c in self.conexiones],
             "anclas": list(self.anclas), "medido": self.medido,
             "accesos": [a.a_dict() for a in self.accesos],
+            "zonas": [z.a_dict() for z in self.zonas.values()],
         }

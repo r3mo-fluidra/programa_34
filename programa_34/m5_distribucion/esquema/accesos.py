@@ -63,7 +63,13 @@ def datos_accesos(aberturas: dict, esquema_cfg: dict) -> dict:
         "margen": float(a.get("margen_m", 0.3)), "paso": float(a.get("paso_m", 0.3)),
         "porton_margen": float(esquema_cfg.get("porton_margen_m", 0.6)),
         "servicio_exterior": bool(a.get("servicio_exterior", True)),
+        "zona_privada": _datos_zona(esquema_cfg) if esquema_cfg.get("zona_privada") else None,
     }
+
+
+def _datos_zona(esquema_cfg):
+    from programa_34.m5_distribucion.esquema.zona_privada import datos_zona
+    return datos_zona(esquema_cfg)
 
 
 # --- geometría sobre un borde -------------------------------------------------------------------------------------
@@ -304,6 +310,8 @@ def accesos(esq, ctx, d: dict) -> list:
 def ancla_cocina(esq, ctx) -> str:
     """Cocina–social dentro del bloque social (decisión 2 de Z2): abierto si la variante fusiona la cocina en great
     room o planta abierta; si no, vano."""
+    if esq.envolvente.get("tipo") == "escalonada":   # usuario, 2026-12-23: la escalonada siempre en planta abierta
+        return "abierto"
     social = esq.bloque(1, "social")
     fus = {ctx.espacios[e].tipo for e in (social.espacios if social else [])}
     return "abierto" if fus & set(FUSION_ABIERTA) else "vano"

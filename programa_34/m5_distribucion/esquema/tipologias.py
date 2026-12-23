@@ -43,7 +43,15 @@ CON_PRIVADO = {
     "ala_fondo": ("y", [("x", [("y", ["garaje", "servicio"]), ("y", ["EG", "social*"])]), ("x", ["social^", "privado"])]),
     "ala_fondo_escalera": ("y", [("x", [("y", ["garaje", "servicio"]), ("y", ["EG", "social*"])]),
                                  ("x", ["social^", "privado", "escalera"])]),
+    # casa escalonada (usuario, 2026-12-23): el garaje sale al frente y el escalón lo absorbe un antejardín delante
+    # de la entrada (`entrante`, hoja vacía que queda fuera de la huella); el servicio detrás del garaje, en su misma
+    # banda; lo social del otro lado y en L detrás del servicio (`social*`, la cocina: L sala–comedor–cocina en
+    # planta abierta); el privado ocupa todo el fondo (el servicio toca lo social por la cocina)
+    "ala_fondo_escalonada": ("y", [("x", [("y", ["garaje", "servicio", "social*"]),
+                                          ("y", ["entrante", "EG", "social"])]), "privado"]),
 }
+VACIOS = ("entrante",)
+FIJOS = ("garaje", "escalera")
 
 
 class NoCabe(Exception):
@@ -92,6 +100,8 @@ def _repartir(hijos, largo: int, perp: int, mins: dict, objetivos: dict, eje: st
         paso = 1 if resto > 0 else -1
         while resto != 0:
             cand = [i for i in range(len(hijos)) if not relleno[i] and (paso > 0 or base[i] > mn[i])]
+            if paso > 0:   # el garaje y la escalera tienen su medida: lo que sobra va a los otros si los hay
+                cand = [i for i in cand if hijos[i] not in FIJOS] or cand
             if not cand:
                 break
             i = max(cand, key=lambda i: ((obj[i] - base[i]) * paso, obj[i], -i))
@@ -124,12 +134,28 @@ def asignar(nodo, x: int, y: int, w: int, h: int, mins: dict, objetivos: dict, s
 
 
 def piso_1(arbol, ancho: int, fondo_max: int, mins: dict, objetivos: dict) -> tuple[dict, int]:
-    """Rectángulos del piso 1 y su fondo (celdas): el ancho es el del lote edificable; el fondo, el que da el área."""
-    total = _objetivo(arbol, objetivos)
-    fondo = max(math.ceil(total / ancho - 1e-9), _minimo(arbol, "y", mins))
-    if fondo > fondo_max or _minimo(arbol, "x", mins) > ancho:
-        raise NoCabe
-    return asignar(arbol, 0, 0, ancho, fondo, mins, objetivos, {}), fondo
+    """Rectángulos del piso 1 y su fondo (celdas): el ancho es el del lote edificable; el fondo, el que da el área.
+    Si los mínimos de una franja dejan al privado o a lo social bajo su área, se les sube el objetivo (solo a ellos)
+    y se vuelve a repartir, hasta 6 veces."""
+    obj = dict(objetivos)
+    primero = None
+    for _ in range(7):
+        total = _objetivo(arbol, obj)
+        fondo = max(math.ceil(total / ancho - 1e-9), _minimo(arbol, "y", mins))
+        if fondo > fondo_max or _minimo(arbol, "x", mins) > ancho:
+            if primero is None:
+                raise NoCabe
+            return primero
+        hs = asignar(arbol, 0, 0, ancho, fondo, mins, obj, {})
+        primero = primero or (hs, fondo)
+        cortos = {k: objetivos[k] / (w * h) for k, (_, _, w, h) in hs.items()
+                  if k.rstrip("^!") in ("privado", "social") and not k.endswith("*")
+                  and w * h < 0.97 * objetivos[k]}
+        if not cortos:
+            return hs, fondo
+        for k, f in cortos.items():
+            obj[k] *= f
+    return primero
 
 
 def espejo(rects: dict, ancho: int) -> dict:
@@ -196,8 +222,19 @@ def _contacto(a, b) -> bool:
     return False
 
 
+def delgado(rs: list, b: int) -> int:
+    """Celdas de `rs` que no cubre ningún cuadrado de `b` × `b` celdas metido entero en `rs` (brazos angostos)."""
+    celdas_ = {(x, y) for r in rs for x in range(r[0], r[2]) for y in range(r[1], r[3])}
+    cubiertas = set()
+    for (x, y) in celdas_:
+        cuadro = {(x + i, y + j) for i in range(b) for j in range(b)}
+        if cuadro <= celdas_:
+            cubiertas |= cuadro
+    return len(celdas_ - cubiertas)
+
+
 def huella_alta(piso1: dict, escalera: tuple, objetivo: float, muros1: dict, permitir_garaje: bool,
-                humedos: list, pesos: dict, g: float):
+                humedos: list, pesos: dict, g: float, brazo: int = 0, tolerancia: int = 0):
     """Huella del piso alto (celdas) sobre los ejes del piso 1: un rectángulo que contiene la escalera (misma posición
     en los dos pisos), menos el garaje salvo `permitir_garaje` (E4). Así el piso alto puede envolver el garaje por
     encima de la entrada (decisión del usuario del 2026-12-22) en vez de quedarse corto. El privado (huella menos la
@@ -232,10 +269,14 @@ def huella_alta(piso1: dict, escalera: tuple, objetivo: float, muros1: dict, per
                     privado = restar_rect(forma, escalera)
                     if not conexa(privado) or len(privado) > 3:
                         continue
+                    if brazo and delgado(privado, brazo) > tolerancia:   # opción (a): sin brazos angostos
+                        continue
                     sin_muro = sum(largo(restar(t, muros1.get(k, [])))
                                    for k, t in contornos({"alto": forma}).items()) * g
                     apila = any(interseccion(p, h) for p in privado for h in humedos)
-                    costo = (abs(area - objetivo) / objetivo * 100 * pesos["area_pct"] + sin_muro * pesos["muro_alto_m"]
+                    faltante = max(0.0, objetivo - area) / objetivo * 100   # opción (a): faltar cuesta más que sobrar
+                    costo = (abs(area - objetivo) / objetivo * 100 * pesos["area_pct"]
+                             + faltante * pesos.get("faltante_alto_pct", 0) + sin_muro * pesos["muro_alto_m"]
                              + pesos["sobre_garaje"] * sobre_g - pesos["apilar"] * apila)
                     clave = (round(costo, 6), r)
                     if mejor is None or clave < mejor[0]:

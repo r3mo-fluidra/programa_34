@@ -150,3 +150,27 @@ Dibujos de las testigo rehechos en `proyectos/ejemplo/planos/esquema_z1/`.
 
 Pendiente: en 1 piso el privado de p1-min-v4 sigue corto (45,7 de 53,8 m²); la escalera de 2 pisos sigue al fondo;
 p2-opt-v6, p2-min-v4/v6 y p1-max-v4 con puntaje bajo.
+
+## Z2: accesos (2026-12-22)
+
+Módulo `programa_34/m5_distribucion/esquema/accesos.py`. Cada conexión obligatoria del esquema pasa a ser un acceso
+con tipo, ancho, tramo sobre su borde, lado de barrido, zona libre (≥ 0,9 m de fondo) y margen para deslizarlo en
+Z3. Anchos y marcos de `aberturas.yaml`; lo propio en `esquema.accesos` de `distribucion.yaml`. `esquemas(...,
+accesos_datos)` los calcula para los esquemas que devuelve; sin ese argumento, Z1 queda igual. No toca el 05 (E2).
+
+Decisiones del usuario: cortafuego garaje–casa que abre hacia el servicio; cocina–social vano (o abierto si la
+variante fusiona en great room o planta abierta), guardado en el ancla de la cocina (`cocina_social`); puerta de
+servicio al retiro lateral opcional, si el servicio toca ese lado.
+
+Orden y objetivo de cada acceso: portón centrado; puerta principal centrada en la entrada; mudroom → cocina (vano)
+lo más cerca del garaje; cortafuego junto a ese vano; entrada → social alineado con la principal; patio en el fondo,
+del lado lejos del servicio; llegada de la escalera cerca de la principal; acceso único al ala privada de 1 piso;
+llegada alta hacia el centro del privado. Cada uno evita las zonas libres de los que ya están puestos.
+
+Resultado en las 30 variantes (mejor esquema): **ningún acceso obligatorio falla**. Avisos: en 17, la puerta
+principal tiene 0,29 m de margen (entrada de 1,8 m de frente; pide 0,3). El primer intento ponía la llegada de la
+escalera y el vano de la cocina en la misma esquina de lo social (15 variantes); se resolvió haciendo que cada acceso
+evite las zonas libres ya puestas.
+
+Pendiente para Z3: la llegada de la escalera abajo y arriba quedan en extremos opuestos de su bloque, coherente con
+un tramo recto, pero la forma de la escalera aún no se verifica contra esas llegadas.

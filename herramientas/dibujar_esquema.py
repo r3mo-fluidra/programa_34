@@ -13,6 +13,7 @@ una marca sobre su borde con su largo, y en rojo lo que falla: conexiones cortas
 from __future__ import annotations
 
 import importlib.util
+import math
 import sys
 from pathlib import Path
 
@@ -22,7 +23,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
 from programa_34.comun.acceso import reglas_acceso  # noqa: E402
-from programa_34.m5_distribucion.esquema import config_esquema, esquemas  # noqa: E402
+from programa_34.m5_distribucion.esquema import config_esquema, datos_accesos, esquemas  # noqa: E402
 from programa_34.m5_distribucion.modelos import (con_acceso, con_catalogo, config_desde_dict,  # noqa: E402
                                                  contexto_desde_variante)
 from programa_34.m5_distribucion.validacion import poligonos_por_piso  # noqa: E402
@@ -45,19 +46,21 @@ def cargar(proyecto: str):
     variantes = leer(f"{proyecto}/04_variantes.yaml")
     perfil = variantes["perfil"]
     dist = leer(f"datos/perfiles/{perfil}/distribucion.yaml")
-    acceso, _ = reglas_acceso(leer(f"datos/perfiles/{perfil}/aberturas.yaml"), "aberturas")
+    aberturas = leer(f"datos/perfiles/{perfil}/aberturas.yaml")
+    acceso, _ = reglas_acceso(aberturas, "aberturas")
     config = con_acceso(con_catalogo(config_desde_dict(dist), leer(f"datos/perfiles/{perfil}/catalogo_espacios.yaml")),
                         acceso)
     env = leer(f"{proyecto}/02_envolvente.yaml")
     poligonos, _ = poligonos_por_piso(env, {1, 2}, "02")
     pol = leer(f"{proyecto}/01_sitio.yaml")["lote"]["poligono_m"]
     lote = (min(p[0] for p in pol), min(p[1] for p in pol), max(p[0] for p in pol), max(p[1] for p in pol))
-    return variantes["variantes"], config, config_esquema(dist), poligonos, env, lote
+    datos = datos_accesos(aberturas, dist["esquema"])
+    return variantes["variantes"], config, config_esquema(dist), poligonos, env, lote, datos
 
 
-def esquemas_de(v: dict, config, ce, poligonos, env, lote):
+def esquemas_de(v: dict, config, ce, poligonos, env, lote, datos=None):
     ctx = contexto_desde_variante(v, config)
-    return esquemas(ctx, poligonos, env.get("frente"), ce, lote, env.get("huella_max_m2"))
+    return esquemas(ctx, poligonos, env.get("frente"), ce, lote, env.get("huella_max_m2"), datos)
 
 
 def trazo_punto(lz, a, b, c):
@@ -161,9 +164,49 @@ def dibujar(s, ruta, lote):
             lz.rect(xa - 4, ya - 4, xa + 5, ya + 5, c)
             etiqueta = f"{cx_.largo_m:g}"
             lz.texto(xa + 7, ya - 5, etiqueta, c)
+        # accesos (Z2): hueco en blanco sobre el muro, zona libre rayada, barrido de la hoja y rótulo
+        for a in s.accesos:
+            if a.piso != p or a.tramo is None:
+                continue
+            c = (20, 20, 20) if a.cabe else ROJO
+            if a.zona_libre:
+                lz.rayado(*caja(a.zona_libre), (150, 150, 220) if a.cabe else ROJO)
+            (x0, y0), (x1, y1) = a.tramo
+            pa, pb = px(x0, y0), px(x1, y1)
+            hor = abs(y0 - y1) < 1e-6
+            if hor:
+                lz.rect(min(pa[0], pb[0]), pa[1] - 3, max(pa[0], pb[0]) + 1, pa[1] + 4, (255, 255, 255))
+            else:
+                lz.rect(pa[0] - 3, min(pa[1], pb[1]), pa[0] + 4, max(pa[1], pb[1]) + 1, (255, 255, 255))
+            for q in (pa, pb):   # jambas
+                lz.rect(q[0] - 2, q[1] - 2, q[0] + 3, q[1] + 3, c)
+            if a.operacion == "batiente" and a.zona_libre:
+                zx0, zy0, zx1, zy1 = a.zona_libre
+                r_px = a.ancho_m * ESCALA
+                if hor:   # bisagra en la jamba izquierda, la hoja barre hacia la zona libre
+                    sy = 1 if zy0 >= y0 - 1e-6 else -1
+                    for k in range(0, 91, 3):
+                        ang = math.radians(k)
+                        lz.punto(int(pa[0] + r_px * math.cos(ang)), int(pa[1] - sy * r_px * math.sin(ang)), c)
+                    lz.rect(pa[0] - 1, int(pa[1] - (r_px if sy > 0 else 0)), pa[0] + 2,
+                            int(pa[1] + (r_px if sy < 0 else 0)), c)
+                else:
+                    sx = 1 if zx0 >= x0 - 1e-6 else -1
+                    q = pa if pa[1] > pb[1] else pb
+                    for k in range(0, 91, 3):
+                        ang = math.radians(k)
+                        lz.punto(int(q[0] + sx * r_px * math.sin(ang)), int(q[1] - r_px * math.cos(ang)), c)
+                    lz.rect(int(q[0] + min(0, sx * r_px)), q[1] - 1, int(q[0] + max(0, sx * r_px)), q[1] + 2, c)
+            if not a.cabe or a.tipo in ("principal", "patio", "cortafuego", "servicio_exterior"):
+                rot = {"principal": "PUERTA", "patio": "PATIO", "cortafuego": "CF", "servicio_exterior": "SERV"}.get(
+                    a.tipo, a.id)
+                mx, my = px((x0 + x1) / 2, (y0 + y1) / 2)
+                lz.texto(mx - ancho_texto(rot) // 2, my + (8 if hor else -16), rot, c)
         lz.texto(ox, int(top + alto_m * ESCALA + 8), f"PISO {p}  VIA ABAJO", (0, 0, 0))
-    leyenda = "BLOQUES: AREA REAL/OBJETIVO M2. EJES: AZUL BORDE, VIOLETA LUZ O ARRIOSTRE. CONEXION: VERDE OK, ROJO CORTA"
-    lz.texto(MARGEN, int(top + alto_m * ESCALA + 26), leyenda, (60, 60, 60))
+    leyenda = ("BLOQUES: AREA REAL/OBJETIVO M2. EJES: AZUL BORDE, VIOLETA LUZ O ARRIOSTRE. CONEXION: VERDE OK, ROJO CORTA",
+               "ACCESOS: HUECO EN BLANCO, BARRIDO DE LA HOJA, ZONA LIBRE RAYADA, CF PUERTA CORTAFUEGO")
+    for i, linea in enumerate(leyenda):
+        lz.texto(MARGEN, int(top + alto_m * ESCALA + 26 + 14 * i), linea, (60, 60, 60))
     lz.png(ruta)
 
 
@@ -178,15 +221,16 @@ def main(argv):
             n = int(resto.pop(0))
         else:
             ids.append(a)
-    variantes, config, ce, poligonos, env, lote = cargar(proyecto)
+    variantes, config, ce, poligonos, env, lote, datos = cargar(proyecto)
     carpeta.mkdir(parents=True, exist_ok=True)
     for v in variantes:
         if ids and v["id"] not in ids:
             continue
-        for i, s in enumerate(esquemas_de(v, config, ce, poligonos, env, lote)[:n], 1):
+        for i, s in enumerate(esquemas_de(v, config, ce, poligonos, env, lote, datos)[:n], 1):
             ruta = carpeta / f"{v['id']}-e{i}.png"
             dibujar(s, ruta, lote)
-            print(ruta, s.tipologia, s.puntaje, "valido" if s.valido else s.descartes)
+            print(ruta, s.tipologia, s.puntaje, "valido" if s.valido else s.descartes,
+                  "accesos que fallan:", s.medido.get("accesos", {}).get("fallan"))
 
 
 if __name__ == "__main__":

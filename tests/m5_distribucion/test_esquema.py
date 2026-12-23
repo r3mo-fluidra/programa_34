@@ -136,3 +136,60 @@ def test_validacion_de_la_seccion_esquema():
     malo["esquema"]["bloque_de"]["no_existe"] = "entrada"
     campos = {f.campo for f in validar_distribucion(malo, "d", catalogo)}
     assert {"esquema.activo", "esquema.luz_max_m", "esquema.bloque_de.no_existe"} <= campos
+
+
+# --- Z2: accesos ---------------------------------------------------------------------------------------------------
+
+from programa_34.m5_distribucion.esquema import datos_accesos  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def con_accesos(ejemplo, ce):
+    env = ejemplo["envolvente"]
+    datos = datos_accesos(leer("aberturas"), leer("distribucion")["esquema"])
+    return {vid: esquemas(ejemplo["contexto"](vid), ejemplo["poligonos"], env["frente"], ce, LOTE,
+                          env["huella_max_m2"], datos) for vid in ejemplo["variantes"]}
+
+
+def test_z2_todo_acceso_obligatorio_cabe_en_el_mejor_esquema(con_accesos):
+    for vid, es in con_accesos.items():
+        s = es[0]
+        assert s.accesos, vid
+        assert s.medido["accesos"]["fallan"] == [], (vid, [(a.id, a.fallas) for a in s.accesos])
+
+
+def test_z2_accesos_basicos_y_sentidos(con_accesos):
+    for vid, es in con_accesos.items():
+        ids = {a.id: a for a in es[0].accesos}
+        for clave in ("porton", "principal", "garaje_servicio", "servicio_social", "patio"):
+            assert clave in ids, (vid, clave)
+        assert ids["garaje_servicio"].tipo == "cortafuego"
+        assert ids["garaje_servicio"].abre_hacia == "servicio"      # decisión 1: hacia la casa
+        assert ids["principal"].abre_hacia == "entrada"
+        assert ids["servicio_social"].operacion == "vano"
+        assert ids["patio"].operacion == "corrediza"
+        if any(p > 1 for p in es[0].bloques):
+            assert any(a.id.startswith("escalera_2") for a in es[0].accesos), vid
+
+
+def test_z2_huecos_sobre_su_borde_y_sin_solapes(con_accesos):
+    for vid, es in con_accesos.items():
+        for a in es[0].accesos:
+            (x0, y0), (x1, y1) = a.tramo
+            assert abs(abs(x1 - x0) + abs(y1 - y0) - a.ancho_m) < 1e-6, (vid, a.id)
+            assert not any("se pisa" in f for f in a.fallas), (vid, a.id)
+
+
+def test_z2_ancla_de_la_cocina_lleva_el_paso_cocina_social(con_accesos):
+    for vid, es in con_accesos.items():
+        social = [a for a in es[0].anclas if a["bloque"] == "social"]
+        for a in social:
+            assert a["cocina_social"] in ("vano", "abierto"), vid
+
+
+def test_z2_determinista(ejemplo, ce, con_accesos):
+    vid = next(iter(con_accesos))
+    env = ejemplo["envolvente"]
+    datos = datos_accesos(leer("aberturas"), leer("distribucion")["esquema"])
+    otra = esquemas(ejemplo["contexto"](vid), ejemplo["poligonos"], env["frente"], ce, LOTE, env["huella_max_m2"], datos)
+    assert [a.a_dict() for a in otra[0].accesos] == [a.a_dict() for a in con_accesos[vid][0].accesos]

@@ -14,13 +14,15 @@ toca el acceso servicio–social» para Z3.
 from __future__ import annotations
 
 from programa_34.m5_distribucion.esquema import reglas
+from programa_34.m5_distribucion.esquema.accesos import Acceso, ancla_cocina, datos_accesos
+from programa_34.m5_distribucion.esquema.accesos import accesos as calcular_accesos
 from programa_34.m5_distribucion.esquema.dimensionar import demandas, forma_escalera, pasillo_m2
 from programa_34.m5_distribucion.esquema.ejes import contornos, trazar
 from programa_34.m5_distribucion.esquema.modelos import Bloque, Conexion, ConfigEsquema, Eje, Esquema, config_esquema
 from programa_34.m5_distribucion.esquema.tipologias import (CON_PRIVADO, SIN_PRIVADO, NoCabe, _minimo, celdas, espejo,
                                                             expandir, hojas, huella_alta, piso_1)
 
-__all__ = ["ConfigEsquema", "Esquema", "config_esquema", "esquemas"]
+__all__ = ["Acceso", "ConfigEsquema", "Esquema", "config_esquema", "datos_accesos", "esquemas"]
 
 COCINA = ("cocina",)
 MUDROOM = ("mudroom", "lavanderia")
@@ -241,11 +243,13 @@ def conex_m(conex: list, ox: float, oy: float, g: float) -> list:
 
 
 def esquemas(ctx, poligonos: dict, frente: dict | None, config: ConfigEsquema, lote: tuple | None = None,
-             huella_max_m2: float | None = None) -> list[Esquema]:
+             huella_max_m2: float | None = None, accesos_datos: dict | None = None) -> list[Esquema]:
     """Los `max_candidatos` mejores esquemas de la variante `ctx` (Contexto del m5), válidos primero.
 
     `poligonos`: {piso: [[x, y], ...]} del 02 (rectangulares); `frente`: el del 02 (el m5 supone la vía en y mínima);
-    `lote`: (x0, y0, x1, y1) del 01, para el antejardín, el patio y la circulación exterior (opcional)."""
+    `lote`: (x0, y0, x1, y1) del 01, para el antejardín, el patio y la circulación exterior (opcional);
+    `accesos_datos`: `accesos.datos_accesos(aberturas, distribucion["esquema"])`; si se da, cada esquema lleva sus
+    accesos (Z2)."""
     ce = config
     g = ce.grilla_m
     dem = demandas(ctx, ce)
@@ -284,4 +288,15 @@ def esquemas(ctx, poligonos: dict, frente: dict | None, config: ConfigEsquema, l
         if base not in vistos:
             vistos.add(base)
             distintos.append(s)
-    return distintos[:ce.max_candidatos]
+    distintos = distintos[:ce.max_candidatos]
+    if accesos_datos is not None:   # Z2: accesos concretos y el tipo de paso cocina–social en el ancla de la cocina
+        for s in distintos:
+            s.accesos = calcular_accesos(s, ctx, accesos_datos)
+            paso = ancla_cocina(s, ctx)
+            for a in s.anclas:
+                if a["bloque"] == "social":
+                    a["cocina_social"] = paso
+            fallan = [a.id for a in s.accesos if a.obligatoria and not a.cabe]
+            s.medido["accesos"] = {"n": len(s.accesos), "fallan": fallan,
+                                   "avisos": [a.id for a in s.accesos if not a.obligatoria and not a.cabe]}
+    return distintos

@@ -16,11 +16,10 @@ R3 → R4 → R1 de abajo; R2 (medida de vigas) ya está hecho y se mantiene.
    sección `esquema` (`activo: false`) en `distribucion.yaml`. La herramienta es `herramientas/dibujar_esquema.py` y
    las pruebas están en `tests/m5_distribucion/test_esquema.py`. Las 30 variantes tienen al menos un esquema válido.
    No cambia ninguna planta; el 05, el 06 y el 07 solo cambian el hash de sus entradas.
-4. **Siguiente: el usuario revisa los esquemas** de las tres plantas testigo en
-   `proyectos/ejemplo/planos/esquema_z1/` (p1-min-v4, p2-min-v3, p2-opt-v5; `-e1` es el mejor y `-e2` el segundo).
-   Además responde las dudas del informe: piso alto corto sin pisar el garaje, escalera al fondo, `social_hacia:
-   via`, S5 frente a E4 y los pesos del puntaje. Con sus correcciones se ajusta Z1 y **después se pasa a Z2**
-   (accesos y conexiones).
+4. **Z1 ajustada (E5) y Z2 hecha (2026-12-22).** El piso alto envuelve el garaje; los accesos están en
+   `esquema/accesos.py` (sección Z2 de `doc/informe_z1.md`): en las 30 variantes ningún acceso obligatorio falla.
+   **Siguiente: Z3, los módulos de zona, empezando por `zona_privada`.** Proponer el diseño al usuario antes de
+   escribir código, y pedir `/usage` antes de la etapa.
 5. Dibujos del «antes»: `herramientas/dibujar_plantas.py` sobre el 05 del ejemplo.
 6. Reglas de siempre:
    - un commit por paso con la suite en verde (841 pasan, 1 xfail);

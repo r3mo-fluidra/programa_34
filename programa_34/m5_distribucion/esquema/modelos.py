@@ -133,6 +133,7 @@ class Esquema:
     medido: dict
     descartes: list
     puntaje: float
+    accesos: list = field(default_factory=list)   # Z2: Acceso por conexión (vacío si no se pasaron las aberturas)
 
     @property
     def valido(self) -> bool:
@@ -158,4 +159,5 @@ class Esquema:
                             "minimo_m": c.minimo_m, "obligatoria": c.obligatoria, "cumple": c.cumple,
                             "borde": None if c.borde is None else [r(p) for p in c.borde]} for c in self.conexiones],
             "anclas": list(self.anclas), "medido": self.medido,
+            "accesos": [a.a_dict() for a in self.accesos],
         }

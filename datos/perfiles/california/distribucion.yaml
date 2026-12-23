@@ -86,6 +86,16 @@ esquema:
   apilar_sobre: [mudroom, lavanderia, medio_bano]   # E3: el apilado de baños se busca sobre estos (no hace falta
                                 #   la cocina); lo que pide `apilar` del 04 solo puntúa
   patio_lado_min_m: 4.5         # D2: lado mínimo del patio (criterio; el retiro posterior viene del 02)
+  accesos:                      # Z2: los anchos de puertas y marcos salen de aberturas.yaml (los mismos del m6)
+    autos: 2                    # portón = porton_por_auto_m × autos (exigencias.parqueaderos_min del 02: 2)
+    puerta_interior_m: 0.81     # hoja de una puerta interior (32 in), criterio de mercado
+    escalera_llegada_m: 0.9     # ancho de la llegada de la escalera (≥ 36 in de paso, CRC R318.7), criterio
+    zona_libre_m: 0.9           # fondo mínimo libre delante de cada acceso (barrido de la hoja o paso); crítico de
+                                #   carpintería, criterio
+    margen_m: 0.3               # borde que sobra para deslizar el acceso en Z3 sin cambiar de borde; criterio
+    paso_m: 0.3                 # paso con que se prueban posiciones a lo largo del borde (como general.paso_m del 06)
+    servicio_exterior: true     # decisión 3 de Z2 (usuario, 2026-12-22): puerta de servicio al retiro lateral,
+                                #   opcional, si el servicio lo toca
   faltante_alto_max_pct: 15    # E4 (usuario, 2026-12-22): el piso alto envuelve el garaje por encima de la entrada;
                                #   solo si aun así al privado le falta más de esto, cubre parte del garaje (viga R2)
   max_candidatos: 3             # esquemas que se guardan por variante (los de mejor puntaje)

@@ -249,3 +249,6 @@ Herramienta `herramientas/dibujar_esquema.py` y pruebas en `tests/m5/test_esquem
   al privado le falta > 15 %, cubre parte del garaje con viga (última opción de E4). Escalera junto a la entrada como
   tipología que compite por puntaje. Con `social_hacia: via`, lo social toca el patio y no tiene que tocar la vía.
   S5 «ni debajo» = última opción de E4. Pesos del puntaje: calibrar después.
+- **Z2 hecho (2026-12-22).** Decisiones: cortafuego que abre hacia la casa (servicio); cocina–social vano ≤ 1,2 m o
+  abierto si hay fusión en great room o planta abierta (dato del ancla de la cocina); puerta de servicio al retiro
+  lateral opcional. Detalle en `doc/informe_z1.md`, sección Z2. Siguiente: Z3, empezando por `zona_privada`.

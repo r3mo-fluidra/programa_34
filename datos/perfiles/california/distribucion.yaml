@@ -42,6 +42,64 @@ estructura:                     # rediseño R2 (2026-12-22): vigas declaradas de
   viga_max_m: 6.6               # tramo recto de muro de carga alto sin muro debajo que puede ser viga (luz de un garaje)
   dintel_max_m: 2.4             # hasta aquí el tramo es dintel (vano normal del muro de abajo) y cuenta como apoyado
 
+# Esquema de zonas y ejes (etapa Z1 del plan doc/plan_m5_zonas_ejes.md, aprobado el 2026-12-22): bloques por zona,
+# ejes comunes a los pisos y conexiones entre bloques. En Z1 es solo herramienta (programa_34/m5_distribucion/esquema,
+# herramientas/dibujar_esquema.py): no cambia ninguna planta ni escribe en el 05 (decisión E2). `activo` lo enciende
+# en Z4, cuando el esquema entre como campo aditivo del 05.
+esquema:
+  activo: false
+  bloque_de:                    # S2: qué bloque recibe cada tipo, sin tocar el catálogo (gana sobre la zona)
+    entrada: entrada
+    closet_abrigos: entrada     # junto al vestíbulo
+    medio_bano: entrada         # powder room junto al vestíbulo
+    closet_blancos: privado
+    garaje: garaje              # paso 4 del plan: el garaje sale del servicio con su área del programa
+    escalera: escalera          # paso 5: bloque propio con su forma (formas_escalera)
+  flex_piso_1: [estudio, dorm_huespedes]   # S2: en el piso 1 van al bloque `flex`, junto a la entrada
+  zona_a_bloque: {social: social, servicio: servicio, privado: privado, circulacion: escalera}
+  zona_a_bloque_piso_alto: {servicio: privado}   # criterio: lavandería o closet arriba van con el ala privada
+  circulacion:                  # D1: circulación por partes, no por porcentaje fijo
+    pasillo_ancho_m: 1.0        # pasillo = largo estimado por tipología × este ancho (regla 1 de Z1)
+    pasillo_descuento_m: 3.0    # largo estimado del pasillo de un bloque privado = su lado largo − esto (un recinto
+                                #   de 3,0 m de fondo, el dormitorio, cierra el extremo); criterio
+    holgura_pct: 3              # holgura residual por bloque (≤ 3 %, regla 1 de Z1)
+    meta_min_pct: 16            # meta de circulación total (D1), solo puntúa
+    meta_max_pct: 20
+  luz_max_m: 4.9                # D3/S8: crujía máxima con piso habitable encima (viguetas de madera; criterio del
+                                #   crítico estructural, por cotejar con la tabla R502.3.1 del CRC)
+  luz_garaje_m: 6.6             # D3: sobre el garaje, con vigueta en I
+  arriostramiento_max_m: 7.6    # S7: líneas de arriostramiento a ≤ 25 ft en los dos sentidos (CRC R602.10.1.2, criterio)
+  proporcion_max: 2.5           # S3: proporción de un bloque 1:1 a 1:2,5 (puntúa)
+  rectangular_min_pct: 85       # regla 6 de Z1: envolvente rectangular si el piso alto ≥ 85 % del bajo
+  conexion_min_m:               # S4: largo mínimo del borde compartido por tipo de paso. El m6 no tiene una función
+                                #   suelta de ancho + marcos + manija (está dentro de m6_aberturas/aberturas.py), así
+                                #   que va como dato, sumado con aberturas.yaml:
+    interior: 1.2               #   0,81 (hoja) + 2 × 0,10 (marco_m) + 0,15 (manija_m) = 1,16 → 1,2 en la grilla
+    principal: 1.51             #   0,91 (principal) + 2 × 0,30 (marco_exterior_m)
+    patio: 2.43                 #   1,83 (corrediza de patio) + 2 × 0,30 (marco_exterior_m)
+    servicio_social: 2.7        # S1: lado mínimo de la cocina (mudroom → cocina)
+  porton_m: 4.88                # aberturas.yaml: 2 autos × porton_por_auto_m (2,44)
+  porton_margen_m: 0.6          # S4: frente del garaje − portón ≥ 2 × 0,6 m (4,9 m → 6,1 m), y 0,6 m entre portón y
+                                #   puerta principal
+  entrada_min_m2: 2.25          # S11: bloque entrada ≥ 2,25 m² (≥ 1,5 × 1,5 m)
+  entrada_lado_min_m: 1.5
+  apilar_sobre: [mudroom, lavanderia, medio_bano]   # E3: el apilado de baños se busca sobre estos (no hace falta
+                                #   la cocina); lo que pide `apilar` del 04 solo puntúa
+  patio_lado_min_m: 4.5         # D2: lado mínimo del patio (criterio; el retiro posterior viene del 02)
+  max_candidatos: 3             # esquemas que se guardan por variante (los de mejor puntaje)
+  max_tipologias: 16            # tipologías enumeradas por variante, como máximo
+  puntaje:                      # penalizaciones sobre 100 (criterio, por calibrar con el usuario)
+    area_pct: 1.0               # por cada punto de % de diferencia de área (suma de |real − objetivo| / objetivo)
+    crujia_m: 10                # por metro de crujía con piso encima sobre la luz
+    muro_alto_m: 2              # por metro de muro alto sin muro ni viga declarada debajo
+    conexion: 10                # por conexión deseable más corta que su mínimo
+    forma: 5                    # por bloque con lado menor que su mínimo o proporción sobre proporcion_max
+    implantacion: 5             # lo social no da hacia `implantacion.social_hacia` del 04
+    apilar: 3                   # por fila de `apilar` del 04 sin bloque húmedo debajo (E3: solo puntúa)
+    sobre_garaje: 30            # E4: habitable encima del garaje (última opción, con viga declarada)
+    circulacion_pct: 1          # por punto de % fuera de la meta de circulación
+    patio: 5                    # patio con lado menor que patio_lado_min_m
+
 formas_escalera:                # [lado_corto_m, lado_largo_m] del rectángulo de cada forma (múltiplos de grilla_m; cualquier orientación)
   recta: [1.2, 4.8]             # un tramo: 17 contrahuellas de 0,18 m (3,05 m) y 16 huellas de 0,28 m = 4,48 m
   u: [2.4, 3.6]                 # dos tramos de 8 huellas (2,24 m) + descanso de 1,2 m (crítica de arquitectura)

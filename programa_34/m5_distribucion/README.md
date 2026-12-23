@@ -69,3 +69,4 @@ Reglas duras y métricas: `reglas.py` (validador independiente del generador, so
 | `reglas.py` | Reglas duras y grafo de comunicación (networkx) |
 | `metricas.py` | Puntaje, `medido` y `adyacencias` |
 | `salida.py` | `plantas@2` |
+| `esquema/` | Etapa Z1 del plan por zonas (`doc/plan_m5_zonas_ejes.md`): `esquemas(ctx, poligonos, frente, config)` da los 3 mejores esquemas de zonas y ejes de una variante (bloques por zona, ejes comunes a los pisos, conexiones, exteriores y envolvente). Sección `esquema` de `distribucion.yaml` (`activo: false`); en Z1 no escribe en el 05 (decisión E2). Dibujo: `herramientas/dibujar_esquema.py` |

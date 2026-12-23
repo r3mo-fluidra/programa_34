@@ -5,8 +5,8 @@ meta:
   modulo: 7
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: a7dce1386834}
-    plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 663456ca71a9}
+    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: 3438a5a63603}
+    plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 9b2126cbff30}
     variantes: {archivo: proyectos/ejemplo/04_variantes.yaml, sha256_12: 07b0ceda9b6f}
     programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: 6fcdfa7264f3}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 4587f7c6ef98}

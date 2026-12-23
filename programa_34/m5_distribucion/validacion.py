@@ -27,6 +27,53 @@ def _multiplo(v: float, g: float) -> bool:
     return abs(v / g - round(v / g)) < 1e-6
 
 
+ESQUEMA_NUMEROS = ("luz_max_m", "luz_garaje_m", "arriostramiento_max_m", "proporcion_max", "rectangular_min_pct",
+                   "porton_m", "porton_margen_m", "entrada_min_m2", "entrada_lado_min_m", "patio_lado_min_m")
+ESQUEMA_CONEXIONES = ("interior", "principal", "patio", "servicio_social")
+ESQUEMA_PUNTAJE = ("area_pct", "crujia_m", "muro_alto_m", "conexion", "forma", "implantacion", "apilar",
+                   "sobre_garaje", "circulacion_pct", "patio")
+
+
+def _validar_esquema_z1(e, archivo: str, ids: set) -> list[Falla]:
+    """Sección opcional `esquema` (etapa Z1 del plan por zonas): solo la usa `m5_distribucion.esquema`."""
+    c = Colector(archivo)
+    if e is None:
+        return c.fallas
+    if not isinstance(e, dict):
+        c.falla("esquema", "un mapa (opcional)", e)
+        return c.fallas
+    if not isinstance(e.get("activo"), bool):
+        c.falla("esquema.activo", "true o false", e.get("activo"))
+    for campo in ("bloque_de", "zona_a_bloque", "circulacion", "conexion_min_m", "puntaje"):
+        if not isinstance(e.get(campo), dict):
+            c.falla(f"esquema.{campo}", "un mapa", e.get(campo))
+    for t in e.get("bloque_de") or {}:
+        if ids and t not in ids:
+            c.falla(f"esquema.bloque_de.{t}", "un id de espacios del catálogo", t)
+    for t in e.get("flex_piso_1") or []:
+        if ids and t not in ids:
+            c.falla("esquema.flex_piso_1", "ids de espacios del catálogo", t)
+    for campo in ESQUEMA_NUMEROS:
+        if not (_num(e.get(campo)) and e[campo] > 0):
+            c.falla(f"esquema.{campo}", "número > 0", e.get(campo))
+    conex = e.get("conexion_min_m") if isinstance(e.get("conexion_min_m"), dict) else {}
+    for campo in ESQUEMA_CONEXIONES:
+        if not (_num(conex.get(campo)) and conex[campo] > 0):
+            c.falla(f"esquema.conexion_min_m.{campo}", "número > 0", conex.get(campo))
+    pts = e.get("puntaje") if isinstance(e.get("puntaje"), dict) else {}
+    for campo in ESQUEMA_PUNTAJE:
+        if not (_num(pts.get(campo)) and pts[campo] >= 0):
+            c.falla(f"esquema.puntaje.{campo}", "número >= 0", pts.get(campo))
+    circ = e.get("circulacion") if isinstance(e.get("circulacion"), dict) else {}
+    for campo in ("pasillo_ancho_m", "pasillo_descuento_m", "holgura_pct", "meta_min_pct", "meta_max_pct"):
+        if not (_num(circ.get(campo)) and circ[campo] >= 0):
+            c.falla(f"esquema.circulacion.{campo}", "número >= 0", circ.get(campo))
+    for campo in ("max_candidatos", "max_tipologias"):
+        if not (_ent(e.get(campo)) and e[campo] >= 1):
+            c.falla(f"esquema.{campo}", "entero >= 1", e.get(campo))
+    return c.fallas
+
+
 def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
     """distribucion.yaml (`distribucion@1`) contra los ids y las relaciones negativa del catálogo."""
     c = Colector(archivo)
@@ -96,6 +143,7 @@ def validar_distribucion(d, archivo: str, catalogo: dict) -> list[Falla]:
         if (_num(est.get("viga_max_m")) and _num(est.get("dintel_max_m"))
                 and est["dintel_max_m"] >= est["viga_max_m"]):
             c.falla("estructura.dintel_max_m", "menor que estructura.viga_max_m", est["dintel_max_m"])
+    c.fallas.extend(_validar_esquema_z1(d.get("esquema"), archivo, ids))
     espacios = d.get("espacios") or {}
     if not isinstance(espacios, dict):
         c.falla("espacios", "un mapa {tipo: {exige_fachada, proporcion_max, formas}}", espacios)

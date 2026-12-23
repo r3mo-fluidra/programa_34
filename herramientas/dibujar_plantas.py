@@ -194,4 +194,5 @@ def main():
             print(carpeta / f"{p['id']}.png")
 
 
-main()
+if __name__ == "__main__":
+    main()

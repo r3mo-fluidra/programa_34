@@ -5,7 +5,7 @@ meta:
   modulo: 6
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 663456ca71a9}
+    plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: 9b2126cbff30}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 4587f7c6ef98}
     sitio: {archivo: proyectos/ejemplo/01_sitio.yaml, sha256_12: 6844da2a1e02}
     aberturas: {archivo: datos/perfiles/california/aberturas.yaml, sha256_12: 25d3f301a1ce}

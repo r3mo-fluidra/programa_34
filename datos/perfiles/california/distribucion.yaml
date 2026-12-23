@@ -86,6 +86,8 @@ esquema:
   apilar_sobre: [mudroom, lavanderia, medio_bano]   # E3: el apilado de baños se busca sobre estos (no hace falta
                                 #   la cocina); lo que pide `apilar` del 04 solo puntúa
   patio_lado_min_m: 4.5         # D2: lado mínimo del patio (criterio; el retiro posterior viene del 02)
+  faltante_alto_max_pct: 15    # E4 (usuario, 2026-12-22): el piso alto envuelve el garaje por encima de la entrada;
+                               #   solo si aun así al privado le falta más de esto, cubre parte del garaje (viga R2)
   max_candidatos: 3             # esquemas que se guardan por variante (los de mejor puntaje)
   max_tipologias: 16            # tipologías enumeradas por variante, como máximo
   puntaje:                      # penalizaciones sobre 100 (criterio, por calibrar con el usuario)

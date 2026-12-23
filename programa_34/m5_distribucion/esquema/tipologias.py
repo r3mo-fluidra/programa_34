@@ -136,31 +136,75 @@ def espejo(rects: dict, ancho: int) -> dict:
     return {k: (ancho - x - w, y, w, h) for k, (x, y, w, h) in rects.items()}
 
 
-def resta_escalera(r: tuple, k: tuple) -> list | None:
-    """Rectángulo r menos la escalera k (dentro de r), en (x0, y0, x1, y1): 1 rectángulo, una L (2) o None si queda
-    partido o en U (S3: a lo más una L por piso)."""
-    ax, ay, bx, by = r
-    kx0, ky0, kx1, ky1 = k
-    izq, der, aba, arr = kx0 == ax, kx1 == bx, ky0 == ay, ky1 == by
-    if izq and der:
-        if aba == arr:
-            return None
-        return [(ax, ky1, bx, by)] if aba else [(ax, ay, bx, ky0)]
-    if aba and arr:
-        return [(kx1, ay, bx, by)] if izq else [(ax, ay, kx0, by)]
-    if (izq or der) and (aba or arr):
-        lado = (kx1, ay, bx, by) if izq else (ax, ay, kx0, by)
-        resto = (kx0, ky1, kx1, by) if aba else (kx0, ay, kx1, ky0)
-        return [lado, resto]
-    return None
+def restar_rect(rs: list, q: tuple) -> list:
+    """Rectángulos `rs` menos el rectángulo `q` (todo en (x0, y0, x1, y1)), en piezas que no se solapan."""
+    salida = []
+    for r in rs:
+        if not interseccion(r, q):
+            salida.append(r)
+            continue
+        x0, y0, x1, y1 = r
+        qx0, qy0, qx1, qy1 = max(x0, q[0]), max(y0, q[1]), min(x1, q[2]), min(y1, q[3])
+        piezas = [(x0, y0, x1, qy0), (x0, qy1, x1, y1), (x0, qy0, qx0, qy1), (qx1, qy0, x1, qy1)]
+        salida.extend(p for p in piezas if p[2] > p[0] and p[3] > p[1])
+    return fusionar(salida)
+
+
+def fusionar(rs: list) -> list:
+    """Une de a pares los rectángulos que comparten un lado entero, hasta que no quede ninguno por unir."""
+    rs = list(rs)
+    cambio = True
+    while cambio:
+        cambio = False
+        for i, a in enumerate(rs):
+            for j in range(i + 1, len(rs)):
+                b = rs[j]
+                u = None
+                if a[1] == b[1] and a[3] == b[3] and (a[2] == b[0] or b[2] == a[0]):
+                    u = (min(a[0], b[0]), a[1], max(a[2], b[2]), a[3])
+                elif a[0] == b[0] and a[2] == b[2] and (a[3] == b[1] or b[3] == a[1]):
+                    u = (a[0], min(a[1], b[1]), a[2], max(a[3], b[3]))
+                if u:
+                    rs[i] = u
+                    del rs[j]
+                    cambio = True
+                    break
+            if cambio:
+                break
+    return sorted(rs)
+
+
+def conexa(rs: list) -> bool:
+    """True si las piezas forman una sola figura (cada una comparte un tramo de lado con otra)."""
+    if not rs:
+        return False
+    vistos, pila = {0}, [0]
+    while pila:
+        a = rs[pila.pop()]
+        for j, b in enumerate(rs):
+            if j not in vistos and _contacto(a, b):
+                vistos.add(j)
+                pila.append(j)
+    return len(vistos) == len(rs)
+
+
+def _contacto(a, b) -> bool:
+    if a[2] == b[0] or b[2] == a[0]:
+        return min(a[3], b[3]) > max(a[1], b[1])
+    if a[3] == b[1] or b[3] == a[1]:
+        return min(a[2], b[2]) > max(a[0], b[0])
+    return False
 
 
 def huella_alta(piso1: dict, escalera: tuple, objetivo: float, muros1: dict, permitir_garaje: bool,
                 humedos: list, pesos: dict, g: float):
-    """Rectángulo del piso alto (celdas) sobre los ejes del piso 1: contiene la escalera (misma posición en los dos
-    pisos), deja el privado en rectángulo o L, no pisa el garaje salvo `permitir_garaje` (E4) y elige el de menor
-    costo: diferencia de área, muro alto sin muro debajo, habitable sobre el garaje y apilado (E3).
-    Devuelve (rect, privado [rects], costo) o None."""
+    """Huella del piso alto (celdas) sobre los ejes del piso 1: un rectángulo que contiene la escalera (misma posición
+    en los dos pisos), menos el garaje salvo `permitir_garaje` (E4). Así el piso alto puede envolver el garaje por
+    encima de la entrada (decisión del usuario del 2026-12-22) en vez de quedarse corto. El privado (huella menos la
+    escalera) queda en una sola pieza de hasta 3 rectángulos. Elige el de menor costo: diferencia de área, muro alto
+    sin muro debajo, habitable sobre el garaje y apilado (E3).
+    Devuelve (huella [rects], privado [rects], costo) o None."""
+    from programa_34.m5_distribucion.esquema.ejes import contornos
     todos = [r for rs in piso1.values() for r in rs]
     xs = sorted({v for r in todos for v in (r[0], r[2])})
     ys = sorted({v for r in todos for v in (r[1], r[3])})
@@ -174,21 +218,26 @@ def huella_alta(piso1: dict, escalera: tuple, objetivo: float, muros1: dict, per
                 if yb < escalera[3]:
                     continue
                 for ya in range(0, escalera[1] + 1):
-                    area = (xb - xa) * (yb - ya)
-                    if not 0.8 * objetivo <= area <= 1.35 * objetivo:
+                    if (xb - xa) * (yb - ya) < 0.8 * objetivo:
                         continue
                     r = (xa, ya, xb, yb)
-                    sobre_g = any(interseccion(r, q) for q in garaje)
-                    if sobre_g and not permitir_garaje:
+                    forma = [r]
+                    if not permitir_garaje:
+                        for q in garaje:
+                            forma = restar_rect(forma, q)
+                    area = sum((a[2] - a[0]) * (a[3] - a[1]) for a in forma)
+                    if not 0.8 * objetivo <= area <= 1.2 * objetivo or not conexa(forma):
                         continue
-                    privado = resta_escalera(r, escalera)
-                    if privado is None:
+                    sobre_g = any(interseccion(a, q) for a in forma for q in garaje)
+                    privado = restar_rect(forma, escalera)
+                    if not conexa(privado) or len(privado) > 3:
                         continue
-                    sin_muro = sum(largo(restar(t, muros1.get(k, []))) for k, t in bordes([r]).items()) * g
+                    sin_muro = sum(largo(restar(t, muros1.get(k, [])))
+                                   for k, t in contornos({"alto": forma}).items()) * g
                     apila = any(interseccion(p, h) for p in privado for h in humedos)
                     costo = (abs(area - objetivo) / objetivo * 100 * pesos["area_pct"] + sin_muro * pesos["muro_alto_m"]
                              + pesos["sobre_garaje"] * sobre_g - pesos["apilar"] * apila)
                     clave = (round(costo, 6), r)
                     if mejor is None or clave < mejor[0]:
-                        mejor = (clave, r, privado)
+                        mejor = (clave, forma, privado)
     return None if mejor is None else (mejor[1], mejor[2], mejor[0][0])

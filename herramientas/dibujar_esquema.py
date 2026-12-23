@@ -119,6 +119,13 @@ def dibujar(s, ruta, lote):
             area = f"{b.area_m2:.1f}/{b.area_objetivo_m2:.1f}"
             lz.texto(cx - ancho_texto(b.nombre) // 2, cy - 12, b.nombre)
             lz.texto(cx - ancho_texto(area) // 2, cy + 2, area, (70, 70, 70))
+            for r2 in b.rects:   # las otras partes de una L llevan su nombre: en lo social, el paso entrada → social
+                if r2 is r:
+                    continue
+                xa, ya, xb, yb = caja(r2)
+                rotulo = "paso" if b.nombre == "social" else b.nombre
+                if xb - xa >= ancho_texto(rotulo) + 4:
+                    lz.texto((xa + xb) // 2 - ancho_texto(rotulo) // 2, (ya + yb) // 2 - 5, rotulo, (90, 90, 90))
         # ejes: en el piso 1 todos; en el alto, los que rigen sobre él
         for e in s.ejes:
             c = AZUL if e.origen in ("borde", "exterior") else VIOLETA

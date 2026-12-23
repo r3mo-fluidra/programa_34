@@ -38,6 +38,7 @@ class ConfigEsquema:
     puntaje: dict
     grilla_m: float = 0.6
     viga_max_m: float = 6.6
+    faltante_alto_max_pct: float = 15.0   # E4: sobre el garaje solo si al privado alto le falta más
 
     @property
     def garaje_frente_min_m(self) -> float:
@@ -65,7 +66,8 @@ def config_esquema(distribucion: dict) -> ConfigEsquema:
         apilar_sobre=frozenset(d.get("apilar_sobre") or ()), max_candidatos=int(d["max_candidatos"]),
         max_tipologias=int(d["max_tipologias"]), puntaje={k: float(v) for k, v in d["puntaje"].items()},
         grilla_m=float(distribucion["algoritmo"]["grilla_m"]),
-        viga_max_m=float((distribucion.get("estructura") or {}).get("viga_max_m", 6.6)))
+        viga_max_m=float((distribucion.get("estructura") or {}).get("viga_max_m", 6.6)),
+        faltante_alto_max_pct=float(d.get("faltante_alto_max_pct", 15)))
 
 
 @dataclass

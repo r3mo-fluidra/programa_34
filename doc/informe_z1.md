@@ -119,3 +119,34 @@ En `proyectos/ejemplo/planos/esquema_z1/` están el primero (`-e1`) y el segundo
    ¿Es correcto?
 5. **Puntaje.** Los pesos de `esquema.puntaje` son criterio mío y están por calibrar: área 1 por punto de %,
    implantación 5, apilar 3, sobre el garaje 30. ¿Algún peso a cambiar después de ver los dibujos?
+
+## Ajustes tras la revisión del usuario (2026-12-22)
+
+El usuario aprobó las cinco respuestas a las dudas de arriba. Cambios:
+
+1. **El piso alto envuelve el garaje.** La huella alta es un rectángulo que contiene la escalera, menos el garaje: así
+   pasa por encima del paso y de la entrada en vez de quedarse sobre el fondo. El privado puede tener hasta 3
+   rectángulos (cuenta como forma en el puntaje). Solo si aun así al privado le falta más de
+   `esquema.faltante_alto_max_pct` (15 %), se prueba cubrir parte del garaje con viga declarada (E4); los esquemas
+   con faltante > 15 % van detrás de los demás. El exceso de área alta se acota a 1,2 × el objetivo (antes 1,35).
+   Faltante del privado alto: p2-min-v1/v3 de 23 % a 2 %, p2-min-v2 de 29 % a 1 %, p2-min-v5 de 25 % a 7 %,
+   p2-opt-v2/v5 de 17 % a −4 %. Sigue p2-opt-v6 con 21 % (puntaje 15,5; ya era la peor).
+2. **Escalera junto a la entrada:** ya existía en las tipologías con el grupo de la entrada (`fondo_l`,
+   `fondo_banda`, `lateral`, `tres_columnas`). Compite por puntaje: gana en p2-opt-v3 (`fondo_l`); en las demás
+   pierde por diferencia de área (25–30 %) y circulación. `fondo_escalera_atras` sigue siendo la mejor casi siempre.
+3. **`social_hacia: via`:** lo social cumple si toca el patio (E1); no tiene que tocar la vía (p1-min-v4 sube de
+   66,3 a 71,3).
+4. S5 «ni debajo» como última opción de E4: confirmado, sin cambio.
+5. Pesos del puntaje: se calibran después de estos ajustes.
+
+Además, el dibujo rotula la segunda parte de cada L; en lo social se llama **paso** (entrada → social).
+Dibujos de las testigo rehechos en `proyectos/ejemplo/planos/esquema_z1/`.
+
+| testigo | tipología | puntaje | faltante privado alto | circulación |
+|---|---|---|---|---|
+| p1-min-v4 | ala_frente_l-der | 71,3 | — | 16,6 % |
+| p2-min-v3 | fondo_escalera_atras-der-9,0 m | 60,5 | 2 % | 20,6 % |
+| p2-opt-v5 | fondo_escalera_atras-izq-10,8 m | 66,5 | −4 % | 22,3 % |
+
+Pendiente: en 1 piso el privado de p1-min-v4 sigue corto (45,7 de 53,8 m²); la escalera de 2 pisos sigue al fondo;
+p2-opt-v6, p2-min-v4/v6 y p1-max-v4 con puntaje bajo.

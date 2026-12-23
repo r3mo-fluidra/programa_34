@@ -112,9 +112,9 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
             privado = alto[1]
             pas_alto["privado"] = pasillo_m2(ce, "privado", (privado[0][2] - privado[0][0]) * g,
                                              (privado[0][3] - privado[0][1]) * g)
-        rect, privado, _ = alto
+        forma_alta, privado, _ = alto
         pisos[2] = {"escalera": list(piso1["escalera"]), "privado": privado}
-        sobre_garaje = any(reglas.sobre([rect], [q]) for q in piso1.get("garaje", []))
+        sobre_garaje = reglas.sobre(forma_alta, piso1.get("garaje", []))
     ejes, medidas = trazar(piso1, pisos.get(2, {}), int(ce.luz_max_m / g + 1e-9), int(ce.luz_garaje_m / g + 1e-9),
                            int(ce.arriostramiento_max_m / g + 1e-9), huella1)
     conex = reglas.conexiones(pisos, huella1, ce, Conexion)
@@ -143,7 +143,8 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
                     prog_tot += d.programa_m2
                     circ["pasillo_m2"] += b.pasillo_m2
                     circ["holgura_m2"] += max(0.0, b.area_m2 - d.programa_m2 - b.pasillo_m2)
-        formas += max(0, sum(len(b.rects) == 2 for b in lista) - 1)   # S3: a lo más una L por piso
+        formas += max(0, sum(len(b.rects) >= 2 for b in lista) - 1)   # S3: a lo más una L por piso
+        formas += sum(len(b.rects) >= 3 for b in lista)               # privado alto que envuelve el garaje: más de una L
         bloques[p] = sorted(lista, key=lambda b: b.nombre)
     obj_tot = sum(b.area_objetivo_m2 for bs in bloques.values() for b in bs)
     circ_pct = round(100 * sum(circ.values()) / real_tot, 1) if real_tot else 0.0
@@ -162,7 +163,9 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
     soc = piso1.get("social", [])
     toca = {"via": any(r[1] == 0 for r in soc), "fondo": any(r[3] == fondo for r in soc),
             "lateral": any(r[0] == hx or r[2] == hx + ancho for r in soc)}
-    impl = 0 if toca.get(hacia, True) else 1
+    # `social_hacia: via`: lo social toca el patio (E1) y mira a la vía por la franja delantera; no tiene que tocarla
+    # (decisión del usuario del 2026-12-22)
+    impl = 0 if toca.get(hacia, True) or (hacia == "via" and toca["fondo"]) else 1
     apilar_mal = 0
     for arriba, abajo in ctx.apilar:
         hum = [r for n, rs in piso1.items() for r in rs
@@ -189,7 +192,7 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
         rect = (min(r[0] for rs in pisos[2].values() for r in rs), min(r[1] for rs in pisos[2].values() for r in rs),
                 max(r[2] for rs in pisos[2].values() for r in rs), max(r[3] for rs in pisos[2].values() for r in rs))
         huellas[2] = m(rect)
-        pct = 100 * _area([rect]) / _area([huella1])
+        pct = 100 * _area(forma_alta) / _area([huella1])
         envolvente["alto_sobre_bajo_pct"] = round(pct, 1)
         if pct < ce.rectangular_min_pct:
             envolvente["tipo"] = "escalonada"
@@ -212,7 +215,10 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
         conv = lambda ts: [(round(otro + a * g, 3), round(otro + b * g, 3)) for a, b in ts]  # noqa: E731
         ejes_m.append(Eje(f"{'L' if dir_ == 'x' else 'T'}{i}", dir_, round(base + pos * g, 3), e["origen"],
                           conv(e["tramos"]), conv(e["sin_muro"])))
+    alto_priv = [b for b in bloques.get(2, []) if b.nombre == "privado"]
+    faltante = round(100 * (1 - alto_priv[0].area_m2 / alto_priv[0].area_objetivo_m2), 1) if alto_priv else 0.0
     medido = {
+        "privado_alto_faltante_pct": faltante,
         "circulacion": {**{k: round(v, 2) for k, v in circ.items()}, "pct": circ_pct, "meta_pct": [lo, hi]},
         "crujia_max_con_piso_m": round(max((c for c, _ in crujias), default=0.0), 2),
         "ejes_sin_muro": sum(1 for e in ejes_m if e.sin_muro),
@@ -222,7 +228,7 @@ def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_m
         "s12": "sin dato de movilidad reducida en el 04: no aplica",
         "descartes": list(motivos), "penalizaciones": partes,
     }
-    nombre_t = f"{nombre}-{'der' if espejar else 'izq'}-{ancho * g:.1f}m" + ("-sobre_garaje" if permitir_garaje else "")
+    nombre_t = f"{nombre}-{'der' if espejar else 'izq'}-{ancho * g:.1f}m" + ("-sobre_garaje" if sobre_garaje else "")
     return Esquema(ctx.id, nombre_t, ejes_m, bloques, exteriores, envolvente, conex_m(conex, ox, oy, g), anclas,
                    medido, motivos, reglas.puntaje(partes, ce))
 
@@ -253,19 +259,25 @@ def esquemas(ctx, poligonos: dict, frente: dict | None, config: ConfigEsquema, l
     mins = _mins(dem, ce, escalera)
     lista = [(n, expandir(a, grupo), e) for n, a in arboles.items() for e in (False, True)
              if "escalera" in bloques1 or "escalera" not in hojas(a)][:ce.max_tipologias]
+    def corto(s):   # al privado de arriba le falta más de lo admitido aun envolviendo el garaje
+        return s.medido["privado_alto_faltante_pct"] > ce.faltante_alto_max_pct
+
+    def orden(s):
+        return (not s.valido, corto(s), -s.puntaje, s.tipologia)
+
     salida = []
-    for permitir in (False, True):   # E4: sobre el garaje solo si ninguna otra pasa los descartes
-        if permitir and (len(ctx.pisos) == 1 or any(s.valido for s in salida)):
+    for permitir in (False, True):   # E4: sobre el garaje solo si ninguna otra pasa los descartes o si al privado
+        if permitir and (len(ctx.pisos) == 1 or any(s.valido and not corto(s) for s in salida)):   # le falta > 15 %
             break
         for nombre, arbol, espejar in lista:
             # el ancho de la huella se dimensiona con las áreas: del ancho edificable hacia abajo, el mejor
             hechos = [_un_esquema(ctx, dem, ce, nombre, arbol, espejar, w, ancho, fondo_max, mins, escalera, permitir,
                                   (x0, y0), huella_max_m2, lote)
                       for w in range(ancho, _minimo(arbol, "x", mins) - 1, -1)]
-            hechos = sorted((s for s in hechos if s is not None), key=lambda s: (not s.valido, -s.puntaje))
+            hechos = sorted((s for s in hechos if s is not None), key=orden)
             if hechos:
                 salida.append(hechos[0])
-    salida.sort(key=lambda s: (not s.valido, -s.puntaje, s.tipologia))
+    salida.sort(key=orden)
     distintos, vistos = [], set()   # un esquema por tipología (su espejo con el mismo puntaje no suma variedad)
     for s in salida:
         base = s.tipologia.split("-")[0]

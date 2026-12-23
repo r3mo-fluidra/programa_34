@@ -245,3 +245,7 @@ Herramienta `herramientas/dibujar_esquema.py` y pruebas en `tests/m5/test_esquem
   lavandería o medio baño; lo que pide `apilar` del 04 es preferencia que puntúa, no regla de descarte.
 - **E4. Construir sobre el garaje es la última opción.** Las tipologías sin habitable encima del garaje van primero;
   la que lo cubre solo entra si ninguna otra pasa los descartes, y con viga declarada (R2).
+- **E5 (revisión de los dibujos de Z1).** El piso alto primero envuelve el garaje por encima de la entrada; solo si
+  al privado le falta > 15 %, cubre parte del garaje con viga (última opción de E4). Escalera junto a la entrada como
+  tipología que compite por puntaje. Con `social_hacia: via`, lo social toca el patio y no tiene que tocar la vía.
+  S5 «ni debajo» = última opción de E4. Pesos del puntaje: calibrar después.

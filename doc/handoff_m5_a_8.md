@@ -9,22 +9,24 @@ Pausa en los demás módulos. El trabajo se centra solo en el m5 (`programa_34/m
 arquitecto: zonas → ejes → envolvente → parqueadero → escaleras → un módulo por zona → unión. Reemplaza el orden
 R3 → R4 → R1 de abajo; R2 (medida de vigas) ya está hecho y se mantiene.
 
-1. Rama `m5-rediseno` (local, sin push), último commit del plan. Base del arnés: tabla de «Paso 0 hecho».
+1. Rama `m5-rediseno` (en origin). Base del arnés: tabla de «Paso 0 hecho».
 2. Leer `doc/plan_m5_zonas_ejes.md` entero. El diagnóstico y las fuentes están en
    `doc/estrategia_m5_2026-12-22.md`.
-3. **Siguiente tarea: Z1, el esquema de zonas y ejes.** El plan ya pasó por cinco críticos y el usuario aprobó
-   las reglas S1–S12, la cocina anclada a un acceso y las decisiones D1–D4 (2026-12-22). Proponer al usuario el
-   diseño del módulo `esquema` (entrada, salida, reglas, tipologías) **antes de escribir código**. El usuario
-   prefiere ver primero el diseño y aprobarlo.
-4. Primer entregable de Z1: los esquemas dibujados de las tres plantas testigo (p1-min-v4, p2-min-v3, p2-opt-v5),
-   para que el usuario los revise. Z1 no cambia ninguna planta.
-5. Dibujos de hoy (el «antes»): `herramientas/dibujar_plantas.py` sobre el 05 del ejemplo; las tres testigo se
-   dibujaron el 2026-12-22 en el scratchpad (se rehacen con el mismo comando).
+3. **Z1 hecha (2026-12-22): leer `doc/informe_z1.md`.** Hay un paquete `programa_34/m5_distribucion/esquema/` y una
+   sección `esquema` (`activo: false`) en `distribucion.yaml`. La herramienta es `herramientas/dibujar_esquema.py` y
+   las pruebas están en `tests/m5_distribucion/test_esquema.py`. Las 30 variantes tienen al menos un esquema válido.
+   No cambia ninguna planta; el 05, el 06 y el 07 solo cambian el hash de sus entradas.
+4. **Siguiente: el usuario revisa los esquemas** de las tres plantas testigo en
+   `proyectos/ejemplo/planos/esquema_z1/` (p1-min-v4, p2-min-v3, p2-opt-v5; `-e1` es el mejor y `-e2` el segundo).
+   Además responde las dudas del informe: piso alto corto sin pisar el garaje, escalera al fondo, `social_hacia:
+   via`, S5 frente a E4 y los pesos del puntaje. Con sus correcciones se ajusta Z1 y **después se pasa a Z2**
+   (accesos y conexiones).
+5. Dibujos del «antes»: `herramientas/dibujar_plantas.py` sobre el 05 del ejemplo.
 6. Reglas de siempre:
-   - un commit por paso con la suite en verde (830 pasan, 1 xfail);
+   - un commit por paso con la suite en verde (841 pasan, 1 xfail);
    - no tocar el catálogo;
    - contratos aditivos y banderas en `distribucion.yaml`;
-   - sin push sin permiso;
+   - push solo a `m5-rediseno`, y con permiso;
    - `.venv/bin/python`;
    - pedir `/usage` antes de etapas caras (última lectura: 50 % el 2026-12-22 por la tarde).
 

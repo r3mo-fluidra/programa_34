@@ -252,3 +252,31 @@ Herramienta `herramientas/dibujar_esquema.py` y pruebas en `tests/m5/test_esquem
 - **Z2 hecho (2026-12-22).** Decisiones: cortafuego que abre hacia la casa (servicio); cocina–social vano ≤ 1,2 m o
   abierto si hay fusión en great room o planta abierta (dato del ancla de la cocina); puerta de servicio al retiro
   lateral opcional. Detalle en `doc/informe_z1.md`, sección Z2. Siguiente: Z3, empezando por `zona_privada`.
+
+## Z3: decisiones aprobadas tras seis críticos (2026-12-22)
+
+Críticos: arquitectura, circulaciones, mobiliario, carpintería, estructura y normativa (propuesta y respuestas
+resumidas en esta sección).
+
+- **Z3-1. p1 escalonada (`ala_fondo_escalonada`, cambio en Z1).** Al frente solo garaje y entrada; servicio detrás
+  del garaje como tapón; privado al fondo detrás del servicio; lo social del otro lado, de la entrada hacia atrás; el
+  patio entra junto al privado (entrante ≥ 4,5 m de ancho y ≥ 30 m²) y lo social tiene ≥ 3,6 m de borde al patio.
+  0 m de muro entre garaje y dormitorio. Ventanas de dormitorios secundarios al fondo o al entrante, no al retiro
+  lateral. El muro del escalón es línea de arriostramiento y la esquina entrante lleva poste lleno.
+- **Z3-2. Pasillo privado de 1,07 m** (42 in), como dato.
+- **Z3-3. Uno o dos lados según el fondo**, con umbral calculado de los lados mínimos + pasillo + muros; entre 6 y
+  7,6 m compite también un vestíbulo. Pasillo ≤ 8 m, sin tramo muerto tras la última puerta; el candidato con
+  circulación del ala sobre la meta se descarta.
+- **Z3-4. Medidas mínimas (eje):** dorm 3,0 × 3,6; dorm principal 3,6 × 4,2; baño 1,5 × 2,4 libre; baño principal
+  1,8 × 2,4; vestier 1,5 (barra a un lado); lavandería 1,6 × 2,4. Dormitorios con proporción ≤ 1:1,5. Datos solo de
+  `zona_privada`; el catálogo no se toca.
+- **Z3-5. Puertas:** abren hacia el recinto; enfrentadas, desfasadas; la del dormitorio junto al pie de la cama; baño
+  compartido y blancos a ≤ 3 m de los dormitorios que sirven.
+- **Z3-6. Suite** al extremo más lejos de la escalera; si así no cumple la fachada del 04, el candidato se descarta;
+  con movilidad reducida o mayores en el brief, la suite va en el piso 1.
+- **Z3-7. Lavandería alta** junto a los baños, sobre húmedos de abajo, nunca contra la cabecera de un dormitorio.
+- **Z3-8. Estructura como puntaje:** un muro del pasillo alto sobre el eje interior de abajo (≤ 0,3 m); baños
+  apilados (≥ 0,6 m² sobre un húmedo) con el inodoro a ≤ 1,8 m de la bajante.
+
+Notas: el retiro lateral es la ruta de egreso a la vía (el cerco lleva portón). Las secciones de norma citadas de
+memoria por los críticos quedan por cotejar.

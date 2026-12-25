@@ -6,7 +6,8 @@ Sin I/O y sin reloj. Pasos (spec del workflow, módulo 1; v1 sin pendiente ni or
 3. nombrar los lados L1..Ln en el orden de los vértices, con su tipo (`via`, `vecino`, `patio`) y su
    posición respecto a la vía principal (`frente`, `fondo`, `lateral`, `lateral_via` si es otra vía), que el
    módulo 2 usa para los retiros. Las vías se agrupan en calles (tramos seguidos sin quiebres de 45° o más); el
-   frente es la calle más corta (la regla más común en las ordenanzas de California) o la del lado `frente` de la
+   frente es la calle más corta (la regla más común en las ordenanzas de California; `frente_esquina` de la
+   normativa puede invertirla) o la del lado `frente` de la
    entrada, si se da; una vía opuesta al frente (lote pasante) es `fondo`, con aviso; `frente_m` es el largo de la
    calle del frente;
 4. convertir cada árbol que se conserva (copa + margen de raíz de la normativa) y cada servidumbre en una zona
@@ -223,11 +224,13 @@ def _normal_media(calle: list) -> tuple:
     return (x / m, y / m)
 
 
-def _medir_lados(pts: list, tipos: dict, fijo: str | None = None) -> tuple[list, tuple, list, list, float]:
+def _medir_lados(pts: list, tipos: dict, fijo: str | None = None,
+                 esquina: str = "calle_corta") -> tuple[list, tuple, list, list, float]:
     """Lados con tipo y posición, la normal del frente, su punto de partida, los avisos y el largo de la calle.
 
     Las vías se agrupan en calles (`_calles`): un frente partido o curvo cuenta entero. El frente es la calle más
-    corta (o la del lado `fijo`, si la entrada lo da); su lado es el de normal más cercana a la normal media de la
+    corta, o la más larga con `esquina: calle_larga` (`frente_esquina` de la normativa), o la del lado `fijo`, si la
+    entrada lo da; su lado es el de normal más cercana a la normal media de la
     calle, y las posiciones de los demás se miden contra esa normal media.
     """
     antihorario = Polygon(pts).exterior.is_ccw
@@ -245,7 +248,8 @@ def _medir_lados(pts: list, tipos: dict, fijo: str | None = None) -> tuple[list,
     if fijo:
         calle = next(c for c in calles if any(x["id"] == fijo for x in c))
     else:
-        calle = min(calles, key=lambda c: (round(sum(x["_largo"] for x in c), 2),
+        signo = -1 if esquina == "calle_larga" else 1
+        calle = min(calles, key=lambda c: (signo * round(sum(x["_largo"] for x in c), 2),
                                            min(lados.index(x) for x in c)))
     nf = _normal_media(calle)
     frente = next(x for x in calle if x["id"] == fijo) if fijo else min(
@@ -292,7 +296,8 @@ def analizar_sitio(entrada: dict, normativa: dict, generado: str, entradas: dict
     pts = poligono_lote(entrada)
     lote = Polygon(pts)
     tipos = entrada.get("tipos_lado") or {}
-    lados, nf, origen_frente, avisos, largo_calle = _medir_lados(pts, tipos, entrada.get("frente"))
+    lados, nf, origen_frente, avisos, largo_calle = _medir_lados(pts, tipos, entrada.get("frente"),
+                                                                  normativa.get("frente_esquina", "calle_corta"))
     fondo = max((p[0] - origen_frente[0]) * -nf[0] + (p[1] - origen_frente[1]) * -nf[1] for p in pts)
     rect = lote.minimum_rotated_rectangle
     lados_rect = [math.dist(a, b) for a, b in zip(rect.exterior.coords[:2], rect.exterior.coords[1:3])]

@@ -14,6 +14,7 @@ toca el acceso servicio–social» para Z3.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 from programa_34.m5_distribucion.esquema import reglas
 from programa_34.m5_distribucion.esquema.accesos import Acceso, ancla_cocina, datos_accesos
@@ -26,7 +27,8 @@ from programa_34.m5_distribucion.esquema.tipologias import (CON_PRIVADO, SIN_PRI
                                                             apoyo_envolvente, espejo, expandir, hojas, huella_alta,
                                                             piso_1, ranura_de)
 
-__all__ = ["Acceso", "ConfigEsquema", "Esquema", "Semilla", "config_esquema", "datos_accesos", "esquemas"]
+__all__ = ["Acceso", "ConfigEsquema", "Esquema", "PisoUno", "Semilla", "bloques_piso_1", "config_esquema",
+           "datos_accesos", "esquemas", "reparto_inicial"]
 
 COCINA = ("cocina",)
 MUDROOM = ("mudroom", "lavanderia")
@@ -82,6 +84,46 @@ def _mins(dem: dict, ce: ConfigEsquema, escalera) -> dict:
     if "garaje" in mins and "social" in mins:   # `social^`: lo social al fondo, más ancho que la columna del garaje
         mins["social^"] = (mins["garaje"][0] + celdas(ce.conexion_min["interior"], g), mins["social"][1])
     return mins
+
+
+@dataclass(frozen=True)
+class PisoUno:
+    """Lo que el piso 1 de una variante necesita para probar tipologías (cabida y `esquemas`)."""
+    dem: dict          # {(piso, bloque): Demanda}
+    escalera: tuple | None
+    mins: dict         # {hoja: (celdas en x, en y)}
+    grupo: list        # el grupo de la entrada (EG)
+    arboles: list      # [(nombre, árbol expandido)] de la familia que aplica, en el orden de tipologias.py
+
+
+def bloques_piso_1(ctx, ce: ConfigEsquema) -> PisoUno:
+    """Demandas, mínimos y tipologías del piso 1 de la variante `ctx` (lo que `esquemas` calcula antes de probar)."""
+    dem = demandas(ctx, ce)
+    escalera = forma_escalera(ctx)
+    bloques1 = {n for (p, n) in dem if p == 1}
+    grupo = ["entrada"] + (["flex"] if "flex" in bloques1 else []) + (["escalera"] if "escalera" in bloques1 else [])
+    # en 2 pisos la escalera va en el grupo de la entrada salvo que la tipología la ponga en otro lado
+    arboles = CON_PRIVADO if "privado" in bloques1 else SIN_PRIVADO
+    mins = _mins(dem, ce, escalera)
+    lista = [(n, expandir(a, grupo)) for n, a in arboles.items() if "escalera" in bloques1 or "escalera" not in hojas(a)]
+    return PisoUno(dem, escalera, mins, grupo, lista)
+
+
+def reparto_inicial(ctx, pu: PisoUno, ce: ConfigEsquema, arbol) -> tuple[dict, dict]:
+    """(mínimos, objetivos en celdas) con los que `_un_esquema` hace su primer reparto del piso 1 (sin las vueltas
+    del punto fijo: la parte en L con su estimación `PARTE_L` y sin el pasillo del privado). Lo usa la cabida."""
+    g = ce.grilla_m
+    c2 = g * g
+    mins, dem = pu.mins, pu.dem
+    if ce.social_fondo_l_min_m and len(ctx.pisos) > 1 and "social*" in hojas(arbol) and "social" in mins:
+        mins = {**mins, "social": (mins["social"][0], min(mins["social"][1], celdas(ce.social_fondo_l_min_m, g)))}
+    relleno = {h[:-1] for h in hojas(arbol) if h.endswith("*")}
+    extra = {n: PARTE_L * dem[(1, n)].objetivo(ce) / c2 for n in relleno}
+    obj = {n: dem[(1, n)].objetivo(ce) / c2 - extra.get(n, 0) for (p, n) in dem if p == 1}
+    obj["entrante"] = max(ce.entrante_area_min_m2 / c2, 1.0)
+    obj.update({n + "*": extra[n] for n in relleno})
+    obj.update({h: obj[h[:-1]] for h in hojas(arbol) if h.endswith(("^", "!"))})
+    return mins, obj
 
 
 def _un_esquema(ctx, dem, ce, nombre, arbol, espejar, ancho, ancho_lote, fondo_max, mins, escalera, permitir_garaje,
@@ -529,19 +571,13 @@ def esquemas(ctx, poligonos: dict, frente: dict | None, config: ConfigEsquema, l
     y `medido.mutacion.conflictos` lo dice."""
     ce = config
     g = ce.grilla_m
-    dem = demandas(ctx, ce)
-    escalera = forma_escalera(ctx)
+    pu = bloques_piso_1(ctx, ce)
+    dem, escalera, mins = pu.dem, pu.escalera, pu.mins
     x0, y0, x1, y1 = _caja(poligonos[1])
     if accesos_datos is not None:   # los porches se miden contra el polígono edificable (retiros del 02)
         accesos_datos = {**accesos_datos, "edificable": (x0, y0, x1, y1)}
     ancho, fondo_max = int((x1 - x0) / g + 1e-9), int((y1 - y0) / g + 1e-9)
-    bloques1 = {n for (p, n) in dem if p == 1}
-    grupo = ["entrada"] + (["flex"] if "flex" in bloques1 else []) + (["escalera"] if "escalera" in bloques1 else [])
-    # en 2 pisos la escalera va en el grupo de la entrada salvo que la tipología la ponga en otro lado
-    arboles = CON_PRIVADO if "privado" in bloques1 else SIN_PRIVADO
-    mins = _mins(dem, ce, escalera)
-    lista = [(n, expandir(a, grupo), e) for n, a in arboles.items() for e in (False, True)
-             if "escalera" in bloques1 or "escalera" not in hojas(a)][:ce.max_tipologias]
+    lista = [(n, a, e) for n, a in pu.arboles for e in (False, True)][:ce.max_tipologias]
     anchos_mutados, pedida = None, semilla
     if semilla is not None:
         mutada = [t for t in lista if t[0] == semilla.tipologia and t[2] == semilla.espejar]

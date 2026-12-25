@@ -20,6 +20,9 @@ REQUERIDAS = ("frente", "fondo", "lateral")                     # sin retiros_m.
 # solo a menos de 3 ft, y ahí sin aberturas. El m2 lo avisa; el m6 limita las ventanas de cada muro.
 SEPARACION_R302_M = 1.524        # 5 ft
 SEPARACION_SIN_ABERTURAS_M = 0.914   # 3 ft
+# Lote de esquina (dos calles o más): cuál es el frente. `calle_corta` (por defecto) es la regla más común en las
+# ordenanzas de California; `calle_larga` la invierte. El módulo 1 la aplica al elegir el frente.
+FRENTES_ESQUINA = ("calle_corta", "calle_larga")
 # Ancho libre de un garaje por número de autos (práctica de mercado: 12 ft para uno, 20 ft para dos lado a lado).
 ANCHO_GARAJE_M = {1: 3.66, 2: 6.10}
 
@@ -81,6 +84,9 @@ def validar_normativa(d, archivo: str) -> list:
         c.falla("norma_ref", "opcional: {codigo: texto, edicion: año} (la edición que citan los datos)", ref)
     if "rociadores" in d and not isinstance(d["rociadores"], bool):
         c.falla("rociadores", "opcional: true o false (casa con rociadores en toda la vivienda)", d["rociadores"])
+    if "frente_esquina" in d and d["frente_esquina"] not in FRENTES_ESQUINA:
+        c.falla("frente_esquina", "opcional: " + " o ".join(FRENTES_ESQUINA) + " (el frente de un lote de esquina)",
+                d["frente_esquina"])
     arb = d.get("arboles")
     if not (isinstance(arb, dict) and _num(arb.get("margen_raiz_m"), 0, 20)):
         c.falla("arboles.margen_raiz_m", "número entre 0 y 20 (m que se suman a la copa)",

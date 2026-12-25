@@ -17,7 +17,8 @@ from programa_34.comun.yaml_io import cargar, volcar
 SALIDA = "cabida.yaml"
 DEL_PROYECTO = {"sitio": NOMBRE_SITIO, "envolvente": NOMBRE_ENVOLVENTE, "programa": "03_programa.yaml",
                 "variantes": "04_variantes.yaml"}
-DEL_PERFIL = {"catalogo": NOMBRE_CATALOGO, "distribucion": "distribucion.yaml", "aberturas": "aberturas.yaml"}
+DEL_PERFIL = {"catalogo": NOMBRE_CATALOGO, "distribucion": "distribucion.yaml", "aberturas": "aberturas.yaml",
+              "datos_cabida": "cabida.yaml"}
 COMENTARIO = ("Salida de la cabida (cabida@1): qué casas caben en el lote, sin dibujar plantas. No se edita a mano:\n"
               "volver a correr python -m programa_34.cabida <proyecto> después de los módulos 1 a 4.")
 

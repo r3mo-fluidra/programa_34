@@ -1,0 +1,19 @@
+# Datos de la cabida del perfil california (E3, usuario 2026-12-25): cómo se elige el óptimo y se ordenan las
+# tipologías que caben. Lo lee solo la cabida (cambiarlo no vence la cadena 01–07).
+meta:
+  esquema: datos_cabida@1
+perfil: california
+exceso_max_pct: 15          # área de más del piso 1 sobre su objetivo con la que una tipología todavía "ocupa" un
+                            # ancho; el mismo criterio con el que el m5 avisa de circulación que encarece la casa
+clases_lote:                # proporción fondo / frente del edificable (criterio; calibrar con referencias)
+  ancho_max: 1.3            # menos: lote ancho
+  regular_max: 2.2          # hasta esto: regular; más: estrecho
+familias:                   # qué tipologías dejan lo social al fondo o al lado (implantación del 04 y clase del lote)
+  fondo: [fondo_l_porche, fondo_l, fondo_banda, fondo_escalera_atras, ala_frente, ala_frente_l, ala_fondo,
+          ala_fondo_escalera, ala_fondo_escalonada]
+  lateral: [lateral, lateral_l, tres_columnas, lateral_escalera_atras, tres_columnas_escalera_atras, ala_lateral,
+            ala_lateral_l, ala_tras_servicio]
+adecuadas:                  # familia adecuada por clase de lote
+  ancho: lateral
+  regular: fondo
+  estrecho: fondo

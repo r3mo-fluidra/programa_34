@@ -18,6 +18,7 @@ FACTORES = "factores@1"          # datos/perfiles/<perfil>/factores.yaml (módul
 ALTERNATIVAS = "alternativas@3"  # datos/perfiles/<perfil>/alternativas.yaml (módulo 4)
 PROGRAMA = "programa@4"          # proyectos/<id>/03_programa.yaml (salida del módulo 3)
 VARIANTES = "variantes@5"        # proyectos/<id>/04_variantes.yaml (salida del módulo 4)
+DATOS_CABIDA = "datos_cabida@1"  # datos/perfiles/<perfil>/cabida.yaml (cabida: óptimo y orden)
 CABIDA = "cabida@1"              # proyectos/<id>/cabida.yaml (cabida, entre el m4 y el m5: qué casas caben)
 DISTRIBUCION = "distribucion@1"  # datos/perfiles/<perfil>/distribucion.yaml (módulo 5; luego el 6)
 PLANTAS = "plantas@2"            # proyectos/<id>/05_plantas.yaml (salida del módulo 5; @2: anexos y vacíos, etapa 3)

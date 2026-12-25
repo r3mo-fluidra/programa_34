@@ -35,7 +35,7 @@ intercambios:
 # requiere_en_planta: tipos que deben estar en el piso destino para que la reubicación tenga sentido.
 reubicaciones:
   - {tipo: dorm_principal, a_planta: 1}   # primary suite en planta baja (envejecer en casa)
-  - {tipo: lavanderia, a_planta: 2, requiere_en_planta: [dorm_principal]}   # upstairs laundry, junto al principal
+  # sin lavandería arriba: las referencias del usuario la ponen detrás del garaje (G3, 2026-12-23)
   - {tipo: dorm_huespedes, a_planta: 1}   # cuarto de huéspedes en planta baja
 # Recorridos obligatorios (reglas duras): pasos como máximo entre dos tipos por relaciones directa.
 recorridos:

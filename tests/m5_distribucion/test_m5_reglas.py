@@ -264,7 +264,8 @@ def _marcados(corrida, ejemplo, pid):
 
 @pytest.mark.parametrize("pid, tramo", [
     ("p2-max-v3", "circulacion_p2#4"),     # hub del baño compartido entre dorm_1 y dorm_2 (criterio 1)
-    ("p2-min-v2", "circulacion_p1#3"),     # único contacto garaje -> cocina: sin él, el servicio cruza un estar
+    # ("p2-min-v2", "circulacion_p1#3") salió (2026-12-23, noche): la planta fijada tenía la lavandería arriba y esa
+    # variante ya no existe en el 04 (el usuario la puso detrás del garaje); el contexto actual no le corresponde
 ])
 def test_circulacion_sin_puerta_no_marca_recorridos_necesarios(corrida, ejemplo, pid, tramo):
     """Crítica de circulaciones (commit 1 de la 3.1): sin el tramo, un recinto queda más lejos en recintos atravesados."""
@@ -327,10 +328,12 @@ def test_el_vacio_no_es_huella(base):
 
 # --- lado mínimo por mobiliario (dato del perfil, aviso) ---
 
-@pytest.mark.parametrize("tipo, area, esperado", [("dorm", 9.0, None), ("dorm", 10.0, (3.0, 3.6)),
-                                                  ("dorm", 12.0, (3.0, 3.6)), ("dorm_principal", 12.0, None),
-                                                  ("dorm_principal", 14.0, (3.6, 4.2)),
-                                                  ("dorm_principal", 16.8, (3.6, 4.2))])
+# mínimos de las referencias (G15, usuario 2026-12-23, noche): dorm 3,0 × 3,4 y principal 3,5 × 4,0 (eran 3,6 y 4,2);
+# el lado de 3,5 del principal sube a 3,6 por la grilla
+@pytest.mark.parametrize("tipo, area, esperado", [("dorm", 9.0, None), ("dorm", 10.0, (3.0, 3.4)),
+                                                  ("dorm", 12.0, (3.0, 3.4)), ("dorm_principal", 12.0, None),
+                                                  ("dorm_principal", 14.0, (3.6, 4.0)),
+                                                  ("dorm_principal", 16.8, (3.6, 4.0))])
 def test_lado_min_mobiliario_tope_por_area(ejemplo, tipo, area, esperado):
     """Lado corto y largo por mobiliario con tope por área: no se pide más de lo que el área con su tolerancia
     permite (dorm de 9 m²: 9,9 / 3,0 = 3,3 → largo 3,0, nada que avisar; principal de 12: 13,2 / 3,6 → 3,6)."""

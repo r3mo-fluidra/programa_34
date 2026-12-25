@@ -122,15 +122,18 @@ def test_determinista_y_rapido(ejemplo, ce, todos):
 
 
 def test_bloque_de_manda_sobre_la_zona(todos, ejemplo):
-    """S2: closet de abrigos y medio baño van a la entrada; el estudio del piso 1, al bloque flex."""
+    """S2: el closet de abrigos va a la entrada; el estudio del piso 1, al bloque flex. El medio baño va bajo la
+    escalera U (usuario, 2026-12-23, noche, etapa 1; era la entrada)."""
     for vid, es in todos.items():
         ctx = ejemplo["contexto"](vid)
         s = es[0]
         for b in s.bloques[1]:
             for e in b.espacios:
                 tipo = ctx.espacios[e].tipo
-                if tipo in ("closet_abrigos", "medio_bano"):
+                if tipo == "closet_abrigos":
                     assert b.nombre == "entrada"
+                if tipo == "medio_bano":
+                    assert b.nombre == "escalera"
                 if tipo == "estudio":
                     assert b.nombre == "flex"
 
@@ -237,7 +240,9 @@ def test_escalonada_garaje_al_frente_antejardin_en_la_entrada_y_privado_al_fondo
         privado = s.bloque(1, "privado")
         assert [r for r in privado.rects if r[0] == pytest.approx(hx0) and r[2] == pytest.approx(hx1)
                 and r[3] == pytest.approx(hy1)], vid                                  # todo el fondo
-        assert len(s.bloque(1, "social").rects) == 2, vid                            # L sala–comedor–cocina
+        sobra = [tuple(s.medido["servicio_sobrante_a_social_m"])] if s.medido.get("servicio_sobrante_a_social_m") else []
+        assert len([r for r in s.bloque(1, "social").rects if tuple(r) not in sobra]) == 2, vid   # L sala–comedor–cocina
+        #   (más el sobrante del servicio de largo justo, M4-a del 2026-12-24)
         assert all(a["cocina_social"] == "abierto" for a in s.anclas if a["bloque"] == "social"), vid
         patio = [c for c in s.conexiones if c.a == "social" and c.b == "patio"]
         assert patio and patio[0].cumple, vid                                        # por el retiro lateral (E1)
@@ -282,8 +287,8 @@ def test_z3_testigo_llenan_su_zona_privada(con_accesos):
 def test_z3_recintos_y_pasillo_dentro_del_bloque_sin_solapes(con_accesos):
     from programa_34.m5_distribucion.esquema.zona_privada import _inter
     for vid, es in con_accesos.items():
-        for (p, _), z in es[0].zonas.items():
-            if not z.valida:
+        for (p, nombre), z in es[0].zonas.items():
+            if not z.valida or nombre != "privado":   # las zonas del piso 1 (etapa 1) tienen su propia prueba
                 continue
             bloque = es[0].bloque(p, "privado")
             piezas = [tuple(r["rect_m"]) for r in z.recintos] + [tuple(r) for r in z.circulacion]
@@ -293,7 +298,10 @@ def test_z3_recintos_y_pasillo_dentro_del_bloque_sin_solapes(con_accesos):
                 for b in piezas[i + 1:]:
                     assert not _inter(a, b), (vid, p, a, b)
             ids = {r["id"] for r in z.recintos}
-            assert ids == set(bloque.espacios), (vid, p)
+            esperados = set(bloque.espacios)
+            if z.medido.get("blancos_a_closet"):   # usuario (2026-12-25): los blancos pasan al closet del dormitorio
+                esperados = {e for e in esperados if not e.startswith("closet_blancos")}
+            assert ids == esperados, (vid, p)
             con_puerta = {x for pu in z.puertas for x in pu["entre"]}
             empotrados = {i for i in ids if i.startswith("closet_blancos")}   # usuario (2026-12-23): sin puerta
             assert ids - empotrados <= con_puerta, (vid, p, ids - con_puerta)
@@ -302,11 +310,14 @@ def test_z3_recintos_y_pasillo_dentro_del_bloque_sin_solapes(con_accesos):
 def test_z3_pasillo_de_ancho_y_circulacion_aprobados(con_accesos):
     dz = datos_accesos(leer("aberturas"), leer("distribucion")["esquema"])["zona_privada"]
     for vid, es in con_accesos.items():
-        for (p, _), z in es[0].zonas.items():
-            if not z.valida:
+        for (p, nombre), z in es[0].zonas.items():
+            if not z.valida or nombre != "privado":
                 continue
             for r in z.circulacion:
-                assert min(r[2] - r[0], r[3] - r[1]) == pytest.approx(dz["pasillo"], abs=1e-3), (vid, p)
+                lado = min(r[2] - r[0], r[3] - r[1])
+                if lado < 0.35:   # astilla del hall de llegada frente a la ranura (usuario, 2026-12-23, noche)
+                    continue
+                assert lado == pytest.approx(dz["pasillo"], abs=1e-3), (vid, p)
             assert z.medido["pasillo_largo_m"] <= dz["pasillo_max"] + 1e-6
             assert z.medido["circulacion_pct"] <= dz["circ_max_pct"] + 1e-6
 
@@ -352,6 +363,8 @@ def test_puertas_batientes_contra_el_muro(con_accesos):
         bordes = {(c.piso, frozenset((c.a, c.b))): c.borde for c in s.conexiones if c.borde is not None}
         for a in s.accesos:
             if a.operacion != "batiente" or a.tramo is None or a.fallas:
+                continue
+            if a.tipo == "cortafuego":   # etapa 1 (usuario, 2026-12-23, noche): al centro del muro, parte el servicio
                 continue
             assert a.bisagra in (a.tramo[0], a.tramo[1]), a.id
             borde = bordes.get((a.piso, frozenset(a.entre)))
@@ -415,5 +428,365 @@ def test_ninguna_hoja_abate_sobre_otra_puerta(con_accesos):
     """Usuario (2026-12-23): ninguna puerta de la zona privada abate sobre otra."""
     for vid, es in con_accesos.items():
         for z in es[0].zonas.values():
-            if not z.fallas:
+            if not z.fallas and z.bloque == "privado":
                 assert z.medido["puertas_que_chocan"] == 0, vid
+
+
+# --- etapa 1 de las correcciones de la planta mínima (usuario, 2026-12-23, noche) ---------------------------------
+
+def test_servicio_sin_circulacion_cruzada(con_accesos):
+    """Usuario (2026-12-24, S-A): la cortafuego en la punta del lado de la casa y el vano a la cocina enfrente
+    (recorrido recto, ≥ 0,9 m en común); la lavandería en el otro extremo, contra el muro exterior, y su puerta fuera
+    del paso cortafuego–vano."""
+    vistos = 0
+    for vid, es in con_accesos.items():
+        s = es[0]
+        z = s.zonas.get((1, "servicio"))
+        if z is None:
+            continue
+        vistos += 1
+        acc = {a.id: a for a in s.accesos}
+        cf, va = acc["garaje_servicio"], acc["servicio_social"]
+        cx = sorted((cf.tramo[0][0], cf.tramo[1][0]))
+        vx = sorted((va.tramo[0][0], va.tramo[1][0]))
+        zs = s.zonas.get((1, "social"))
+        if zs is not None and zs.medido.get("vano_corrido_m"):
+            # usuario (2026-12-25, propuesta 1 del crítico): el vano se corre dentro de la cocina y el mudroom se
+            # alarga hasta él; las dos puertas quedan sobre el mudroom
+            mud = next(r["rect_m"] for r in z.recintos if r["id"].startswith("mudroom"))
+            assert all(mud[0] - 1e-6 <= x <= mud[2] + 1e-6 for x in cx + vx), (vid, mud, cx, vx)
+        else:
+            assert min(cx[1], vx[1]) - max(cx[0], vx[0]) >= 0.9 - 1e-6 or \
+                min(cx[1], vx[1]) - max(cx[0], vx[0]) >= (cx[1] - cx[0]) - 1e-6, vid
+        serv = s.bloque(1, "servicio").rects[0]
+        lav = [r["rect_m"] for r in z.recintos if r["id"].startswith("lavanderia")]
+        borde_ext = serv[2] if abs(cx[0] - serv[0]) < abs(serv[2] - cx[1]) else serv[0]
+        assert any(abs(r[2] - borde_ext) < 1e-6 or abs(r[0] - borde_ext) < 1e-6 for r in lav), vid
+        paso = (min(cx[0], vx[0]), serv[1], max(cx[1], vx[1]), serv[3])
+        for pu in z.puertas:
+            (px0, py0), (px1, py1) = pu["tramo"]
+            assert not (paso[0] + 1e-6 < (px0 + px1) / 2 < paso[2] - 1e-6), (vid, pu)
+        assert not z.fallas, (vid, z.fallas)
+    assert vistos
+
+
+def test_servicio_de_largo_justo_con_guardado(con_accesos):
+    """Usuario (2026-12-24, S2, S5, M2, M4-a): el servicio no ocupa de más la franja del garaje (a lo más una celda
+    sobre mudroom + lavandería); el sobrante pasa a lo social; el mudroom lleva lockers (y escobas si caben) contra el
+    muro del garaje, sin pisar la hoja de la cortafuego ni el paso al vano."""
+    vistos = 0
+    for vid, es in con_accesos.items():
+        s = es[0]
+        z = s.zonas.get((1, "servicio"))
+        if z is None or not z.medido.get("guardado"):
+            continue
+        vistos += 1
+        serv = s.bloque(1, "servicio").rects[0]
+        gar = s.bloque(1, "garaje").rects[0]
+        largo = serv[2] - serv[0]
+        if s.medido.get("servicio_sobrante_a_social_m"):
+            assert tuple(s.medido["servicio_sobrante_a_social_m"]) in [tuple(r) for r in s.bloque(1, "social").rects]
+            assert largo <= gar[2] - gar[0] - 0.6 + 1e-6, vid
+            assert largo == pytest.approx(round(largo / 0.6) * 0.6, abs=0.01), vid
+        cf = next(a for a in s.accesos if a.id == "garaje_servicio")
+        hoja = cf.zona_libre
+        for gu in z.medido["guardado"]:
+            r = gu["rect_m"]
+            assert abs(r[1] - gar[3]) < 1e-6 or abs(r[3] - gar[1]) < 1e-6, (vid, gu)   # contra el muro del garaje
+            assert not (min(r[2], hoja[2]) - max(r[0], hoja[0]) > 1e-6 and min(r[3], hoja[3]) - max(r[1], hoja[1]) > 1e-6), (vid, gu)
+        assert any(g["tipo"] == "lockers" for g in z.medido["guardado"]), vid
+    assert vistos
+
+
+def test_cuarto_de_maquinas_en_el_rincon_del_garaje(con_accesos):
+    """M5 (usuario, 2026-12-24): el cuarto de máquinas va en el garaje (no suma área), en el rincón del fondo contra el
+    servicio y del lado de la lavandería; elevado por CPC 507.13."""
+    vistos = 0
+    for vid, es in con_accesos.items():
+        s = es[0]
+        z = s.zonas.get((1, "garaje"))
+        if z is None:
+            continue
+        vistos += 1
+        gar = s.bloque(1, "garaje").rects[0]
+        cm = z.recintos[0]["rect_m"]
+        assert _dentro_de(tuple(cm), [gar]), vid
+        assert abs(cm[3] - gar[3]) < 1e-6, vid
+        assert z.medido["parcial"] and z.medido["elevado_m"] == pytest.approx(0.46)
+        assert not any(r["id"].startswith("cuarto_maquinas") for zz in s.zonas.values() if zz.bloque == "servicio"
+                       for r in zz.recintos), vid
+    assert vistos
+
+
+def test_alternativa_sin_mudroom(ejemplo, ce):
+    """M6 (usuario, 2026-12-24): sin mudroom la cortafuego entra del garaje al vestíbulo, la lavandería ocupa el
+    servicio con su puerta a la cocina y los lockers van en el vestíbulo junto al garaje."""
+    import dataclasses
+    env = ejemplo["envolvente"]
+    datos = datos_accesos(leer("aberturas"), leer("distribucion")["esquema"])
+    s = esquemas(ejemplo["contexto"]("familia_tipo-p2-min-v1"), ejemplo["poligonos"], env["frente"],
+                 dataclasses.replace(ce, sin_mudroom=True), LOTE, env["huella_max_m2"], datos)[0]
+    assert s.valido and not s.medido["accesos"]["fallan"]
+    acc = {a.id: a for a in s.accesos}
+    assert acc["garaje_entrada"].entre == ("garaje", "entrada") and acc["garaje_entrada"].tipo == "cortafuego"
+    assert acc["servicio_social"].operacion == "batiente"
+    z = s.zonas[(1, "servicio")]
+    assert [r["id"].rsplit("_", 1)[0] for r in z.recintos] == ["lavanderia"]
+    lock = z.medido["guardado"]
+    assert lock and _dentro_de(tuple(lock[0]["rect_m"]), s.bloque(1, "entrada").rects)
+
+
+def test_medio_bano_bajo_la_escalera_con_aviso_de_altura(con_accesos):
+    """El medio baño va bajo la U, en la mitad del pie que no es el arranque; la altura libre que no llega es aviso."""
+    vistos = 0
+    for vid, es in con_accesos.items():
+        s = es[0]
+        z = s.zonas.get((1, "escalera"))
+        if z is None:
+            continue
+        vistos += 1
+        esc = s.bloque(1, "escalera").rects[0]
+        mb = z.recintos[0]["rect_m"]
+        assert _dentro_de(tuple(mb), [esc]), vid
+        assert mb[2] - mb[0] == pytest.approx((esc[2] - esc[0]) / 2, abs=0.01), vid
+        arranque = next(a for a in s.accesos if a.id == "escalera_1")
+        assert arranque.entre[1] == "entrada", vid
+        (ax0, _), (ax1, _) = arranque.tramo
+        assert not (mb[0] < (ax0 + ax1) / 2 < mb[2]), vid   # el arranque no cae sobre el medio baño
+        alt = z.medido["altura_libre"]
+        assert alt["largo_con_minimo_m"] <= alt["fondo_m"]
+        assert not z.fallas and (z.medido.get("avisos") or alt["largo_con_minimo_m"] >= alt["fondo_m"]), vid
+    assert vistos
+
+
+def test_entrada_en_l_y_abierta_a_la_cocina(con_accesos):
+    """La U se sube desde la entrada: el vestíbulo gira detrás de la escalera (pie) y queda abierto a la cocina."""
+    vistos = 0
+    for vid, es in con_accesos.items():
+        s = es[0]
+        ent = s.bloque(1, "entrada")
+        esc = s.bloque(1, "escalera")
+        if ent is None or esc is None or len(ent.rects) < 2:
+            continue
+        vistos += 1
+        pie = ent.rects[-1]
+        assert pie[1] == pytest.approx(esc.rects[0][3]) and pie[0] <= esc.rects[0][0] + 1e-6, vid
+        es_ = next(a for a in s.accesos if a.id == "entrada_social")
+        assert es_.tipo == "abierto", vid
+    assert vistos
+
+
+# --- etapa 4, paquete 1 (usuario, 2026-12-24) ------------------------------------------------------------------------
+
+def _cadena_p2(ejemplo, ce):
+    """min, opt y max de la v1 de 2 pisos como los dibuja la herramienta: el opt y el max mutan desde el min."""
+    env = ejemplo["envolvente"]
+    datos = datos_accesos(leer("aberturas"), leer("distribucion")["esquema"])
+    hacer = lambda vid, sem=None: esquemas(ejemplo["contexto"](vid), ejemplo["poligonos"], env["frente"], ce,  # noqa: E731
+                                           LOTE, env["huella_max_m2"], datos, semilla=sem)
+    smin = hacer("familia_tipo-p2-min-v1")[0]
+    return {"min": smin, "opt": hacer("familia_tipo-p2-opt-v1", smin.semilla)[0],
+            "max": hacer("familia_tipo-p2-max-v1", smin.semilla)[0]}
+
+
+@pytest.fixture(scope="module")
+def cadena_p2(ejemplo, ce):
+    return _cadena_p2(ejemplo, ce)
+
+
+def test_b1_muro_trasero_de_los_dos_pisos_alineado(cadena_p2, ce):
+    """1a revertida (usuario, 2026-12-25): en el min el fondo de los dos pisos coincide y la banda social del fondo
+    tiene al menos 3,6 m (sala, comedor y cocina como en las referencias), no la franja de 2,4."""
+    assert not ce.social_fondo_l_min_m
+    s = cadena_p2["min"]
+    h1, h2 = s.envolvente["huellas_m"][1], s.envolvente["huellas_m"][2]
+    assert h1[3] == pytest.approx(h2[3])
+    banda = [r for r in s.bloque(1, "social").rects if r[3] == pytest.approx(h1[3]) and r[2] - r[0] > 6]
+    assert banda and banda[0][3] - banda[0][1] >= 3.6 - 1e-6
+    assert not s.zonas[(2, "privado")].fallas
+
+
+def test_social_p1_sala_cocina_comedor_y_hueco(cadena_p2):
+    """Usuario (2026-12-25): la sala detrás de la franja en L (el eje de la puerta remata en ella), la cocina con todo
+    el vano del mudroom dentro, el comedor en la columna del garaje y la despensa en nicho de 0,6 dentro de la cocina,
+    contra el muro del servicio. En el max, la sala familiar detrás de la cocina y el comedor detrás de la sala."""
+    for nivel, s in cadena_p2.items():
+        z = s.zonas[(1, "social")]
+        assert z.medido.get("abierta") and z.medido.get("eje_entrada_en_sala"), nivel
+        rec = {rc["id"]: tuple(rc["rect_m"]) for rc in z.recintos if not rc.get("anexo")}
+        coc = next(v for k, v in rec.items() if k.startswith("cocina"))
+        vano = next(a for a in s.accesos if a.id == "servicio_social")
+        xs = sorted((vano.tramo[0][0], vano.tramo[1][0]))
+        assert coc[0] - 1e-6 <= xs[0] and xs[1] <= coc[2] + 1e-6, nivel
+        assert vano.ancho_m >= 0.9 - 1e-6, nivel
+        assert any(k.startswith("comedor") for k in rec), nivel
+        desp = [v for k, v in rec.items() if k.startswith("despensa")]
+        assert desp, nivel
+        d = desp[0]
+        assert d[3] - d[1] == pytest.approx(0.6) and coc[0] - 1e-6 <= d[0] and d[2] <= coc[2] + 1e-6, nivel
+        assert d[1] == pytest.approx(coc[1]), nivel   # pegada al muro del servicio
+        assert d[2] <= xs[0] + 1e-6 or d[0] >= xs[1] - 1e-6, nivel   # no tapa el vano
+    smax = cadena_p2["max"]
+    h2 = smax.envolvente["huellas_m"][2][3]
+    rec = {rc["id"]: tuple(rc["rect_m"]) for rc in smax.zonas[(1, "social")].recintos if not rc.get("anexo")}
+    coc = next(v for k, v in rec.items() if k.startswith("cocina"))
+    sala = next(v for k, v in rec.items() if k.startswith("sala_") and "familiar" not in k)
+    fam, com = rec["sala_familiar_1"], rec["comedor_1"]
+    assert fam[1] == pytest.approx(h2) and com[1] == pytest.approx(h2)
+    assert fam[0] == pytest.approx(coc[0]) and com[0] == pytest.approx(sala[0])
+
+
+def test_closet_de_abrigos_junto_a_la_puerta(cadena_p2):
+    """Usuario (2026-12-25): closet de abrigos de 0,6 de fondo contra el muro del garaje, con paso libre ≥ 1,2. En el
+    max la columna de la entrada admite además un estudio cerrado junto a la vía."""
+    for nivel, s in cadena_p2.items():
+        z = s.zonas.get((1, "entrada"))
+        assert z is not None and z.recintos, nivel
+        r = next(rc["rect_m"] for rc in z.recintos if rc["id"].startswith("closet"))
+        assert min(r[2] - r[0], r[3] - r[1]) == pytest.approx(0.6) and z.medido["paso_libre_m"] >= 1.2 - 1e-6
+    est = [rc["rect_m"] for rc in cadena_p2["max"].zonas[(1, "entrada")].recintos if rc["id"].startswith("estudio")]
+    assert est and min(est[0][2] - est[0][0], est[0][3] - est[0][1]) >= 2.13 - 1e-6
+
+
+def test_ejes_a_30_cm_se_unen(cadena_p2, ce):
+    """Usuario (2026-12-25): entre pisos y en el mismo piso, dos muros paralelos de recintos a ≤ 0,30 m quedan en un
+    eje (salvo los avisados porque un recinto bajaría de su mínimo); el pasillo del alto mide 1,20 y el muro de la
+    suite cae sobre y 11,17 (la línea del piso 1)."""
+    from programa_34.m5_distribucion.esquema.unir_ejes import _fijas, _lineas, _rects_zona
+    for nivel, s in cadena_p2.items():
+        z = s.zonas[(2, "privado")]
+        avisados = {(a["dir"], a["de_m"]) for a in s.medido["ejes_unidos"]["sin_unir"]}
+        fijas = _fijas(s)
+        alto = _lineas(_rects_zona(z))
+        todas = list(fijas) + list(alto)
+        for (d, p) in alto:
+            if (d, p) in avisados:
+                continue
+            assert not any(d2 == d and 1e-3 < abs(p - q) <= 0.30 + 1e-6 for d2, q in todas), (nivel, d, p)
+        suite = next(rc["rect_m"] for rc in z.recintos if rc["id"] == "dorm_principal_1" and not rc.get("anexo"))
+        assert any(abs(suite[i] - 11.17) < 1e-3 for i in (1, 3)), nivel
+
+
+def test_closets_en_los_dormitorios_y_sin_blancos(cadena_p2):
+    """Usuario (2026-12-25): cada dormitorio lleva su closet (barra de 0,60, como el vestier) y el nicho de blancos se
+    sustituye por el closet del dormitorio."""
+    for nivel, s in cadena_p2.items():
+        z = s.zonas[(2, "privado")]
+        dorms = {rc["id"] for rc in z.recintos if rc["id"].startswith("dorm_") and "principal" not in rc["id"]}
+        con = {g["de"] for g in z.medido["guardado"] if g.get("de")}
+        assert dorms and dorms <= con, (nivel, dorms, con)
+        assert not any(rc["id"].startswith("closet_blancos") for rc in z.recintos), nivel
+        for g in z.medido["guardado"]:
+            if g.get("de"):
+                r = g["rect_m"]
+                assert min(r[2] - r[0], r[3] - r[1]) == pytest.approx(0.6) and max(r[2] - r[0], r[3] - r[1]) >= 1.2
+
+
+def test_closet_en_nicho_del_dormitorio_junto_a_la_escalera(cadena_p2):
+    """Usuario (2026-12-25): el closet del dormitorio junto a la escalera ocupa todo el muro de la puerta menos 0,20
+    antes de ella (el interruptor) y queda en nicho, con su muro dibujado del lado de la puerta."""
+    for nivel, s in cadena_p2.items():
+        z = s.zonas[(2, "privado")]
+        nichos = [g for g in z.medido["guardado"] if g.get("nicho")]
+        assert nichos, nivel
+        for g in nichos:
+            r = g["rect_m"]
+            partes = [rc["rect_m"] for rc in z.recintos if rc["id"] == g["de"]]   # con el anexo de los blancos
+            dorm = (min(q[0] for q in partes), 0, max(q[2] for q in partes), 0)
+            puerta = next(p for p in z.puertas if g["de"] in p["entre"])
+            px = sorted((puerta["tramo"][0][0], puerta["tramo"][1][0]))
+            assert r[0] == pytest.approx(dorm[0]) or r[2] == pytest.approx(dorm[2]), nivel
+            assert (r[2] == pytest.approx(px[0] - 0.20)) or (r[0] == pytest.approx(px[1] + 0.20)), (nivel, r, px)
+            m = g["muro_nicho_m"]
+            assert m[0][0] == pytest.approx(m[1][0]) and m[0][0] in (pytest.approx(r[0]), pytest.approx(r[2]))
+
+
+def test_muro_alto_sin_apoyo_descarta(con_accesos, cadena_p2, ce):
+    """1b, A1 y machón (usuario, 2026-12-24): ningún esquema válido deja el envolvente del alto sin apoyo; cada tramo
+    sin muro debajo es el dintel del garaje (hasta 6,6 m) o una viga con tramos de hasta 6,6 m entre apoyos."""
+    assert ce.muro_alto_descarte
+    for es in list(con_accesos.values()) + [[s] for s in cadena_p2.values()]:
+        for s in es:
+            if s.valido:
+                assert not s.medido["muro_alto_sin_apoyo"], (s.variante, s.tipologia)
+            for v in s.medido["vigas_declaradas"]:
+                assert v["tipo"] in ("dintel_garaje", "viga"), v
+                if v["tipo"] == "dintel_garaje":
+                    assert v["largo_m"] <= ce.viga_max_m + 1e-6, v
+                else:
+                    assert v["tramo_max_m"] <= ce.viga_max_m + 1e-6, v
+            for m in s.medido["machones_p1"]:
+                assert m["largo_m"] <= ce.machon_max_m + 1e-6, m
+
+
+def test_max_crece_en_ancho_con_el_garaje_fijo(cadena_p2):
+    """1c: el max sale con la tipología del min al ancho útil (12,6 m), con el mismo garaje y sin conflictos (la
+    escalera se corre solo por el ensanche)."""
+    smin, smax = cadena_p2["min"], cadena_p2["max"]
+    assert smax.valido and smax.medido["mutacion"]["conflictos"] == []
+    assert smax.semilla.tipologia == smin.semilla.tipologia
+    assert smax.semilla.ancho * 0.6 == pytest.approx(12.6)
+    assert smax.bloque(1, "garaje").rects == smin.bloque(1, "garaje").rects
+
+
+def test_areas_crecen_de_min_a_opt_y_max(cadena_p2):
+    """1d: ningún bloque del opt ni del max queda menor que en el min (sin contar garaje y escalera)."""
+    smin = cadena_p2["min"]
+    for nivel in ("opt", "max"):
+        s = cadena_p2[nivel]
+        assert not any("del min" in c for c in s.medido["mutacion"]["conflictos"]), nivel
+        for p, bs in smin.bloques.items():
+            for b in bs:
+                otro = s.bloque(p, b.nombre)
+                if otro is not None and b.nombre not in ("garaje", "escalera"):
+                    assert otro.area_m2 >= b.area_m2 - 0.05, (nivel, p, b.nombre)
+
+
+def test_apoyos_del_alto_con_machon_y_viga(cadena_p2, ce):
+    """A3 y machón (usuario, 2026-12-24; 2026-12-25: un piso ≥ 3,0 y el alto del max en 15,97): el fondo del alto del
+    max va sobre una viga apoyada en un machón (el muro garaje–entrada prolongado, sin muro que corte el social) con
+    la parte de un piso detrás de al menos `un_piso_fondo_min_m`; el borde de la ranura del min es una viga sin muro
+    nuevo, de tramo ≤ viga_max_m."""
+    smax = cadena_p2["max"]
+    fondo1, fondo2 = smax.envolvente["huellas_m"][1][3], smax.envolvente["huellas_m"][2][3]
+    assert fondo1 - fondo2 >= ce.un_piso_fondo_min_m - 1e-6
+    atras = [v for v in smax.medido["vigas_declaradas"] if v["tipo"] == "viga" and v["dir"] == "y"]
+    assert atras and atras[0]["pos_m"] == pytest.approx(fondo2)
+    assert len(atras[0]["apoyos_m"]) >= 3 and atras[0]["tramo_max_m"] <= ce.viga_max_m + 1e-6
+    mach = smax.medido["machones_p1"]
+    assert mach and all(m["dir"] == "x" and m["hasta_m"] == pytest.approx(fondo2) for m in mach)
+    assert any(m["pos_m"] == pytest.approx(x) for m in mach for x in atras[0]["apoyos_m"])
+    smin = cadena_p2["min"]
+    assert smin.medido["ranura"]["uso"] == "techo" and smin.medido["machones_p1"] == []
+    vmin = [v for v in smin.medido["vigas_declaradas"] if v["tipo"] == "viga"]
+    assert vmin and all(v["tramo_max_m"] <= ce.viga_max_m + 1e-6 for v in vmin)
+    assert fondo2 == pytest.approx(cadena_p2["min"].envolvente["huellas_m"][2][3])   # el max alinea en el min
+
+
+def test_suite_v10_vestier_por_closets(cadena_p2):
+    """V10 (usuario, 2026-12-24): el vestier mide 2,2 (dos closets) o 1,6 (uno) a lo hondo de la columna; el baño
+    principal se queda con el resto."""
+    for nivel, s in cadena_p2.items():
+        su = s.zonas[(2, "privado")].medido["suite"]
+        assert su["vestier_m"] in (1.6, 2.2), (nivel, su)
+
+
+def test_porches_delantero_y_trasero(cadena_p2, ce):
+    """Usuario (2026-12-25, refs. 46×52, Scottsdale, Bristol): porche delantero en el escalón junto al garaje (fondo
+    1,8–2,4, ≥ 3,5 m²) y trasero delante de la sala con la puerta al patio (≥ mínimo del nivel, ≤ 31 m²), los dos
+    con techo propio, postes a ≤ 3,6 y dentro del polígono edificable; el área crece de min a max."""
+    areas = {}
+    for nivel, s in cadena_p2.items():
+        ps = {p["tipo"]: p for p in s.medido["porches"]}
+        assert set(ps) == {"delantero", "trasero"} and not s.medido.get("porches_avisos"), nivel
+        d, t = ps["delantero"], ps["trasero"]
+        assert 1.8 - 1e-6 <= d["fondo_m"] <= 2.4 + 1e-6 and d["area_m2"] >= 3.5
+        assert d["rect_m"][3] == pytest.approx(s.bloque(1, "entrada").rects[0][1])
+        sala = next(rc["rect_m"] for rc in s.zonas[(1, "social")].recintos
+                    if rc["id"].startswith(("sala", "sala_familiar")) and rc["rect_m"][3] == pytest.approx(t["rect_m"][1]))
+        assert sala and 7.0 <= t["area_m2"] <= 31.0
+        for p in (d, t):
+            xs = sorted(x for x, _ in p["postes_m"])
+            assert all(b - a <= 3.6 + 1e-6 for a, b in zip(xs, xs[1:]))
+        areas[nivel] = t["area_m2"]
+    assert areas["min"] <= areas["opt"] <= areas["max"]

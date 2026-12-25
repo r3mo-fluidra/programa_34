@@ -56,16 +56,15 @@ def ejemplo():
 def test_ejemplo_resumen(ejemplo):
     # plan m4/m5, paso A: el m5 ya rechaza lo que el 06 rechazaba (circulación partida, satélite de paso, dormitorio
     # sin baño): ninguna planta cae por fallas duras del 06; blandas: lo que el 05 midió (mobiliario)
-    # E2-D7: 12 plantas (antes 14)
+    # E2-D7: 12 plantas (antes 14); sin lavandería arriba (usuario, 2026-12-23, noche): 15
+    # vestier 4,0/5,5/7,5 (V2, usuario 2026-12-24): el 05 deja 12 plantas (eran 15)
     assert ejemplo["resumen"] == {"plantas": 12, "pasan": 12, "no_pasan": 0, "grupos_sin_planta": 0}
     assert all((f["score"] is not None) == f["pasa"] for f in ejemplo["ranking"])
     por_planta = {f["planta"]: sorted({(x["codigo"], x["severidad"]) for x in f["fallas"]}) for f in ejemplo["ranking"]
                   if f["fallas"]}
     b, d = "blanda", "dura"
     assert por_planta == {                                  # lote de San Diego (2026-12-23): sin p2-max-v2-d1
-        "familia_tipo-p1-min-v4-d1": [("bajo_mobiliario", b)],
-        "familia_tipo-p1-min-v5-d1": [("bajo_mobiliario", b)],
-        "familia_tipo-p1-min-v2-d1": [("bajo_mobiliario", b)],
+        "familia_tipo-p2-min-v3-d1": [("bajo_mobiliario", b)],   # vestier V2 (2026-12-24): las p1-min ya no fallan
     }
     assert d == "dura"
 
@@ -74,7 +73,7 @@ def test_ejemplo_ranking_por_brief_y_nivel(ejemplo):
     claves = [(f["brief"], INDICE_NIVEL[f["nivel"]], not f["pasa"], -(f["score"] or 0)) for f in ejemplo["ranking"]]
     assert claves == sorted(claves)
     assert [(m["nivel"], m["planta"]) for m in ejemplo["mejores"]] == [         # lote de San Diego (2026-12-23)
-        ("min", "familia_tipo-p1-min-v4-d1"), ("opt", "familia_tipo-p1-opt-v4-d1"), ("max", "familia_tipo-p2-max-v3-d1")]
+        ("min", "familia_tipo-p1-min-v4-d1"), ("opt", "familia_tipo-p1-opt-v3-d1"), ("max", "familia_tipo-p2-max-v4-d1")]  # vestier V2 (2026-12-24): eran p1-min-v5 y p1-opt-v4  # sin lavandería arriba (2026-12-23, noche): eran p1-min-v4 y p2-max-v5
     for m in ejemplo["mejores"]:
         assert m["score"] == max(f["score"] for f in ejemplo["ranking"]
                                  if f["pasa"] and f["nivel"] == m["nivel"] and f["brief"] == m["brief"])
@@ -95,7 +94,7 @@ def test_ejemplo_factores_medidos_y_propuesta(ejemplo):
     # dos de 1 piso y una de 2; era una y cuatro)
     alerta = _DATOS["pesos"]["normalizacion"]["circulacion_alerta_pct"]
     usables = [f for f in ejemplo["ranking"] if f["pasa"] and f["metricas"]["circulacion_pct"] <= alerta]
-    assert sum(m["plantas_usadas"] for m in medidos.values()) == len(usables) == 3   # lote de San Diego (2026-12-23)
+    assert sum(m["plantas_usadas"] for m in medidos.values()) == len(usables) == 4  # escalera U 8,6 m² (2026-12-23, noche): era 3
     altas = len(ejemplo["ranking"]) - len(usables)
     assert ejemplo["advertencias"] and ejemplo["advertencias"][0].startswith(f"{altas} plantas con circulación")
     alfa = _DATOS["factores"]["recalibracion"]["alfa"]
@@ -120,7 +119,7 @@ def test_falla_del_06_no_pasa():
     # p. ej. una ventana en un muro medianero: el 06 la deja en fallas y el 07 la filtra
     ab = copy.deepcopy(_DATOS["aberturas"])
     # lote de San Diego (2026-12-23): era p2-max-v4-d1 (ya no existe); la mejor de opt, que pasa sin fallas
-    pid = "familia_tipo-p1-opt-v4-d1"
+    pid = "familia_tipo-p1-opt-v3-d1"   # vestier V2 (2026-12-24): era p1-opt-v4-d1
     assert pid == next(m for m in _evaluar()["mejores"] if m["nivel"] == "opt")["planta"]
     next(p for p in ab["plantas"] if p["id"] == pid)["fallas"].append(
         {"regla": "egreso", "recinto": "dorm_1", "detalle": "x"})
@@ -183,10 +182,17 @@ def test_movilidad_reducida_pide_dormitorio_y_bano_abajo():
     brief = copy.deepcopy(_DATOS["brief"])
     brief["briefs"][0]["campos"]["movilidad_reducida"] = 1
     ev = _evaluar(_datos(brief=brief))
+    dorm, bano = {"dorm", "dorm_principal", "dorm_huespedes"}, {"bano", "bano_principal", "bano_vestier"}
+    vistas = 0
     for f in ev["ranking"]:
         if f["pisos"] == 2:
-            assert "accesibilidad" in {x["codigo"] for x in f["fallas"]}
-    assert ev["resumen"]["pasan"] > 0
+            abajo = {r["tipo"] for r in _planta05(_DATOS["plantas"], f["planta"])["pisos"][1]["recintos"]}
+            # sin lavandería arriba (2026-12-23, noche) sale una planta con la suite principal abajo: esa cumple
+            if abajo & dorm and abajo & bano:
+                continue
+            vistas += 1
+            assert "accesibilidad" in {x["codigo"] for x in f["fallas"]}, f["planta"]
+    assert vistas and ev["resumen"]["pasan"] > 0
 
 
 # --- diagnóstico -----------------------------------------------------------------------------------------------
@@ -558,4 +564,4 @@ def test_cruzar_un_dormitorio_es_dura_y_los_cruces_tienen_tope():
 def test_pesos_sin_fachadas_siguen_validos():
     pesos = copy.deepcopy(_DATOS["pesos"])
     del pesos["pesos"]["fachadas"]
-    assert _evaluar(_datos(pesos=pesos))["resumen"]["plantas"] == 12             # E2-D7: antes 14
+    assert _evaluar(_datos(pesos=pesos))["resumen"]["plantas"] == 12   # vestier V2 (2026-12-24)             # sin lavandería arriba: antes 12

@@ -20,12 +20,13 @@ ENTRADAS = {k: {"archivo": v, "sha256_12": "000000000000"} for k, v in ARCHIVOS.
 # desde opt; la sala entra solo en max (umbral 3) y, con 2 pisos, también el loft (estar ≤ 3). Con 1 piso,
 # reserva_huella_pct 4 %: max lo limita la huella (opt, 123,8, ya no topa); con 2 pisos max lo limita el FAR.
 ESPERADOS = {
-    (1, "min"): (92.2, 41.0, 153.4, 112.4),
-    (1, "opt"): (123.8, 41.0, 192.0, 151.0),
+    (1, "min"): (93.2, 41.0, 154.7, 113.7),   # vestier 4,0/5,5/7,5 (V2, 2026-12-24)
+    (1, "opt"): (124.8, 41.0, 193.2, 152.2),
     (1, "max"): (132.2, 41.0, 202.2, 161.2),
-    (2, "min"): (105.0, 41.0, 173.1, 132.1),
-    (2, "opt"): (137.0, 41.0, 213.3, 172.3),
-    (2, "max"): (221.5, 41.0, 319.6, 278.6),
+    # escalera en U de 8,6 m² por piso (2026-12-23, noche; era 5,5): min 105,0, opt 137,0, max 221,5 de útil
+    (2, "min"): (112.2, 41.0, 182.1, 141.1),
+    (2, "opt"): (144.2, 41.0, 222.4, 181.4),
+    (2, "max"): (221.4, 41.0, 319.5, 278.5),
 }
 LIMITADOS = {(1, "max"), (2, "max")}
 
@@ -67,12 +68,12 @@ def test_esquema_y_escalera(brief, envolvente, catalogo, factores):
     assert s["perfil"] == "california"
     assert len(s["factibilidad"]) == 6                     # 1 brief × 2 pisos × 3 niveles
     p1 = _programa(s, 1, "max")
-    assert p1["fraccion_reparto"] == pytest.approx(0.306, abs=0.001)     # E2-D7: era 0,355
-    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 17.7  # E2-D7: era 18,3
+    assert p1["fraccion_reparto"] == pytest.approx(0.295, abs=0.001)     # vestier 4,0 (V2, 2026-12-24); E2-D7: era 0,355 y 0,306
+    assert next(e for e in p1["espacios"] if e["id"] == "sala_1")["area_m2"] == 17.5  # vestier V2 (2026-12-24); E2-D7: era 18,3 y 17,7
     assert all(e["vertical"] is None for e in p1["espacios"])
     p2 = _programa(s, 2, "min")
     esc = [e for e in p2["espacios"] if e["vertical"] is not None]
-    assert [(e["id"], e["planta"], e["area_m2"]) for e in esc] == [("escalera_1_p1", 1, 5.5), ("escalera_1_p2", 2, 5.5)]
+    assert [(e["id"], e["planta"], e["area_m2"]) for e in esc] == [("escalera_1_p1", 1, 8.6), ("escalera_1_p2", 2, 8.6)]  # escalera U 8,6 m² (2026-12-23, noche)
     assert ["escalera_1_p1", "escalera_1_p2", "directa"] in p2["relaciones"]
     ids = [e["id"] for e in p2["espacios"]]
     assert len(ids) == len(set(ids))

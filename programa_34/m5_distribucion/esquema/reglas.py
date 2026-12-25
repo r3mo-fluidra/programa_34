@@ -69,7 +69,8 @@ def conexiones(pisos: dict, huella1, ce, Conexion, entrantes=()) -> list:
     if "garaje" in b1:
         exterior(1, "garaje", "via", "y", huella1[1], "porton", round(ce.garaje_frente_min_m, 2))
         entre(1, "garaje", "servicio", "interior", cm["interior"])
-    entre(1, "servicio", "social", "servicio_social", cm["servicio_social"])
+    # M6 (usuario, 2026-12-24): sin mudroom, el servicio es la lavandería con su puerta a la cocina (sin el borde S1)
+    entre(1, "servicio", "social", "servicio_social", cm["interior"] if ce.sin_mudroom else cm["servicio_social"])
     entre(1, "entrada", "social", "interior", cm["interior"])
     n_f, b_f = sobre_linea(pisos[1]["social"], "y", huella1[3]) if "social" in pisos[1] else (0, None)
     libre = huella1[2] if any(r[0] == huella1[0] for r in b1.get("garaje", [])) else huella1[0]
@@ -85,6 +86,9 @@ def conexiones(pisos: dict, huella1, ce, Conexion, entrantes=()) -> list:
                           entre(1, "escalera", "social", "interior", cm["interior"], False)) if c]
         if cs:
             max(cs, key=lambda c: (c.largo_m, c.b == "entrada")).obligatoria = True
+            for c in cs:   # la que no se tocan no es una conexión corta (la U con su pie en la entrada)
+                if not c.obligatoria and c.largo_m == 0:
+                    salida.remove(c)
     if "privado" in b1:    # el ala privada del piso 1 con un acceso desde lo social o la entrada
         cs = [c for c in (entre(1, "privado", "entrada", "interior", cm["interior"], False),
                           entre(1, "privado", "social", "interior", cm["interior"], False),
@@ -141,16 +145,18 @@ def descartes(pisos: dict, conex: list, ce, huella1, huella_max_m2: float | None
     return motivos
 
 
-def forma(rects: list, lado_min: float, ce, nombre: str = "") -> list:
+def forma(rects: list, lado_min: float, ce, nombre: str = "", lado_de: dict | None = None) -> list:
     """S3: avisos de forma de un bloque (lado mínimo de su programa y proporción). `proporcion_franja` da su propia
-    proporción a los bloques que son franjas (escalera recta, vestíbulo-pasillo, servicio tras el garaje, G1/G5/G7)."""
+    proporción a los bloques que son franjas (escalera recta, vestíbulo-pasillo, servicio tras el garaje, G1/G5/G7).
+    `lado_de`: {rect: lado mínimo} propio de algunas piezas (la franja social de B1, etapa 4)."""
     g = ce.grilla_m
     avisos = []
     tope = ce.proporcion_franja.get(nombre, ce.proporcion_max)
     for r in rects:
         a, b = sorted(((r[2] - r[0]) * g, (r[3] - r[1]) * g))
-        if a < lado_min - 1e-6:
-            avisos.append(f"lado {a:.1f} < {lado_min:g}")
+        minimo = (lado_de or {}).get(r, lado_min)
+        if a < minimo - 1e-6:
+            avisos.append(f"lado {a:.1f} < {minimo:g}")
         if b / a > tope + 1e-6 and len(rects) == 1:
             avisos.append(f"proporcion {b / a:.2f} > {tope:g}")
     return avisos

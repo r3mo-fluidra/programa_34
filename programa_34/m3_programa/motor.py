@@ -235,6 +235,16 @@ def _resolver_nivel(g: Grupo, nivel: str, no_util_minimo: bool) -> Caso:
     caso.tope_util_m2 = min(x for x in (g.banda_util_m2[nivel], tope_lote, tope_brief) if x is not None)
     caso.plantas = {i: {"util_m2": rep.util_por_piso_m2[i], "no_util_m2": asig.no_util_m2[i],
                         "capacidad_util_m2": cap[i]} for i in range(1, g.pisos + 1)}
+    for i in range(2, g.pisos + 1):
+        # crítico arquitectónico (2026-12-23, noche, aprobado por el usuario): un piso alto no pasa del piso de abajo
+        # construido (útil + no útil, que arriba es útil × factor); la huella del 02 sola daba 166 m² en el p2
+        abajo = caso.plantas[i - 1]
+        techo = abajo["util_m2"] + abajo["no_util_m2"] * g.factor
+        if caso.plantas[i]["capacidad_util_m2"] > techo:
+            caso.plantas[i]["capacidad_util_m2"] = techo
+        if caso.plantas[i]["util_m2"] > techo + EPS:
+            caso.advertencias.append(f"piso {i}: útil {caso.plantas[i]['util_m2']:.1f} m² > piso de abajo construido "
+                                     f"({techo:.1f} m² útiles)")
     caso.util_m2 = sum(rep.util_por_piso_m2.values())
     caso.no_util_m2 = no_util
     caso.construida_m2 = caso.util_m2 / g.factor + no_util

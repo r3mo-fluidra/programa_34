@@ -51,7 +51,13 @@ def demandas(ctx: Contexto, ce: ConfigEsquema) -> dict:
         if nombre == "privado" and e.tipo in ce.recinto_min:   # opción (a): el privado con los mínimos de sus recintos
             c, l_ = ce.recinto_min[e.tipo]
             area = max(area, c * l_)
-        if nombre == "escalera":
+        if nombre == "escalera" and e.tipo in (ce.bajo_escalera.get("tipos") or ()):
+            area = 0.0   # etapa 1 (usuario, 2026-12-23, noche): el medio baño va bajo la U, no suma área
+        elif ce.sin_mudroom and e.tipo == "mudroom":
+            area = 0.0   # M6 (usuario, 2026-12-24): sin mudroom, sus lockers van en el vestíbulo
+        elif nombre == "garaje" and e.tipo in (ce.en_garaje.get("tipos") or ()):
+            area = 0.0   # M5 (usuario, 2026-12-24): el cuarto de máquinas va en un rincón del garaje
+        elif nombre == "escalera":
             formas = ctx.formas(e)
             area = max(area, formas[0][0] * formas[0][1]) if formas else area
         d.programa_m2 += area

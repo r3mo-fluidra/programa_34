@@ -51,8 +51,12 @@ esquema:
   bloque_de:                    # S2: qué bloque recibe cada tipo, sin tocar el catálogo (gana sobre la zona)
     entrada: entrada
     closet_abrigos: entrada     # junto al vestíbulo
-    medio_bano: entrada         # powder room junto al vestíbulo
+    despensa: social            # usuario (2026-12-24): la despensa es un nicho empotrado que abre a la cocina
+    medio_bano: escalera        # usuario (2026-12-23, noche, etapa 1): el powder room va bajo la escalera U, con
+                                #   puerta al vestíbulo (era el bloque entrada); ver `bajo_escalera`
     closet_blancos: privado
+    cuarto_maquinas: garaje     # usuario (2026-12-24, M5): calentador y equipo en el rincón del fondo del garaje,
+                                #   elevado y protegido del auto (CPC 507.13); no suma área (ver `en_garaje`)
     garaje: garaje              # paso 4 del plan: el garaje sale del servicio con su área del programa
     escalera: escalera          # paso 5: bloque propio con su forma (formas_escalera)
   flex_piso_1: [estudio, dorm_huespedes]   # S2: en el piso 1 van al bloque `flex`, junto a la entrada
@@ -103,22 +107,100 @@ esquema:
                                 #   opcional, si el servicio lo toca
     cocina_abierta: true        # usuario (2026-12-23): cocina y social en planta abierta mientras se pueda; false
                                 #   vuelve a la decisión 2 de Z2 (vano salvo great room o planta abierta)
+    cortafuego_centrado: false  # etapa 1 (2026-12-23, noche): al centro del muro; dejaba circulación cruzada en el
+                                #   mudroom (crítico de circulaciones), reemplazada por `cortafuego_lado_casa`
+    cortafuego_lado_casa: true  # usuario (2026-12-24, S-A): cortafuego en la punta del lado de la casa y el vano a
+                                #   la cocina enfrente (recorrido recto, sin cruces); la lavandería al otro extremo,
+                                #   contra el muro exterior (ventilada), con el cuarto de máquinas en su rincón
+    entrada_abierta: true       # usuario (2026-12-23, noche, etapa 1): entrada y cocina sin muro intermedio
+  # etapa 4, paquete 1 (usuario, 2026-12-24, tras los seis críticos)
+  social_fondo_l_min_m: 0       # revertida (usuario, 2026-12-25: banda social trasera ≥ 3,6 como las referencias);
+                                #   era 2.4. 1a, B1 opción (a): si lo social ya tiene su parte en L (la cocina junto a la
+                                #   entrada), la franja social del fondo baja a este fondo; el muro trasero de los dos
+                                #   pisos avanza 1,2 m y el tramo detrás del servicio (4,2 × 2,4) es el comedor
+  muro_alto_descarte: true      # 1b y A1 (usuario, 2026-12-24): todo muro del envolvente del alto va sobre un muro
+                                #   del piso 1 (si no, descarta y el alto que lo deja no se elige); los muros
+                                #   interiores del alto no cargan (las cerchas van de fachada a fachada)
+  mutacion_areas_crecen: true   # 1d: en la mutación, ningún bloque del opt o del max queda menor que en el min
+                                #   (conflicto de la mutación si pasa); garaje y escalera fijos no cuentan
+  apoyos_alto:                  # usuario (2026-12-24): A2 el frente retranqueado sobre el garaje va sobre el dintel
+                                #   del garaje (≤ estructura.viga_max_m); el resto del envolvente del alto sin muro
+                                #   debajo va sobre una viga de tramos ≤ estructura.viga_max_m (6,6) apoyada en muros,
+                                #   puntas de muros o machones (prolongación de un muro existente por su línea, con la
+                                #   columna adentro, solo en lo social); nunca un muro que corte lo social. A3 la parte
+                                #   de un piso detrás del alto tiene al menos este fondo; A4 el borde de la ranura
+                                #   arranca en la punta de un muro; A5 ejes de luz con columnas, solo en lo social
+    un_piso_fondo_min_m: 3.0     # usuario (2026-12-25): era 3.6; el max alinea el alto en 15,97 (un piso de 3,0)
+    machon_max_m: 3.6           #   largo máximo del machón (usuario, 2026-12-24)
+    columnas_sep_max_m: 4.8     #   A5: criterio por verificar con el crítico estructural
+  max_crece_en_ancho: true      # 1c (usuario, 2026-12-24): el max prueba primero el ancho mayor (hasta el ancho
+                                #   útil, 12,6 en la grilla); el garaje queda fijo y la escalera puede correrse solo
+                                #   por el ensanche (no es conflicto de la mutación en ese caso)
+  pie_escalera_m: 1.2           # usuario (2026-12-23, noche, etapa 1): la U se sube desde la entrada; el vestíbulo
+                                #   gira detrás de la escalera (entrada en L) con este fondo; cuenta como circulación
+  bajo_escalera:                # usuario (2026-12-23, noche, etapa 1): el medio baño va bajo la U, bajo el extremo
+    tipos: [medio_bano]         #   alto del segundo tramo, con puerta al pie (la otra mitad del lado corto es el
+    cielo_m: 2.44               #   arranque); no suma área al bloque escalera. Cielo 8 ft (aberturas.altura_muro_m),
+    entrepiso_m: 0.30           #   entrepiso de viguetas, criterio; descanso de la U
+    descanso_m: 1.2
+    fondo_min_m: 1.5            #   fondo mínimo del medio baño bajo el tramo, criterio
+    altura_libre_min_m: 2.03    #   CRC R305.1 exc.: 6 ft 8 in sobre el artefacto y su frente; si no llega, aviso
+                                #   (el usuario lo eligió sabiendo que con cielo de 8 ft no llega en todo el fondo)
+  en_garaje:                    # usuario (2026-12-24, M5; refs. del usuario: ninguna dibuja cuarto de máquinas)
+    tipos: [cuarto_maquinas]    #   van en el garaje sin sumar área: rincón del fondo, contra el muro del servicio,
+    fondo_m: 0.9                #   en la punta del lado exterior (junto a la lavandería: agua y desagüe)
+    largo_m: 1.1
+    elevado_m: 0.46             #   CPC 507.13: fuente de ignición a ≥ 18 in del piso del garaje; protegido del auto
+  servicio:                     # usuario (2026-12-24, S1–S8 de las referencias): el servicio de largo justo
+    justo: true                 #   la franja detrás del garaje se corta al largo de mudroom + lavandería, del lado
+                                #   exterior; lo que sobra del lado de la casa pasa a lo social (la cocina, M4-a)
+    paso_m: 1.05                #   paso del mudroom de la cortafuego al vano: marco + 0,81 + marco (S2)
+    lockers_fondo_m: 0.5        #   lockers o banca contra el muro del garaje, junto a la cortafuego (S2, M2)
+    lockers_largo_min_m: 0.85   #   dos lockers de ~16 in
+    escobas_m: 0.6              #   closet de escobas en el rincón, contra el muro de la lavandería
+    lavanderia_lado_min_m: 1.6
+    tolerancia_m: 0.10          #   a la grilla de 0,6: si al largo justo le falta hasta esto, no se suma una celda
+  unir_ejes_m: 0.30             # usuario (2026-12-25): dos muros paralelos a ≤ esto (entre pisos o en el mismo piso)
+                                #   van en un solo eje; se mueven los del piso 2, no los closets (unir_ejes.py)
+  closets_dormitorios: true     # usuario (2026-12-25): closet de 0,60 en cada dormitorio, dibujado como las barras
+                                #   del vestier; el nicho de blancos se sustituye por el closet del dormitorio
+  porches:                      # usuario (2026-12-25, refs. 46×52, Scottsdale, Bristol; etapa 3 del handoff)
+    poste_sep_max_m: 3.6        #   postes del borde libre a ≤ esto (viga de porche), criterio
+    delantero:                  #   exterior: entrada cubierta en el escalón junto al garaje, techo propio
+      fondo_min_m: 1.8
+      fondo_max_m: 2.4
+      area_min_m2: 3.5
+    trasero:                    #   interior: hacia el patio, delante de la sala (puerta al patio), techo propio,
+      fondo_m: {min: 2.4, opt: 3.0, max: 3.0}   # alineado con el muro lateral de la sala y de su ancho
+      area_min_m2: {min: 7.0, opt: 10.0, max: 10.0}
+      area_max_m2: 31.0
+  social_p1:                    # usuario (2026-12-25, referencias y crítico arquitectónico): lo social del piso 1
+    activo: true                #   con el garaje al frente: sala detrás de la franja en L (el eje de la puerta remata
+    despensa_fondo_m: 0.6       #   en ella), cocina y comedor detrás del servicio (la cocina con el vano del
+                                #   mudroom), y en el hueco del servicio justo la despensa pegada al mudroom y el
+                                #   nicho de aparador del comedor (opción A)
+    vano_min_m: 0.9             # usuario (2026-12-25, crítico): el vano mudroom → cocina se corre a la cocina y puede
+                                #   bajar a este ancho; el mudroom se alarga hasta él. La despensa es nicho de la
+                                #   cocina junto al vano (abre a la cocina); el hueco queda de aparador del comedor
+    vestibulo_ancho_m: 1.2      # crítico (2026-12-25): con columna de entrada ≥ vestíbulo + 2,13, estudio en la
+    estudio_lado_min_m: 2.13    #   esquina de la vía (IRC R304: ≥ 7 ft y ≥ 6,5 m²) y el closet detrás
   entrante:                     # casa escalonada (usuario, 2026-12-23): el garaje sale al frente y el escalón es
     lado_min_m: 1.8             #   antejardín delante de la entrada; fondo mínimo del escalón (porche), criterio
     area_min_m2: 0
   zona_privada:                 # Z3 (decisiones Z3-2 a Z3-8 del usuario, 2026-12-22, tras seis críticos)
-    pasillo_ancho_m: 1.07       # Z3-2: 42 in (norma: ≥ 0,914 m, CRC R311.6/R318.6); criterio para dos puertas
+    pasillo_ancho_m: 1.2        # usuario (2026-12-25): era 1.07; el muro de la suite cae sobre la viga y 11,17 (un eje). Z3-2: 42 in (norma: ≥ 0,914 m, CRC R311.6/R318.6); criterio para dos puertas
     pasillo_max_m: 8.0          # Z3-3: largo máximo del pasillo del ala (crítico de circulaciones), criterio
     circulacion_max_pct: 20     # Z3-3: pasillo / área del bloque; el candidato que la pasa se descarta
     puerta_lado_m: 1.06         # muro mínimo por puerta al pasillo: hoja 0,81 + marco 0,10 + manija 0,15 (aberturas.yaml)
     minimos_m:                  # Z3-4: [lado corto, lado largo] a eje (crítico de mobiliario), criterio
-      dorm: [3.0, 3.6]
-      dorm_huespedes: [3.0, 3.6]
-      dorm_principal: [3.6, 4.2]
+      dorm: [3.0, 3.4]          # usuario (2026-12-23, noche, R1-A del crítico): medidas reales de las referencias (G15:
+      dorm_huespedes: [3.0, 3.4]   #   dorm 2,85–3,0 × 3,4; principal 3,35–3,5 × 4,0); eran 3,0 × 3,6 y 3,6 × 4,2 (Z3-4)
+      dorm_principal: [3.5, 4.0]
       bano: [1.5, 2.4]
-      bano_principal: [1.8, 2.4]
+      bano_principal: [1.6, 2.4]   # usuario (2026-12-24, V7): baño lineal de 1,6 de fondo en el min; era 1,8
       bano_vestier: [1.8, 2.4]
-      vestier: [1.5, 1.5]
+      vestier: [1.5, 2.4]       # usuario (2026-12-24, V1): barra 0,6 + pasillo 0,9 (una pared: 1,5; dos: 2,1) y largo
+                                #   útil ≥ 2,4 m (8 ft); era 1,5 × 1,5
       lavanderia: [1.6, 2.4]
     brazo_min_m: 3.0            # opción (a) (usuario, 2026-12-23): el privado alto no deja brazos más angostos
     brazo_tolerancia_m2: 3.0    #   que el dormitorio mínimo, salvo este tanto (el paso junto a la escalera)
@@ -129,7 +211,27 @@ esquema:
     bano_a_dormitorio_max_m: 3.0     # Z3-5: puerta del baño compartido y de blancos a ≤ 3 m de un dormitorio
     eje_tolerancia_m: 0.3       # Z3-8: muro del pasillo alto sobre un eje de abajo
     puntaje: {area_pct: 1, sobrante_m2: 2, circulacion_pct: 1, sin_fachada: 10, bano_lejos: 5,
-              lavanderia_dorm: 5, pasillo_en_eje: 3, apilado: 2}
+              lavanderia_dorm: 5, pasillo_en_eje: 3, apilado: 2,
+              pasillo_sobra_m: 4, circulacion_alta_pct: 2, referencia: 6, suite: 0.5}
+    # usuario (2026-12-23, noche): planta de referencia del piso alto (puntúa, no es plantilla): frente dorm – baño
+    #   compartido – dorm; atrás el principal en la esquina lejos de la escalera, luego vestier y baño principal; el
+    #   pasillo nace en la llegada de la U, corre a lo largo y termina en la última puerta (pasillo_sobra_m castiga
+    #   lo que sigue); circulacion_alta_pct castiga cada punto del ala sobre circulacion_meta_pct
+    circulacion_meta_pct: 16    # G12: circulación de 2 pisos 10–16 %
+    suite:                      # usuario (2026-12-24, V3 y V5; refs.: vestier 20–35 % del principal)
+      principal_tope_pct: 15    #   el principal no pasa su meta en más de esto (salvo lo que fuerza su lado mínimo
+                                #   por el fondo de la banda); lo que sobra va primero al vestier y luego al baño
+      # usuario (2026-12-24, V10; reemplaza V3 y el tope del baño de V6–V8): el baño principal fija primero su fondo
+      # mínimo según el nivel (min lineal, opt dos bandas, max con bañera); el vestier toma el mayor paso que deja
+      # ese mínimo: dos closets de 0,60 y paso de 1,00 (2,20) o uno (1,60). El ancho del vestier manda sobre la
+      # proporción; el baño se queda con el resto de la columna. Sin tope de área del vestier
+      vestier_pasos_m: [1.6, 2.2]
+      vestier_columna: [0.25, 0.45]   # V10: vestier / columna de la suite, meta ≈ 1/3 (baño ≈ 2/3); fuera, aviso
+      bano_fondo_m: {min: [1.6, 1.7], opt: [2.4, 2.5], max: [2.8, 3.0]}
+    ranura:                     # R2-A (usuario, 2026-12-23, noche): rincón sobre la escalera, de este ancho, reservado
+      ancho_m: 3.6              #   desde el min; abierto al hall de llegada (luz): techo si no hace falta el área,
+      hall_m: 1.2               #   estudio si el área del alto la pide, loft/sala familiar si el programa la trae;
+                                #   hall_m: fondo del hall de llegada entre la escalera y la ranura (pasillo 1,07 en grilla)
   faltante_alto_max_pct: 15    # E4 (usuario, 2026-12-22): el piso alto envuelve el garaje por encima de la entrada;
   anchos_zona: 16              # Z3 en el bucle: candidatos de Z1 por tipología en los que se prueba llenar el privado
   filas_privado_extra: 6       # Z3 en el bucle: filas de grilla de más que se prueban en el privado del piso 1
@@ -152,8 +254,8 @@ esquema:
     patio: 5                    # patio con lado menor que patio_lado_min_m
 
 formas_escalera:                # [lado_corto_m, lado_largo_m] del rectángulo de cada forma (múltiplos de grilla_m; cualquier orientación)
-  recta: [1.2, 4.8]             # un tramo: 17 contrahuellas de 0,18 m (3,05 m) y 16 huellas de 0,28 m = 4,48 m
-  u: [2.4, 3.6]                 # dos tramos de 8 huellas (2,24 m) + descanso de 1,2 m (crítica de arquitectura)
+  u: [2.4, 3.6]                 # dos tramos de 8 huellas (2,24 m) + descanso de 1,2 m (crítica de arquitectura). Usuario
+                                #   (2026-12-23, noche): solo la U; la recta sale del todo
 
 # Por tipo de espacio. Un tipo que no está aquí usa exige_fachada: false y la proporcion_max por defecto.
 # exige_fachada: el recinto debe tocar el borde exterior de la huella de su piso. En dormitorios es norma (ventana
@@ -178,9 +280,9 @@ espacios:
   sala_familiar:   {exige_fachada: true, proporcion_max: 2.0}
   estudio:         {exige_fachada: true, proporcion_max: 2.0}
   loft:            {exige_fachada: true, proporcion_max: 2.0}
-  dorm_principal:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.6, largo_min_m: 4.2, mobiliario_regla: true}   # cama king con pasos a los dos lados; el lado es regla (plan m4/m5)
-  dorm:            {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}   # cama queen y paso al closet
-  dorm_huespedes:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.6}
+  dorm_principal:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.5, largo_min_m: 4.0, mobiliario_regla: true}   # cama king con pasos a los dos lados; el lado es regla (plan m4/m5)
+  dorm:            {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.4}   # cama queen y paso al closet (G15)
+  dorm_huespedes:  {exige_fachada: true, proporcion_max: 2.0, lado_min_m: 3.0, largo_min_m: 3.4}
   bano_principal:  {exige_fachada: false, proporcion_max: 2.5, en_suite: dorm_principal}   # ventilación mecánica (CRC 2025 R325.2, antes R303.3); se entra por el vestier (D-M5-23)
   bano:            {exige_fachada: false, proporcion_max: 2.5}
   medio_bano:      {exige_fachada: false, proporcion_max: 2.5}
@@ -192,9 +294,9 @@ espacios:
   closet_abrigos:  {exige_fachada: false, proporcion_max: 4.0, abre_lado_largo: true}   # de 0,6 m de fondo: abre por el
   closet_blancos:  {exige_fachada: false, proporcion_max: 4.0, abre_lado_largo: true}   #   lado largo (carpintería)
   garaje:          {exige_fachada: true, proporcion_max: 2.0, fachada_04: true}    # el portón, a la fachada del 04
-  escalera:        {exige_fachada: false, formas: [u, recta]}    # usuario (2026-12-23, tarde): vuelve la U (cuadrada); la recta
-                                                                 #   contra un muro, arranca por un lado corto y llega por el otro (descanso y zona
-                                                                 #   libre en los dos extremos); la U (arranca y llega por el mismo lado) queda de reserva
+  escalera:        {exige_fachada: false, formas: [u]}    # usuario (2026-12-23, noche): solo la U; arranca y llega por el
+                                                         #   mismo lado corto, el que da al fondo (la llegada cae en la
+                                                         #   línea del pasillo alto; el descanso queda hacia la vía)
 
 # Por par de tipos: cómo se comunican si quedan adyacentes. puerta, vano (abertura sin puerta) o abierto (sin
 # muro: un mismo ambiente). Una relación directa del 04 sin fila aquí se comunica con puerta. Un par que no es

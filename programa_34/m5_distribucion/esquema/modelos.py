@@ -50,6 +50,23 @@ class ConfigEsquema:
     recinto_min: dict = field(default_factory=dict)   # Z3-4: {tipo: (corto, largo)} de zona_privada.minimos_m
     brazo_min_m: float = 3.0             # opción (a): el privado alto no deja brazos más angostos que esto
     brazo_tolerancia_m2: float = 3.0     #   salvo este tanto (el paso junto a la escalera)
+    ranura_ancho_m: float = 0.0          # R2-A: rincón del alto detrás de la escalera (techo, estudio o loft); 0 = no
+    ranura_hall_m: float = 1.2           #   fondo del hall de llegada entre la escalera y el rincón
+    pie_escalera_m: float = 0.0          # etapa 1 (usuario, 2026-12-23, noche): vestíbulo detrás de la U; 0 = no
+    bajo_escalera: dict = field(default_factory=dict)   # etapa 1: medio baño bajo la U (tipos, cielo, entrepiso...)
+    en_garaje: dict = field(default_factory=dict)       # M5 (2026-12-24): tipos dentro del garaje, sin área
+    servicio: dict = field(default_factory=dict)        # S1–S8 (2026-12-24): servicio de largo justo, lockers
+    sin_mudroom: bool = False                           # M6 (2026-12-24): alternativa del min, el garaje entra al
+                                                        #   vestíbulo (lo pide la herramienta de dibujo)
+    social_fondo_l_min_m: float = 0.0    # etapa 4, 1a (B1 opción a): fondo mínimo de la franja social del fondo si lo
+                                         #   social tiene su parte en L; 0 = su lado mínimo de siempre
+    muro_alto_descarte: bool = False     # etapa 4, 1b: muro alto sin apoyo más largo que viga_max_m descarta
+    mutacion_areas_crecen: bool = False  # etapa 4, 1d: en la mutación el área de cada bloque no baja respecto del min
+    un_piso_fondo_min_m: float = 0.0     # A3 (2026-12-24): fondo mínimo de la parte de un piso detrás del alto
+    machon_max_m: float = 0.0            # viga con machón (2026-12-24): largo máximo del machón (0 = sin machones)
+    columnas_sep_max_m: float = 0.0      # A5: separación máxima de columnas en un eje de luz (0 = no se miden)
+    max_crece_en_ancho: bool = False     # etapa 4, 1c: el max prueba primero el ancho mayor; garaje fijo, la escalera
+                                         #   puede correrse solo por el ensanche
 
     @property
     def garaje_frente_min_m(self) -> float:
@@ -90,7 +107,20 @@ def config_esquema(distribucion: dict) -> ConfigEsquema:
                      for k, v in ((d.get("zona_privada") or {}).get("minimos_m") or {}).items()},
         circ_meta_pisos={int(k): (float(v[0]), float(v[1])) for k, v in (c.get("meta_por_pisos") or {}).items()},
         brazo_min_m=float((d.get("zona_privada") or {}).get("brazo_min_m", 3.0)),
-        brazo_tolerancia_m2=float((d.get("zona_privada") or {}).get("brazo_tolerancia_m2", 3.0)))
+        brazo_tolerancia_m2=float((d.get("zona_privada") or {}).get("brazo_tolerancia_m2", 3.0)),
+        ranura_ancho_m=float(((d.get("zona_privada") or {}).get("ranura") or {}).get("ancho_m", 0.0)),
+        ranura_hall_m=float(((d.get("zona_privada") or {}).get("ranura") or {}).get("hall_m", 1.2)),
+        pie_escalera_m=float(d.get("pie_escalera_m", 0.0)),
+        bajo_escalera=dict(d.get("bajo_escalera") or {}),
+        en_garaje=dict(d.get("en_garaje") or {}),
+        servicio=dict(d.get("servicio") or {}),
+        social_fondo_l_min_m=float(d.get("social_fondo_l_min_m", 0.0)),
+        muro_alto_descarte=bool(d.get("muro_alto_descarte", False)),
+        mutacion_areas_crecen=bool(d.get("mutacion_areas_crecen", False)),
+        un_piso_fondo_min_m=float((d.get("apoyos_alto") or {}).get("un_piso_fondo_min_m", 0.0)),
+        machon_max_m=float((d.get("apoyos_alto") or {}).get("machon_max_m", 0.0)),
+        columnas_sep_max_m=float((d.get("apoyos_alto") or {}).get("columnas_sep_max_m", 0.0)),
+        max_crece_en_ancho=bool(d.get("max_crece_en_ancho", False)))
 
 
 def _privado_ancho_min(z: dict) -> float:
@@ -162,6 +192,7 @@ class Semilla:
     ancho: int                       # ancho de la huella del piso 1: opt y max no la angostan
     fijos: tuple                     # ((bloque, (x0, y0, x1, y1)), ...) del piso 1 que no se mueven (garaje, escalera)
     alto: tuple                      # piezas del piso alto del min: el alto del opt y del max las contiene
+    areas: tuple = ()                # ((piso, bloque, m2), ...) del min: el opt y el max no bajan de ahí (etapa 4, 1d)
 
 
 @dataclass

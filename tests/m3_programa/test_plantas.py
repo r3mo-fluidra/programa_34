@@ -25,7 +25,7 @@ def test_dos_pisos(brief, envolvente, catalogo, factores):
     assert a.piso_de["bano_principal"] == a.piso_de["dorm_principal"] == 2
     assert a.piso_de["escalera"] == (1, 2)
     assert a.no_util_m2 == {1: 41.0, 2: 0.0}                      # E2-D7: 2 × 20,5 m² (era 36)
-    assert a.util_m2[1] + a.util_m2[2] == pytest.approx(105.0)    # banda min con 2 pisos (E2-D7: sin despensa)
+    assert a.util_m2[1] + a.util_m2[2] == pytest.approx(112.2)    # vestier 4,0 (V2, 2026-12-24); banda min con 2 pisos (E2-D7: sin despensa)
 
 
 def test_vestier_con_dorm_principal(brief, envolvente, catalogo, factores):

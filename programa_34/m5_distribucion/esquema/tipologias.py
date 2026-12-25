@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 
-from programa_34.m5_distribucion.esquema.ejes import bordes, interseccion, largo, restar
+from programa_34.m5_distribucion.esquema.ejes import bordes, interseccion, largo, restar, sobre_rects
 
 # Casas con privado arriba (el piso 1 solo lleva entrada, flex, servicio, social, garaje y escalera).
 SIN_PRIVADO = {
@@ -92,11 +92,20 @@ def _objetivo(nodo, objetivos: dict) -> float:
     return sum(_objetivo(h, objetivos) for h in nodo[1])
 
 
+def _de_medida(h, eje: str) -> bool:
+    """La hoja fija (garaje, escalera), o la columna que la apila a lo largo de `eje` en x: su ancho es el de la
+    hoja fija (etapa 4, 1c: al ensanchar la casa, el garaje no crece; crece lo demás)."""
+    if isinstance(h, str):
+        return h in FIJOS
+    return eje == "x" and h[0] == "y" and "garaje" in h[1]
+
+
 def _repartir(hijos, largo: int, perp: int, mins: dict, objetivos: dict, eje: str) -> list:
     mn = [_minimo(h, eje, mins) for h in hijos]
     obj = [_objetivo(h, objetivos) / perp for h in hijos]
     relleno = [isinstance(h, str) and h.endswith("*") for h in hijos]   # la parte en L toma lo que sobra
-    base = [m if r else max(m, round(o)) for m, o, r in zip(mn, obj, relleno)]
+    medida = [not isinstance(h, str) and _de_medida(h, eje) for h in hijos]
+    base = [m if (r or f) else max(m, round(o)) for m, o, r, f in zip(mn, obj, relleno, medida)]
     resto = largo - sum(base)
     if resto < 0 or not any(relleno):
         # quita (o pone) de a una celda donde más sobra (o falta) respecto del objetivo, sin bajar del mínimo
@@ -104,7 +113,7 @@ def _repartir(hijos, largo: int, perp: int, mins: dict, objetivos: dict, eje: st
         while resto != 0:
             cand = [i for i in range(len(hijos)) if not relleno[i] and (paso > 0 or base[i] > mn[i])]
             if paso > 0:   # el garaje y la escalera tienen su medida: lo que sobra va a los otros si los hay
-                cand = [i for i in cand if hijos[i] not in FIJOS] or cand
+                cand = [i for i in cand if not _de_medida(hijos[i], eje)] or cand
             if not cand:
                 break
             i = max(cand, key=lambda i: ((obj[i] - base[i]) * paso, obj[i], -i))
@@ -248,16 +257,54 @@ def _cubre(forma: list, base: tuple) -> bool:
     return True
 
 
+def ranura_de(escalera: tuple, r: tuple, ancho: int, hall: int):
+    """R2-A (usuario, 2026-12-23, noche): el rincón del piso alto detrás de la escalera en U, del lado al que llega
+    (el fondo), de `ancho` celdas a lo largo de la escalera y desde `hall` celdas más allá de su llegada hasta el
+    borde de la huella `r`. Pegado al lado de `r` que toca la escalera (o a su lado de afuera). None si no cabe un
+    rincón de al menos `hall` celdas de fondo."""
+    ex0, ey0, ex1, ey1 = escalera
+    xa, ya, xb, yb = r
+    if not ancho:
+        return None
+    if ey1 - ey0 >= ex1 - ex0:   # la escalera a lo largo del fondo: llega por su lado corto de atrás o de adelante
+        atras = (yb - ey1) >= (ey0 - ya)
+        y0, y1 = (ey1 + hall, yb) if atras else (ya, ey0 - hall)
+        if ex1 == xb or ex1 - ancho >= xa and ex0 != xa:
+            x0, x1 = ex1 - ancho, ex1
+        else:
+            x0, x1 = ex0, ex0 + ancho
+        if x0 < xa or x1 > xb:
+            return None
+    else:
+        atras = (xb - ex1) >= (ex0 - xa)
+        x0, x1 = (ex1 + hall, xb) if atras else (xa, ex0 - hall)
+        if ey1 == yb or ey1 - ancho >= ya and ey0 != ya:
+            y0, y1 = ey1 - ancho, ey1
+        else:
+            y0, y1 = ey0, ey0 + ancho
+        if y0 < ya or y1 > yb:
+            return None
+    if x1 - x0 < hall or y1 - y0 < hall:
+        return None
+    return (x0, y0, x1, y1)
+
+
 def huella_alta(piso1: dict, escalera: tuple, objetivo: float, muros1: dict, permitir_garaje: bool,
-                humedos: list, pesos: dict, g: float, brazo: int = 0, tolerancia: int = 0, base: tuple = ()):
+                humedos: list, pesos: dict, g: float, brazo: int = 0, tolerancia: int = 0, base: tuple = (),
+                ranura: tuple = (0, 0), ranura_obligada: bool = False, viga_max: int = 0, un_piso: int = 0,
+                machon_max: int = 0):
     """Huella del piso alto (celdas) sobre los ejes del piso 1: un rectángulo que contiene la escalera (misma posición
     en los dos pisos), menos el garaje salvo `permitir_garaje` (E4). Así el piso alto puede envolver el garaje por
     encima de la entrada (decisión del usuario del 2026-12-22) en vez de quedarse corto. El privado (huella menos la
     escalera) queda en una sola pieza de hasta 3 rectángulos. Elige el de menor costo: diferencia de área, muro alto
     sin muro debajo, habitable sobre el garaje y apilado (E3).
     `base` (mutación, E2-D8): piezas del alto del min que la huella tiene que contener (el alto solo crece).
-    Devuelve (huella [rects], privado [rects], costo) o None."""
-    from programa_34.m5_distribucion.esquema.ejes import contornos
+    `ranura` = (ancho, hall[, se puede tomar]) en celdas (R2-A, usuario 2026-12-23, noche): el rincón detrás de la escalera queda fuera
+    del privado; la huella lo deja como techo o lo toma entero (estudio, loft): gana el área más cerca del objetivo.
+    Con `ranura_obligada` (el programa trae un loft arriba) la huella lo toma siempre.
+    `viga_max` (celdas; etapa 4, A1–A3 del usuario, 2026-12-24): si se da, todo muro del envolvente del alto va
+    sobre un muro del piso 1, o sobre el dintel del garaje o una viga con machones (`apoyo_envolvente`).
+    Devuelve (huella [rects], privado [rects], costo, ranura tomada o None) o None."""
     todos = [r for rs in piso1.values() for r in rs]
     xs = sorted({v for r in todos for v in (r[0], r[2])})
     ys = sorted({v for r in todos for v in (r[1], r[3])})
@@ -269,53 +316,122 @@ def huella_alta(piso1: dict, escalera: tuple, objetivo: float, muros1: dict, per
         hall = ((ex0, ey1, ex1, ey1 + brazo), (ex0, ey0 - brazo, ex1, ey0))
     else:
         hall = ((ex1, ey0, ex1 + brazo, ey1), (ex0 - brazo, ey0, ex0, ey1))
-    largo_e, ancho_e = max(ex1 - ex0, ey1 - ey0), min(ex1 - ex0, ey1 - ey0)
-    if largo_e >= 2 * ancho_e:   # escalera recta (usuario, 2026-12-23): el paso a su lado, de su ancho, es pasillo
-        if ey1 - ey0 >= ex1 - ex0:
-            hall += ((ex1, ey0, ex1 + ancho_e, ey1), (ex0 - ancho_e, ey0, ex0, ey1))
-        else:
-            hall += ((ex0, ey1, ex1, ey1 + ancho_e), (ex0, ey0 - ancho_e, ex1, ey0))
     mejor = None
     for i, xa in enumerate(xs):
         for xb in xs[i + 1:]:
             if xa > escalera[0] or xb < escalera[2]:
                 continue
-            for yb in ys:
-                if yb < escalera[3]:
-                    continue
+            # usuario (2026-12-23, noche): el fondo del alto en cualquier línea de grilla detrás de la escalera, no
+            # solo sobre un muro del piso 1 (lo que no cae sobre muro paga muro_alto_m: viga declarada)
+            for yb in range(escalera[3], max(ys) + 1):
                 for ya in range(0, escalera[1] + 1):
                     if (xb - xa) * (yb - ya) < 0.8 * objetivo:
                         continue
                     r = (xa, ya, xb, yb)
-                    forma = [r]
-                    if not permitir_garaje:
-                        for q in garaje:
-                            forma = restar_rect(forma, q)
-                    area = sum((a[2] - a[0]) * (a[3] - a[1]) for a in forma)
-                    if not 0.8 * objetivo <= area <= 1.2 * objetivo or not conexa(forma):
-                        continue
-                    # usuario (2026-12-23, G2): el alto no vuela sobre el porche ni otro vacío del piso 1
-                    vuela = forma
-                    for q in todos:
-                        vuela = restar_rect(vuela, q)
-                    if vuela:
-                        continue
-                    if base and not _cubre(forma, base):
-                        continue
-                    sobre_g = any(interseccion(a, q) for a in forma for q in garaje)
-                    privado = restar_rect(forma, escalera)
-                    if not conexa(privado) or len(privado) > 3:
-                        continue
-                    if brazo and delgado(privado, brazo, hall) > tolerancia:   # opción (a): sin brazos angostos
-                        continue
-                    sin_muro = sum(largo(restar(t, muros1.get(k, [])))
-                                   for k, t in contornos({"alto": forma}).items()) * g
-                    apila = any(interseccion(p, h) for p in privado for h in humedos)
-                    faltante = max(0.0, objetivo - area) / objetivo * 100   # opción (a): faltar cuesta más que sobrar
-                    costo = (abs(area - objetivo) / objetivo * 100 * pesos["area_pct"]
-                             + faltante * pesos.get("faltante_alto_pct", 0) + sin_muro * pesos["muro_alto_m"]
-                             + pesos["sobre_garaje"] * sobre_g - pesos["apilar"] * apila)
-                    clave = (round(costo, 6), r)
-                    if mejor is None or clave < mejor[0]:
-                        mejor = (clave, forma, privado)
-    return None if mejor is None else (mejor[1], mejor[2], mejor[0][0])
+                    rn = ranura_de(escalera, r, ranura[0], ranura[1])
+                    tomas = (True,) if ranura_obligada else (False, True) if len(ranura) < 3 or ranura[2] else (False,)
+                    for toma in tomas if rn else (False,):
+                        forma = [r]
+                        if not permitir_garaje:
+                            for q in garaje:
+                                forma = restar_rect(forma, q)
+                        if rn and not toma:   # techo: el rincón no se construye
+                            forma = restar_rect(forma, rn)
+                        c = _costo_alta(forma, rn if toma else None, rn, todos, base, garaje, escalera, objetivo,
+                                        brazo, hall, tolerancia, muros1, humedos, pesos, g, viga_max, un_piso,
+                                        piso1.get("social", []), max(ys), machon_max)
+                        if c is None:
+                            continue
+                        clave = (round(c[0], 6), r, toma)
+                        if mejor is None or clave < mejor[0]:
+                            mejor = (clave, forma, c[1], rn if toma else None)
+    return None if mejor is None else (mejor[1], mejor[2], mejor[0][0], mejor[3])
+
+
+def apoyo_envolvente(k, a, b, garaje, social, fondo1, viga_max, un_piso, muros1=None, machon_max=0):
+    """Cómo se apoya un tramo del envolvente del alto que no cae sobre un borde de bloque del piso 1 (etapa 4,
+    usuario 2026-12-24), o None si no se puede:
+    - {'tipo': 'dintel_garaje'}: A2, sobre el garaje y de hasta `viga_max`;
+    - {'tipo': 'viga', 'apoyos': [...], 'machones': [...]}: sobre lo social (el fondo del alto deja detrás una parte
+      de un piso de al menos `un_piso`), con tramos de hasta `viga_max` entre apoyos: muros del piso 1 que tocan la
+      línea o machones (prolongación de un muro existente por su línea hasta la viga, de hasta `machon_max`, dentro
+      de lo social). No se agrega ningún muro que corte lo social."""
+    dir_, pos = k
+    if garaje and b - a <= viga_max and sobre_rects(dir_, pos, a, b, list(garaje)):
+        return {"tipo": "dintel_garaje"}
+    if not sobre_rects(dir_, pos, a, b, list(social)):
+        return None
+    if dir_ == "y" and un_piso and fondo1 - pos < un_piso:
+        return None
+    muros1 = muros1 or {}
+    otro = "x" if dir_ == "y" else "y"
+
+    def apoyo(t):   # (largo del machón, tramo del machón o None) del apoyo en t, o None
+        if any(c <= t <= d for c, d in muros1.get(k, [])):   # un muro del piso 1 por la misma línea llega a t
+            return (0, None)
+        mejor = None
+        for c, d in muros1.get((otro, t), []):
+            if c <= pos <= d:
+                return (0, None)
+            lado = (d, pos) if d < pos else (pos, c)
+            n = lado[1] - lado[0]
+            if machon_max and n <= machon_max and sobre_rects(otro, t, lado[0], lado[1], list(social)) \
+                    and (mejor is None or n < mejor[0]):
+                mejor = (n, (otro, t, lado[0], lado[1]))
+        return mejor
+
+    if apoyo(a) is None or apoyo(b) is None or apoyo(a)[0] or apoyo(b)[0]:
+        return None   # las puntas, sobre muro
+    apoyos, machones, cur = [a], [], a
+    while b - cur > viga_max:
+        cand = [(t, apoyo(t)) for t in range(cur + viga_max, cur, -1)]
+        cand = [(t, ap) for t, ap in cand if ap is not None]
+        if not cand:
+            return None
+        # el más lejos que llega; entre los que quedan a una celda de él, el de machón más corto
+        lejos = cand[0][0]
+        t, ap = min((x for x in cand if lejos - x[0] <= 1), key=lambda x: (x[1][0], -x[0]))
+        apoyos.append(t)
+        if ap[1]:
+            machones.append(ap[1])
+        cur = t
+    apoyos.append(b)
+    return {"tipo": "viga", "apoyos": apoyos, "machones": machones}
+
+
+def _costo_alta(forma, tomada, rn, todos, base, garaje, escalera, objetivo, brazo, hall, tolerancia, muros1, humedos,
+                pesos, g, viga_max=0, un_piso=0, social=(), fondo1=0, machon_max=0):
+    """(costo, privado) de una huella alta candidata, o None si no sirve (ver huella_alta)."""
+    from programa_34.m5_distribucion.esquema.ejes import contornos
+    area = sum((a[2] - a[0]) * (a[3] - a[1]) for a in forma)
+    if not 0.8 * objetivo <= area <= 1.2 * objetivo or not conexa(forma):
+        return None
+    # usuario (2026-12-23, G2): el alto no vuela sobre el porche ni otro vacío del piso 1
+    vuela = forma
+    for q in todos:
+        vuela = restar_rect(vuela, q)
+    if vuela:
+        return None
+    if base and not _cubre(forma, base):
+        return None
+    sobre_g = any(interseccion(a, q) for a in forma for q in garaje)
+    privado = restar_rect(forma, escalera)
+    if tomada:
+        privado = restar_rect(privado, tomada)
+    # con la ranura el privado es una L más el hall de llegada (hasta 4 piezas)
+    if not conexa(privado) or len(privado) > (4 if rn else 3):
+        return None
+    sala = (rn,) if rn else ()
+    if brazo and delgado(privado, brazo, hall + sala) > tolerancia:   # opción (a): sin brazos angostos
+        return None
+    sueltos = [(k, s) for k, t in contornos({"alto": forma}).items() for s in restar(t, muros1.get(k, []))]
+    if viga_max and any(apoyo_envolvente(k, a, b, garaje, social, fondo1, viga_max, un_piso, muros1, machon_max)
+                        is None for k, (a, b) in sueltos):   # A1 y viga con machón: el envolvente, siempre apoyado
+        return None
+    sin_muro = largo([s for _, s in sueltos]) * g
+    apila = any(interseccion(p, h) for p in privado for h in humedos)
+    faltante = max(0.0, objetivo - area) / objetivo * 100   # opción (a): faltar cuesta más que sobrar
+    costo = (abs(area - objetivo) / objetivo * 100 * pesos["area_pct"]
+             + faltante * pesos.get("faltante_alto_pct", 0) + sin_muro * pesos["muro_alto_m"]
+             + pesos["sobre_garaje"] * sobre_g - pesos["apilar"] * apila)
+    return costo, privado

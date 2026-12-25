@@ -79,6 +79,17 @@ def largo(tramos) -> int:
     return sum(b - a for a, b in tramos)
 
 
+def sobre_rects(dir_: str, pos, a, b, rs: list) -> bool:
+    """True si el tramo de la línea (dir_, pos) de `a` a `b` cae entero dentro (o en el borde) de los rects `rs`."""
+    cortes = sorted({a, b} | {v for r in rs for v in ((r[0], r[2]) if dir_ == "y" else (r[1], r[3])) if a < v < b})
+    for c, d in zip(cortes, cortes[1:]):
+        m = (c + d) / 2
+        if not any((r[0] <= m <= r[2] and r[1] <= pos <= r[3]) if dir_ == "y" else
+                   (r[1] <= m <= r[3] and r[0] <= pos <= r[2]) for r in rs):
+            return False
+    return True
+
+
 def interseccion(a, b):
     x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
     return (x0, y0, x1, y1) if x0 < x1 and y0 < y1 else None
@@ -101,10 +112,14 @@ def crujia(lineas: dict, region) -> int:
     return min(max(b - a for a, b in zip(xs, xs[1:])), max(b - a for a, b in zip(ys, ys[1:])))
 
 
-def trazar(piso1: dict, alto: dict, luz: int, luz_garaje: int, arriostre: int, huella1) -> tuple[dict, dict]:
-    """Ejes {(dir, pos): {"tramos", "origen"}} y medidas. `piso1`, `alto`: {bloque: [rects]} en celdas."""
+def trazar(piso1: dict, alto: dict, luz: int, luz_garaje: int, arriostre: int, huella1,
+           extra_muros: dict | None = None) -> tuple[dict, dict]:
+    """Ejes {(dir, pos): {"tramos", "origen"}} y medidas. `piso1`, `alto`: {bloque: [rects]} en celdas.
+    `extra_muros`: muros nuevos del piso 1 que no son borde de bloque (bajo el envolvente del alto, etapa 4)."""
     r2 = [r for rs in alto.values() for r in rs]
     muros1, muros2 = contornos(piso1), contornos(alto)
+    for k, ts in (extra_muros or {}).items():
+        muros1[k] = unir(muros1.get(k, []) + list(ts))
     lineas = {k: unir(muros1.get(k, []) + muros2.get(k, [])) for k in set(muros1) | set(muros2)}
     origen = {k: "borde" for k in lineas}
     hx0, hy0, hx1, hy1 = huella1

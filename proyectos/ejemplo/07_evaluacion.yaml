@@ -5,131 +5,126 @@ meta:
   modulo: 7
   generado: '2026-12-22T00:00:00Z'
   entradas:
-    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: 18f9f406a48c}
-    plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: b2842ab636ba}
-    variantes: {archivo: proyectos/ejemplo/04_variantes.yaml, sha256_12: 04c0a43bbd3e}
-    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: 58cf2d469ca2}
+    aberturas: {archivo: proyectos/ejemplo/06_aberturas.yaml, sha256_12: db2f4d798954}
+    plantas: {archivo: proyectos/ejemplo/05_plantas.yaml, sha256_12: f91f6277da09}
+    variantes: {archivo: proyectos/ejemplo/04_variantes.yaml, sha256_12: a27af7761ef0}
+    programa: {archivo: proyectos/ejemplo/03_programa.yaml, sha256_12: 55a6c66e8cb6}
     envolvente: {archivo: proyectos/ejemplo/02_envolvente.yaml, sha256_12: 1f4df2d2eeb0}
     brief: {archivo: proyectos/ejemplo/00_brief.yaml, sha256_12: 2d59a72f652b}
     pesos: {archivo: datos/perfiles/california/pesos_evaluacion.yaml, sha256_12: 63e97e57a8b7}
     factores: {archivo: datos/perfiles/california/factores.yaml, sha256_12: c2c12d119e1c}
-    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: dbda9293bc9b}
-    alternativas: {archivo: datos/perfiles/california/alternativas.yaml, sha256_12: af02f913b27c}
+    catalogo: {archivo: datos/perfiles/california/catalogo_espacios.yaml, sha256_12: fc270ac77784}
+    alternativas: {archivo: datos/perfiles/california/alternativas.yaml, sha256_12: 1a2c1e95d236}
 perfil: california
 resumen: {plantas: 12, pasan: 12, no_pasan: 0, grupos_sin_planta: 0}
 mejores:
-- {brief: familia_tipo, nivel: min, planta: familia_tipo-p1-min-v4-d1, pisos: 1, score: 0.569, alertas: [circulación 29.7 % > 20 %, construida 15.9 % sobre el programa > 10 %]}
-- {brief: familia_tipo, nivel: opt, planta: familia_tipo-p1-opt-v4-d1, pisos: 1, score: 0.647, alertas: []}
-- {brief: familia_tipo, nivel: max, planta: familia_tipo-p2-max-v3-d1, pisos: 2, score: 0.709, alertas: []}
+- {brief: familia_tipo, nivel: min, planta: familia_tipo-p1-min-v4-d1, pisos: 1, score: 0.56, alertas: [circulación 28.9 % > 20 %, construida 23.8 % sobre el programa > 10 %]}
+- {brief: familia_tipo, nivel: opt, planta: familia_tipo-p1-opt-v3-d1, pisos: 1, score: 0.616, alertas: [circulación 21.2 % > 20 %]}
+- {brief: familia_tipo, nivel: max, planta: familia_tipo-p2-max-v4-d1, pisos: 2, score: 0.724, alertas: []}
 ranking:
 - planta: familia_tipo-p1-min-v4-d1
   brief: familia_tipo
   pisos: 1
   nivel: min
   pasa: true
-  score: 0.569
-  fallas:
-  - {codigo: bajo_mobiliario, recinto: dorm_principal_1, detalle: lado menor que el mínimo de su mobiliario (05), severidad: blanda}
-  metricas: {relaciones: 0.833, eficiencia: 0.292, circulacion: 0.258, ajuste_area: 0.364, compacidad: 0.976, ventilacion_cruzada: 0.25, programa: 0.946, distribucion: 0.645, fachadas: 0.75, eficiencia_pct: 68.7, circulacion_pct: 29.7, muros_pct: 10.4, construida_exceso_pct: 15.9}
-- planta: familia_tipo-p1-min-v3-d1
-  brief: familia_tipo
-  pisos: 1
-  nivel: min
-  pasa: true
-  score: 0.502
+  score: 0.56
   fallas: []
-  metricas: {relaciones: 0.714, eficiencia: 0.156, circulacion: 0.118, ajuste_area: 0.004, compacidad: 0.963, ventilacion_cruzada: 0.4, programa: 0.923, distribucion: 0.637, fachadas: 0.75, eficiencia_pct: 64.7, circulacion_pct: 35.3, muros_pct: 10.5, construida_exceso_pct: 24.9}
+  metricas: {relaciones: 0.833, eficiencia: 0.249, circulacion: 0.278, ajuste_area: 0.048, compacidad: 0.963, ventilacion_cruzada: 0.0, programa: 0.917, distribucion: 0.749, fachadas: 0.5, eficiencia_pct: 67.5, circulacion_pct: 28.9, muros_pct: 9.9, construida_exceso_pct: 23.8}
 - planta: familia_tipo-p1-min-v5-d1
   brief: familia_tipo
   pisos: 1
   nivel: min
   pasa: true
-  score: 0.494
-  fallas:
-  - {codigo: bajo_mobiliario, recinto: dorm_principal_1, detalle: lado menor que el mínimo de su mobiliario (05), severidad: blanda}
-  metricas: {relaciones: 0.625, eficiencia: 0.177, circulacion: 0.26, ajuste_area: 0.072, compacidad: 0.992, ventilacion_cruzada: 0.2, programa: 0.946, distribucion: 0.691, fachadas: 0.75, eficiencia_pct: 65.3, circulacion_pct: 29.6, muros_pct: 10.4, construida_exceso_pct: 23.2}
-- planta: familia_tipo-p1-min-v2-d1
+  score: 0.557
+  fallas: []
+  metricas: {relaciones: 0.889, eficiencia: 0.164, circulacion: 0.16, ajuste_area: 0.048, compacidad: 0.963, ventilacion_cruzada: 0.2, programa: 0.947, distribucion: 0.665, fachadas: 0.75, eficiencia_pct: 64.9, circulacion_pct: 33.6, muros_pct: 10.2, construida_exceso_pct: 23.8}
+- planta: familia_tipo-p1-min-v3-d1
   brief: familia_tipo
   pisos: 1
   nivel: min
   pasa: true
-  score: 0.45
+  score: 0.546
+  fallas: []
+  metricas: {relaciones: 0.714, eficiencia: 0.156, circulacion: 0.26, ajuste_area: 0.048, compacidad: 0.963, ventilacion_cruzada: 0.4, programa: 0.923, distribucion: 0.667, fachadas: 0.75, eficiencia_pct: 64.7, circulacion_pct: 29.6, muros_pct: 10.1, construida_exceso_pct: 23.8}
+- planta: familia_tipo-p2-min-v3-d1
+  brief: familia_tipo
+  pisos: 2
+  nivel: min
+  pasa: true
+  score: 0.459
   fallas:
   - {codigo: bajo_mobiliario, recinto: dorm_principal_1, detalle: lado menor que el mínimo de su mobiliario (05), severidad: blanda}
-  metricas: {relaciones: 0.625, eficiencia: 0.222, circulacion: 0.242, ajuste_area: 0.092, compacidad: 0.908, ventilacion_cruzada: 0.0, programa: 0.951, distribucion: 0.587, fachadas: 0.5, eficiencia_pct: 66.7, circulacion_pct: 30.3, muros_pct: 10.7, construida_exceso_pct: 22.7}
-- planta: familia_tipo-p1-opt-v4-d1
-  brief: familia_tipo
-  pisos: 1
-  nivel: opt
-  pasa: true
-  score: 0.647
-  fallas: []
-  metricas: {relaciones: 0.714, eficiencia: 0.468, circulacion: 0.51, ajuste_area: 0.652, compacidad: 0.892, ventilacion_cruzada: 0.0, programa: 0.91, distribucion: 0.766, fachadas: 0.5, eficiencia_pct: 74.0, circulacion_pct: 19.6, muros_pct: 9.9, construida_exceso_pct: 8.7}
+  metricas: {relaciones: 0.429, eficiencia: 0.127, circulacion: 0.358, ajuste_area: 0.064, compacidad: 0.797, ventilacion_cruzada: 0.5, programa: 0.916, distribucion: 0.614, fachadas: 0.75, eficiencia_pct: 63.8, circulacion_pct: 25.7, muros_pct: 11.1, construida_exceso_pct: 23.4}
 - planta: familia_tipo-p1-opt-v3-d1
   brief: familia_tipo
   pisos: 1
   nivel: opt
   pasa: true
-  score: 0.618
+  score: 0.616
   fallas: []
-  metricas: {relaciones: 0.5, eficiencia: 0.565, circulacion: 0.51, ajuste_area: 0.724, compacidad: 0.95, ventilacion_cruzada: 0.4, programa: 0.916, distribucion: 0.643, fachadas: 0.75, eficiencia_pct: 77.0, circulacion_pct: 19.6, muros_pct: 10.3, construida_exceso_pct: 6.9}
-- planta: familia_tipo-p2-opt-v6-d1
-  brief: familia_tipo
-  pisos: 2
-  nivel: opt
-  pasa: true
-  score: 0.509
-  fallas: []
-  metricas: {relaciones: 0.556, eficiencia: 0.306, circulacion: 0.297, ajuste_area: 0.248, compacidad: 0.959, ventilacion_cruzada: 0.25, programa: 0.921, distribucion: 0.626, fachadas: 0.5, eficiencia_pct: 69.2, circulacion_pct: 28.1, muros_pct: 11.5, construida_exceso_pct: 18.8}
-- planta: familia_tipo-p2-opt-v3-d1
-  brief: familia_tipo
-  pisos: 2
-  nivel: opt
-  pasa: true
-  score: 0.506
-  fallas: []
-  metricas: {relaciones: 0.667, eficiencia: 0.197, circulacion: 0.185, ajuste_area: 0.16, compacidad: 0.76, ventilacion_cruzada: 0.0, programa: 0.907, distribucion: 0.653, fachadas: 1.0, eficiencia_pct: 65.9, circulacion_pct: 32.6, muros_pct: 12.0, construida_exceso_pct: 21.0}
+  metricas: {relaciones: 0.5, eficiencia: 0.567, circulacion: 0.47, ajuste_area: 0.772, compacidad: 0.984, ventilacion_cruzada: 0.4, programa: 0.916, distribucion: 0.656, fachadas: 0.75, eficiencia_pct: 77.0, circulacion_pct: 21.2, muros_pct: 10.3, construida_exceso_pct: 5.7}
 - planta: familia_tipo-p2-opt-v5-d1
   brief: familia_tipo
   pisos: 2
   nivel: opt
   pasa: true
-  score: 0.488
+  score: 0.572
   fallas: []
-  metricas: {relaciones: 0.556, eficiencia: 0.246, circulacion: 0.297, ajuste_area: 0.1, compacidad: 0.947, ventilacion_cruzada: 0.25, programa: 0.901, distribucion: 0.597, fachadas: 0.5, eficiencia_pct: 67.4, circulacion_pct: 28.1, muros_pct: 11.5, construida_exceso_pct: 22.5}
+  metricas: {relaciones: 0.444, eficiencia: 0.516, circulacion: 0.52, ajuste_area: 0.784, compacidad: 0.761, ventilacion_cruzada: 0.25, programa: 0.792, distribucion: 0.649, fachadas: 0.5, eficiencia_pct: 75.5, circulacion_pct: 19.2, muros_pct: 11.8, construida_exceso_pct: 5.4}
+- planta: familia_tipo-p2-opt-v6-d1
+  brief: familia_tipo
+  pisos: 2
+  nivel: opt
+  pasa: true
+  score: 0.559
+  fallas: []
+  metricas: {relaciones: 0.667, eficiencia: 0.189, circulacion: 0.307, ajuste_area: 0.176, compacidad: 0.985, ventilacion_cruzada: 0.4, programa: 0.944, distribucion: 0.642, fachadas: 0.75, eficiencia_pct: 65.7, circulacion_pct: 27.7, muros_pct: 10.8, construida_exceso_pct: 20.6}
+- planta: familia_tipo-p2-opt-v3-d1
+  brief: familia_tipo
+  pisos: 2
+  nivel: opt
+  pasa: true
+  score: 0.502
+  fallas: []
+  metricas: {relaciones: 0.375, eficiencia: 0.366, circulacion: 0.367, ajuste_area: 0.492, compacidad: 0.949, ventilacion_cruzada: 0.25, programa: 0.917, distribucion: 0.603, fachadas: 0.5, eficiencia_pct: 71.0, circulacion_pct: 25.3, muros_pct: 11.4, construida_exceso_pct: 12.7}
 - planta: familia_tipo-p2-opt-v1-d1
   brief: familia_tipo
   pisos: 2
   nivel: opt
   pasa: true
-  score: 0.486
+  score: 0.471
   fallas: []
-  metricas: {relaciones: 0.462, eficiencia: 0.192, circulacion: 0.34, ajuste_area: 0.016, compacidad: 0.961, ventilacion_cruzada: 0.4, programa: 0.932, distribucion: 0.567, fachadas: 0.75, eficiencia_pct: 65.8, circulacion_pct: 26.4, muros_pct: 11.2, construida_exceso_pct: 24.6}
-- planta: familia_tipo-p2-opt-v4-d1
+  metricas: {relaciones: 0.385, eficiencia: 0.097, circulacion: 0.305, ajuste_area: 0.08, compacidad: 0.989, ventilacion_cruzada: 0.4, programa: 0.947, distribucion: 0.594, fachadas: 0.75, eficiencia_pct: 62.9, circulacion_pct: 27.8, muros_pct: 10.7, construida_exceso_pct: 23.0}
+- planta: familia_tipo-p2-max-v4-d1
   brief: familia_tipo
   pisos: 2
-  nivel: opt
+  nivel: max
   pasa: true
-  score: 0.465
+  score: 0.724
   fallas: []
-  metricas: {relaciones: 0.625, eficiencia: 0.176, circulacion: 0.168, ajuste_area: 0.04, compacidad: 0.821, ventilacion_cruzada: 0.0, programa: 0.903, distribucion: 0.624, fachadas: 0.75, eficiencia_pct: 65.3, circulacion_pct: 33.3, muros_pct: 11.4, construida_exceso_pct: 24.0}
+  metricas: {relaciones: 0.667, eficiencia: 0.779, circulacion: 0.625, ajuste_area: 1.0, compacidad: 0.979, ventilacion_cruzada: 0.333, programa: 0.936, distribucion: 0.696, fachadas: 0.75, eficiencia_pct: 83.4, circulacion_pct: 15.0, muros_pct: 10.4, construida_exceso_pct: -2.2}
 - planta: familia_tipo-p2-max-v3-d1
   brief: familia_tipo
   pisos: 2
   nivel: max
   pasa: true
-  score: 0.709
+  score: 0.666
   fallas: []
-  metricas: {relaciones: 0.545, eficiencia: 0.848, circulacion: 0.71, ajuste_area: 1.0, compacidad: 0.834, ventilacion_cruzada: 0.667, programa: 0.908, distribucion: 0.699, fachadas: 0.5, eficiencia_pct: 85.4, circulacion_pct: 11.6, muros_pct: 10.5, construida_exceso_pct: -4.1}
+  metricas: {relaciones: 0.455, eficiencia: 0.722, circulacion: 0.665, ajuste_area: 1.0, compacidad: 0.695, ventilacion_cruzada: 0.667, programa: 0.921, distribucion: 0.67, fachadas: 0.5, eficiencia_pct: 81.7, circulacion_pct: 13.4, muros_pct: 10.2, construida_exceso_pct: -1.6}
+- planta: familia_tipo-p2-max-v2-d1
+  brief: familia_tipo
+  pisos: 2
+  nivel: max
+  pasa: true
+  score: 0.595
+  fallas: []
+  metricas: {relaciones: 0.429, eficiencia: 0.618, circulacion: 0.522, ajuste_area: 1.0, compacidad: 0.791, ventilacion_cruzada: 0.143, programa: 0.944, distribucion: 0.609, fachadas: 0.5, eficiencia_pct: 78.6, circulacion_pct: 19.1, muros_pct: 11.3, construida_exceso_pct: -0.4}
 factores_medidos:
-- {pisos: 1, muros_pct: 10.1, circulacion_pct: 19.6, plantas_usadas: 2}
-- {pisos: 2, muros_pct: 10.5, circulacion_pct: 11.6, plantas_usadas: 1}
+- {pisos: 2, muros_pct: 10.925, circulacion_pct: 16.675, plantas_usadas: 4}
 factores_propuestos:
   cambios:
-  - {fecha: '2026-12-22', pisos: 1, campo: muros_pct, antes: 8.0, medido: 10.1, despues: 8.42, plantas_usadas: 2}
-  - {fecha: '2026-12-22', pisos: 1, campo: circulacion_pct, antes: 10.0, medido: 19.6, despues: 11.92, plantas_usadas: 2}
-  - {fecha: '2026-12-22', pisos: 2, campo: muros_pct, antes: 8.5, medido: 10.5, despues: 8.9, plantas_usadas: 1}
-  - {fecha: '2026-12-22', pisos: 2, campo: circulacion_pct, antes: 12.0, medido: 11.6, despues: 11.92, plantas_usadas: 1}
+  - {fecha: '2026-12-22', pisos: 2, campo: muros_pct, antes: 8.5, medido: 10.925, despues: 8.985, plantas_usadas: 4}
+  - {fecha: '2026-12-22', pisos: 2, campo: circulacion_pct, antes: 12.0, medido: 16.675, despues: 12.935, plantas_usadas: 4}
   nota: 'propuesta: no se aplica sola; el usuario la copia a factores.yaml'
 diagnostico: []
-advertencias: ['9 plantas con circulación > 20 % (volver al módulo 5; no entran en los factores medidos): familia_tipo-p1-min-v4-d1, familia_tipo-p1-min-v3-d1, familia_tipo-p1-min-v5-d1, familia_tipo-p1-min-v2-d1, familia_tipo-p2-opt-v6-d1, familia_tipo-p2-opt-v3-d1, familia_tipo-p2-opt-v5-d1, familia_tipo-p2-opt-v1-d1, familia_tipo-p2-opt-v4-d1']
+advertencias: ['8 plantas con circulación > 20 % (volver al módulo 5; no entran en los factores medidos): familia_tipo-p1-min-v4-d1, familia_tipo-p1-min-v5-d1, familia_tipo-p1-min-v3-d1, familia_tipo-p2-min-v3-d1, familia_tipo-p1-opt-v3-d1, familia_tipo-p2-opt-v6-d1, familia_tipo-p2-opt-v3-d1, familia_tipo-p2-opt-v1-d1']

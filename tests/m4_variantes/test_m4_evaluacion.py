@@ -318,11 +318,13 @@ def test_reubicacion_que_vacia_un_piso_falla_por_habitable(programa, catalogo, a
 
 
 def test_requiere_en_planta_es_condicion_no_descarte(programa, catalogo, alternativas):
-    """lavanderia@planta2 exige dorm_principal en el piso 2: sin él, la reubicación no aplica (no es ruido)."""
+    """Una reubicación que exige dorm_principal en el piso 2: sin él, no aplica (no es ruido). Era la lavandería
+    arriba; el usuario la quitó (2026-12-23, noche: va detrás del garaje), así que se prueba con el cuarto de
+    máquinas, que sigue con planta `cualquiera`."""
     cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     d = programa_por_id(programa, "p2-opt")
     p = modelos.programa_desde_dict(d)
-    lav = Reubicacion("lavanderia", 2, ("dorm_principal",))
+    lav = Reubicacion("cuarto_maquinas", 2, ("dorm_principal",))
     bajado = aplicar_reubicacion(estado_inicial(p), Reubicacion("dorm_principal", 1), p, cat)
     assert isinstance(bajado, Aplicada)
     assert aplicar_reubicacion(bajado.estado, lav, p, cat) is None
@@ -378,11 +380,15 @@ def test_una_falla_en_el_otro_sentido_es_nueva(programa, catalogo, alternativas)
 
 
 def test_empeorar_una_falla_del_base_es_nueva(programa, catalogo, alternativas):
-    """Si el 03 ya tiene el piso 2 mayor que el 1, subir la lavandería lo agranda más: la falla ya estaba, pero
-    empeora, así que se descarta. Bajar el dormitorio principal la achica: no es nueva."""
+    """Si el 03 ya tiene el piso 2 mayor que el 1, subir algo lo agranda más: la falla ya estaba, pero empeora, así
+    que se descarta. Bajar el dormitorio principal la achica: no es nueva. (Era la lavandería arriba del perfil; el
+    usuario la quitó el 2026-12-23, noche: la prueba agrega la subida del cuarto de máquinas solo aquí.)"""
+    import copy
     from dataclasses import replace
     from programa_34.m4_variantes.alternativas import grafos_de_programa
     from programa_34.m4_variantes.evaluacion import evaluar, fallas_nuevas
+    alternativas = copy.deepcopy(alternativas)
+    alternativas["reubicaciones"].append({"tipo": "cuarto_maquinas", "a_planta": 2})
     cat = modelos.catalogo_desde_dict(catalogo, alternativas)
     p = modelos.programa_desde_dict(programa_por_id(programa, "p2-min"))
     achicar = {"garaje": 1.0, "comedor": None}                        # el piso 1 queda menor que el 2
@@ -392,7 +398,7 @@ def test_empeorar_una_falla_del_base_es_nueva(programa, catalogo, alternativas):
     base = evaluar(grafos[0].estado, cat)
     assert "proporcion max piso 2" in base.fallas_dict
     por_alt = {g.alternativas: evaluar(g.estado, cat) for g in grafos}
-    subida = fallas_nuevas(por_alt[("lavanderia@planta2",)], base)
+    subida = fallas_nuevas(por_alt[("cuarto_maquinas@planta2",)], base)
     assert "empeora" in subida["proporcion max piso 2"]
     assert "proporcion max piso 2" not in fallas_nuevas(por_alt[("dorm_principal@planta1",)], base)
 

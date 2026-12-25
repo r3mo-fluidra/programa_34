@@ -46,16 +46,17 @@ def test_ejemplo_36_variantes_una_por_grafo(programa, catalogo, alternativas):
     # social_hacia × 3 y principal_hacia × 2 por grafo, menos las que pasan el frente.
     # E2-D7: era candidatos 814, variantes 30 y 1 duplicado (p1-opt casi igual a p1-max)
     # lote de San Diego (2026-12-23): candidatos 730 -> 756 (con 12,8 m de ancho útil pasan más implantaciones)
-    assert s["resumen"] == {"programas": 6, "candidatos": 756, "variantes": 36, "duplicados": 0, "descartadas": 3}
+    # escalera U de 8,6 m² (2026-12-23, noche): candidatos 756 -> 816; el p2-opt ya admite el principal abajo (el
+    #   piso 2 ocupa más de 0,25 del 1), así que sale de las descartadas
+    # sin lavandería arriba (usuario, 2026-12-23, noche: va detrás del garaje, G3): candidatos 816 -> 692
+    assert s["resumen"] == {"programas": 6, "candidatos": 692, "variantes": 36, "duplicados": 0, "descartadas": 2}
     assert all(v["implantacion"]["garaje"] == "via" for v in s["variantes"])
     assert s["duplicados"] == [] and s["advertencias"] == []
     assert [(d["programa"], d["alternativa"]) for d in s["descartadas"]] == [
-        ("familia_tipo-p2-max", "sala->estudio"), ("familia_tipo-p2-max", "dorm_principal@planta1"),
-        ("familia_tipo-p2-opt", "dorm_principal@planta1")]
+        ("familia_tipo-p2-max", "sala->estudio"), ("familia_tipo-p2-max", "dorm_principal@planta1")]
     assert "sin pasar su máximo de catálogo" in s["descartadas"][0]["motivo"]
     assert s["descartadas"][1]["motivo"].startswith("excede la capacidad útil del piso 1")
-    assert "el mínimo es 0.25" in s["descartadas"][2]["motivo"]
-    assert [d.get("combinaciones_omitidas") for d in s["descartadas"]] == [None, None, 9]   # E2-D7: era 20
+    assert [d.get("combinaciones_omitidas") for d in s["descartadas"]] == [None, None]
     vs = s["variantes"]
     por_programa = {}
     for v in vs:
@@ -110,7 +111,11 @@ def test_diversidad_opt_y_max(programa, catalogo, alternativas):
             assert len({tuple(v["implantacion"].items()) for v in vs}) >= 2
             assert len({tuple(map(tuple, v["fachadas"])) for v in vs}) >= 2
             reubica = any("reubicar" in c for v in vs for c in v["cambios"])
-            assert reubica == (pisos == 2)                     # las reubicaciones solo con 2 pisos
+            # las reubicaciones solo con 2 pisos; sin lavandería arriba (usuario, 2026-12-23, noche) el p2-max no
+            # tiene ninguna que quepa (el principal abajo excede el piso 1: queda en las descartadas)
+            descartadas = {d["alternativa"] for d in s["descartadas"] if d["programa"].endswith(f"p{pisos}-{nivel}")}
+            sin_reubicacion = pisos == 2 and nivel == "max" and "dorm_principal@planta1" in descartadas
+            assert reubica == (pisos == 2 and not sin_reubicacion)
 
 
 def test_fusion_en_la_salida_conserva_area(programa, catalogo, alternativas):
@@ -165,7 +170,7 @@ def test_programas_iguales_una_sola_serie(programa, catalogo, alternativas):
             "diferencia_util_pct": 0.8} in s["duplicados"]
     assert not any(v["programa"] in ("familia_tipo-copia", "familia_tipo-casi") for v in s["variantes"])
     assert s["resumen"]["programas"] == 8 and s["resumen"]["variantes"] == 36
-    assert s["resumen"]["candidatos"] == 756 and s["resumen"]["duplicados"] == 2   # lote de San Diego (2026-12-23)
+    assert s["resumen"]["candidatos"] == 692 and s["resumen"]["duplicados"] == 2  # sin lavandería arriba (2026-12-23)
 
 
 def test_valida_antes_de_generar(programa, catalogo, alternativas):

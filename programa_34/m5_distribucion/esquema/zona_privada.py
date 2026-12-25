@@ -118,6 +118,10 @@ def datos_zona(esquema_cfg: dict) -> dict:
         "bano_dist_max": float(z.get("bano_a_dormitorio_max_m", 3.0)), "eje_tol": float(z.get("eje_tolerancia_m", 0.3)),
         "pesos": {k: float(v) for k, v in (z.get("puntaje") or {}).items()},
         "suite_atras": bool(z.get("suite_atras", True)),
+        "circ_meta": float(z.get("circulacion_meta_pct", 100.0)),
+        "principal_tope": float((z.get("suite") or {}).get("principal_tope_pct", 1000.0)) / 100,
+        "vestier_prop": tuple(float(v) for v in (z.get("suite") or {}).get("vestier_proporcion", (0.0, 99.0))),
+        "suite": dict(z.get("suite") or {}),
     }
 
 
@@ -707,6 +711,35 @@ def _puerta(r, t, ancho: float, cerca: tuple, marco: float = 0.10, invertir: boo
     return (((_r(s), y0), (_r(s + ancho), y0)) if hor else ((x0, _r(s)), (x0, _r(s + ancho))))
 
 
+def _puerta_en_pasillo(r, t, guardado, ancho: float):
+    """V9 (usuario, 2026-12-24): puerta de `ancho` en el borde común de r y t, centrada en el tramo que no ocupan las
+    barras o estantes de `guardado` (el pasillo del vestier). None si el pasillo no le da el ancho con su marco."""
+    b = _borde_comun(r, t)
+    if b is None or not guardado:
+        return None
+    (x0, y0), (x1, y1) = b
+    hor = abs(y0 - y1) < 1e-6
+    a, z = (min(x0, x1), max(x0, x1)) if hor else (min(y0, y1), max(y0, y1))
+    ocup = sorted(((g["rect_m"][0], g["rect_m"][2]) if hor else (g["rect_m"][1], g["rect_m"][3]))
+                  for g in guardado if g["tipo"] in ("barra", "estantes")
+                  and _inter(tuple(g["rect_m"]), _rect(x0 - 0.01, y0 - 0.01, x1 + 0.01, y1 + 0.01)))
+    libres, cur = [], a
+    for o0, o1 in ocup:
+        if o0 > cur + 1e-6:
+            libres.append((cur, min(o0, z)))
+        cur = max(cur, o1)
+    if cur < z - 1e-6:
+        libres.append((cur, z))
+    if not libres:
+        return None
+    l0, l1 = max(libres, key=lambda t_: t_[1] - t_[0])
+    if l1 - l0 < ancho + 0.05:
+        return None
+    m = (l0 + l1) / 2
+    s0, s1 = _r(m - ancho / 2), _r(m + ancho / 2)
+    return ((s0, y0), (s1, y0)) if hor else ((x0, s0), (x0, s1))
+
+
 def _bisagra(tramo, r, t):
     """La jamba de las bisagras de la puerta `tramo` en el borde común de r y t: la que queda junto a la punta (la
     hoja abre contra el muro de la esquina, usuario 2026-12-23)."""
@@ -789,7 +822,14 @@ def _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo_humedos):
             vest = next((x for x in rects if por_id[x].tipo == "vestier" and x != rid), None)
             destino = vest if (rec.tipo != "vestier" and vest) else principal
             dr = rects.get(destino)
-            ops = [(_puerta(rr, dr, 0.71, entra, invertir=v), dr) for v in (False, True)] if dr else []
+            cerca_s = entra
+            if rec.tipo != "vestier" and destino == vest and c.get("suite_lejos_x") is not None and dr:
+                cerca_s = (c["suite_lejos_x"], (dr[1] + dr[3]) / 2)   # V9: el baño en la punta lejana del vestier
+            ops = [(_puerta(rr, dr, 0.71, cerca_s, invertir=v), dr) for v in (False, True)] if dr else []
+            pas_v = _puerta_en_pasillo(rr, dr, (c.get("suite") or {}).get("guardado", ()), 0.71) \
+                if rec.tipo == "vestier" and dr is not None else None
+            if pas_v:   # V9: la puerta del dormitorio al vestier en el eje de su pasillo, fuera de las barras
+                ops = [(pas_v, dr)] + ops
             ops = [{"entre": [rid, destino], "tramo": t, "abre_hacia": rid, "bisagra": _bisagra(t, rr, d_)}
                    for t, d_ in ops if t]
             if not ops:
@@ -799,8 +839,9 @@ def _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo_humedos):
             continue
         if rec.clase == "empotrado":   # mueble en el muro del pasillo: frente abierto, sin puerta
             continue
+        cerca = c.get("cerca", {}).get(rid, entra)
         ops = [{"entre": [rid, "pasillo"], "tramo": t, "abre_hacia": rid, "bisagra": _bisagra(t, rr, tr)}
-               for tr in tramos for v in (False, True) for t in [_puerta(rr, tr, puerta_ancho, entra, invertir=v)] if t]
+               for tr in tramos for v in (False, True) for t in [_puerta(rr, tr, puerta_ancho, cerca, invertir=v)] if t]
         if not ops:
             fallas.append(f"{rid} sin puerta al pasillo")
         else:
@@ -819,12 +860,15 @@ def _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo_humedos):
             p_["por_choque"] = True   # dejó su punta preferida para no chocar
         puertas.append(p_)
     # medidas
-    largo_pas = sum(max(t[2] - t[0], t[3] - t[1]) for t in tramos) - (dz["pasillo"] if len(tramos) > 1 else 0)
-    circ_m2 = sum(_area(t) for t in tramos) - (dz["pasillo"] ** 2 if len(tramos) > 1 else 0)
+    largo_pas = c.get("largo_pasillo", sum(max(t[2] - t[0], t[3] - t[1]) for t in tramos)
+                      - (dz["pasillo"] if len(tramos) > 1 else 0))
+    circ_m2 = c.get("circ_m2", sum(_area(t) for t in tramos) - (dz["pasillo"] ** 2 if len(tramos) > 1 else 0))
     area_bloque = sum(_area(r) for r in bloque.rects)
     circ_pct = 100 * circ_m2 / area_bloque
     sob_m2 = sum(_area(r) for r in c["sobrante"])
-    dif = sum(abs(_area(rects[r.id]) - r.area) for r in recintos if r.id in rects)
+    anexos = c.get("anexos", {})
+    dif = sum(abs(_area(rects[r.id]) + sum(_area(a) for a in anexos.get(r.id, [])) - r.area)
+              for r in recintos if r.id in rects)
     prog = sum(r.area for r in recintos) or 1.0
     sin_fachada = [r.id for r in recintos if r.clase == "dormitorio" or r.tipo == "dorm_principal"
                    if r.id in rects and _fachada(rects[r.id], otros) < dz["fachada_min"] - 1e-6]
@@ -869,6 +913,40 @@ def _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo_humedos):
     apilados = sum(1 for r in recintos if r.clase in ("humedo",) or r.tipo in ("bano_principal", "bano_vestier")
                    if r.id in rects and any((_inter(rects[r.id], h) and _area(_inter(rects[r.id], h)) >= 0.6)
                                             for h in abajo_humedos))
+    # usuario (2026-12-23, noche): la planta de referencia del piso alto (puntúa). Frente (vía): los dormitorios;
+    # el principal atrás, en la punta lejos de la escalera (de la llegada `entra`)
+    ref = 0
+    if bloque.piso > 1:
+        todos_ = bloque.rects + otros
+        lim = (min(q[0] for q in todos_), min(q[1] for q in todos_), max(q[2] for q in todos_),
+               max(q[3] for q in todos_))
+        lejos_x = lim[0] if abs(entra[0] - lim[0]) >= abs(entra[0] - lim[2]) else lim[2]
+        if principal and principal in rects:
+            rp = rects[principal]
+            ref += abs(rp[3] - lim[3]) > 1e-6
+            # usuario (2026-12-24): suite invertida, el principal lejos de la punta lejana (junto a la ranura)
+            ref += abs(rp[0] - lejos_x) < 1e-6 or abs(rp[2] - lejos_x) < 1e-6
+        ref += sum(1 for r in recintos if r.clase == "dormitorio" and r.id in rects
+                   and abs(rects[r.id][1] - lim[1]) > 1e-6)
+    # V3 y V5 (usuario, 2026-12-24): el principal sin inflarse y el vestier proporcionado a él (puntos de % fuera)
+    suite_fuera = 0.0
+    if principal and principal in rects:
+        a_de = lambda rid: _area(rects[rid]) + sum(_area(a) for a in anexos.get(rid, []))   # noqa: E731
+        rp_ = rects[principal]
+        a_p = a_de(principal)
+        tope = max(por_id[principal].area * (1 + dz.get("principal_tope", 10.0)),
+                   por_id[principal].corto * max(rp_[2] - rp_[0], rp_[3] - rp_[1]))
+        suite_fuera += max(0.0, 100 * (a_p - tope) / por_id[principal].area)
+        vid_ = next((r.id for r in recintos if r.tipo == "vestier" and r.id in rects), None)
+        lo_v, hi_v = dz.get("vestier_prop", (0.0, 99.0))
+        if vid_ and a_p:
+            ratio = a_de(vid_) / a_p
+            suite_fuera += 100 * max(0.0, lo_v - ratio)   # bajo el 20 % resta; sobre el 35 %, aviso (2026-12-24)
+            if ratio > hi_v + 1e-6:
+                c.setdefault("suite", {}).setdefault("avisos", []).append(
+                    f"vestier {100 * ratio:.0f} % del principal (> {100 * hi_v:.0f} %): lo corrige la etapa 4")
+    sobra = c.get("pasillo_sobra_m", 0.0)
+    alta = max(0.0, circ_pct - dz.get("circ_meta", 100.0))
     if largo_pas > dz["pasillo_max"] + 1e-6:
         fallas.append(f"pasillo {largo_pas:.1f} m > {dz['pasillo_max']:g}")
     if circ_pct > dz["circ_max_pct"] + 1e-6:
@@ -878,8 +956,13 @@ def _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo_humedos):
                - p.get("circulacion_pct", 1) * circ_pct - p.get("sin_fachada", 10) * len(sin_fachada)
                - p.get("bano_lejos", 5) * lejos - p.get("lavanderia_dorm", 5) * lav_dorm
                + p.get("pasillo_en_eje", 3) * en_eje + p.get("apilado", 2) * apilados
-               - p.get("bano_entre", 8) * fuera_entre - p.get("puertas_chocan", 20) * chocan)
-    res.recintos = [{"id": rid, "rect_m": list(rr)} for rid, rr in sorted(rects.items())]
+               - p.get("bano_entre", 8) * fuera_entre - p.get("puertas_chocan", 20) * chocan
+               - p.get("pasillo_sobra_m", 0) * sobra - p.get("circulacion_alta_pct", 0) * alta
+               - p.get("referencia", 0) * ref - p.get("suite", 0) * suite_fuera)
+    # los anexos (la punta del pasillo o el resto junto al nicho, usuario 2026-12-24) van antes que el rect principal
+    # de su recinto: quien arme {id: rect} se queda con el principal
+    res.recintos = [{"id": rid, "rect_m": list(a), "anexo": True} for rid, v in sorted(anexos.items()) for a in v] + \
+                   [{"id": rid, "rect_m": list(rr)} for rid, rr in sorted(rects.items())]
     res.circulacion = [list(t) for t in tramos]
     res.sobrante = [list(r) for r in c["sobrante"]]
     res.puertas = [{"entre": p_["entre"], "tramo": [list(p_["tramo"][0]), list(p_["tramo"][1])],
@@ -892,7 +975,13 @@ def _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo_humedos):
                   "area_dif_pct": round(100 * dif / prog, 1), "dormitorios_sin_fachada": sin_fachada,
                   "humedos_lejos": lejos, "lavanderia_contra_dormitorio": lav_dorm, "pasillo_en_eje": en_eje,
                   "humedos_apilados": apilados, "tramos": len(tramos), "bano_fuera_de_dormitorios": fuera_entre,
-                  "puertas_que_chocan": chocan}
+                  "puertas_que_chocan": chocan, "pasillo_sobra_m": round(sobra, 2), "fuera_de_referencia": ref,
+                  "suite_fuera_pct": round(suite_fuera, 1),
+                  **({"suite": {k: v for k, v in c["suite"].items() if k not in ("avisos", "guardado")}}
+                     if c.get("suite") else {}),
+                  **({"guardado": c["suite"].get("guardado", [])} if (c.get("suite") or {}).get("guardado") else {}),
+                  **({"avisos": list(c["suite"]["avisos"])} if (c.get("suite") or {}).get("avisos") else {}),
+                  "patron": c["legs"][0][1] if c["legs"] and c["legs"][0][0] == "referencia" else "tramos"}
     return res
 
 
@@ -928,7 +1017,9 @@ def llenar_privado(esq, piso: int, ctx, dz: dict) -> ResultadoZona | None:
                    tuple(map(tuple, abajo)), repr(ejes), id(ctx), id(dz))
     if clave_cache in _CACHE:   # el mismo privado sale en varios anchos y filas de Z1
         return copy.deepcopy(_CACHE[clave_cache])
-    res = _llenar(bloque, poli, otros, recintos, ejes, abajo, acc, ctx, dz, res_vacio)
+    esc = esq.bloque(piso, "escalera")
+    res = _llenar(bloque, poli, otros, recintos, ejes, abajo, acc, ctx, dz, res_vacio,
+                  _rect(*esc.rects[0]) if esc else None)
     if len(_CACHE) > 2000:
         _CACHE.clear()
     _CACHE[clave_cache] = copy.deepcopy(res)
@@ -938,7 +1029,7 @@ def llenar_privado(esq, piso: int, ctx, dz: dict) -> ResultadoZona | None:
 _CACHE: dict = {}
 
 
-def _llenar(bloque, poli, otros, recintos, ejes, abajo, acc, ctx, dz, res_vacio):
+def _llenar(bloque, poli, otros, recintos, ejes, abajo, acc, ctx, dz, res_vacio, escalera=None):
     (ax0, ay0), (ax1, ay1) = acc.tramo
     hor = abs(ay0 - ay1) < 1e-6
     from programa_34.m5_distribucion.esquema.accesos import _lado
@@ -975,8 +1066,403 @@ def _llenar(bloque, poli, otros, recintos, ejes, abajo, acc, ctx, dz, res_vacio)
                 clave = (not r.valida, len(r.fallas), -r.puntaje, str(legs))
                 if mejor is None or clave < mejor[0]:
                     mejor = (clave, r)
+    if escalera is not None:   # usuario (2026-12-23, noche): la planta de referencia, desde la llegada de la U
+        import re
+        m_ = re.search(r"-(min|opt|max)(?:-|$)", ctx.id)
+        for c in _dos_bandas(poli, recintos, {**dz, "nivel": m_.group(1) if m_ else "opt"}, acc.tramo, escalera):
+            vistos += 1
+            r = _evaluar(c, bloque, recintos, dz, entra, otros, ctx, ejes, abajo)
+            clave = (not r.valida, len(r.fallas), -r.puntaje, str(c["legs"]))
+            if mejor is None or clave < mejor[0]:
+                mejor = (clave, r)
     if mejor is None:
         res_vacio.fallas.append("ningún pasillo cabe en el bloque")
         return res_vacio
     mejor[1].medido["candidatos"] = vistos
     return mejor[1]
+
+
+# --- referencia del usuario: dos bandas a lo largo desde la llegada de la U ----------------------------------------
+
+def _dos_bandas(poli, recintos, dz, acc_tramo, escalera) -> list:
+    """Usuario (2026-12-23, noche): candidatos con la planta de referencia del piso alto. El pasillo nace en la
+    llegada de la escalera (su lado corto) y corre a lo largo, pegado a ella; delante (del lado de la escalera, hacia
+    la vía) la banda de los dormitorios con el baño compartido en medio; detrás la suite, con el principal en la
+    esquina lejos de la escalera y luego vestier y baño principal. Se buscan el ancho del recinto de cada punta y
+    dónde termina el pasillo: en la última puerta (lo que sigue lo absorbe el recinto de una punta, o un closet
+    empotrado), o hasta el fondo. Devuelve dicts de candidato (los de `_candidato`)."""
+    (ax0, ay0), (ax1, ay1) = acc_tramo
+    if abs(ax0 - ax1) < 1e-6:   # llegada en un lado vertical: se trabaja traspuesto y se vuelve al final
+        t = lambda r: (r[1], r[0], r[3], r[2])   # noqa: E731
+        poli_t = [t(r) for r in poli]
+        acc_t = ((ay0, ax0), (ay1, ax1))
+        salida = _dos_bandas(poli_t, recintos, dz, acc_t, t(escalera))
+        for c in salida:
+            c["rects"] = {k: t(v) for k, v in c["rects"].items()}
+            c["tramos"] = [t(r) for r in c["tramos"]]
+            c["sobrante"] = [t(r) for r in c["sobrante"]]
+            for g in (c.get("suite") or {}).get("guardado", []):
+                g["rect_m"] = t(g["rect_m"])
+            if c.get("suite_cerca"):
+                c["suite_cerca"] = (c["suite_cerca"][1], c["suite_cerca"][0])
+        return salida
+    w, pl = dz["pasillo"], dz["puerta_lado"]
+    e = ay0
+    sx0, sy0, sx1, sy1 = escalera
+    if abs(e - sy1) < 1e-6:
+        s = 1
+    elif abs(e - sy0) < 1e-6:
+        s = -1
+    else:
+        return []
+    X0, Y0 = min(r[0] for r in poli), min(r[1] for r in poli)
+    X1, Y1 = max(r[2] for r in poli), max(r[3] for r in poli)
+    d = -1 if (sx0 - X0) >= (X1 - sx1) else 1
+    x_far = X0 if d < 0 else X1
+    x_in, x_out = (sx0, sx1) if d < 0 else (sx1, sx0)
+    ux = lambda u: _r(x_far - d * u)   # noqa: E731   (u: distancia desde la punta lejana hacia la escalera)
+    u_in, u_out = abs(x_in - x_far), abs(x_out - x_far)
+    c0, c1 = sorted((e, e + s * w))
+    y_front = Y0 if s > 0 else Y1
+    y_back0 = c1 if s > 0 else c0
+    y_back = Y1 if s > 0 else Y0
+    D_f, D_b = abs(e - y_front), abs(y_back - y_back0)
+    frente = _rect(ux(0), y_front, ux(u_in), e)
+    if D_f < 0.6 or not _dentro(frente, poli):
+        return []
+    # la banda de atrás: hasta donde llegue dentro del polígono (la ranura o el borde)
+    xs = sorted({v for q in poli for v in (q[0], q[2])}, key=lambda v: abs(v - x_far))
+    u_b = 0.0
+    for v in xs:
+        u = abs(v - x_far)
+        if u > 1e-6 and _dentro(_rect(ux(0), y_back0, ux(u), y_back), poli):
+            u_b = u
+    if D_b < 0.6 or u_b < 1.0:
+        return []
+    principal = next((r for r in recintos if r.tipo == "dorm_principal"), None)
+    sats = _cadena([r for r in recintos if r.clase == "suite" and r is not principal])
+    dorms = sorted([r for r in recintos if r.clase == "dormitorio"], key=lambda r: (-r.area, r.id))
+    banos = [r for r in recintos if r.tipo == "bano"]
+    empotrados = [r for r in recintos if r.clase == "empotrado"]
+    extras = [r for r in recintos if r.clase in ("humedo", "otro") and r not in banos]
+    if len(dorms) >= 2:
+        fila_f = [dorms[0]] + banos + [dorms[1]]
+        sobran_d = dorms[2:]
+    else:
+        fila_f = dorms + banos
+        sobran_d = []
+    # usuario (2026-12-24): suite invertida: vestier y baño principal en la punta lejana, el principal junto a la
+    # ranura (cerca de la llegada), para que su puerta no quede frente a las de los dormitorios
+    fila_b = sats + ([principal] if principal else [])
+    # la de antes (principal en la punta lejana) queda de respaldo: la usa la variante cuyo 04 pide el principal a
+    # una fachada lateral; `referencia` en el puntaje prefiere la invertida
+    fila_v = ([principal] if principal else []) + sats
+    planes = [(fila_f + sobran_d, fila_b + extras), (fila_f + sobran_d + extras, fila_b),
+              (fila_f, fila_b + sobran_d + extras), (fila_f + sobran_d, fila_v + extras),
+              (fila_f + sobran_d + extras, fila_v)]
+    col = None
+    if principal and len(sats) >= 2:
+        # E5 (referencias): vestier y baño principal en una columna junto al principal, uno detrás del otro (el
+        # vestier contra el pasillo, el baño al fondo); la banda de atrás no les da todo su fondo a cada uno
+        col = Recinto("__columna_suite", "columna_suite", sum(r.area for r in sats), max(r.corto for r in sats),
+                      max(r.corto for r in sats), 99.0, "suite")
+        planes += [(fila_f + sobran_d, [col, principal] + extras), (fila_f + sobran_d + extras, [col, principal]),
+                   (fila_f + sobran_d, [principal, col] + extras)]
+        sats = sats + [col]
+    salida, vistos = [], set()
+    for ff, fb in planes:
+        clave = (tuple(r.id for r in ff), tuple(r.id for r in fb))
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        vf = _anchos(ff, D_f, u_in, dz, sats)
+        vf = _iguales(ff, vf, D_f, u_in, dz)
+        vb = _anchos(fb, D_b, u_b, dz, sats)
+        for af in vf:
+            for ab in vb:
+                for c in _cerrar(ff, af, fb, ab, u_in, u_b, u_out, D_f, D_b, ux, y_front, e, c0, c1, y_back0,
+                                 y_back, s, poli, dz, empotrados, sats):
+                    c["vestier_meta"] = sum(dz["vestier_prop"]) / 2 if dz["vestier_prop"][1] < 9 else None
+                    if col is not None and col.id in c["rects"] and principal and principal.id in c["rects"]:
+                        qc, qp = c["rects"][col.id], c["rects"][principal.id]
+                        c["suite_lejos_x"] = qc[2] if (qc[0] + qc[2]) / 2 > (qp[0] + qp[2]) / 2 else qc[0]
+                    if col is not None and col.id in c["rects"] and not _partir_columna(c, col, sats, s, dz):
+                        continue
+                    salida.append(c)
+    return salida
+
+
+def _suite_v6(c, piezas, q, s, dz):
+    """V10 (usuario, 2026-12-24; reemplaza V6–V8): largos (vestier, baño) de la columna `q` a lo hondo, o None si
+    no aplica. El baño fija su fondo mínimo según el nivel; el vestier toma el mayor paso que lo deja (dos closets
+    2,20, uno 1,60): el ancho manda sobre la proporción. El baño se queda con el resto; si el vestier queda fuera de
+    `vestier_columna` (meta ≈ 1/3 de la columna), aviso."""
+    su = dz.get("suite") or {}
+    pasos = sorted(float(v) for v in su.get("vestier_pasos_m") or ())
+    if not pasos or len(piezas) != 2:
+        return None
+    iv = next((i for i, r in enumerate(piezas) if r.tipo == "vestier"), None)
+    ib = next((i for i, r in enumerate(piezas) if r.tipo in ("bano_principal", "bano_vestier")), None)
+    if iv is None or ib is None:
+        return None
+    nivel = dz.get("nivel", "opt")
+    ancho, fondo = q[2] - q[0], q[3] - q[1]
+    b_lo = float(((su.get("bano_fondo_m") or {}).get(nivel) or (2.4,))[0])
+    b_lo = max(b_lo, piezas[ib].corto if ancho >= piezas[ib].largo - 1e-6 else piezas[ib].largo)
+    cabe = [v for v in pasos if fondo - v >= b_lo - 1e-6]
+    if not cabe:   # V10: el ancho del vestier manda; el baño baja de tipo si conserva su lado mínimo
+        lado_b = piezas[ib].corto if ancho >= piezas[ib].largo - 1e-6 else piezas[ib].largo
+        cabe = [pasos[0]] if fondo - pasos[0] >= lado_b - 1e-6 else []
+    if not cabe:
+        return None
+    lv = cabe[-1]
+    lb = _r(fondo - lv)
+    info = {"vestier_m": lv, "bano_m": lb, "nivel": nivel, "avisos": [], "guardado": [],
+            "vestier_columna_pct": round(100 * lv / fondo, 1)}
+    info["bano_tipo"] = "lineal" if lb < 2.2 - 1e-6 else ("bañera" if (nivel == "max" and lb >= 2.8 - 1e-6)
+                                                          else "dos bandas")
+    info["cubiculo_inodoro"] = nivel in ("opt", "max") and lb >= 2.4 - 1e-6
+    lo, hi = (float(v) for v in su.get("vestier_columna", (0.0, 1.0)))
+    if not lo - 1e-6 <= lv / fondo <= hi + 1e-6:
+        info["avisos"].append(f"vestier {100 * lv / fondo:.0f} % de la columna de la suite (meta ≈ 33 %, "
+                              f"{100 * lo:.0f}–{100 * hi:.0f} %)")
+    return (lv, lb, iv, ib, info)
+
+
+def _partir_columna(c, col, sats, s, dz=None) -> bool:
+    """Reparte la columna de la suite (`_dos_bandas`) a lo hondo: el vestier del lado del pasillo y el baño al fondo,
+    cada uno con su lado mínimo. False si no caben."""
+    q = c["rects"].pop(col.id)
+    piezas = [r for r in sats if r is not col]   # vestier, baño (orden de la cadena)
+    ancho = q[2] - q[0]
+    fondo = q[3] - q[1]
+    rngs = [_rango_largo(r, ancho, None) for r in piezas]
+    if not all(rngs) or sum(x[0] for x in rngs) > fondo + 1e-6:
+        return False
+    objs = [min(max(r.area / ancho, lo), hi) for r, (lo, hi) in zip(piezas, rngs)]
+    largos = _ajustar(objs, rngs, fondo)
+    iv = next((i for i, r in enumerate(piezas) if r.tipo == "vestier"), None)
+    pr = next((v for k, v in c["rects"].items() if k.startswith("dorm_principal")), None)
+    if iv is not None and len(piezas) == 2 and pr is not None and c.get("vestier_meta"):
+        # V5 (usuario, 2026-12-24): lo que sobra en la columna va primero al vestier (hasta su proporción con el
+        # principal) y luego al baño
+        ib = 1 - iv
+        lv = min(max(c["vestier_meta"] * _area(pr) / ancho, rngs[iv][0], objs[iv]), rngs[iv][1])
+        lb = fondo - lv
+        if lb < rngs[ib][0] - 1e-6:
+            lb = rngs[ib][0]
+            lv = fondo - lb
+        elif lb > rngs[ib][1] + 1e-6:
+            lb = rngs[ib][1]
+            lv = fondo - lb
+        if rngs[iv][0] - 1e-6 <= lv <= rngs[iv][1] + 1e-6:
+            largos = [_r(lv), _r(lb)] if iv == 0 else [_r(lb), _r(lv)]
+    v6 = _suite_v6(c, piezas, q, s, dz or {})
+    if v6 is not None:
+        lv, lb, iv, ib, info = v6
+        largos = [0.0, 0.0]
+        largos[iv], largos[ib] = lv, lb
+        c["suite"] = info
+    if abs(sum(largos) - fondo) > 1e-3:
+        return False
+    y = q[1] if s > 0 else q[3]   # desde el pasillo
+    for r, l in zip(piezas, largos):
+        y1 = y + s * l
+        c["rects"][r.id] = _rect(q[0], y, q[2], y1)
+        y = y1
+    if v6 is not None:   # barras del vestier (0,60) y blancos en la punta exterior del baño
+        rv, rb = c["rects"][piezas[iv].id], c["rects"][piezas[ib].id]
+        dos = info["vestier_m"] >= 2.1 - 1e-6
+        ya, yb = rv[1], rv[3]
+        lado_banio = yb if s > 0 else ya   # muro vestier–baño
+        lado_pas = ya if s > 0 else yb     # muro vestier–pasillo
+        sg = 1 if lado_pas == ya else -1
+        info["guardado"].append({"tipo": "barra", "rect_m": _rect(rv[0], lado_pas, rv[2], lado_pas + sg * 0.6)})
+        if dos or info["vestier_m"] >= 1.9 - 1e-6:   # V9: la puerta al baño en la punta lejana (fuera de la barra)
+            prof = 0.6 if dos else 0.4
+            lejos_x = rv[0] if c.get("suite_lejos_x") == rv[0] else rv[2]
+            if lejos_x == rv[2]:
+                info["guardado"].append({"tipo": "barra" if dos else "estantes",
+                                         "rect_m": _rect(rv[0], lado_banio - sg * prof, rv[2] - 1.0, lado_banio)})
+            else:
+                info["guardado"].append({"tipo": "barra" if dos else "estantes",
+                                         "rect_m": _rect(rv[0] + 1.0, lado_banio - sg * prof, rv[2], lado_banio)})
+        if info.get("blancos"):
+            bf = float((dz or {}).get("suite", {}).get("blancos_fondo_m", 0.6))
+            ext = rb[2] if c.get("suite_lejos_x") != rb[0] else rb[0]
+            info["guardado"].append({"tipo": "blancos", "rect_m": _rect(ext - bf, rb[1], ext, rb[3]) if ext == rb[2]
+                                     else _rect(ext, rb[1], ext + bf, rb[3])})
+    return True
+
+
+def _anchos(fila, D, L, dz, sats) -> list:
+    """Repartos del largo `L` de una banda de fondo `D` entre los recintos de `fila` (desde la punta lejana): el
+    proporcional a las áreas y variantes con otro ancho para el recinto de la punta (de 0,3 en 0,3 m)."""
+    if not fila:
+        return [[]]
+    rngs = [_rango_largo(r, D, None if r in sats else dz["puerta_lado"]) for r in fila]
+    if not all(rngs) or sum(x[0] for x in rngs) > L + 1e-6:
+        return []
+    objs = [min(max(r.area / D, lo), hi) for r, (lo, hi) in zip(fila, rngs)]
+    salida = [_ajustar(objs, rngs, L)]
+    lo0, hi0 = rngs[0]
+    k = 0
+    while lo0 + k * 0.3 <= min(hi0, L - sum(x[0] for x in rngs[1:])) + 1e-6 and k < 12:
+        a0 = _r(lo0 + k * 0.3)
+        resto = _ajustar(objs[1:], rngs[1:], L - a0) if len(fila) > 1 else []
+        cand = [a0] + resto
+        if cand not in salida:
+            salida.append(cand)
+        k += 1
+    return salida
+
+
+def _iguales(fila, variantes, D, L, dz) -> list:
+    """Usuario (2026-12-24): en la banda del frente (dormitorio, baño, dormitorio) los dos dormitorios tienen el
+    mismo ancho. Deja solo los repartos iguales (y agrega el igual con el baño a su ancho de área); si la fila no es
+    esa o no cabe, devuelve las variantes como venían."""
+    dorms = [i for i, r in enumerate(fila) if r.clase == "dormitorio"]
+    banos = [i for i, r in enumerate(fila) if r.tipo == "bano"]
+    if len(fila) != 3 or len(dorms) != 2 or len(banos) != 1:
+        return variantes
+    b = fila[banos[0]]
+    rb = _rango_largo(b, D, dz["puerta_lado"])
+    rd = [_rango_largo(fila[i], D, dz["puerta_lado"]) for i in dorms]
+    if not rb or not all(rd):
+        return variantes
+    ab = _r(min(max(b.area / D, rb[0]), rb[1]))
+    ad = _r((L - ab) / 2)
+    if any(ad < lo - 1e-6 for lo, _ in rd):
+        return variantes
+    igual = [ad if i in dorms else _r(L - 2 * ad) for i in range(3)]
+    iguales = [v for v in variantes if abs(v[dorms[0]] - v[dorms[1]]) <= 0.05 + 1e-9]
+    return [igual] + [v for v in iguales if v != igual]
+
+
+def _cerrar(ff, af, fb, ab, u_in, u_b, u_out, D_f, D_b, ux, y_front, e, c0, c1, y_back0, y_back, s, poli, dz,
+            empotrados, sats) -> list:
+    """Los candidatos de un reparto: dónde termina el pasillo y quién absorbe la punta (ver `_dos_bandas`)."""
+    pl = dz["puerta_lado"]
+
+    def tramos_u(fila, anchos):
+        out, u = [], 0.0
+        for r, a in zip(fila, anchos):
+            out.append((r, u, _r(u + a)))
+            u = _r(u + a)
+        return out, u
+    tf, fin_f = tramos_u(ff, af)
+    tb, fin_b = tramos_u(fb, ab)
+    puertas = [(r, u0, u1) for r, u0, u1 in tf + tb if r not in sats]
+    if not puertas:
+        return []
+    u_fin = min(min(u1, u_out) - pl for _, u0, u1 in puertas)   # el pasillo tiene que llegar hasta aquí
+    if u_fin < -1e-6:
+        return []
+    u_fin = max(0.0, _r(u_fin))
+    # usuario (2026-12-24): el pasillo no va de lado a lado ni deja bolsillos: termina en la última puerta y lo que
+    # sigue lo absorbe el dormitorio de la punta (anexo, en `puerta`, o todo su ancho, en `absorbe_*`); sin `fondo`
+    opciones = [("puerta", u_fin)]
+    for punta, t_ in (("absorbe_frente", tf), ("absorbe_atras", tb)):
+        if t_ and t_[0][0] not in sats:
+            opciones.append((punta, t_[0][2]))
+    salida = []
+    for modo, u_end in opciones:
+        if u_end > u_fin + 1e-6 and modo.startswith("absorbe"):
+            # las demás puertas tienen que seguir sobre el pasillo más corto
+            if any(min(u1, u_out) - max(u0, u_end) < pl - 1e-6 for r, u0, u1 in puertas
+                   if not (modo == "absorbe_frente" and r is ff[0]) and not (modo == "absorbe_atras" and r is fb[0])):
+                continue
+        rects = {}
+        for r, u0, u1 in tf:
+            rects[r.id] = _rect(ux(u0), y_front, ux(u1), e)
+        for r, u0, u1 in tb:
+            rects[r.id] = _rect(ux(u0), y_back0, ux(u1), y_back)
+        if modo == "absorbe_frente":
+            r0 = rects[ff[0].id]
+            rects[ff[0].id] = _rect(min(r0[0], ux(0), ux(u_end)), min(r0[1], c0), max(r0[2], ux(0), ux(u_end)),
+                                    max(r0[3], c1))
+        elif modo == "absorbe_atras":
+            r0 = rects[fb[0].id]
+            rects[fb[0].id] = _rect(min(r0[0], ux(0), ux(u_end)), min(r0[1], c0), max(r0[2], ux(0), ux(u_end)),
+                                    max(r0[3], c1))
+        pasillo = _rect(ux(u_end), c0, ux(u_out), c1)
+        if not _dentro(pasillo, poli):
+            continue
+        anexos: dict = {}
+        if modo == "puerta" and u_end > 0.3:   # la punta del pasillo es del dormitorio de la punta (anexo)
+            duenno = next((f[0] for f in (ff, fb) if f and f[0].clase == "dormitorio"), None)
+            if duenno is None:
+                continue
+            anexos.setdefault(duenno.id, []).append(_rect(ux(0), c0, ux(u_end), c1))
+        cerca = {}
+        bano_f = next((r for r, _, _ in tf if r.tipo == "bano"), None)
+        if bano_f is not None:   # usuario (2026-12-24): las puertas de los dormitorios, junto al baño del medio
+            q = rects[bano_f.id]
+            cerca = {r.id: ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) for r, _, _ in tf if r.clase == "dormitorio"}
+        tramos = [pasillo]
+        ocupado = list(rects.values()) + [pasillo] + [a for v in anexos.values() for a in v]
+        resto = list(poli)
+        for o in ocupado:
+            resto = restar_rect(resto, o)
+        resto = [r for r in fusionar([_rect(*r) for r in resto]) if _area(r) > 1e-3]
+        sobrante = []
+        for q in resto:   # las astillas junto al pasillo (el hall frente a la ranura) son circulación
+            if min(q[2] - q[0], q[3] - q[1]) < 0.35 and _borde_comun(q, pasillo):
+                tramos.append(q)
+            else:
+                sobrante.append(q)
+        fallas = []
+        rr = {}
+        for r in empotrados:
+            hecho = False
+            # usuario (2026-12-24, opción b): blancos en un nicho del muro del pasillo, sacado del dormitorio junto a
+            # la escalera en su punta lejos del baño (su puerta queda junto al baño), a ≥ 0,6 m de su puerta
+            cerca_esc = tf[-1] if tf and tf[-1][0].clase == "dormitorio" else None
+            if cerca_esc is not None:
+                rd, u0, u1 = cerca_esc
+                ln = _r(max(0.9, min(1.2, r.area / FONDO_EMPOTRADO)))   # crítico: 0,9 a 1,2 de frente
+                if (u1 - ln) - u0 >= pl + 0.6 - 1e-6 and D_f - FONDO_EMPOTRADO >= 1.5:
+                    y_n = e - s * FONDO_EMPOTRADO
+                    rr[r.id] = _rect(ux(u1 - ln), y_n, ux(u1), e)
+                    rects[rd.id] = _rect(ux(u0), y_front, ux(u1 - ln), e)
+                    anexos.setdefault(rd.id, []).append(_rect(ux(u1 - ln), y_front, ux(u1), y_n))
+                    continue
+            # si no: del lado del pasillo del baño principal o del vestier (que se entran por la suite y tienen fondo
+            # de sobra), o de un sobrante junto al pasillo
+            for t_r, u0, u1 in tb:
+                if t_r not in sats or u1 - u0 < 0.9 - 1e-6:
+                    continue
+                rect_s = rects[t_r.id]
+                prof = abs(rect_s[3] - rect_s[1])
+                if prof - FONDO_EMPOTRADO < t_r.largo - 1e-6 and prof - FONDO_EMPOTRADO < t_r.corto - 1e-6:
+                    continue
+                y_n = (y_back0, y_back0 + s * FONDO_EMPOTRADO)
+                n_ = _rect(ux(u0), y_n[0], ux(u1), y_n[1])
+                rr[r.id] = n_
+                rects[t_r.id] = _rect(ux(u0), y_n[1], ux(u1), y_back)
+                hecho = True
+                break
+            if hecho:
+                continue
+            for sb in sorted(sobrante, key=_area, reverse=True):
+                b = _borde_comun(sb, pasillo)
+                if b is None or _largo_tramo(b) < 0.9 - 1e-6:
+                    continue
+                n_ = _nicho(sb, b, min(_largo_tramo(b), max(r.area / FONDO_EMPOTRADO, 0.9)))
+                if n_:
+                    rr[r.id] = n_
+                    sobrante.remove(sb)
+                    sobrante.extend(x for x in _menos(sb, n_) if _area(x) > 1e-3)
+                    hecho = True
+                    break
+            if not hecho:
+                fallas.append(f"{r.id} (empotrado) sin lugar junto al pasillo")
+        rects.update(rr)
+        largo = max(0.0, u_in - u_end)   # el hall frente a la escalera no es largo de pasillo
+        salida.append({"tramos": tramos, "remate": None, "rects": rects, "sobrante": sobrante, "fallas": fallas,
+                       "anexos": anexos, "cerca": cerca,
+                       "legs": [("referencia", modo, round(u_end, 2), tuple(af), tuple(ab))],
+                       "largo_pasillo": largo, "circ_m2": sum(_area(t) for t in tramos),
+                       "pasillo_sobra_m": round(max(0.0, (u_fin - u_end) if modo != "fondo" else
+                                                    (u_fin - (FONDO_EMPOTRADO if rr else 0.0))), 2)})
+    return salida

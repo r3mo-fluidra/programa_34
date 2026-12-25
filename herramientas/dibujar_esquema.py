@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import importlib.util
 import math
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -38,7 +39,8 @@ Lienzo, ancho_texto = _dp.Lienzo, _dp.ancho_texto
 ESCALA = 32
 MARGEN = 30
 COLOR = {"entrada": (255, 200, 140), "social": (255, 226, 160), "servicio": (205, 232, 190),
-         "garaje": (190, 200, 185), "privado": (176, 214, 255), "escalera": (215, 215, 215), "flex": (230, 200, 240)}
+         "garaje": (190, 200, 185), "privado": (176, 214, 255), "escalera": (215, 215, 215), "flex": (230, 200, 240),
+         "estudio": (250, 236, 205)}
 ROJO, AZUL, VIOLETA, VERDE = (210, 0, 0), (60, 110, 200), (150, 60, 190), (30, 130, 30)
 
 
@@ -163,6 +165,10 @@ def explicar(s, ce) -> list:
     for (p, _), z in sorted(s.zonas.items()):
         if z.fallas:
             items.append((0.0, f"Z3 PISO {p} (no resta, pero invalida la zona): " + "; ".join(z.fallas), []))
+        if z.medido.get("avisos"):
+            items.append((0.0, f"AVISO PISO {p} (no resta): " + "; ".join(z.medido["avisos"]), []))
+        if z.medido.get("nota"):
+            items.append((0.0, f"NOTA PISO {p} ({z.bloque}): {z.medido['nota']}", []))
     return sorted(items, key=lambda x: -x[0])
 
 
@@ -222,10 +228,25 @@ def dibujar(s, ruta, lote, ce=None):
                 xa, ya, xb, yb = caja(r)
                 lz.texto((xa + xb) // 2 - ancho_texto(nombre) // 2, (ya + yb) // 2 - 5, nombre, VERDE)
             xa, ya, xb, yb = caja(s.exteriores["circulacion_exterior"])
-            lz.borde(xa, ya, xb, yb, VERDE, 1, punteado=True)
-            for t, ch in enumerate("CIRC EXT"):
-                lz.texto((xa + xb) // 2 - 3, ya + 30 + t * 14, ch, VERDE)
+            if s.medido.get("circulacion_exterior", True):
+                lz.borde(xa, ya, xb, yb, VERDE, 1, punteado=True)
+                for t, ch in enumerate("CIRC EXT"):
+                    lz.texto((xa + xb) // 2 - 3, ya + 30 + t * 14, ch, VERDE)
+            else:   # usuario (2026-12-24): sin salida lateral no hay circulación: es retiro (jardín)
+                lz.rayado(xa, ya, xb, yb, (120, 170, 120))
+            for po in s.medido.get("porches") or ():   # usuario (2026-12-25): porches con techo propio y postes
+                xa, ya, xb, yb = caja(po["rect_m"])
+                lz.rect(xa, ya, xb, yb, (236, 222, 196))
+                lz.borde(xa, ya, xb, yb, (120, 90, 50), 1, punteado=True)
+                et = f"PORCHE {po['area_m2']:.1f}"
+                if xb - xa > ancho_texto(et) + 2:
+                    lz.texto((xa + xb) // 2 - ancho_texto(et) // 2, (ya + yb) // 2 - 5, et, (100, 70, 30))
+                for x_, y_ in po["postes_m"]:
+                    cx, cy = px(x_, y_)
+                    lz.rect(cx - 3, cy - 3, cx + 4, cy + 4, (60, 40, 20))
         else:
+            for po in s.medido.get("porches") or ():   # el techo del porche, visto desde arriba
+                lz.borde(*caja(po["rect_m"]), (160, 130, 90), 1, punteado=True)
             lz.borde(*caja(s.envolvente["huellas_m"][1]), (150, 150, 150), 1, punteado=True)
         for b in s.bloques[p]:
             for r in b.rects:
@@ -236,24 +257,32 @@ def dibujar(s, ruta, lote, ce=None):
         # planta abierta: entre las partes de lo social (sala–comedor y cocina) no hay muro, solo una línea de puntos
         abierta = any(a.get("cocina_social") == "abierto" for a in s.anclas if a.get("bloque") == "social")
         for b in s.bloques[p]:
-            if b.nombre != "social" or not abierta:
+            # usuario (2026-12-24): el vestíbulo en L es un solo espacio, abierto (sin muro entre sus partes)
+            if not ((b.nombre == "social" and abierta) or b.nombre == "entrada"):
                 continue
             for i, r1 in enumerate(b.rects):
                 for r2 in b.rects[i + 1:]:
                     for (a0, a1), _, fijo, hor in _comunes(r1, r2):
                         if hor:
                             pa, pb = px(a0, fijo), px(a1, fijo)
-                            lz.rect(pa[0] + 2, pa[1] - 2, pb[0] - 2, pa[1] + 3, COLOR.get("social"))
+                            lz.rect(pa[0] + 2, pa[1] - 2, pb[0] - 2, pa[1] + 3, COLOR.get(b.nombre))
                         else:
                             pa, pb = px(fijo, a1), px(fijo, a0)
-                            lz.rect(pa[0] - 2, pa[1] + 2, pa[0] + 3, pb[1] - 2, COLOR.get("social"))
+                            lz.rect(pa[0] - 2, pa[1] + 2, pa[0] + 3, pb[1] - 2, COLOR.get(b.nombre))
                         trazo_punto(lz, pa, pb, (150, 150, 150))
+        rotulos_pie = []
         for b in s.bloques[p]:
+            zona_b = s.zonas.get((p, b.nombre))
+            if (zona_b is not None and not zona_b.medido.get("parcial")) or b.nombre == "escalera":
+                # zona llena (o la escalera, con sus tramos dibujados): el rótulo va al pie
+                rotulos_pie.append(f"{b.nombre} {b.area_m2:.1f}/{b.area_objetivo_m2:.1f} M2")
+                continue
             r = max(b.rects, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
             xa, ya, xb, yb = caja(r)
             cx, cy = (xa + xb) // 2, (ya + yb) // 2
             area = f"{b.area_m2:.1f}/{b.area_objetivo_m2:.1f}"
-            lz.texto(cx - ancho_texto(b.nombre) // 2, cy - 12, b.nombre)
+            nombre_b = "loft" if (p > 1 and b.nombre == "social" and any("loft" in e for e in b.espacios)) else b.nombre
+            lz.texto(cx - ancho_texto(nombre_b) // 2, cy - 12, nombre_b)
             lz.texto(cx - ancho_texto(area) // 2, cy + 2, area, (70, 70, 70))
             for r2 in b.rects:   # las otras partes de una L llevan su nombre: en lo social, el paso entrada → social
                 if r2 is r:
@@ -286,6 +315,28 @@ def dibujar(s, ruta, lote, ce=None):
                 else:
                     xa, ya = px(t["desde_m"], t["pos_m"])
                     lz.rect(xa, ya - 2, px(t["hasta_m"], t["pos_m"])[0], ya + 3, c)
+        # etapa 4: machones del piso 1 (con la columna en la punta, bajo la viga del alto) y columnas de los ejes de luz
+        if p == 1:
+            for t in m.get("machones_p1", []):
+                if t["dir"] == "x":
+                    xa, ya = px(t["pos_m"], t["hasta_m"])
+                    lz.rect(xa - 2, ya, xa + 3, px(t["pos_m"], t["desde_m"])[1], (40, 40, 40))
+                else:
+                    xa, ya = px(t["desde_m"], t["pos_m"])
+                    lz.rect(xa, ya - 2, px(t["hasta_m"], t["pos_m"])[0], ya + 3, (40, 40, 40))
+            for v in m.get("vigas_declaradas", []):   # la viga del alto, punteada sobre el piso 1, y sus apoyos
+                if v.get("tipo") != "viga":
+                    continue
+                a_ = px(v["pos_m"], v["desde_m"]) if v["dir"] == "x" else px(v["desde_m"], v["pos_m"])
+                b_ = px(v["pos_m"], v["hasta_m"]) if v["dir"] == "x" else px(v["hasta_m"], v["pos_m"])
+                trazo_punto(lz, a_, b_, VIOLETA)
+                for q in v.get("apoyos_m", []):
+                    cx, cy = px(v["pos_m"], q) if v["dir"] == "x" else px(q, v["pos_m"])
+                    lz.rect(cx - 4, cy - 4, cx + 4, cy + 4, VIOLETA)
+            for e in m.get("ejes_columnas", []):
+                for q in e["columnas_m"]:
+                    cx, cy = px(e["pos_m"], q) if e["dir"] == "x" else px(q, e["pos_m"])
+                    lz.rect(cx - 4, cy - 4, cx + 4, cy + 4, VIOLETA)
         # conexiones
         for cx_ in s.conexiones:
             if cx_.piso != p or cx_.borde is None:
@@ -307,9 +358,33 @@ def dibujar(s, ruta, lote, ce=None):
                 lz.rayado(*caja(rr), (120, 120, 120))
             for rr in z.sobrante:
                 lz.rect(*caja(rr), (235, 235, 235))
+            principales = {rc["id"]: rc["rect_m"] for rc in z.recintos if not rc.get("anexo")}
             for rc in z.recintos:
                 xa, ya, xb, yb = caja(rc["rect_m"])
+                if z.medido.get("abierta") and not rc.get("cerrado"):   # planta abierta (2026-12-25): sin muros
+                    for pa, pb in (((xa, ya), (xb, ya)), ((xb, ya), (xb, yb)), ((xa, yb), (xb, yb)),
+                                   ((xa, ya), (xa, yb))):
+                        trazo_punto(lz, pa, pb, (150, 150, 150))
+                    continue
                 lz.borde(xa, ya, xb, yb, (60, 60, 60), 1)
+            for rc in z.recintos:   # anexo (usuario, 2026-12-24): parte del mismo recinto, sin muro con su rect
+                if rc.get("uso"):   # nicho (aparador): su rótulo
+                    xa, ya, xb, yb = caja(rc["rect_m"])
+                    t = rc["uso"] if xb - xa > ancho_texto(rc["uso"]) + 2 else rc["uso"][:3]
+                    lz.texto((xa + xb) // 2 - ancho_texto(t) // 2, (ya + yb) // 2 - 3, t, (90, 90, 90))
+                if not rc.get("anexo") or rc["id"] not in principales:
+                    continue
+                for (a0, a1), _, fijo, hor in _comunes(tuple(rc["rect_m"]), tuple(principales[rc["id"]])):
+                    pa, pb = (px(a0, fijo), px(a1, fijo)) if hor else (px(fijo, a1), px(fijo, a0))
+                    if hor:
+                        lz.rect(pa[0] + 1, pa[1] - 1, pb[0] - 1, pa[1] + 2, COLOR.get(z.bloque, (240, 240, 240)))
+                    else:
+                        lz.rect(pa[0] - 1, pa[1] + 1, pa[0] + 2, pb[1] - 1, COLOR.get(z.bloque, (240, 240, 240)))
+                    trazo_punto(lz, pa, pb, (150, 150, 150))
+            for rc in z.recintos:
+                if rc.get("anexo"):
+                    continue
+                xa, ya, xb, yb = caja(rc["rect_m"])
                 nombre = rc["id"].rsplit("_", 1)[0].replace("closet_blancos", "blancos")
                 if xb - xa <= ancho_texto(nombre) + 2:   # rótulo corto para los recintos chicos
                     nombre = CORTOS.get(nombre, nombre)
@@ -324,8 +399,22 @@ def dibujar(s, ruta, lote, ce=None):
                 rr = rect_de.get(pu["abre_hacia"])
                 if rr and pu.get("bisagra"):
                     hoja(lz, px, pu["tramo"], pu["bisagra"], ((rr[0] + rr[2]) / 2, (rr[1] + rr[3]) / 2), (60, 60, 60))
+            for gu in z.medido.get("guardado") or ():   # S2 (2026-12-24): lockers, banca y closet de escobas
+                xa, ya, xb, yb = caja(gu["rect_m"])
+                lz.rayado(xa, ya, xb, yb, (120, 150, 110))
+                lz.borde(xa, ya, xb, yb, (90, 110, 80), 1)
+                et = {"lockers": "LOCK", "escobas": "ESC", "banca": "BANCA", "barra": "", "estantes": "EST",
+                      "blancos": "BL"}.get(gu["tipo"], gu["tipo"])
+                if et and xb - xa > ancho_texto(et) + 2:
+                    lz.texto((xa + xb) // 2 - ancho_texto(et) // 2, (ya + yb) // 2 - 3, et, (40, 60, 30))
+                if gu.get("muro_nicho_m"):   # usuario (2026-12-25): el closet en nicho, con su muro
+                    (ma, mb) = gu["muro_nicho_m"]
+                    pa, pb = px(*ma), px(*mb)
+                    lz.rect(min(pa[0], pb[0]) - 1, min(pa[1], pb[1]), max(pa[0], pb[0]) + 2, max(pa[1], pb[1]),
+                            (40, 40, 40))
             if z.fallas:
                 lz.texto(ox, top - 30, ("Z3: " + "; ".join(z.fallas))[:110], ROJO)
+        escalera_u(lz, px, s, p)
         # accesos (Z2): hueco en blanco sobre el muro, zona libre rayada, barrido de la hoja y rótulo
         for a in s.accesos:
             if a.piso != p or a.tramo is None:
@@ -363,7 +452,12 @@ def dibujar(s, ruta, lote, ce=None):
                 bx, by = xa - 6 + 20 * n, ya + 16
                 lz.rect(bx - 2, by - 2, bx + ancho_texto(et) + 3, by + 11, ROJO)
                 lz.texto(bx, by, et, (255, 255, 255))
-        lz.texto(ox, int(top + alto_m * ESCALA + 8), f"PISO {p}  VIA ABAJO", (0, 0, 0))
+        rn = m.get("ranura") if p > 1 else None
+        if rn and rn.get("uso") == "techo" and rn.get("rect_m"):   # R2-A: el rincón sobre la escalera, sin construir
+            xa, ya, xb, yb = caja(rn["rect_m"])
+            lz.borde(xa, ya, xb, yb, (120, 120, 120), 1, punteado=True)
+            lz.texto((xa + xb) // 2 - ancho_texto("techo") // 2, (ya + yb) // 2 - 5, "techo", (110, 110, 110))
+        lz.texto(ox, int(top + alto_m * ESCALA + 8), "  ".join([f"PISO {p}  VIA ABAJO"] + rotulos_pie), (0, 0, 0))
     leyenda = ("BLOQUES: AREA REAL/OBJETIVO M2. EJES: AZUL BORDE, VIOLETA LUZ O ARRIOSTRE. CONEXION: VERDE OK, ROJO CORTA",
                "ACCESOS: HUECO EN BLANCO, BARRIDO DE LA HOJA, ZONA LIBRE RAYADA, CF PUERTA CORTAFUEGO")
     for i, linea in enumerate(leyenda):
@@ -391,7 +485,78 @@ def _comunes(r1, r2):
 
 
 CORTOS = {"bano_principal": "BP", "vestier": "VE", "blancos": "BL", "dorm_principal": "PPAL", "bano": "B",
-          "lavanderia": "LAV", "dorm": "D"}
+          "lavanderia": "LAV", "dorm": "D", "medio_bano": "MB", "cuarto_maquinas": "CM", "despensa": "DESP",
+          "mudroom": "MUD"}
+
+
+def linea(lz, a, b, c, punteada=False, grosor=1):
+    """Recta entre dos píxeles (cualquier dirección); punteada: trazos de 4 px cada 8."""
+    (xa, ya), (xb, yb) = a, b
+    n = max(abs(xb - xa), abs(yb - ya), 1)
+    for t in range(n + 1):
+        if punteada and t % 8 >= 4:
+            continue
+        x, y = xa + (xb - xa) * t // n, ya + (yb - ya) * t // n
+        lz.rect(x, y, x + grosor, y + grosor, c)
+
+
+def escalera_u(lz, px, s, p):
+    """Usuario (2026-12-24): la U en planta como se dibuja una escalera. Tramo 1 en la mitad del arranque (junto al
+    vestíbulo), del pie hacia el descanso; descanso lleno en la otra punta; tramo 2 de vuelta, en la otra mitad.
+    Piso 1: tramo 1 con huellas hasta la línea de corte (diagonal), lo de arriba del corte punteado, flecha SUBE; bajo
+    el tramo 2 el medio baño (su recinto). Lado hacia el vestíbulo: baranda (línea fina), no muro. Piso alto: los dos
+    tramos y el descanso, flecha BAJA desde la llegada."""
+    b = s.bloque(p, "escalera")
+    arr = next((a for a in s.accesos if a.id == "escalera_1"), None)
+    if b is None or arr is None or arr.tramo is None:
+        return
+    x0, y0, x1, y1 = b.rects[0]
+    (ax0, ay0), (ax1, ay1) = arr.tramo
+    if y1 - y0 < x1 - x0 or abs(ay0 - ay1) > 1e-6:
+        return   # solo la U con su largo a lo hondo y el pie en un lado corto (la del ejemplo)
+    xm = (x0 + x1) / 2
+    pie_atras = abs(ay0 - y1) < abs(ay0 - y0)
+    h1 = (x0, xm) if (ax0 + ax1) / 2 < xm else (xm, x1)          # mitad del tramo 1 (arranque)
+    h2 = (xm, x1) if h1[0] == x0 else (x0, xm)
+    desc = 1.2
+    yd0, yd1 = (y0, y0 + desc) if pie_atras else (y1 - desc, y1)  # descanso
+    ya_, yb_ = (yd1, y1) if pie_atras else (y0, yd0)              # largo de los tramos
+    n = 7
+    gris, negro = (90, 90, 90), (20, 20, 20)
+    corte = ya_ + (yb_ - ya_) * 0.45 if pie_atras else yb_ - (yb_ - ya_) * 0.45
+    mb = next((tuple(r["rect_m"]) for r in s.zonas.get((1, "escalera")).recintos), None) \
+        if p == 1 and s.zonas.get((1, "escalera")) else None
+    for k in range(1, n):
+        y = ya_ + (yb_ - ya_) * k / n
+        bajo_corte = (y > corte) if pie_atras else (y < corte)
+        punteada = p == 1 and not bajo_corte
+        linea(lz, px(h1[0], y), px(h1[1], y), gris, punteada)
+        if mb is None or not (mb[1] - 1e-6 <= y <= mb[3] + 1e-6):
+            linea(lz, px(h2[0], y), px(h2[1], y), gris, p == 1)
+    linea(lz, px(xm, ya_), px(xm, yb_), negro, False, 2)           # muro entre tramos (ojo de la U)
+    linea(lz, px(x0, yd1 if pie_atras else yd0), px(x1, yd1 if pie_atras else yd0), gris, p == 1)   # borde descanso
+    if p == 1:   # línea de corte en diagonal sobre el tramo 1
+        linea(lz, px(h1[0], corte - 0.25), px(h1[1], corte + 0.25), negro, False, 2)
+    # flecha: SUBE desde el pie (piso 1) o BAJA desde la llegada (piso alto)
+    cx = (h1[0] + h1[1]) / 2 if p == 1 else (h2[0] + h2[1]) / 2
+    y_ini = yb_ - 0.2 if pie_atras else ya_ + 0.2
+    y_fin = (corte if p == 1 else ya_ + 0.3) if pie_atras else (corte if p == 1 else yb_ - 0.3)
+    linea(lz, px(cx, y_ini), px(cx, y_fin), negro, False, 2)
+    d = -0.15 if y_fin < y_ini else 0.15
+    linea(lz, px(cx, y_fin), px(cx - 0.15, y_fin - d), negro, False, 2)
+    linea(lz, px(cx, y_fin), px(cx + 0.15, y_fin - d), negro, False, 2)
+    rot = "SUBE" if p == 1 else "BAJA"
+    tx, ty = px(cx, y_ini)
+    lz.texto(tx - ancho_texto(rot) // 2, ty + (4 if pie_atras else -14), rot, negro)
+    if p == 1:   # baranda hacia el vestíbulo: el muro lleno se cambia por una línea fina
+        ent = s.bloque(1, "entrada")
+        for r in (ent.rects if ent else []):
+            for (a0, a1), _, fijo, hor in _comunes((x0, y0, x1, y1), tuple(r)):
+                if hor:
+                    continue
+                pa, pb = px(fijo, a1), px(fijo, a0)
+                lz.rect(pa[0] - 1, pa[1] + 2, pa[0] + 2, pb[1] - 2, COLOR.get("entrada", (240, 240, 240)))
+                linea(lz, pa, pb, negro, False, 1)
 
 
 def hoja(lz, px, tramo, bisagra, hacia, c):
@@ -423,6 +588,7 @@ def main(argv):
     n = 2
     ids = []
     mutar = False
+    sin_mud = False
     resto = argv[2:]
     while resto:
         a = resto.pop(0)
@@ -430,9 +596,13 @@ def main(argv):
             n = int(resto.pop(0))
         elif a == "--mutar":
             mutar = True
+        elif a == "--sin-mudroom":   # M6 (2026-12-24): alternativa del min, el garaje entra al vestíbulo
+            sin_mud = True
         else:
             ids.append(a)
     variantes, config, ce, poligonos, env, lote, datos = cargar(proyecto)
+    if sin_mud:
+        ce = dataclasses.replace(ce, sin_mudroom=True)
     carpeta.mkdir(parents=True, exist_ok=True)
     if mutar:   # el min antes que el opt y el max de su casa
         variantes = sorted(variantes, key=lambda v: (casa_y_nivel(v["id"]) or (v["id"], "", ""))[0::2] +
@@ -447,7 +617,7 @@ def main(argv):
         if cn and cn[1] == "min" and lista:
             semillas[(cn[0], cn[2])] = lista[0].semilla
         for i, s in enumerate(lista[:n], 1):
-            ruta = carpeta / f"{v['id']}-e{i}.png"
+            ruta = carpeta / f"{v['id']}-e{i}{'-sin_mudroom' if sin_mud else ''}.png"
             dibujar(s, ruta, lote, ce)
             print(ruta, s.tipologia, s.puntaje, "valido" if s.valido else s.descartes,
                   "accesos que fallan:", s.medido.get("accesos", {}).get("fallan"))

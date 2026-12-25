@@ -38,7 +38,8 @@ BANDA_OPT = {
     "entrada": (3.5, 6), "sala": (16, 22), "sala_familiar": (19, 26), "comedor": (11, 14),
     "cocina": (13, 18), "despensa": (2, 3), "lavanderia": (4, 6), "mudroom": (3, 5),
     "cuarto_maquinas": (1.5, 2), "dorm_principal": (17, 22), "bano_principal": (8, 11), "vestier": (4.5, 7),
-    "dorm": (11.5, 14), "bano": (4.5, 5.5), "medio_bano": (2, 2.8), "escalera": (5.5, 7),
+    "dorm": (11.5, 14), "bano": (4.5, 5.5), "medio_bano": (2, 2.8), "escalera": (5.5, 9),   # U con descanso: 2,4 × 3,6 m = 8,6 m² (2026-12-23, noche); era 7 (recta)
+   
     "garaje": (19, 22.5), "estudio": (9, 12), "dorm_huespedes": (11, 13), "loft": (12, 18),
     "closet_abrigos": (0.8, 1.2), "closet_blancos": (0.8, 1.2),
 }
@@ -612,7 +613,10 @@ def test_m4_14_reubicaciones_entre_pisos():
             continue
         vs = _por_programa(p4)[p["id"]]
         con = [(v, c) for v in vs for c in v["cambios"] if "reubicar" in c]
-        assert con, p["id"]
+        # sin lavandería arriba (usuario, 2026-12-23, noche): si ninguna reubicación cabe, tiene que quedar
+        # descartada con su motivo (el p2-max: el principal abajo excede el piso 1)
+        descartadas = [d for d in p4["descartadas"] if d["programa"] == p["id"] and "@planta" in d["alternativa"]]
+        assert con or descartadas, p["id"]
         for v, c in con:
             plantas = {e["id"]: e["planta"] for e in v["espacios"]}
             assert all(plantas[_final(v, i)] == c["a_planta"] for i in c["reubicar"]), (v["id"], c)

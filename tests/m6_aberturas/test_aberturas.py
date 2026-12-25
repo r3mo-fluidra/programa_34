@@ -42,7 +42,9 @@ def ejemplo():
 
 def test_ejemplo_resumen(ejemplo):
     assert ejemplo["meta"]["esquema"] == "aberturas@1" and ejemplo["meta"]["modulo"] == 6
-    # E2-D7: 12 plantas (antes 14)
+    # E2-D7: 12 plantas (antes 14); sin lavandería arriba (usuario, 2026-12-23, noche): 15
+    # vestier 4,0/5,5/7,5 (V2, usuario 2026-12-24): el generador del 05 deja 12 (en tres variantes más no encuentra
+    #   planta en sus 300 intentos)
     assert ejemplo["resumen"]["plantas"] == 12 and ejemplo["resumen"]["sin_fallas"] == 12
     # todas con puerta al patio (de lo social, de servicio o, en último caso, desde la circulación del piso 1)
     assert not [x for x in ejemplo["advertencias"] if "sin puerta al patio" in x]
